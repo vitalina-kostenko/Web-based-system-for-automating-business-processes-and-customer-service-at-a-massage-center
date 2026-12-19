@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { appointments, db } from "@/shared/lib/db";
 import { requireUser } from "@/shared/lib/auth/session.service";
+import { canChangeStatus } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 
@@ -29,9 +30,14 @@ export async function updateStatusAction(input: z.infer<typeof schema>) {
   const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
   if (!appointment) return;
   const isOwner = appointment.userId === user.id;
-  if (user.role !== "admin" && !(isOwner && status === "cancelled")) return;
+  if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner })) return;
 
-  await db.update(appointments).set({ status }).where(and(eq(appointments.id, id)));
+  const [updated] = await db
+    .update(appointments)
+    .set({ status })
+    .where(and(eq(appointments.id, id), eq(appointments.status, appointment.status)))
+    .returning({ id: appointments.id });
+  if (!updated) return;
 
   if (user.role === "admin" && !isOwner) {
     const [title, body] = messages[status];

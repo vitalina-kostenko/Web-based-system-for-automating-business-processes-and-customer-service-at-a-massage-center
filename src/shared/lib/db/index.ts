@@ -9,3 +9,6 @@ if (process.env.NODE_ENV !== "production") globalForDb.pool = pool;
 
 export const db = drizzle(pool, { schema });
 export * from "./db.schema";
+
+// interface
+export type DbExecutor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];

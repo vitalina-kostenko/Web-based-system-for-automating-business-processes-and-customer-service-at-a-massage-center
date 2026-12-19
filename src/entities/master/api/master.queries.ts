@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
-import { db, masterSchedules, masters } from "@/shared/lib/db";
-import type { WorkWindow } from "@/entities/appointment";
+import { db, masterSchedules, masters, type DbExecutor } from "@/shared/lib/db";
+import type { WorkWindow } from "../model/master.types";
 
 export async function listMastersWithSchedule() {
   const [masterRows, scheduleRows] = await Promise.all([
@@ -13,9 +13,9 @@ export async function listMastersWithSchedule() {
   }));
 }
 
-export async function getWorkWindow(masterId: string, date: string): Promise<WorkWindow> {
+export async function getWorkWindow(masterId: string, date: string, executor: DbExecutor = db): Promise<WorkWindow> {
   const weekday = new Date(`${date}T00:00:00`).getDay();
-  const [row] = await db
+  const [row] = await executor
     .select()
     .from(masterSchedules)
     .where(and(eq(masterSchedules.masterId, masterId), eq(masterSchedules.weekday, weekday)));

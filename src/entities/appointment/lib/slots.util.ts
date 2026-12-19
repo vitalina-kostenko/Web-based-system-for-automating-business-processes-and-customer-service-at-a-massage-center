@@ -1,9 +1,8 @@
 import { siteConfig } from "@/shared/config/site.config";
+import type { WorkWindow } from "@/entities/master";
 
 // interface
 export type BusyInterval = { start: Date; end: Date };
-
-export type WorkWindow = { startMin: number; endMin: number } | null;
 
 type SlotParams = {
   date: string;
