@@ -471,6 +471,47 @@ export const orderItems = pgTable(
   (t) => [primaryKey({ columns: [t.orderId, t.productId] })],
 );
 
+// Telegram: прив'язка акаунта до чату, одноразові токени для deep-link і журнал надісланих нагадувань.
+export const telegramLinks = pgTable("telegram_links", {
+  userId: text("user_id").primaryKey(),
+  chatId: text("chat_id").notNull().unique(),
+  username: text("username").notNull().default(""),
+  remindVisits: boolean("remind_visits").notNull().default(true),
+  remindToBook: boolean("remind_to_book").notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const telegramLinkTokens = pgTable("telegram_link_tokens", {
+  /** SHA-256 від токена: сам токен у базі не зберігається. */
+  tokenHash: text("token_hash").primaryKey(),
+  userId: text("user_id").notNull(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+});
+
+/** Ключ нагадування (наприклад visit:<id>) вставляється один раз: так нагадування не дублюються. */
+export const reminderLog = pgTable("reminder_log", {
+  key: text("key").primaryKey(),
+  createdAt: createdAt(),
+});
+
+export const autoBookings = pgTable("auto_bookings", {
+  userId: text("user_id").primaryKey(),
+  enabled: boolean("enabled").notNull().default(true),
+  everyDays: integer("every_days").notNull(),
+  /** Бажаний час «HH:MM». */
+  timeOfDay: text("time_of_day").notNull(),
+  serviceId: text("service_id")
+    .notNull()
+    .references(() => services.id, { onDelete: "cascade" }),
+  /** Порожньо — будь-який вільний майстер цієї послуги у вашому місті. */
+  masterId: text("master_id").references(() => masters.id, { onDelete: "set null" }),
+  /** Дата наступного візиту, який треба забронювати (YYYY-MM-DD, за Києвом). */
+  nextDate: text("next_date").notNull(),
+  lastBookedAt: timestamp("last_booked_at", { mode: "date" }),
+  lastResult: text("last_result").notNull().default(""),
+  updatedAt: updatedAt(),
+});
+
 export const appointmentRelations = relations(appointments, ({ one }) => ({
   service: one(services, { fields: [appointments.serviceId], references: [services.id] }),
   master: one(masters, { fields: [appointments.masterId], references: [masters.id] }),

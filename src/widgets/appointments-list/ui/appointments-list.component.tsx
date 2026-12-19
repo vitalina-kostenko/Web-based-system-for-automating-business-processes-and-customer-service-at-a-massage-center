@@ -1,4 +1,5 @@
 import { paymentLabels, StatusBadge, type AppointmentView } from "@/entities/appointment";
+import { googleCalendarUrl } from "@/entities/telegram/client";
 import { StatusActions } from "@/features/manage-appointment";
 import { ReviewForm } from "@/features/leave-review";
 import { RateClientForm } from "@/features/rate-client";
@@ -57,6 +58,17 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
                         : item.paymentMethod === "card" ? "Очікує оплати" : "Оплата на місці"}
                   </span>
                 </span>
+                {!manage && item.startsAt > now && item.status !== "cancelled" && (
+                  <a
+                    href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-ghost px-2 text-xs"
+                    title="Додати в Google Календар"
+                  >
+                    Google Календар
+                  </a>
+                )}
                 <StatusActions
                   id={item.id}
                   status={item.status}

@@ -1,0 +1,186 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ExternalLink, Send } from "lucide-react";
+import { describeSchedule, MAX_EVERY_DAYS } from "@/entities/auto-booking/client";
+import {
+  createTelegramLinkAction,
+  removeAutoBookingAction,
+  saveAutoBookingAction,
+  saveTelegramOptionsAction,
+  unlinkTelegramAction,
+} from "../api/reminders.actions";
+
+type Msg = { ok: boolean; text: string } | undefined;
+const note = (m: Msg) => m && <p className={m.ok ? "text-sm text-brand" : "text-sm text-danger"}>{m.text}</p>;
+
+// component
+export function TelegramCard({ linked, username, configured, remindVisits, remindToBook }: { linked: boolean; username: string; configured: boolean; remindVisits: boolean; remindToBook: boolean }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<Msg>();
+  const [url, setUrl] = useState("");
+  const [options, setOptions] = useState({ remindVisits, remindToBook });
+
+  function save(next: typeof options) {
+    setOptions(next);
+    startTransition(async () => {
+      await saveTelegramOptionsAction(next);
+    });
+  }
+  // return
+  return (
+    <div className="space-y-3">
+      {linked ? (
+        <>
+          <p className="text-sm">
+            Підключено{username ? <> як <b>@{username}</b></> : ""}. Бот надсилає нагадування і приймає команди: /visits, /auto, /stop.
+          </p>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={options.remindVisits} onChange={(e) => save({ ...options, remindVisits: e.target.checked })} /> Нагадувати про візити (за добу, з посиланням у Google Календар)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={options.remindToBook} onChange={(e) => save({ ...options, remindToBook: e.target.checked })} /> Підказувати, коли час записатись
+          </label>
+          <button
+            className="btn-outline text-sm"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                await unlinkTelegramAction();
+                router.refresh();
+              })
+            }
+          >
+            Відключити Telegram
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-muted">Нагадування про візити й підказки «час записатись» прийдуть у Telegram. Керувати автозаписом можна командами прямо в чаті.</p>
+          {!configured && <p className="text-sm text-warn">Бот ще не підключено: власник центру має додати TELEGRAM_BOT_TOKEN (див. docs/telegram.md).</p>}
+          <button
+            className="btn-primary"
+            disabled={pending || !configured}
+            onClick={() =>
+              startTransition(async () => {
+                const result = await createTelegramLinkAction();
+                if (!result.ok) return setMessage({ ok: false, text: result.error });
+                setUrl(result.url ?? "");
+                setMessage({ ok: true, text: result.message ?? "" });
+              })
+            }
+          >
+            <Send className="size-4" /> Підключити Telegram
+          </button>
+          {url && (
+            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand">
+              Відкрити бота й натиснути «Старт» <ExternalLink className="size-3.5" />
+            </a>
+          )}
+        </>
+      )}
+      {note(message)}
+    </div>
+  );
+}
+
+type AutoProps = {
+  services: { id: string; name: string }[];
+  masters: { id: string; name: string; serviceIds: string[] }[];
+  initial: { enabled: boolean; everyDays: number; time: string; serviceId: string; masterId: string | null; nextDate: string; lastResult: string } | null;
+  defaultServiceId: string;
+};
+
+export function AutoBookingForm({ services, masters, initial, defaultServiceId }: AutoProps) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<Msg>();
+  const [form, setForm] = useState({
+    enabled: initial?.enabled ?? true,
+    everyDays: initial?.everyDays ?? 20,
+    time: initial?.time ?? "18:00",
+    serviceId: initial?.serviceId ?? defaultServiceId,
+    masterId: initial?.masterId ?? "",
+  });
+  const available = masters.filter((m) => m.serviceIds.includes(form.serviceId));
+  // return
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        startTransition(async () => {
+          const result = await saveAutoBookingAction({ ...form, masterId: form.masterId || null });
+          setMessage(result.ok ? { ok: true, text: result.message ?? "Збережено" } : { ok: false, text: result.error });
+          router.refresh();
+        });
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm">
+          Послуга
+          <select className="input mt-1" value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value, masterId: "" })}>
+            {services.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          Майстер
+          <select className="input mt-1" value={form.masterId} onChange={(e) => setForm({ ...form, masterId: e.target.value })}>
+            <option value="">Будь-який вільний у моєму місті</option>
+            {available.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          Кожні N днів (1–{MAX_EVERY_DAYS})
+          <input className="input mt-1" type="number" min={1} max={MAX_EVERY_DAYS} value={form.everyDays} onChange={(e) => setForm({ ...form, everyDays: Number(e.target.value) })} />
+        </label>
+        <label className="text-sm">
+          Бажаний час
+          <input className="input mt-1" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+        </label>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Автозапис увімкнено
+      </label>
+      <p className="text-xs text-muted">
+        Запис створюється, лише якщо є вільне вікно не далі ніж за годину від бажаного часу. Оплата: спершу з пакета, далі з гаманця, інакше на місці. Скасувати запис можна безкоштовно за правилами центру.
+      </p>
+      {initial && (
+        <p className="text-sm text-muted">
+          Зараз: {describeSchedule(initial.everyDays, initial.time)}. Наступний візит планується на {initial.nextDate}.{initial.lastResult ? ` Останній результат: ${initial.lastResult}.` : ""}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="btn-primary" disabled={pending}>
+          Зберегти
+        </button>
+        {initial && (
+          <button
+            type="button"
+            className="btn-outline"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                await removeAutoBookingAction();
+                router.refresh();
+              })
+            }
+          >
+            Видалити автозапис
+          </button>
+        )}
+        {note(message)}
+      </div>
+    </form>
+  );
+}
