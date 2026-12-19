@@ -1,10 +1,22 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { appointments, db, masters, masterServices, promoCodes, services, type DbExecutor } from "@/shared/lib/db";
 import { fail, type ActionResult } from "@/shared/lib/action-result.types";
+import { encryptField } from "@/shared/lib/crypto/field-crypto";
 import { findFreeSlots, isSlotFree, withMasterLock } from "@/entities/appointment";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
+
+/** Захист від спаму записами: стільки майбутніх активних записів може мати один клієнт. */
+export const MAX_ACTIVE_BOOKINGS = 3;
+
+async function countActiveUpcoming(userId: string) {
+  const [row] = await db
+    .select({ total: count() })
+    .from(appointments)
+    .where(and(eq(appointments.userId, userId), ne(appointments.status, "cancelled"), gt(appointments.startsAt, new Date())));
+  return row?.total ?? 0;
+}
 
 // interface
 export type BookingUser = { id: string; name: string; email: string };
@@ -62,6 +74,10 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
   }
 
   const start = new Date(request.startsAt);
+  const active = await countActiveUpcoming(user.id);
+  if (active >= MAX_ACTIVE_BOOKINGS) {
+    return fail(`Можна мати не більше ${MAX_ACTIVE_BOOKINGS} майбутніх записів. Скасуйте один або дочекайтесь візиту.`);
+  }
   return withMasterLock(request.masterId, async (tx) => {
     const service = await loadBookableService(request.serviceId, tx);
     if (!service) return fail("Послугу не знайдено");
@@ -90,7 +106,7 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
       price,
       discountPercent,
       promoCode: promo?.code,
-      notes: request.notes,
+      notes: encryptField(request.notes),
     });
     return { ok: true } as ActionResult;
   });

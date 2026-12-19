@@ -9,7 +9,7 @@
     "lint": "eslint",
     "db:push": "node --env-file=.env.local ./node_modules/drizzle-kit/bin.cjs push --force",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "test": "tsx --test scripts/slots.test.ts scripts/analytics.test.ts scripts/loyalty.test.ts scripts/promo.test.ts scripts/status.test.ts scripts/roles.test.ts scripts/rating.test.ts scripts/team.test.ts scripts/onboarding.test.ts",
+    "test": "tsx --test scripts/slots.test.ts scripts/analytics.test.ts scripts/loyalty.test.ts scripts/promo.test.ts scripts/status.test.ts scripts/roles.test.ts scripts/rating.test.ts scripts/team.test.ts scripts/onboarding.test.ts scripts/crypto.test.ts",
     "db:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
     "test:db": "tsx --env-file=.env.local --test scripts/booking.db.test.ts",
     "typecheck": "tsc --noEmit",
