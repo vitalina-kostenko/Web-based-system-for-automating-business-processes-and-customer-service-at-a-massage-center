@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { applyDiscount } from "@/entities/loyalty/lib/loyalty.util";
+import { applyDiscount } from "@/entities/loyalty/client";
 import { formatDateTime, formatPrice } from "@/shared/lib/format.util";
 
 // interface
