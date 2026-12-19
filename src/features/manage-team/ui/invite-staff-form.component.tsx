@@ -79,7 +79,7 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
           <>
             <label className="space-y-1.5 text-sm">
               <span className="font-medium">Ім&apos;я та прізвище</span>
-              <input name="newName" required minLength={2} className="input" />
+              <input name="newName" required minLength={2} className="input" placeholder="Ім'я та прізвище майстра" />
             </label>
             <label className="space-y-1.5 text-sm">
               <span className="font-medium">Спеціалізація</span>

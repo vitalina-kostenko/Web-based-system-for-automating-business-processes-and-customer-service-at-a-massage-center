@@ -20,5 +20,5 @@ export async function mockPayAction(input: z.infer<typeof schema>) {
   if (payment.provider !== "mock") return { ok: false as const, error: "Цей платіж обробляє банк" };
   await settlePayment(payment.id, parsed.data.outcome);
   revalidatePath("/dashboard", "layout");
-  return { ok: true as const, next: returnPathByPurpose[payment.purpose] };
+  return { ok: true as const, next: returnPathByPurpose[payment.purpose], purpose: payment.purpose, amount: payment.amount };
 }

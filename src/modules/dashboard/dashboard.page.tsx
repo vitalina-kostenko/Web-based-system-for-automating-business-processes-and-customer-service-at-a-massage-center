@@ -5,7 +5,7 @@ import { getUserLoyalty } from "@/entities/loyalty";
 import { getMasterByUserId } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
 import { getHabitBoard } from "@/entities/habit";
-import { listConversations } from "@/entities/chat";
+import { listConversations, listMessages } from "@/entities/chat";
 import { getLayout, normalizeLayout } from "@/entities/dashboard-layout";
 import { clientWidgetIds, DashboardGrid } from "@/features/customize-dashboard";
 import { getClientRatingSummaries } from "@/entities/client-rating";
@@ -20,6 +20,8 @@ import { LoyaltyCard } from "@/widgets/loyalty-card";
 import { NextVisit } from "@/widgets/next-visit";
 import { Reminders } from "@/widgets/reminders";
 import { RevenueChart } from "@/widgets/revenue-chart";
+import { SupportInbox } from "@/widgets/support-inbox";
+import { AutoRefresh } from "@/shared/ui";
 import { StatsGrid } from "@/widgets/stats-grid";
 import { TodaySchedule } from "@/widgets/today-schedule";
 
@@ -41,9 +43,17 @@ function sumCompleted(items: AppointmentView[]) {
 async function SupportOverview({ user }: { user: SessionUser }) {
   const conversations = await listConversations({ id: user.id, role: "support" });
   const waiting = conversations.filter((c) => c.unread > 0);
+  const queue = [...conversations].sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0)).slice(0, 6);
+  const items = await Promise.all(
+    queue.map(async (c) => {
+      const last = (await listMessages(c.id)).at(-1);
+      return { id: c.id, clientName: c.clientName, unread: c.unread, preview: last ? `${last.senderRole === "support" || last.senderRole === "admin" ? "Ви: " : ""}${last.body}` : "", at: last?.createdAt ?? null };
+    }),
+  );
   // return
   return (
     <>
+      <AutoRefresh seconds={20} />
       <DashboardHeader
         name={user.name}
         subtitle="Допомагайте клієнтам обрати процедуру, майстра й пакет"
@@ -51,12 +61,13 @@ async function SupportOverview({ user }: { user: SessionUser }) {
       />
       <StatsGrid
         stats={[
-          { label: "Чекають відповіді", value: waiting.length, icon: Hourglass, accent: waiting.length > 0 },
-          { label: "Усього звернень", value: conversations.length, icon: MessagesSquare },
-          { label: "Непрочитаних повідомлень", value: conversations.reduce((s, c) => s + c.unread, 0), icon: Clock4 },
-          { label: "Сьогодні нових", value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
+          { label: "Чекають відповіді", info: "Діалоги, де клієнт написав, а ви ще не прочитали повідомлення. Відповідайте першими на ці звернення.", value: waiting.length, icon: Hourglass, accent: waiting.length > 0 },
+          { label: "Усього звернень", info: "Скільки клієнтів коли-небудь писало в підтримку.", value: conversations.length, icon: MessagesSquare },
+          { label: "Непрочитаних повідомлень", info: "Загальна кількість нових повідомлень у всіх діалогах.", value: conversations.reduce((s, c) => s + c.unread, 0), icon: Clock4 },
+          { label: "Сьогодні нових", info: "Нові діалоги, які клієнти відкрили сьогодні.", value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
         ]}
       />
+      <SupportInbox items={items} />
     </>
   );
 }
@@ -121,15 +132,16 @@ async function ClientOverview({ user }: { user: SessionUser }) {
             node: (
               <StatsGrid
                 stats={[
-                  { label: "Майбутні записи", value: upcoming.length, icon: Clock4 },
-                  { label: "Завершені візити", value: completed.length, icon: CircleCheck },
+                  { label: "Майбутні записи", info: "Підтверджені та очікуючі візити, які ще не відбулися.", value: upcoming.length, icon: Clock4 },
+                  { label: "Завершені візити", info: "Візити, що відбулися. Від них залежать знижка, бонуси та можливість залишити відгук.", value: completed.length, icon: CircleCheck },
                   {
                     label: "Гаманець",
+                    info: "Бонусний баланс: ним можна оплатити частину записів. Поповнюється за звички, відгуки й візити.",
                     value: formatPrice(balance),
                     icon: Wallet,
                     hint: `Рейтинг ${reliability.score}: ${reliabilityLabels[reliability.tier].title.toLowerCase()}`,
                   },
-                  { label: "Знижка", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
+                  { label: "Знижка", info: "Постійна знижка залежить від кількості завершених візитів: що більше ходите, то вона вища.", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
                 ]}
               />
             ),
@@ -207,10 +219,10 @@ async function StaffOverview({ user }: { user: SessionUser }) {
       />
       <StatsGrid
         stats={[
-          { label: "Сьогодні", value: today.length, icon: CalendarClock, hint: "сеансів у розкладі", accent: true },
-          { label: "Чекають підтвердження", value: pending.length, icon: Hourglass },
-          { label: "Клієнтів", value: summarizeClients(items).length, icon: Users },
-          { label: "Виконано на суму", value: formatPrice(sumCompleted(items)), icon: Wallet },
+          { label: "Сьогодні", info: "Скільки сеансів у вашому розкладі на сьогодні.", value: today.length, icon: CalendarClock, hint: "сеансів у розкладі", accent: true },
+          { label: "Чекають підтвердження", info: "Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час.", value: pending.length, icon: Hourglass },
+          { label: "Клієнтів", info: "Унікальні клієнти, які коли-небудь записувались.", value: summarizeClients(items).length, icon: Users },
+          { label: "Виконано на суму", info: "Сума за всіма завершеними сеансами.", value: formatPrice(sumCompleted(items)), icon: Wallet },
         ]}
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -243,10 +255,10 @@ async function AdminOverview({ user }: { user: SessionUser }) {
       />
       <StatsGrid
         stats={[
-          { label: "Записів сьогодні", value: today.length, icon: CalendarClock, accent: true },
-          { label: "Чекають підтвердження", value: pending.length, icon: Hourglass },
-          { label: "Клієнтів", value: summarizeClients(items).length, icon: Users },
-          { label: "Дохід за 30 днів", value: formatPrice(sumCompleted(items.filter((i) => i.startsAt >= monthAgo))), icon: Wallet },
+          { label: "Записів сьогодні", info: "Усі записи на сьогоднішній день по всіх майстрах.", value: today.length, icon: CalendarClock, accent: true },
+          { label: "Чекають підтвердження", info: "Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час.", value: pending.length, icon: Hourglass },
+          { label: "Клієнтів", info: "Унікальні клієнти, які коли-небудь записувались.", value: summarizeClients(items).length, icon: Users },
+          { label: "Дохід за 30 днів", info: "Сума завершених візитів за останні 30 днів.", value: formatPrice(sumCompleted(items.filter((i) => i.startsAt >= monthAgo))), icon: Wallet },
         ]}
       />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">

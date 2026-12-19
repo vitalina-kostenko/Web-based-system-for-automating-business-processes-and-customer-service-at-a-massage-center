@@ -50,7 +50,7 @@ export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
   });
   // return
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <h1 className="page-title">{titles[view]}</h1>
       <AppointmentTabs active={active} basePath={paths[view]} />
       {items.length ? (

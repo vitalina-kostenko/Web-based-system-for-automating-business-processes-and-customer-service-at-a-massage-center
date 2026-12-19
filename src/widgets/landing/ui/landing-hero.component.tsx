@@ -1,5 +1,6 @@
+import { PhotoTile } from "./photo-tile.component";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Clock, Star } from "lucide-react";
+import { ArrowRight, CalendarCheck, Leaf, Star } from "lucide-react";
 
 // interface
 type LandingHeroProps = {
@@ -9,84 +10,115 @@ type LandingHeroProps = {
   servicesTotal: number;
 };
 
-const sampleSlots = ["10:00", "11:30", "13:00", "15:30", "17:00", "18:30"];
-
 // component
-export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal }: LandingHeroProps) {
+export function LandingHero({
+  rating,
+  reviewsTotal,
+  mastersTotal,
+  servicesTotal,
+}: LandingHeroProps) {
   const stats = [
-    rating !== null && { value: rating.toFixed(1), label: `оцінка · ${reviewsTotal} відгуків`, star: true },
-    mastersTotal > 0 && { value: String(mastersTotal), label: "майстрів" },
-    servicesTotal > 0 && { value: String(servicesTotal), label: "послуг" },
+    mastersTotal > 0 && {
+      value: String(mastersTotal),
+      label: "майстрів у 5 містах",
+    },
+    servicesTotal > 0 && {
+      value: String(servicesTotal),
+      label: "видів масажу",
+    },
     { value: "24/7", label: "онлайн-запис" },
-  ].filter(Boolean) as { value: string; label: string; star?: boolean }[];
+  ].filter(Boolean) as { value: string; label: string }[];
   // return
   return (
-    <section className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--soft),transparent)]" />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]">
+    <section className="relative overflow-hidden bg-[#1d4a3e] text-white">
+      <div
+        className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full border border-white/10"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -right-16 -top-16 size-[20rem] rounded-full border border-white/10"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -left-24 size-[22rem] rounded-full bg-white/[0.04]"
+        aria-hidden
+      />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <span className="badge bg-soft text-brand">Масажний центр · онлайн-запис 24/7</span>
-          <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">Спокій і відновлення в кілька кліків</h1>
-          <p className="mt-5 max-w-xl text-muted">
-            Оберіть послугу, свого майстра та зручний час. Система покаже лише вільні слоти, нагадає про візит і збереже
-            історію ваших записів.
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white/85">
+            <Leaf className="size-3.5" /> Масажний центр · онлайн-запис
+          </span>
+          <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">
+            Дозвольте тілу{" "}
+            <span className="italic text-[#f2c9a5]">видихнути</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+            Оберіть масаж, свого майстра та зручний час за хвилину. Лише вільні
+            слоти, нагадування про візит і вся історія ваших записів в одному
+            місці.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/sign-up" className="btn-primary h-12 px-6">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/sign-up"
+              className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-medium text-[#1d4a3e] transition hover:bg-[#f2c9a5]"
+            >
               Записатись <ArrowRight className="size-4" />
             </Link>
-            <Link href="#services" className="btn-outline h-12 px-6">
+            <Link
+              href="#services"
+              className="inline-flex items-center justify-center rounded-full border border-white/30 px-7 py-3.5 font-medium text-white transition hover:bg-white/10"
+            >
               Переглянути послуги
             </Link>
           </div>
-          <dl className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
-            {stats.map(({ value, label, star }) => (
+          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+            {stats.map(({ value, label }) => (
               <div key={label}>
-                <dt className="flex items-center gap-1 text-2xl font-semibold">
-                  {value}
-                  {star && <Star className="size-4 fill-warn text-warn" />}
-                </dt>
-                <dd className="text-xs text-muted">{label}</dd>
+                <dt className="font-display text-3xl font-semibold">{value}</dt>
+                <dd className="text-xs text-white/60">{label}</dd>
               </div>
             ))}
           </dl>
         </div>
-        <div className="card relative space-y-4 p-6 shadow-lg" aria-label="Приклад вибору часу запису">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <CalendarCheck className="size-4 text-brand" /> Запис за 3 кроки
-          </div>
-          <ol className="space-y-2 text-sm">
-            <li className="flex items-center gap-3 rounded-xl bg-soft px-3 py-2">
-              <span className="flex size-6 items-center justify-center rounded-full bg-brand text-xs text-white dark:text-bg">1</span>
-              Послуга і тривалість
-            </li>
-            <li className="flex items-center gap-3 rounded-xl bg-soft px-3 py-2">
-              <span className="flex size-6 items-center justify-center rounded-full bg-brand text-xs text-white dark:text-bg">2</span>
-              Ваш майстер
-            </li>
-            <li className="flex items-center gap-3 rounded-xl border border-border px-3 py-2">
-              <span className="flex size-6 items-center justify-center rounded-full border border-brand text-xs text-brand">3</span>
-              Вільний час
-            </li>
-          </ol>
-          <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
-              <Clock className="size-3.5" /> Приклад: вільні слоти
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {sampleSlots.map((slot, i) => (
-                <span
-                  key={slot}
-                  className={
-                    i === 2
-                      ? "rounded-lg bg-brand py-2 text-center text-sm font-medium text-white dark:text-bg"
-                      : "rounded-lg border border-border py-2 text-center text-sm"
-                  }
-                >
-                  {slot}
+        <div
+          className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4 pb-6"
+          aria-label="Інтер'єр центру"
+        >
+          <PhotoTile
+            name="hero-1.jpg"
+            alt="Масажний кабінет"
+            priority
+            className="row-span-2 min-h-[26rem] !rounded-b-3xl !rounded-t-[999px]"
+          />
+          <PhotoTile
+            name="hero-2.jpg"
+            alt="Зона відпочинку"
+            priority
+            className="mt-10 min-h-[11rem] !rounded-3xl"
+          />
+          <PhotoTile
+            name="hero-3.jpg"
+            alt="Рецепція"
+            priority
+            className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl"
+          />
+          {rating !== null && (
+            <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-fg shadow-lg sm:-left-10">
+              <span className="flex size-10 items-center justify-center rounded-full bg-[#fbeedd]">
+                <Star className="size-5 fill-warn text-warn" />
+              </span>
+              <span>
+                <span className="block text-lg font-semibold leading-none">
+                  {rating.toFixed(1)} з 5
                 </span>
-              ))}
+                <span className="text-xs text-muted">
+                  {reviewsTotal} відгуків клієнтів
+                </span>
+              </span>
             </div>
+          )}
+          <div className="float-slower absolute -right-2 top-4 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-medium text-fg shadow-lg">
+            <CalendarCheck className="size-4 text-brand" /> Запис без дзвінків
           </div>
         </div>
       </div>

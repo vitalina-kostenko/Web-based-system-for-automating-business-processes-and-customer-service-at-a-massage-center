@@ -38,3 +38,12 @@ export async function listLatestReviews(limit = 3) {
     .orderBy(desc(reviews.createdAt))
     .limit(limit);
 }
+
+export async function listMasterReviews(masterId: string, limit = 6) {
+  return db
+    .select({ id: reviews.id, rating: reviews.rating, comment: reviews.comment, createdAt: reviews.createdAt })
+    .from(reviews)
+    .where(eq(reviews.masterId, masterId))
+    .orderBy(desc(reviews.createdAt))
+    .limit(limit);
+}

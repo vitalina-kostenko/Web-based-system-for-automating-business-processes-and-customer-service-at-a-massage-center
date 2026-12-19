@@ -99,10 +99,11 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
           ))}
         </fieldset>
       )}
-      {isSignUp && <Field label="Ім'я" name="name" required minLength={2} autoComplete="name" />}
-      <Field label="Email" name="email" type="email" required autoComplete="email" />
+      {isSignUp && <Field label="Ім'я" placeholder="Як до вас звертатись" name="name" required minLength={2} autoComplete="name" />}
+      <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
       <Field
         label="Пароль"
+        placeholder={isSignUp ? "Мінімум 10 символів" : "Ваш пароль"}
         name="password"
         type="password"
         required
@@ -111,7 +112,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       />
       {isSignUp && (
         <label className="flex items-start gap-2 text-sm text-muted">
-          <input type="checkbox" name="acceptTerms" required className="mt-0.5 size-4 accent-[var(--brand)]" />
+          <input type="checkbox" name="acceptTerms" required className="mt-0.5 size-4" />
           <span>
             Погоджуюсь на обробку персональних даних згідно з{" "}
             <Link href="/privacy" target="_blank" className="font-medium text-brand">

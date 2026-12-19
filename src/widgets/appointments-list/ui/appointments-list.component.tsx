@@ -29,11 +29,11 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
       {items.map((item) => {
         const canReschedule = (item.status === "pending" || item.status === "confirmed") && item.startsAt > now;
         return (
-          <li key={item.id} className="card space-y-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
+          <li key={item.id} className="card space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{item.serviceName}</span>
+                  <span className="text-base font-semibold">{item.serviceName}</span>
                   <StatusBadge status={item.status} />
                 </div>
                 <p className="text-sm text-muted">
@@ -42,30 +42,33 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
                 </p>
                 {manage && <ClientRatingBadge summary={clientRatings?.get(item.clientId)} />}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-end">
-                <span className="text-right">
-                  <span className="block whitespace-nowrap font-semibold">
-                    {item.paymentMethod === "package" ? "Пакет" : formatPrice(item.price)}
-                  </span>
-                  <span className="block text-xs text-muted">
-                    {item.paymentStatus === "refunded"
-                      ? "Повернено"
-                      : item.paymentStatus === "paid"
-                        ? item.paymentMethod === "onsite" ? "Оплачено" : paymentLabels[item.paymentMethod]
-                        : item.paymentMethod === "card" ? "Очікує оплати" : "Оплата на місці"}
-                  </span>
+              <span className="shrink-0 text-right">
+                <span className="block whitespace-nowrap text-base font-semibold">
+                  {item.paymentMethod === "package" ? "Пакет" : formatPrice(item.price)}
                 </span>
-                {!manage && item.startsAt > now && item.status !== "cancelled" && (
-                  <a
-                    href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-ghost px-2 text-xs"
-                    title="Додати в Google Календар"
-                  >
-                    Google Календар
-                  </a>
-                )}
+                <span className="block text-sm text-muted">
+                  {item.paymentStatus === "refunded"
+                    ? "Повернено"
+                    : item.paymentStatus === "paid"
+                      ? item.paymentMethod === "onsite" ? "Оплачено" : paymentLabels[item.paymentMethod]
+                      : item.paymentMethod === "card" ? "Очікує оплати" : "Оплата на місці"}
+                </span>
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-sm">
+              {canReschedule && <ReschedulePanel id={item.id} />}
+              {!manage && item.startsAt > now && item.status !== "cancelled" && (
+                <a
+                  href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost h-8 px-3 text-sm"
+                  title="Додати в Google Календар"
+                >
+                  Google Календар
+                </a>
+              )}
+              <div className="ml-auto">
                 <StatusActions
                   id={item.id}
                   status={item.status}
@@ -76,7 +79,6 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
                 />
               </div>
             </div>
-            {canReschedule && <ReschedulePanel id={item.id} />}
             {manage && (item.status === "completed" || item.status === "no_show") && !ratedIds.includes(item.id) && (
               <RateClientForm appointmentId={item.id} />
             )}

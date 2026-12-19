@@ -11,7 +11,7 @@ export function AuthPage({ mode, inviteToken }: AuthPageProps) {
   const isSignUp = mode === "sign-up";
   // return
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
+    <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center gap-6 p-4">
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>

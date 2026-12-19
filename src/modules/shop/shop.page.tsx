@@ -12,7 +12,8 @@ import {
   type ProductCategory,
 } from "@/entities/shop";
 import { getBalance } from "@/entities/wallet";
-import { BuyProductButtons, CancelOrderButton, ClaimGiftButton } from "@/features/shop";
+import { BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect } from "@/features/shop";
+import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
@@ -24,6 +25,8 @@ const categories = Object.keys(categoryLabels) as ProductCategory[];
 export async function ShopPage({ category }: { category?: string }) {
   const user = await requireUser();
   const active = categories.includes(category as ProductCategory) ? (category as ProductCategory) : undefined;
+  const [locations, preferred] = await Promise.all([listLocations(), getPreferredLocationId(user.id)]);
+  const pickupId = locations.some((l) => l.id === preferred) ? (preferred as string) : (locations[0]?.id ?? "");
   const [rows, orders, balance, reached, claimed, giftRows] = await Promise.all([
     listProducts({ category: active }),
     listOrders(user.id),
@@ -47,6 +50,8 @@ export async function ShopPage({ category }: { category?: string }) {
           <Leaf className="size-4" /> Що ми використовуємо на сеансах
         </Link>
       </div>
+
+      {locations.length > 0 && <PickupSelect value={pickupId} locations={locations.map((l) => ({ id: l.id, city: l.city, address: l.address }))} />}
 
       {gifts.length > 0 && (
         <section className="card space-y-4 border-brand/40 bg-brand/5">

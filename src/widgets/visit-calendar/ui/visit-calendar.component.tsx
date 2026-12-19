@@ -3,7 +3,7 @@ import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react"
 import { monthWeeks, StatusBadge, toDateKey, type AppointmentView } from "@/entities/appointment";
 import { googleCalendarUrl } from "@/entities/telegram/client";
 import { cn } from "@/shared/utils/cn.util";
-import { formatDateTime } from "@/shared/utils/format.util";
+import { formatDateTime, formatTime } from "@/shared/utils/format.util";
 
 // interface
 type VisitCalendarProps = {
@@ -22,6 +22,14 @@ const dotByStatus = {
   completed: "bg-muted",
   cancelled: "bg-danger/60",
   no_show: "bg-danger",
+};
+
+const pillByStatus = {
+  pending: "bg-warn/15 text-warn",
+  confirmed: "bg-brand/10 text-brand",
+  completed: "bg-soft text-muted",
+  cancelled: "bg-danger/10 text-danger",
+  no_show: "bg-danger/10 text-danger",
 };
 
 function monthParam(year: number, month: number) {
@@ -62,54 +70,71 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted">
-          {weekdays.map((day) => (
-            <span key={day}>{day}</span>
-          ))}
+        <div className="overflow-hidden rounded-xl border border-border">
+          <div className="grid grid-cols-7 border-b border-border bg-soft text-center text-sm font-medium text-muted">
+            {weekdays.map((day) => (
+              <span key={day} className="py-2">
+                {day}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7">
+            {weeks.flat().map(({ date, inMonth: current }, index) => {
+              const key = toDateKey(date);
+              const items = byDay.get(key) ?? [];
+              const isDue = key === dueKey;
+              const isToday = key === todayKey;
+              const cell = (
+                <>
+                  <span
+                    className={cn(
+                      "inline-flex size-7 items-center justify-center rounded-full text-sm",
+                      isToday ? "bg-brand font-semibold text-white dark:text-bg" : current ? "text-fg" : "text-muted",
+                    )}
+                  >
+                    {date.getDate()}
+                  </span>
+                  <span className="flex w-full flex-col gap-0.5">
+                    {items.slice(0, 2).map((item) => (
+                      <span key={item.id} className={cn("flex items-center gap-1 truncate rounded-md px-1 text-xs", pillByStatus[item.status])}>
+                        <span className={cn("size-1.5 shrink-0 rounded-full", dotByStatus[item.status])} />
+                        <span className="hidden truncate sm:block">{formatTime(item.startsAt)}</span>
+                      </span>
+                    ))}
+                    {items.length > 2 && <span className="px-1 text-xs text-muted">+{items.length - 2}</span>}
+                  </span>
+                  {isDue && <span className="text-xs font-medium text-brand">радимо</span>}
+                </>
+              );
+              const className = cn(
+                "flex min-h-16 flex-col items-center gap-1 border-border p-1 sm:min-h-24 sm:items-start sm:p-1.5",
+                index % 7 !== 6 && "border-r",
+                index < weeks.length * 7 - 7 && "border-b",
+                !current && "bg-soft/50",
+                isDue && "bg-brand/10",
+              );
+              return isDue ? (
+                <Link key={key} href={`/dashboard/book?date=${key}`} className={cn(className, "hover:bg-brand/20")} title="Рекомендована дата: записатись">
+                  {cell}
+                </Link>
+              ) : (
+                <div key={key} className={className}>
+                  {cell}
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {weeks.flat().map(({ date, inMonth: current }) => {
-            const key = toDateKey(date);
-            const items = byDay.get(key) ?? [];
-            const isDue = key === dueKey;
-            const cell = (
-              <>
-                <span className={cn("text-sm", key === todayKey && "font-semibold text-brand")}>{date.getDate()}</span>
-                <span className="flex flex-wrap justify-center gap-1">
-                  {items.map((item) => (
-                    <span key={item.id} className={cn("size-1.5 rounded-full", dotByStatus[item.status])} />
-                  ))}
-                </span>
-                {isDue && <span className="hidden text-[10px] leading-none text-brand sm:block">радимо</span>}
-              </>
-            );
-            const className = cn(
-              "flex aspect-square flex-col items-center justify-start gap-1 rounded-xl p-1 pt-2",
-              !current && "opacity-40",
-              key === todayKey && "bg-soft",
-              isDue && "border-2 border-dashed border-brand",
-            );
-            return isDue ? (
-              <Link key={key} href={`/dashboard/book?date=${key}`} className={cn(className, "hover:bg-brand/10")} title="Рекомендована дата: записатись">
-                {cell}
-              </Link>
-            ) : (
-              <div key={key} className={className}>
-                {cell}
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap gap-4 text-xs text-muted">
+        <div className="flex flex-wrap gap-4 text-sm text-muted">
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-brand" /> Підтверджено</span>
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-warn" /> Очікує</span>
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-muted" /> Завершено</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded border-2 border-dashed border-brand" /> Рекомендовано записатись</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-brand/20" /> Рекомендовано записатись</span>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-semibold">Візити цього місяця</h2>
+        <h2 className="text-base font-semibold">Візити цього місяця</h2>
         {dueDate && dueKey && dueKey.startsWith(monthParam(year, month)) && (
           <Link href={`/dashboard/book?date=${dueKey}`} className="card flex items-center gap-3 border-dashed border-brand hover:bg-soft">
             <CalendarPlus className="size-5 text-brand" />
@@ -123,28 +148,28 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
         )}
         {inMonth.length === 0 && <p className="card text-sm text-muted">Цього місяця записів немає.</p>}
         {inMonth.map((item) => (
-          <div key={item.id} className="card flex items-center gap-3">
-            <div className="flex-1 space-y-1">
-              <p className="font-medium">{item.serviceName}</p>
-              <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
-                {formatDateTime(item.startsAt)} · {item.masterName} <StatusBadge status={item.status} />
-              </p>
+          <div key={item.id} className="card space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-base font-semibold">{item.serviceName}</p>
+              <StatusBadge status={item.status} />
             </div>
+            <p className="text-sm text-muted">
+              {formatDateTime(item.startsAt)} · {item.masterName}
+            </p>
             {item.startsAt > new Date() && item.status !== "cancelled" && (
-              <>
+              <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                 <a
                   href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-ghost px-2 text-xs"
-                  title="Додати в Google Календар"
+                  className="btn-outline h-8 px-3 text-sm"
                 >
                   Google Календар
                 </a>
-                <a href={`/api/appointments/${item.id}/ics`} className="btn-ghost px-2" title="Файл для Apple/Outlook (.ics)">
-                  <Download className="size-4" />
+                <a href={`/api/appointments/${item.id}/ics`} className="btn-outline h-8 px-3 text-sm" title="Файл для Apple/Outlook (.ics)">
+                  <Download className="size-4" /> .ics
                 </a>
-              </>
+              </div>
             )}
           </div>
         ))}

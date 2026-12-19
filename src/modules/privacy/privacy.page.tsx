@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/shared/constants/site.constants";
+import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
 
 export const PRIVACY_UPDATED = "19 грудня 2026";
@@ -112,11 +113,12 @@ const sections: Section[] = [
 ];
 
 // component
-export function PrivacyPage() {
+export async function PrivacyPage() {
+  const user = await getSessionUser();
   // return
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-5 py-12">
-      <Link href="/" aria-label="На головну">
+      <Link href={user ? "/dashboard" : "/"} aria-label={user ? "До дашборду" : "На головну"}>
         <Logo />
       </Link>
       <div className="space-y-2">

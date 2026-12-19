@@ -10,7 +10,7 @@ import { sendMessageAction } from "../api/chat.actions";
 export type ChatMessage = { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string };
 type ChatThreadProps = { conversationId: string; meId: string; initial: ChatMessage[]; lockedReason?: string; children?: React.ReactNode };
 
-const roleNames: Record<string, string> = { staff: "Майстер", support: "Підтримка", admin: "Адміністратор", client: "Клієнт" };
+const roleNames: Record<string, string> = { staff: "Майстер", support: "Підтримка", admin: "Адміністратор", client: "Клієнт", bot: "Автовідповідь" };
 
 function time(iso: string) {
   return new Date(iso).toLocaleString("uk-UA", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });

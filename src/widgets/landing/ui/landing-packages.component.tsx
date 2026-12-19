@@ -12,8 +12,9 @@ export function LandingPackages({ packages }: { packages: PackageView[] }) {
         <p className="text-sm font-medium text-brand">Пакети процедур</p>
         <h2 className="page-title">Курсом вигідніше: до −{best}%</h2>
         <p className="text-muted">
-          Результат масажу накопичується. Пакет дає регулярність, підтримку в чаті та план від майстра, а скасований сеанс
-          просто повертається в пакет.
+          Результат масажу накопичується. Пакет дає регулярність, підтримку в
+          чаті та план від майстра, а скасований сеанс просто повертається в
+          пакет.
         </p>
       </div>
       <div className="grid gap-6 pt-3 md:grid-cols-2 lg:grid-cols-3">

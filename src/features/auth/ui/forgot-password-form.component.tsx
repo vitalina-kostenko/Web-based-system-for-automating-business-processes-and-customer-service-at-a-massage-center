@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
   // return
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <Field label="Email" name="email" type="email" required autoComplete="email" />
+      <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
       {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         Надіслати посилання

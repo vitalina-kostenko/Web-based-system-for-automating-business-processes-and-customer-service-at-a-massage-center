@@ -10,7 +10,7 @@ type AuthShellProps = { title: string; subtitle: string; children: ReactNode };
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   // return
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
+    <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center gap-6 p-4">
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>

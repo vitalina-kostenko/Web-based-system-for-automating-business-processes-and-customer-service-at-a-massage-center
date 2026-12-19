@@ -14,7 +14,7 @@ export function PromoForm() {
           <option value="fixed">Сума (₴)</option>
         </select>
       </label>
-      <Field label="Значення" name="value" type="number" min={1} required defaultValue={10} />
+      <Field label="Значення" placeholder="Наприклад, 10" name="value" type="number" min={1} required defaultValue={10} />
       <Field label="Ліміт використань" name="maxUses" type="number" min={1} placeholder="Без ліміту" />
       <Field label="Діє до" name="expiresAt" type="date" />
       <div className="flex items-end">

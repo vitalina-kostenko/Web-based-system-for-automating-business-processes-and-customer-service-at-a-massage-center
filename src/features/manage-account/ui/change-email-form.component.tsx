@@ -35,8 +35,8 @@ export function ChangeEmailForm({ email }: { email: string }) {
         <p className="text-sm text-muted">Зараз: {email}. Для зміни підтвердіть поточний пароль.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Нова адреса" name="newEmail" type="email" required autoComplete="email" />
-        <Field label="Поточний пароль" name="password" type="password" required autoComplete="current-password" />
+        <Field label="Нова адреса" placeholder="new@example.com" name="newEmail" type="email" required autoComplete="email" />
+        <Field label="Поточний пароль" placeholder="Ваш поточний пароль" name="password" type="password" required autoComplete="current-password" />
       </div>
       {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{message.text}</p>}
       <button className="btn-primary" disabled={pending}>

@@ -33,8 +33,8 @@ export function PasswordForm() {
         <p className="text-sm text-muted">Після зміни ми вийдемо з інших пристроїв. Мінімум 10 символів.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Поточний пароль" name="current" type="password" required autoComplete="current-password" />
-        <Field label="Новий пароль" name="next" type="password" required minLength={10} autoComplete="new-password" />
+        <Field label="Поточний пароль" placeholder="Ваш поточний пароль" name="current" type="password" required autoComplete="current-password" />
+        <Field label="Новий пароль" placeholder="Мінімум 10 символів" name="next" type="password" required minLength={10} autoComplete="new-password" />
       </div>
       {message && <p className="text-sm text-muted">{message}</p>}
       <button className="btn-primary" disabled={pending}>

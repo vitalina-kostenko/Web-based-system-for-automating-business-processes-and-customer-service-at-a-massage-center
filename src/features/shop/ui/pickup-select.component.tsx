@@ -1,0 +1,49 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { MapPin } from "lucide-react";
+import { setCityAction } from "@/features/select-city";
+
+// interface
+type PickupSelectProps = {
+  value: string;
+  locations: { id: string; city: string; address: string }[];
+};
+
+// component
+export function PickupSelect({ value, locations }: PickupSelectProps) {
+  const router = useRouter();
+  const [current, setCurrent] = useState(value);
+  const [pending, startTransition] = useTransition();
+  const place = locations.find((l) => l.id === current);
+  // return
+  return (
+    <section className="card flex flex-wrap items-center gap-3">
+      <MapPin className="size-5 text-brand" />
+      <div className="min-w-0 flex-1">
+        <p className="text-base font-medium">Де забрати замовлення</p>
+        <p className="text-sm text-muted">{place ? `${place.city}, ${place.address}` : "Оберіть центр"}</p>
+      </div>
+      <select
+        className="input h-10 w-auto"
+        value={current}
+        disabled={pending}
+        aria-label="Центр для отримання замовлення"
+        onChange={(e) => {
+          setCurrent(e.target.value);
+          startTransition(async () => {
+            await setCityAction({ locationId: e.target.value });
+            router.refresh();
+          });
+        }}
+      >
+        {locations.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.city}
+          </option>
+        ))}
+      </select>
+    </section>
+  );
+}

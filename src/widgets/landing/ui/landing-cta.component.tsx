@@ -5,11 +5,28 @@ import { ArrowRight } from "lucide-react";
 export function LandingCta() {
   // return
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
-      <div className="rounded-3xl bg-brand px-6 py-12 text-center text-white dark:text-bg">
-        <h2 className="text-3xl font-semibold tracking-tight">Час подбати про себе</h2>
-        <p className="mx-auto mt-3 max-w-md text-sm opacity-90">Створіть акаунт і запишіться на масаж за хвилину.</p>
-        <Link href="/sign-up" className="btn mt-6 h-12 bg-surface px-6 text-fg hover:opacity-90">
+    <section className="relative mt-12 overflow-hidden bg-brand text-white dark:text-bg">
+      <div
+        className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border border-white/15"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -bottom-28 left-1/3 size-64 rounded-full bg-white/[0.06]"
+        aria-hidden
+      />
+      <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-4 py-9 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Час подбати про себе
+          </h2>
+          <p className="text-sm opacity-90">
+            Створіть акаунт і запишіться на масаж за хвилину.
+          </p>
+        </div>
+        <Link
+          href="/sign-up"
+          className="btn h-12 shrink-0 bg-surface px-6 text-fg hover:opacity-90"
+        >
           Записатись <ArrowRight className="size-4" />
         </Link>
       </div>

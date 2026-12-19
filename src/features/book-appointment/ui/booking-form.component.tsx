@@ -6,7 +6,7 @@ import { formatPrice } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { paymentOptions, type PaymentMethod, type ReliabilityTier } from "@/entities/appointment/client";
 import { applyDiscount } from "@/entities/loyalty/client";
-import { createAppointmentAction, getSlotsAction, previewPromoAction } from "../api/book-appointment.actions";
+import { createAppointmentAction, getAvailableDaysAction, getSlotsAction, previewPromoAction } from "../api/book-appointment.actions";
 import { WaitlistButton } from "@/features/join-waitlist";
 import { setCityAction } from "@/features/select-city";
 import { PromoInput } from "./promo-input.component";
@@ -61,6 +61,8 @@ export function BookingForm({
   const [slots, setSlots] = useState<string[]>([]);
   const [slot, setSlot] = useState("");
   const [loadedKey, setLoadedKey] = useState("");
+  const [days, setDays] = useState<{ date: string; free: number }[]>([]);
+  const [daysKey, setDaysKey] = useState("");
   const [notes, setNotes] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("onsite");
   const [promo, setPromo] = useState("");
@@ -77,6 +79,25 @@ export function BookingForm({
   const options = paymentOptions({ price, walletBalance, packageCredits: packageCredits[serviceId] ?? 0, tier });
   const chosen = options.find((o) => o.method === method);
   const effectiveMethod = chosen?.available ? method : options.find((o) => o.available)?.method ?? "onsite";
+
+  useEffect(() => {
+    if (!serviceId || !masterId) return;
+    let active = true;
+    getAvailableDaysAction({ serviceId, masterId }).then((result) => {
+      if (!active) return;
+      setDays(result);
+      setDaysKey(`${serviceId}|${masterId}`);
+      const current = result.find((d) => d.date === date);
+      if (!current?.free) {
+        const first = result.find((d) => d.free > 0);
+        if (first) setDate(first.date);
+      }
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serviceId, masterId]);
 
   useEffect(() => {
     if (!serviceId || !masterId) return;
@@ -157,7 +178,7 @@ export function BookingForm({
             options={visibleServices.map((s) => ({
               id: s.id,
               title: s.name,
-              hint: `${s.durationMin} хв · ${formatPrice(s.price)}${s.rating ? ` · ★ ${s.rating.toFixed(1)}` : ""}`,
+              hint: `${s.durationMin} хв · ${formatPrice(s.price)} · ${s.rating ? `★ ${s.rating.toFixed(1)}` : "☆ ще без оцінок"}`,
             }))}
           />
         </section>
@@ -171,24 +192,47 @@ export function BookingForm({
                 setSlot("");
                 setSlots([]);
               }}
-              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: m.rating ? `${m.specialty} · ★ ${m.rating}` : m.specialty }))}
+              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: `${m.specialty} · ${m.rating ? `★ ${m.rating}` : "☆ ще без оцінок"}` }))}
             />
           </section>
         )}
         {masterId && (
           <section className="card space-y-3">
             <h2 className="font-semibold">3. Дата і час</h2>
-            <input
-              type="date"
-              min={today}
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setSlot("");
-                setSlots([]);
-              }}
-              className="input max-w-48"
-            />
+            {daysKey === `${serviceId}|${masterId}` ? (
+              days.some((d) => d.free > 0) ? (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {days.map((d) => {
+                    const day = new Date(`${d.date}T12:00:00`);
+                    return (
+                      <button
+                        key={d.date}
+                        type="button"
+                        disabled={d.free === 0}
+                        onClick={() => {
+                          setDate(d.date);
+                          setSlot("");
+                          setSlots([]);
+                        }}
+                        className={cn(
+                          "min-w-20 shrink-0 rounded-xl border px-2 py-2 text-center text-sm transition",
+                          date === d.date ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
+                          d.free === 0 && "cursor-not-allowed opacity-40 hover:bg-transparent",
+                        )}
+                      >
+                        <span className="block text-xs capitalize">{day.toLocaleDateString("uk-UA", { weekday: "short" })}</span>
+                        <span className="block font-medium">{day.toLocaleDateString("uk-UA", { day: "numeric", month: "short" })}</span>
+                        <span className="block text-xs">{d.free ? `${d.free} віл.` : "зайнято"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-muted">На найближчі 3 тижні вільних днів немає. Оберіть іншого майстра або залиште заявку в листі очікування.</p>
+              )
+            ) : (
+              <p className="text-sm text-muted">Шукаємо вільні дні…</p>
+            )}
             <SlotGrid slots={slots} value={slot} onChange={setSlot} />
             {loadedKey === `${serviceId}|${masterId}|${date}` && slots.length === 0 && (
               <WaitlistButton serviceId={serviceId} masterId={masterId} date={date} />
@@ -235,7 +279,7 @@ export function BookingForm({
                   <input
                     type="radio"
                     name="paymentMethod"
-                    className="mt-0.5 accent-[var(--brand)]"
+                    className="mt-0.5"
                     disabled={!option.available}
                     checked={effectiveMethod === option.method}
                     onChange={() => setMethod(option.method)}

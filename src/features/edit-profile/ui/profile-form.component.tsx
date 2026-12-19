@@ -39,7 +39,7 @@ export function ProfileForm({ name, email, phone }: ProfileFormProps) {
         <p className="text-sm text-muted">Так вас бачать майстри й підтримка.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ім'я" name="name" defaultValue={name} required minLength={2} />
+        <Field label="Ім'я" placeholder="Як до вас звертатись" name="name" defaultValue={name} required minLength={2} />
         <Field label="Телефон" name="phone" defaultValue={phone} type="tel" placeholder="+380" />
       </div>
       <Field label="Email" value={email} readOnly disabled />

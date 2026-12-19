@@ -55,6 +55,25 @@ export async function listSlotsFor(request: Pick<BookingRequest, "masterId" | "s
   return findFreeSlots({ masterId: request.masterId, date: request.date, durationMin: service.durationMin });
 }
 
+const AVAILABILITY_DAYS = 21;
+
+export async function listAvailableDays(request: Pick<BookingRequest, "masterId" | "serviceId">) {
+  const service = await loadBookableService(request.serviceId);
+  if (!service) return [];
+  const start = new Date();
+  const dates = Array.from({ length: AVAILABILITY_DAYS }, (_, i) => {
+    const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  });
+  const counts = await Promise.all(
+    dates.map(async (date) => ({
+      date,
+      free: (await findFreeSlots({ masterId: request.masterId, date, durationMin: service.durationMin })).length,
+    })),
+  );
+  return counts;
+}
+
 async function claimPromo(promoId: string, executor: DbExecutor) {
   const [claimed] = await executor
     .update(promoCodes)

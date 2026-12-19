@@ -100,7 +100,7 @@ export function PartnerAdminForm({ partner }: { partner: PartnerEdit }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs text-muted">
           Назва
-          <input className="input mt-1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input className="input mt-1" placeholder="Наприклад, Олія для масажу" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </label>
         <label className="text-xs text-muted">
           Сайт (https://)
@@ -109,7 +109,7 @@ export function PartnerAdminForm({ partner }: { partner: PartnerEdit }) {
       </div>
       <label className="block text-xs text-muted">
         Опис для клієнтів
-        <textarea className="input mt-1 min-h-20" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <textarea className="input mt-1 min-h-20" placeholder="Коротко: склад, для кого, як користуватись" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={form.isOfficial} onChange={(e) => setForm({ ...form, isOfficial: e.target.checked })} />

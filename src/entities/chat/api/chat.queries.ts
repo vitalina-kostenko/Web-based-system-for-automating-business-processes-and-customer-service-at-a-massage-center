@@ -15,6 +15,10 @@ import { decryptField, encryptField } from "@/shared/services/crypto/field-crypt
 import { CONSULTATION_TAG } from "@/shared/constants/wellness.constants";
 import { masterChatAccess, supportAccess, type Viewer } from "../lib/access.util";
 
+// constant
+const SUPPORT_GREETING =
+  "Вітаємо в підтримці Calma! 🌿 Напишіть, з чим потрібна допомога: підібрати процедуру, майстра чи пакет, змінити запис або розібратися з оплатою. Співробітник підтримки відповість найближчим часом, зазвичай протягом кількох хвилин у робочий час.";
+
 export async function getConversation(id: string) {
   const [row] = await db.select().from(conversations).where(eq(conversations.id, id));
   return row ?? null;
@@ -33,7 +37,23 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
     );
   if (existing) return existing;
   const id = randomUUID();
-  await db.insert(conversations).values({ id, clientId, kind, masterId });
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx.insert(conversations).values({ id, clientId, kind, masterId });
+    if (kind === "support") {
+      // Auto-greeting so the client is never met with an empty chat; marked read so it is not counted as a new request for support.
+      await tx.insert(messages).values({
+        id: randomUUID(),
+        conversationId: id,
+        senderId: "system",
+        senderRole: "bot",
+        senderName: "Calma",
+        body: encryptField(SUPPORT_GREETING)!,
+        readAt: now,
+        createdAt: now,
+      });
+    }
+  });
   return (await getConversation(id))!;
 }
 

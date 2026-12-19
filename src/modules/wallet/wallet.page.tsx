@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, CircleCheck, Package, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Package, Wallet } from "lucide-react";
 import { listClientPackages } from "@/entities/package";
 import { getBalance, listTransactions } from "@/entities/wallet";
 import { TopUpForm } from "@/features/purchase";
@@ -7,11 +7,8 @@ import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 
-// interface
-type WalletPageProps = { paid?: boolean; failed?: string };
-
 // component
-export async function WalletPage({ paid, failed }: WalletPageProps) {
+export async function WalletPage() {
   const user = await requireUser();
   const [balance, transactions, packs] = await Promise.all([
     getBalance(user.id),
@@ -22,16 +19,6 @@ export async function WalletPage({ paid, failed }: WalletPageProps) {
   return (
     <div className="space-y-6">
       <h1 className="page-title">Гаманець і пакети</h1>
-      {paid && (
-        <p className="flex items-center gap-2 rounded-xl bg-brand/10 p-3 text-sm text-brand">
-          <CircleCheck className="size-4" /> Оплату зараховано
-        </p>
-      )}
-      {failed && (
-        <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
-          {failed === "failed" ? "Банк відхилив платіж. Спробуйте ще раз." : "Оплату скасовано."}
-        </p>
-      )}
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-6">
           <section className={cn("card flex items-center gap-4", balance < 0 ? "border-danger/40" : "bg-soft")}>
