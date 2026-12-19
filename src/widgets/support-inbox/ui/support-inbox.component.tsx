@@ -1,0 +1,100 @@
+import Link from "next/link";
+import { ArrowRight, BookOpen, CircleCheck, Gem, MessageCircleQuestion, UserRound } from "lucide-react";
+import { cn } from "@/shared/utils/cn.util";
+
+// interface
+export type InboxItem = { id: string; clientName: string; unread: number; preview: string; at: Date | null };
+
+const helpLinks = [
+  { href: "/services", label: "Каталог процедур", hint: "Ціни, тривалість, протипоказання", icon: BookOpen },
+  { href: "/masters", label: "Майстри", hint: "Спеціалізація й рейтинг — для порад", icon: UserRound },
+  { href: "/#packages", label: "Пакети й лояльність", hint: "Знижки, підтримка, бонуси", icon: Gem },
+];
+
+const tips = [
+  "Спершу уточніть, що турбує клієнта: біль, стрес чи просто відпочинок.",
+  "Порадьте 1–2 варіанти замість довгого списку — так легше обрати.",
+  "Якщо питання про здоров’я, радьте консультацію з майстром, а не ставте діагноз.",
+];
+
+function ago(date: Date | null) {
+  if (!date) return "";
+  const minutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+  if (minutes < 1) return "щойно";
+  if (minutes < 60) return `${minutes} хв тому`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)} год тому`;
+  return date.toLocaleDateString("uk-UA", { day: "numeric", month: "short" });
+}
+
+// component
+export function SupportInbox({ items }: { items: InboxItem[] }) {
+  // return
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <section className="card p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold">Черга звернень</h2>
+          <Link href="/dashboard/messages" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+            Усі <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        {items.length === 0 ? (
+          <div className="mt-6 flex flex-col items-center gap-2 rounded-2xl bg-soft px-4 py-10 text-center">
+            <CircleCheck className="size-8 text-brand" />
+            <p className="font-medium">Усі звернення опрацьовано</p>
+            <p className="max-w-xs text-sm text-muted">Нові повідомлення клієнтів з&apos;являться тут автоматично — сторінка оновлюється сама.</p>
+          </div>
+        ) : (
+          <ul className="mt-3 divide-y divide-border">
+            {items.map((item) => (
+              <li key={item.id}>
+                <Link href={`/dashboard/messages/${item.id}`} className="flex items-center gap-3 rounded-2xl px-2 py-3 transition hover:bg-soft">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-soft font-semibold text-brand">{item.clientName.slice(0, 1)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className={cn("truncate text-sm", item.unread > 0 ? "font-semibold" : "font-medium")}>{item.clientName}</span>
+                      <span className="shrink-0 text-xs text-muted">{ago(item.at)}</span>
+                    </span>
+                    <span className="block truncate text-sm text-muted">{item.preview || "Без повідомлень"}</span>
+                  </span>
+                  {item.unread > 0 && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">{item.unread}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="flex flex-col gap-4">
+        <section className="card p-5">
+          <h2 className="font-display text-lg font-semibold">Під рукою</h2>
+          <ul className="mt-3 flex flex-col gap-1">
+            {helpLinks.map(({ href, label, hint, icon: Icon }) => (
+              <li key={href}>
+                <Link href={href} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-soft">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-soft text-brand">
+                    <Icon className="size-4" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium">{label}</span>
+                    <span className="block text-xs text-muted">{hint}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="card bg-gradient-to-br from-soft to-surface p-5">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+            <MessageCircleQuestion className="size-5 text-brand" /> Як відповідати
+          </h2>
+          <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-muted">
+            {tips.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

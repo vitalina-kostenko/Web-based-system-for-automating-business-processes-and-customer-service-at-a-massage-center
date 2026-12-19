@@ -5,7 +5,7 @@ import { getUserLoyalty } from "@/entities/loyalty";
 import { getMasterByUserId } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
 import { getHabitBoard } from "@/entities/habit";
-import { listConversations } from "@/entities/chat";
+import { listConversations, listMessages } from "@/entities/chat";
 import { getLayout, normalizeLayout } from "@/entities/dashboard-layout";
 import { clientWidgetIds, DashboardGrid } from "@/features/customize-dashboard";
 import { getClientRatingSummaries } from "@/entities/client-rating";
@@ -20,6 +20,8 @@ import { LoyaltyCard } from "@/widgets/loyalty-card";
 import { NextVisit } from "@/widgets/next-visit";
 import { Reminders } from "@/widgets/reminders";
 import { RevenueChart } from "@/widgets/revenue-chart";
+import { SupportInbox } from "@/widgets/support-inbox";
+import { AutoRefresh } from "@/shared/ui";
 import { StatsGrid } from "@/widgets/stats-grid";
 import { TodaySchedule } from "@/widgets/today-schedule";
 
@@ -41,9 +43,17 @@ function sumCompleted(items: AppointmentView[]) {
 async function SupportOverview({ user }: { user: SessionUser }) {
   const conversations = await listConversations({ id: user.id, role: "support" });
   const waiting = conversations.filter((c) => c.unread > 0);
+  const queue = [...conversations].sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0)).slice(0, 6);
+  const items = await Promise.all(
+    queue.map(async (c) => {
+      const last = (await listMessages(c.id)).at(-1);
+      return { id: c.id, clientName: c.clientName, unread: c.unread, preview: last ? `${last.senderRole === "client" ? "" : "Ви: "}${last.body}` : "", at: last?.createdAt ?? null };
+    }),
+  );
   // return
   return (
     <>
+      <AutoRefresh seconds={20} />
       <DashboardHeader
         name={user.name}
         subtitle="Допомагайте клієнтам обрати процедуру, майстра й пакет"
@@ -57,6 +67,7 @@ async function SupportOverview({ user }: { user: SessionUser }) {
           { label: "Сьогодні нових", value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
         ]}
       />
+      <SupportInbox items={items} />
     </>
   );
 }
