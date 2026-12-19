@@ -25,7 +25,7 @@ export function AppShell({ user, children }: AppShellProps) {
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
       <LiveSync />
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-border bg-surface p-4 md:flex">
-        <Link href="/" className="px-2 pt-1">
+        <Link href="/dashboard" aria-label="До дашборду" className="px-2 pt-1">
           <Logo />
         </Link>
         <div className="flex-1 overflow-y-auto">
@@ -43,7 +43,7 @@ export function AppShell({ user, children }: AppShellProps) {
       </aside>
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur md:justify-end md:px-8">
-          <Link href="/" className="md:hidden">
+          <Link href="/dashboard" aria-label="До дашборду" className="md:hidden">
             <Logo />
           </Link>
           <div className="flex items-center gap-1">
