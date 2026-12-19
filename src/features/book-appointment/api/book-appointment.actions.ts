@@ -9,7 +9,7 @@ import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 import { createPayment } from "@/entities/payment";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { bookAppointment, listSlotsFor, loadBookableService } from "./booking.service";
+import { bookAppointment, listAvailableDays, listSlotsFor, loadBookableService } from "./booking.service";
 
 const slotsSchema = z.object({
   masterId: z.string().min(1),
@@ -35,6 +35,13 @@ export async function getSlotsAction(input: z.infer<typeof slotsSchema>) {
   if (!parsed.success) return [];
   const slots = await listSlotsFor(parsed.data);
   return slots.map((slot) => slot.toISOString());
+}
+
+export async function getAvailableDaysAction(input: { masterId: string; serviceId: string }) {
+  await requireUser();
+  const parsed = slotsSchema.omit({ date: true }).safeParse(input);
+  if (!parsed.success) return [];
+  return listAvailableDays(parsed.data);
 }
 
 export async function previewPromoAction(input: z.infer<typeof promoPreviewSchema>) {

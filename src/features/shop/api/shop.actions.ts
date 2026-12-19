@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin, requireUser } from "@/shared/services/auth/session.service";
 import { notify } from "@/entities/notification";
-import { getPreferredLocationId } from "@/entities/location";
+import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { getOrder, MAX_ORDER_QTY, updatePartner, updateProduct } from "@/entities/shop";
 import { audit } from "@/shared/services/audit/audit.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
@@ -18,6 +18,10 @@ const buySchema = z.object({
   method: z.enum(["wallet", "card"]),
 });
 
+async function pickupLocation(userId: string) {
+  return (await getPreferredLocationId(userId)) ?? (await listLocations())[0]?.id ?? null;
+}
+
 async function limited(userId: string) {
   const limit = await rateLimit(`shop:${userId}`, 15, 60);
   return limit.allowed ? null : limitMessage(limit);
@@ -29,7 +33,7 @@ export async function buyProductAction(input: z.infer<typeof buySchema>): Promis
   if (blocked) return { ok: false, error: blocked };
   const parsed = buySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: `Кількість від 1 до ${MAX_ORDER_QTY}` };
-  const result = await placeOrder(user.id, { ...parsed.data, pickupLocationId: await getPreferredLocationId(user.id) });
+  const result = await placeOrder(user.id, { ...parsed.data, pickupLocationId: await pickupLocation(user.id) });
   revalidatePath("/dashboard", "layout");
   return result;
 }
@@ -38,7 +42,7 @@ export async function claimGiftAction(input: { milestone: number; productId: str
   const user = await requireUser();
   const blocked = await limited(user.id);
   if (blocked) return { ok: false, error: blocked };
-  const result = await claimGift(user.id, { ...input, pickupLocationId: await getPreferredLocationId(user.id) });
+  const result = await claimGift(user.id, { ...input, pickupLocationId: await pickupLocation(user.id) });
   if (result.ok) await notify(user.id, "Подарунок оформлено", "Заберіть його в центрі під час наступного візиту.");
   revalidatePath("/dashboard", "layout");
   return result;

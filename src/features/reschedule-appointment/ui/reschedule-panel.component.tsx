@@ -16,6 +16,8 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [selected, setSelected] = useState("");
+  const [done, setDone] = useState("");
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -27,38 +29,71 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
     };
   }, [open, id, date]);
 
-  function pick(startsAt: string) {
+  function confirm() {
+    if (!selected) return;
     setError("");
     startTransition(async () => {
-      const result = await rescheduleAppointmentAction({ id, date, startsAt });
-      if (result.ok) setOpen(false);
-      else setError(result.error ?? "Помилка");
+      const result = await rescheduleAppointmentAction({ id, date, startsAt: selected });
+      if (result.ok) {
+        setDone(`Запис перенесено на ${new Date(date).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}, ${formatTime(new Date(selected))}`);
+        setSelected("");
+        setOpen(false);
+      } else setError(result.error ?? "Помилка");
     });
   }
 
   // return
   return (
-    <div className="w-full sm:w-auto">
-      <button className="btn-outline h-8 px-3" onClick={() => setOpen((value) => !value)}>
+    <div className={open ? "order-last w-full" : ""}>
+      <button
+        className="btn-outline h-8 px-3 text-sm"
+        onClick={() => {
+          setDone("");
+          setOpen((value) => !value);
+        }}
+      >
         <CalendarClock className="size-4" /> Перенести
       </button>
+      {done && <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">{done}. Новий час очікує підтвердження.</p>}
       {open && (
-        <div className="mt-3 space-y-3 rounded-xl border border-border p-3">
-          <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="input max-w-44" />
-          {slots.length === 0 && <p className="text-sm text-muted">Немає вільного часу на цю дату</p>}
+        <div className="mt-3 space-y-3 rounded-xl border border-border p-3 text-sm">
+          <input
+            type="date"
+            min={today}
+            value={date}
+            onChange={(e) => {
+              setDate(e.target.value);
+              setSelected("");
+            }}
+            className="input max-w-44"
+          />
+          {slots.length === 0 && <p className="text-muted">Немає вільного часу на цю дату</p>}
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
             {slots.map((iso) => (
               <button
                 key={iso}
                 disabled={pending}
-                onClick={() => pick(iso)}
-                className={cn("h-9 rounded-lg border border-border text-sm transition hover:bg-soft")}
+                onClick={() => setSelected(iso)}
+                className={cn(
+                  "h-9 rounded-lg border text-sm transition",
+                  selected === iso ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
+                )}
               >
                 {formatTime(new Date(iso))}
               </button>
             ))}
           </div>
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {selected && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-soft p-2.5">
+              <span>
+                Нова дата: <b>{new Date(date).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}, {formatTime(new Date(selected))}</b>
+              </span>
+              <button className="btn-primary h-9 px-4 text-sm" disabled={pending} onClick={confirm}>
+                {pending ? "Переносимо…" : "Підтвердити перенесення"}
+              </button>
+            </div>
+          )}
+          {error && <p className="text-danger">{error}</p>}
         </div>
       )}
     </div>
