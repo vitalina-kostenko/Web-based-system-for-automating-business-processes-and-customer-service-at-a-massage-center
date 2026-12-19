@@ -8,11 +8,11 @@ import { updateStatusAction } from "../api/manage-appointment.actions";
 type StatusActionsProps = {
   id: string;
   status: AppointmentStatus;
-  isAdmin: boolean;
+  canManage: boolean;
 };
 
 // component
-export function StatusActions({ id, status, isAdmin }: StatusActionsProps) {
+export function StatusActions({ id, status, canManage }: StatusActionsProps) {
   const [pending, startTransition] = useTransition();
   const change = (next: AppointmentStatus) => startTransition(() => updateStatusAction({ id, status: next }));
 
@@ -20,12 +20,12 @@ export function StatusActions({ id, status, isAdmin }: StatusActionsProps) {
   // return
   return (
     <div className="flex gap-1">
-      {isAdmin && status === "pending" && (
+      {canManage && status === "pending" && (
         <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("confirmed")}>
           Підтвердити
         </button>
       )}
-      {isAdmin && status === "confirmed" && (
+      {canManage && status === "confirmed" && (
         <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("completed")}>
           Завершити
         </button>

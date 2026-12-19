@@ -16,14 +16,23 @@ const selection = {
   price: appointments.price,
 };
 
-export async function listAppointments(userId?: string): Promise<AppointmentView[]> {
-  const query = db
+// interface
+export type AppointmentFilter = { userId?: string; masterId?: string };
+
+// Без фільтра — усі записи центру (лише для власника); userId — записи клієнта; masterId — сеанси майстра.
+export async function listAppointments(filter: AppointmentFilter = {}): Promise<AppointmentView[]> {
+  return db
     .select(selection)
     .from(appointments)
     .innerJoin(services, eq(appointments.serviceId, services.id))
-    .innerJoin(masters, eq(appointments.masterId, masters.id));
-  const rows = userId ? query.where(eq(appointments.userId, userId)) : query;
-  return rows.orderBy(desc(appointments.startsAt));
+    .innerJoin(masters, eq(appointments.masterId, masters.id))
+    .where(
+      and(
+        filter.userId ? eq(appointments.userId, filter.userId) : undefined,
+        filter.masterId ? eq(appointments.masterId, filter.masterId) : undefined,
+      ),
+    )
+    .orderBy(desc(appointments.startsAt));
 }
 
 export async function listBusyIntervals(

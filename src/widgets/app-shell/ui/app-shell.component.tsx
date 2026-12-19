@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { roleLabels } from "@/shared/config/roles.config";
 import type { SessionUser } from "@/shared/lib/auth/session.service";
+import { initials } from "@/shared/lib/format.util";
 import { Logo } from "@/shared/ui";
 import { SignOutButton } from "@/features/auth";
 import { ThemeToggle } from "@/features/toggle-theme";
@@ -16,24 +17,31 @@ type AppShellProps = {
 
 // component
 export function AppShell({ user, children }: AppShellProps) {
-  const isAdmin = user.role === "admin";
   // return
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-border bg-surface p-4 md:flex">
         <Link href="/" className="px-2 pt-1">
           <Logo />
         </Link>
-        <SidebarNav isAdmin={isAdmin} variant="side" />
+        <div className="flex-1 overflow-y-auto">
+          <SidebarNav role={user.role} variant="side" />
+        </div>
+        <Link href="/dashboard/profile" className="flex items-center gap-3 rounded-xl border border-border p-2.5 transition-colors hover:bg-soft">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white dark:text-bg">
+            {initials(user.name)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium">{user.name}</span>
+            <span className="block truncate text-xs text-muted">{roleLabels[user.role]}</span>
+          </span>
+        </Link>
       </aside>
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur md:justify-end md:px-8">
           <Link href="/" className="md:hidden">
             <Logo />
           </Link>
-          <div className="hidden text-sm text-muted md:block">
-            {user.name} · {roleLabels[user.role]}
-          </div>
           <div className="flex items-center gap-1">
             <NotificationBell userId={user.id} />
             <ThemeToggle />
@@ -41,11 +49,11 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
         </header>
         <main className="flex-1 p-4 pb-24 md:p-8">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/95 p-1.5 backdrop-blur md:hidden">
-        <SidebarNav isAdmin={isAdmin} variant="bottom" />
+        <SidebarNav role={user.role} variant="bottom" />
       </div>
     </div>
   );

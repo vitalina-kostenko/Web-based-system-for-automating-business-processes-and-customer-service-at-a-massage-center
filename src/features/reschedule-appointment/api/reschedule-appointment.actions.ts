@@ -1,9 +1,9 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db } from "@/shared/lib/db";
+import { appointments, db, masters } from "@/shared/lib/db";
 import { fail } from "@/shared/lib/action-result.types";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { isEditable } from "@/entities/appointment";
@@ -22,8 +22,13 @@ async function loadEditable(id: string) {
   const user = await requireUser();
   const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
   if (!appointment || !isEditable(appointment.status)) return null;
-  const allowed = user.role === "admin" || appointment.userId === user.id;
-  return allowed ? appointment : null;
+  if (user.role === "admin" || appointment.userId === user.id) return appointment;
+  if (user.role !== "staff") return null;
+  const own = await db
+    .select({ id: masters.id })
+    .from(masters)
+    .where(and(eq(masters.id, appointment.masterId), eq(masters.userId, user.id)));
+  return own.length ? appointment : null;
 }
 
 export async function getRescheduleSlotsAction(input: z.infer<typeof slotsSchema>) {

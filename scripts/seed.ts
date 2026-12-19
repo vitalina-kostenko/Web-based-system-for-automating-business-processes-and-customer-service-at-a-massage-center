@@ -51,6 +51,7 @@ async function main() {
   const accounts = [
     { name: "Адміністратор", email: "admin@calma.test", password: "Admin12345", role: "admin" as const },
     { name: "Марія Клієнт", email: "client@calma.test", password: "Client12345", role: "client" as const },
+    { name: "Олена Коваль", email: "staff@calma.test", password: "Staff12345", role: "staff" as const },
   ];
   for (const account of accounts) {
     const existing = await db.select().from(user).where(eq(user.email, account.email));
@@ -59,6 +60,10 @@ async function main() {
     }
     await db.update(user).set({ role: account.role }).where(eq(user.email, account.email));
   }
+
+  // Перший майстер отримує власний акаунт (роль «Майстер»).
+  const [staffUser] = await db.select().from(user).where(eq(user.email, "staff@calma.test"));
+  await db.update(masters).set({ userId: staffUser.id }).where(eq(masters.id, masterRows[0].id));
 
   const [client] = await db.select().from(user).where(eq(user.email, "client@calma.test"));
   const statuses = ["completed", "completed", "confirmed", "pending"] as const;

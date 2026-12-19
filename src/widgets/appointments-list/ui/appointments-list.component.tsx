@@ -7,12 +7,13 @@ import { formatDateTime, formatPrice } from "@/shared/lib/format.util";
 // interface
 type AppointmentsListProps = {
   items: AppointmentView[];
-  isAdmin?: boolean;
+  /** Режим керування: власник або майстер бачить клієнта й може підтверджувати / завершувати. */
+  manage?: boolean;
   reviewedIds?: string[];
 };
 
 // component
-export function AppointmentsList({ items, isAdmin = false, reviewedIds = [] }: AppointmentsListProps) {
+export function AppointmentsList({ items, manage = false, reviewedIds = [] }: AppointmentsListProps) {
   const now = new Date();
   if (items.length === 0) {
     return <p className="card text-center text-sm text-muted">Записів поки немає</p>;
@@ -32,16 +33,16 @@ export function AppointmentsList({ items, isAdmin = false, reviewedIds = [] }: A
                 </div>
                 <p className="text-sm text-muted">
                   {formatDateTime(item.startsAt)} · {item.masterName}
-                  {isAdmin && ` · ${item.clientName}`}
+                  {manage && ` · ${item.clientName}`}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <span className="font-semibold">{formatPrice(item.price)}</span>
-                <StatusActions id={item.id} status={item.status} isAdmin={isAdmin} />
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-end">
+                <span className="whitespace-nowrap font-semibold">{formatPrice(item.price)}</span>
+                <StatusActions id={item.id} status={item.status} canManage={manage} />
               </div>
             </div>
             {canReschedule && <ReschedulePanel id={item.id} />}
-            {!isAdmin && item.status === "completed" && !reviewedIds.includes(item.id) && (
+            {!manage && item.status === "completed" && !reviewedIds.includes(item.id) && (
               <ReviewForm appointmentId={item.id} />
             )}
           </li>
