@@ -47,7 +47,7 @@ async function SupportOverview({ user }: { user: SessionUser }) {
   const items = await Promise.all(
     queue.map(async (c) => {
       const last = (await listMessages(c.id)).at(-1);
-      return { id: c.id, clientName: c.clientName, unread: c.unread, preview: last ? `${last.senderRole === "client" ? "" : "Ви: "}${last.body}` : "", at: last?.createdAt ?? null };
+      return { id: c.id, clientName: c.clientName, unread: c.unread, preview: last ? `${last.senderRole === "support" || last.senderRole === "admin" ? "Ви: " : ""}${last.body}` : "", at: last?.createdAt ?? null };
     }),
   );
   // return
