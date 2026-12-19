@@ -84,7 +84,7 @@ export function SupportInbox({ items }: { items: InboxItem[] }) {
             ))}
           </ul>
         </section>
-        <section className="card bg-gradient-to-br from-soft to-surface p-5">
+        <section className="card bg-soft p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
             <MessageCircleQuestion className="size-5 text-brand" /> Як відповідати
           </h2>

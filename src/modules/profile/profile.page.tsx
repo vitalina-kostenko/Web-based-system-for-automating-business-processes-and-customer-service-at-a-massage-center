@@ -21,7 +21,7 @@ export async function ProfilePage() {
   // return
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-soft via-surface to-surface p-6 shadow-sm sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-brand/10 blur-2xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-brand text-2xl font-semibold text-white shadow-md ring-4 ring-surface dark:text-bg">

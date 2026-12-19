@@ -14,7 +14,7 @@ export function StatsGrid({ stats }: { stats: Stat[] }) {
         <div
           key={label}
           title={info}
-          className={cn("card flex flex-col gap-3 p-4", accent && "border-brand/30 bg-gradient-to-br from-soft to-surface")}
+          className={cn("card flex flex-col gap-3 p-4", accent && "border-brand/40 bg-soft")}
         >
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-sm text-muted">

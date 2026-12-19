@@ -18,7 +18,7 @@ export function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageC
   ].filter(Boolean) as string[];
   // return
   return (
-    <article className={cn("card relative flex flex-col gap-4 transition hover:-translate-y-0.5 hover:shadow-md", pkg.highlight && "border-2 border-brand bg-gradient-to-b from-brand/10 to-surface shadow-md")}>
+    <article className={cn("card relative flex flex-col gap-4 transition hover:-translate-y-0.5 hover:shadow-md", pkg.highlight && "border-2 border-brand shadow-md")}>
       {pkg.highlight && (
         <span className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-xs font-medium text-white dark:text-bg">
           <Sparkles className="size-3" /> Найпопулярніший

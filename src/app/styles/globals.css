@@ -47,11 +47,7 @@
 }
 
 body {
-  background:
-    radial-gradient(60rem 40rem at 105% -10%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 110%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
