@@ -19,7 +19,6 @@ export function PhotoTile({ name, alt, className, priority }: PhotoTileProps) {
           <Flower2 className="size-14" />
         </div>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={`/photos/${name}`} alt={alt} loading={priority ? "eager" : "lazy"} onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />
       )}
     </div>
