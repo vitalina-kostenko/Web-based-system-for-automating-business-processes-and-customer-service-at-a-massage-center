@@ -16,7 +16,9 @@ export function ServiceCard({ name, description, category, durationMin, price }:
   // return
   return (
     <article className="card flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-md">
-      <Badge>{category}</Badge>
+      <span className="self-start">
+        <Badge>{category}</Badge>
+      </span>
       <h3 className="text-lg font-semibold">{name}</h3>
       <p className="flex-1 text-sm text-muted">{description}</p>
       <div className="flex items-center justify-between text-sm">
