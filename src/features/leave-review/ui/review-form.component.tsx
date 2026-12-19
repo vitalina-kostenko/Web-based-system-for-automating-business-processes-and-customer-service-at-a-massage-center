@@ -21,7 +21,7 @@ export function ReviewForm({ appointmentId }: ReviewFormProps) {
     setError("");
     startTransition(async () => {
       const result = await leaveReviewAction({ appointmentId, rating, comment });
-      if (!result.ok) setError(result.error ?? "Помилка");
+      if (!result.ok) setError(result.error ?? t("Помилка"));
     });
   }
 
@@ -43,7 +43,7 @@ export function ReviewForm({ appointmentId }: ReviewFormProps) {
         placeholder={t("Коментар (необов'язково)")}
         className="input"
       />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       <button className="btn-primary h-9" disabled={!rating || pending} onClick={submit}>
         {t("Надіслати відгук")}</button>
     </div>

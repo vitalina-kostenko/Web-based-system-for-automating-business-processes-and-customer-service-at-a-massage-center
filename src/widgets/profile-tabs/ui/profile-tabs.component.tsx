@@ -37,8 +37,8 @@ export function ProfileTabs({ tabs }: ProfileTabsProps) {
             >
               <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${isActive ? "bg-brand text-white dark:text-bg" : "bg-soft text-brand"}`}>{tab.icon}</span>
               <span className="min-w-0">
-                <span className="block text-sm font-medium">{tab.label}</span>
-                <span className="hidden truncate text-xs text-muted lg:block">{tab.hint}</span>
+                <span className="block text-sm font-medium">{t(tab.label)}</span>
+                <span className="hidden truncate text-xs text-muted lg:block">{t(tab.hint)}</span>
               </span>
             </a>
           );

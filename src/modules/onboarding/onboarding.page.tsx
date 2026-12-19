@@ -61,11 +61,11 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
           <h1 className="page-title">{t("Ваші рекомендації")}</h1>
           <div className="flex flex-wrap gap-2">
             {preferences.goals.map((goal) => (
-              <Badge key={goal}>{goalLabels[goal]}</Badge>
+              <Badge key={goal}>{t(goalLabels[goal])}</Badge>
             ))}
-            <Badge>{intensityLabels[preferences.intensity]}</Badge>
-            <Badge>{frequencyLabels[preferences.frequencyDays as VisitFrequency] ?? `Кожні ${preferences.frequencyDays} дн.`}</Badge>
-            <Badge>{timeOfDayLabels[preferences.timeOfDay]}</Badge>
+            <Badge>{t(intensityLabels[preferences.intensity])}</Badge>
+            <Badge>{t(frequencyLabels[preferences.frequencyDays as VisitFrequency] ?? `Кожні ${preferences.frequencyDays} дн.`)}</Badge>
+            <Badge>{t(timeOfDayLabels[preferences.timeOfDay])}</Badge>
           </div>
         </div>
         <Link href="/dashboard/onboarding?edit=1" className="btn-outline">
@@ -74,17 +74,17 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
       <ServicePicks picks={picks} />
       {masterPicks.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? ` у місті ${cityName}` : ""}</h2>
+          <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? t(" у місті {cityName}", { cityName }) : ""}</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {masterPicks.map((m) => (
               <article key={m.id} className="card flex gap-3">
                 <img src={`/api/masters/${m.id}/photo`} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 space-y-1">
                   <Link href={`/masters/${m.id}`} className="block truncate font-semibold hover:text-brand">
-                    {m.name}
+                    {t(m.name)}
                   </Link>
                   <p className="text-xs text-muted">
-                    {m.specialty}
+                    {t(m.specialty)}
                     {ratings.get(m.id) ? ` · ★ ${ratings.get(m.id)!.average.toFixed(1)}` : ""}
                   </p>
                   <p className="text-xs">{m.painFocus.slice(0, 2).map((f) => painFocusLabels[f as PainFocus] ?? f).join(", ")}</p>

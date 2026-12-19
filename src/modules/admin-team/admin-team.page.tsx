@@ -28,7 +28,7 @@ export async function AdminTeamPage() {
             </span>
             <div className="min-w-0 flex-1 space-y-0.5">
               <p className="truncate font-medium">{member.name}</p>
-              <p className="truncate text-xs text-muted">{member.specialty}</p>
+              <p className="truncate text-xs text-muted">{t(member.specialty)}</p>
               {member.account ? (
                 <p className="flex items-center gap-1.5 truncate text-xs text-brand">
                   <UserCheck className="size-3.5" /> {member.account.email}

@@ -22,8 +22,8 @@ export function PasswordForm() {
       revokeOtherSessions: true,
     });
     setPending(false);
-    if (result.error) return setMessage(result.error.message ?? "Помилка");
-    setMessage("Пароль змінено");
+    if (result.error) return setMessage(result.error.message ?? t("Помилка"));
+    setMessage(t("Пароль змінено"));
     formElement.reset();
   }
 
@@ -38,7 +38,7 @@ export function PasswordForm() {
         <Field label={t("Поточний пароль")} placeholder={t("Ваш поточний пароль")} name="current" type="password" required autoComplete="current-password" />
         <Field label={t("Новий пароль")} placeholder={t("Мінімум 10 символів")} name="next" type="password" required minLength={10} autoComplete="new-password" />
       </div>
-      {message && <p className="text-sm text-muted">{message}</p>}
+      {message && <p className="text-sm text-muted">{t(message)}</p>}
       <button className="btn-primary" disabled={pending}>
         {t("Змінити пароль")}</button>
     </form>

@@ -8,6 +8,7 @@ import { useT } from "@/shared/i18n";
 type Status = { ok: boolean; text: string } | undefined;
 
 export function AdvanceOrderButton({ orderId, to, label }: { orderId: string; to: "ready" | "completed"; label: string }) {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -25,9 +26,9 @@ export function AdvanceOrderButton({ orderId, to, label }: { orderId: string; to
           })
         }
       >
-        {label}
+        {t(label)}
       </button>
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error && <span className="text-xs text-danger">{t(error)}</span>}
     </span>
   );
 }
@@ -41,7 +42,7 @@ export function ProductAdminForm({ product }: { product: ProductEdit }) {
   const [pending, startTransition] = useTransition();
   const flag = (key: "active" | "giftable" | "usedInSessions", label: string) => (
     <label className="flex items-center gap-1.5 text-xs">
-      <input type="checkbox" checked={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.checked })} /> {label}
+      <input type="checkbox" checked={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.checked })} /> {t(label)}
     </label>
   );
   // return
@@ -52,7 +53,7 @@ export function ProductAdminForm({ product }: { product: ProductEdit }) {
         e.preventDefault();
         startTransition(async () => {
           const result = await updateProductAction(form);
-          setStatus(result.ok ? { ok: true, text: result.message ?? "Збережено" } : { ok: false, text: result.error });
+          setStatus(result.ok ? { ok: true, text: result.message ?? t("Збережено") } : { ok: false, text: result.error });
         });
       }}
     >
@@ -68,10 +69,10 @@ export function ProductAdminForm({ product }: { product: ProductEdit }) {
       <button className="btn-primary px-3 py-2 text-sm" disabled={pending}>
         {t("Зберегти")}</button>
       <div className="flex flex-wrap gap-3 sm:col-span-4">
-        {flag("active", "У продажу")}
-        {flag("usedInSessions", "Використовуємо на сеансах")}
-        {flag("giftable", "Можна обрати подарунком")}
-        {status && <span className={status.ok ? "text-xs text-brand" : "text-xs text-danger"}>{status.text}</span>}
+        {flag("active", t("У продажу"))}
+        {flag("usedInSessions", t("Використовуємо на сеансах"))}
+        {flag("giftable", t("Можна обрати подарунком"))}
+        {status && <span className={status.ok ? "text-xs text-brand" : "text-xs text-danger"}>{t(status.text)}</span>}
       </div>
     </form>
   );
@@ -92,7 +93,7 @@ export function PartnerAdminForm({ partner }: { partner: PartnerEdit }) {
         e.preventDefault();
         startTransition(async () => {
           const result = await updatePartnerAction({ id: form.id, name: form.name, website: form.website, description: form.description, isOfficial: form.isOfficial });
-          setStatus(result.ok ? { ok: true, text: result.message ?? "Збережено" } : { ok: false, text: result.error });
+          setStatus(result.ok ? { ok: true, text: result.message ?? t("Збережено") } : { ok: false, text: result.error });
         });
       }}
     >
@@ -114,7 +115,7 @@ export function PartnerAdminForm({ partner }: { partner: PartnerEdit }) {
       <div className="flex items-center gap-3">
         <button className="btn-primary px-4 py-2 text-sm" disabled={pending}>
           {t("Зберегти")}</button>
-        {status && <span className={status.ok ? "text-xs text-brand" : "text-xs text-danger"}>{status.text}</span>}
+        {status && <span className={status.ok ? "text-xs text-brand" : "text-xs text-danger"}>{t(status.text)}</span>}
       </div>
     </form>
   );

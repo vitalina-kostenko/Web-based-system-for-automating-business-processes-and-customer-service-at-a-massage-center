@@ -23,7 +23,7 @@ export async function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link
           href={user ? "/dashboard" : "/"}
-          aria-label={user ? "До дашборду" : "На головну"}
+          aria-label={user ? t("До дашборду") : t("На головну")}
         >
           <Logo />
         </Link>
@@ -37,7 +37,7 @@ export async function LandingHeader() {
               href={href}
               className="rounded-lg px-3 py-2 transition-colors hover:bg-soft hover:text-fg"
             >
-              {label}
+              {t(label)}
             </a>
           ))}
         </nav>

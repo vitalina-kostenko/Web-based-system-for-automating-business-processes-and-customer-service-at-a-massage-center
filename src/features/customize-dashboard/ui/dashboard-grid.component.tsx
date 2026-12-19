@@ -55,14 +55,14 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
             <RotateCcw className="size-4" /> {t("Скинути")}</button>
         )}
         <button className={cn("text-sm", editing ? "btn-primary" : "btn-outline")} onClick={() => setEditing((v) => !v)}>
-          <Settings2 className="size-4" /> {editing ? "Готово" : "Налаштувати огляд"}
+          <Settings2 className="size-4" /> {editing ? t("Готово") : t("Налаштувати огляд")}
         </button>
       </div>
       {editing && (
         <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted">
           {t("Перетягуйте блоки за ручку, змінюйте порядок стрілками, приховуйте непотрібне або повертайте приховане. Зміни зберігаються автоматично.")}</p>
       )}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
 
       <div className="grid grid-flow-dense grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {shown.map((id, index) => {
@@ -95,14 +95,14 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
               {editing && (
                 <div className="mb-2 flex items-center gap-1 text-xs text-muted">
                   <GripVertical className="size-4 cursor-grab" aria-hidden />
-                  <span className="flex-1 font-medium">{item.title}</span>
+                  <span className="flex-1 font-medium">{t(item.title)}</span>
                   <button className="btn-ghost p-1.5" aria-label={t("Вище")} disabled={index === 0} onClick={() => persist({ ...layout, order: moveItem(layout.order, id, layout.order.indexOf(id) - 1) })}>
                     <ArrowUp className="size-4" />
                   </button>
                   <button className="btn-ghost p-1.5" aria-label={t("Нижче")} disabled={index === shown.length - 1} onClick={() => persist({ ...layout, order: moveItem(layout.order, id, layout.order.indexOf(id) + 1) })}>
                     <ArrowDown className="size-4" />
                   </button>
-                  <button className="btn-ghost p-1.5" aria-label={hidden ? "Показати" : "Приховати"} onClick={() => persist(toggleHidden(layout, id))}>
+                  <button className="btn-ghost p-1.5" aria-label={hidden ? t("Показати") : t("Приховати")} onClick={() => persist(toggleHidden(layout, id))}>
                     {hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                   </button>
                 </div>
@@ -123,7 +123,7 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
           {hiddenItems.map((i) => (
             <button key={i.id} className="chip-link" onClick={() => persist(toggleHidden(layout, i.id))}>
               <Plus className="mr-1 inline size-3.5" />
-              {i.title}
+              {t(i.title)}
             </button>
           ))}
         </div>

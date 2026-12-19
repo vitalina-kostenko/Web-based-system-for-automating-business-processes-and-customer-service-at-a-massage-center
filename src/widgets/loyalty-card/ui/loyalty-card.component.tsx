@@ -17,7 +17,7 @@ export async function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
             <Gem className="size-5" />
           </span>
           <div>
-            <p className="font-semibold">{t("Рівень")}{" "}{loyalty.tier}</p>
+            <p className="font-semibold">{t("Рівень")}{" "}{t(loyalty.tier)}</p>
             <p className="text-sm text-muted">{loyalty.points} {t("балів")}</p>
           </div>
         </div>
@@ -28,8 +28,8 @@ export async function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
       </div>
       <p className="text-sm text-muted">
         {loyalty.next
-          ? `До рівня ${loyalty.next.name} (знижка ${loyalty.next.discount}%) лишилось ${loyalty.next.pointsToGo} балів`
-          : "Ви досягли найвищого рівня"}
+          ? t("До рівня {name} (знижка {discount}%) лишилось {pointsToGo} балів", { name: loyalty.next.name, discount: loyalty.next.discount, pointsToGo: loyalty.next.pointsToGo })
+          : t("Ви досягли найвищого рівня")}
       </p>
     </section>
   );

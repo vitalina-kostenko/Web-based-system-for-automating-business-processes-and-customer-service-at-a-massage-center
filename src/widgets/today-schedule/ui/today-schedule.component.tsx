@@ -21,7 +21,7 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
   return (
     <section className="card space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-semibold">{t(title)}</h2>
         {moreHref && (
           <Link href={moreHref} className="text-sm font-medium text-brand">
             {t("Усі")}</Link>
@@ -49,11 +49,11 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
                 />
                 <div className={cn("min-w-0 flex-1 rounded-xl border border-border px-3 py-2", isNow && "border-brand/40 bg-soft")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{item.clientName}</span>
+                    <span className="truncate text-sm font-medium">{t(item.clientName)}</span>
                     <StatusBadge status={item.status} />
                   </div>
                   <p className="truncate text-xs text-muted">
-                    {item.serviceName} {t("· до")}{" "}{formatTime(item.endsAt)}
+                    {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt)}
                     {showMaster && ` · ${item.masterName}`}
                   </p>
                 </div>

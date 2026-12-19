@@ -43,14 +43,14 @@ export async function LandingRituals() {
           >
             <img
               src={tile.src}
-              alt={tile.title}
+              alt={t(tile.title)}
               loading="lazy"
               className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110"
             />
             <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/92 p-3.5 text-fg shadow-sm backdrop-blur-sm transition duration-500 group-hover:-translate-y-1">
-              <p className="text-sm font-semibold">{tile.title}</p>
+              <p className="text-sm font-semibold">{t(tile.title)}</p>
               <p className="mt-0.5 hidden text-xs text-muted sm:block">
-                {tile.text}
+                {t(tile.text)}
               </p>
             </div>
           </li>

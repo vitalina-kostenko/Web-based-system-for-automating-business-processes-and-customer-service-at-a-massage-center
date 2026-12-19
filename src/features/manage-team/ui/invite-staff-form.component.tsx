@@ -89,7 +89,7 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
           </>
         )}
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       {link && (
         <div className="space-y-2 rounded-xl bg-soft p-3 text-sm">
           <p>{t("Надішліть це посилання працівнику. Воно діє 7 днів і спрацює лише для вказаної пошти.")}</p>
@@ -97,13 +97,13 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
             <input readOnly value={link} className="input font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
             <button type="button" className="btn-outline shrink-0" onClick={copy}>
               {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-              {copied ? "Скопійовано" : "Копіювати"}
+              {copied ? t("Скопійовано") : t("Копіювати")}
             </button>
           </div>
         </div>
       )}
       <button className="btn-primary" disabled={pending}>
-        {pending ? "Створюємо…" : "Створити запрошення"}
+        {pending ? t("Створюємо…") : t("Створити запрошення")}
       </button>
     </form>
   );

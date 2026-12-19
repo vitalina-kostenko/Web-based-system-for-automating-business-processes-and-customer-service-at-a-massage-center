@@ -59,7 +59,7 @@ export function LandingServices({ services }: LandingServicesProps) {
                   : "border-border bg-surface hover:bg-soft",
               )}
             >
-              {item}
+              {t(item)}
             </button>
           ))}
         </div>

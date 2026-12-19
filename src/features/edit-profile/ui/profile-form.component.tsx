@@ -29,7 +29,7 @@ export function ProfileForm({ name, email, phone }: ProfileFormProps) {
       phone: String(form.get("phone")),
     });
     setPending(false);
-    setMessage(result.error ? (result.error.message ?? "Помилка") : "Збережено");
+    setMessage(result.error ? (result.error.message ?? t("Помилка")) : t("Збережено"));
     router.refresh();
   }
 
@@ -45,7 +45,7 @@ export function ProfileForm({ name, email, phone }: ProfileFormProps) {
         <Field label={t("Телефон")} name="phone" defaultValue={phone} type="tel" placeholder="+380" />
       </div>
       <Field label="Email" value={email} readOnly disabled />
-      {message && <p className="text-sm text-muted">{message}</p>}
+      {message && <p className="text-sm text-muted">{t(message)}</p>}
       <button className="btn-primary" disabled={pending}>
         {t("Зберегти")}</button>
     </form>

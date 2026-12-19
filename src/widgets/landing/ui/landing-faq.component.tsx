@@ -32,10 +32,10 @@ export async function LandingFaq() {
         {questions.map(({ q, a }) => (
           <details key={q} className="card group p-0">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-medium">
-              {q}
+              {t(q)}
               <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
             </summary>
-            <p className="px-5 pb-5 text-sm text-muted">{a}</p>
+            <p className="px-5 pb-5 text-sm text-muted">{t(a)}</p>
           </details>
         ))}
       </div>

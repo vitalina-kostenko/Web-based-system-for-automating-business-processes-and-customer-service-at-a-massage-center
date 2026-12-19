@@ -61,7 +61,7 @@ export function TopUpForm() {
         />
       </label>
       {bonus > 0 && <p className="text-sm text-brand">+{bonus} {t("₴ бонусом")}</p>}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       <button className="btn-primary w-full" disabled={pending || amount < TOPUP_MIN || amount > TOPUP_MAX} onClick={submit}>
         {t("Поповнити на")}{" "}{amount} ₴
       </button>

@@ -97,7 +97,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
               <div className={cn("max-w-[80%] space-y-1 rounded-2xl px-3.5 py-2", mine ? "rounded-br-md bg-brand text-white dark:text-bg" : "rounded-bl-md bg-soft")}>
                 {!mine && (
                   <p className="text-xs font-medium opacity-80">
-                    {message.senderName} · {roleNames[message.senderRole] ?? ""}
+                    {t(message.senderName)} · {t(roleNames[message.senderRole] ?? "")}
                   </p>
                 )}
                 <p className="whitespace-pre-wrap break-words text-sm">{message.body}</p>
@@ -111,7 +111,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
       {lockedReason ? (
         <div className="space-y-3 border-t border-border p-4">
           <p className="flex items-center gap-2 text-sm text-muted">
-            <Lock className="size-4" /> {lockedReason}
+            <Lock className="size-4" /> {t(lockedReason)}
           </p>
           {children}
         </div>
@@ -131,7 +131,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
               <SendHorizontal className="size-4" />
             </button>
           </div>
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p className="text-sm text-danger">{t(error)}</p>}
         </div>
       )}
     </section>

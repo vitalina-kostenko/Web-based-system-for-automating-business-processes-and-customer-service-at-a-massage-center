@@ -33,14 +33,14 @@ export async function LandingPartners({ partners, products }: LandingPartnersPro
               <p className="flex items-start gap-2 font-medium">
                 <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" />
                 <span>
-                  {t("Офіційний партнер:")}{" "}{p.name}
+                  {t("Офіційний партнер:")}{" "}{t(p.name)}
                   {p.demo && (
                     <span className="ml-2 inline-block rounded-full bg-surface px-2 py-0.5 align-middle text-xs font-normal text-muted">
                       {t("демо")}</span>
                   )}
                 </span>
               </p>
-              <p className="mt-1 text-sm text-muted">{p.description}</p>
+              <p className="mt-1 text-sm text-muted">{t(p.description)}</p>
             </div>
           ))}
           <Link href="/partners" className="btn-primary">
@@ -59,12 +59,12 @@ export async function LandingPartners({ partners, products }: LandingPartnersPro
               />
               <div className="space-y-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                  {categoryLabels[p.category]}
+                  {t(categoryLabels[p.category])}
                 </p>
                 <p className="font-display text-base font-semibold leading-snug">
-                  {p.name}
+                  {t(p.name)}
                 </p>
-                <p className="text-sm text-muted">{p.usedFor}</p>
+                <p className="text-sm text-muted">{t(p.usedFor)}</p>
               </div>
             </li>
           ))}

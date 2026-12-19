@@ -30,17 +30,17 @@ export async function ProfilePage() {
             {initials(row.name)}
           </span>
           <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="truncate text-2xl font-semibold tracking-tight">{row.name}</h1>
+            <h1 className="truncate text-2xl font-semibold tracking-tight">{t(row.name)}</h1>
             <p className="truncate text-sm text-muted">{row.email}</p>
             <div className="flex flex-wrap gap-2 pt-2">
-              <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium ring-1 ring-border">{roleLabels[user.role]}</span>
+              <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium ring-1 ring-border">{t(roleLabels[user.role])}</span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
                   twoFactor ? "bg-surface text-brand ring-brand/30" : "bg-surface text-warn ring-warn/30"
                 }`}
               >
                 {twoFactor ? <ShieldCheck className="size-3.5" /> : <ShieldOff className="size-3.5" />}
-                {twoFactor ? "Акаунт захищено 2FA" : "2FA вимкнено"}
+                {twoFactor ? t("Акаунт захищено 2FA") : t("2FA вимкнено")}
               </span>
               {!phone && <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted ring-1 ring-border">{t("Додайте телефон")}</span>}
             </div>
@@ -52,8 +52,8 @@ export async function ProfilePage() {
         tabs={[
           {
             id: "personal",
-            label: "Особисті дані",
-            hint: "Ім'я, телефон, email",
+            label: t("Особисті дані"),
+            hint: t("Ім'я, телефон, email"),
             icon: <UserRound className="size-[18px]" />,
             content: (
               <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
@@ -64,8 +64,8 @@ export async function ProfilePage() {
           },
           {
             id: "security",
-            label: "Безпека",
-            hint: "Пароль і двофакторний вхід",
+            label: t("Безпека"),
+            hint: t("Пароль і двофакторний вхід"),
             icon: <KeyRound className="size-[18px]" />,
             content: (
               <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
@@ -76,8 +76,8 @@ export async function ProfilePage() {
           },
           {
             id: "data",
-            label: "Дані й акаунт",
-            hint: "Експорт і видалення",
+            label: t("Дані й акаунт"),
+            hint: t("Експорт і видалення"),
             icon: <Database className="size-[18px]" />,
             content: (
               <div className="space-y-5">
@@ -91,7 +91,7 @@ export async function ProfilePage() {
                 </section>
                 <DeleteAccountForm
                   disabledReason={
-                    user.role === "admin" ? "Акаунт власника центру видаляється лише разом із центром. Зверніться до розробника." : undefined
+                    user.role === "admin" ? t("Акаунт власника центру видаляється лише разом із центром. Зверніться до розробника.") : undefined
                   }
                 />
               </div>

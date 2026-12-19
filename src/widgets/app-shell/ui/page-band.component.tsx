@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/shared/constants/roles.constants";
 import { formatLongDate } from "@/shared/utils/format.util";
 import { navFor, navGroupLabels } from "../model/nav.config";
+import { useT } from "@/shared/i18n";
 
 // interface
 type PageBandProps = { role: Role };
@@ -11,6 +12,7 @@ type PageBandProps = { role: Role };
 // component
 // Dark title band shown on every section page that has an entry in the navigation (the overview has its own greeting).
 export function PageBand({ role }: PageBandProps) {
+  const t = useT();
   const pathname = usePathname();
   const item = navFor(role).find(
     (entry) => entry.href !== "/dashboard" && entry.href === pathname,
@@ -37,10 +39,10 @@ export function PageBand({ role }: PageBandProps) {
         </span>
         <div>
           <p className="text-xs text-white/60">
-            {navGroupLabels[item.group]} · <span className="capitalize">{formatLongDate(new Date())}</span>
+            {t(navGroupLabels[item.group])} · <span className="capitalize">{formatLongDate(new Date())}</span>
           </p>
           <h1 className="font-display text-3xl font-semibold tracking-tight">
-            {item.label}
+            {t(item.label)}
           </h1>
         </div>
       </div>

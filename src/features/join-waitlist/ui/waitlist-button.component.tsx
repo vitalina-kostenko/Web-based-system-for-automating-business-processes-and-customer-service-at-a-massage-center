@@ -23,7 +23,7 @@ export function WaitlistButton({ serviceId, masterId, date }: WaitlistButtonProp
         onClick={() => startTransition(async () => setMessage((await joinWaitlistAction({ serviceId, masterId, date })).message))}
       >
         <BellRing className="size-4" /> {t("Повідомити, якщо час звільниться")}</button>
-      {message && <p className="text-sm text-muted">{message}</p>}
+      {message && <p className="text-sm text-muted">{t(message)}</p>}
     </div>
   );
 }

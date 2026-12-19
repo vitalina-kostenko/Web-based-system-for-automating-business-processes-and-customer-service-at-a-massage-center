@@ -32,17 +32,17 @@ export async function HabitsPage() {
             <p className="text-3xl font-semibold">
               {board.streak} <span className="text-base font-normal text-muted">{daysWord(board.streak)} {t("поспіль")}</span>
             </p>
-            <p className="text-sm text-muted">{board.doneToday ? "Сьогодні вже відмічено" : board.streak ? "Відмітьте сьогодні, щоб не втратити серію" : "Почніть серію сьогодні"}</p>
+            <p className="text-sm text-muted">{board.doneToday ? t("Сьогодні вже відмічено") : board.streak ? t("Відмітьте сьогодні, щоб не втратити серію") : t("Почніть серію сьогодні")}</p>
           </div>
         </section>
         <section className="card space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
-            <Gift className="size-4 text-brand" /> {board.next ? `Наступна нагорода: ${board.next.amount} ₴` : "Усі нагороди отримано"}
+            <Gift className="size-4 text-brand" /> {board.next ? t("Наступна нагорода: {amount} ₴", { amount: board.next.amount }) : t("Усі нагороди отримано")}
           </p>
           <div className="h-2 rounded-full bg-soft">
             <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-xs text-muted">{board.next ? `${board.streak} з ${board.next.days} днів` : `Рекорд: ${board.best} ${daysWord(board.best)}`}</p>
+          <p className="text-xs text-muted">{board.next ? t("{streak} з {days} днів", { streak: board.streak, days: board.next.days }) : t("Рекорд: {best} {v2}", { best: board.best, v2: daysWord(board.best) })}</p>
         </section>
         <section className="card space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
@@ -51,7 +51,7 @@ export async function HabitsPage() {
             {milestones.map((m) => {
               const got = board.rewards.includes(m.days);
               return (
-                <li key={m.days} className={cn("rounded-full border px-2.5 py-1 text-xs", got ? "border-brand bg-brand/10 text-brand" : "border-border text-muted")} title={m.title}>
+                <li key={m.days} className={cn("rounded-full border px-2.5 py-1 text-xs", got ? "border-brand bg-brand/10 text-brand" : "border-border text-muted")} title={t(m.title)}>
                   {m.days} {t("дн. ·")}{" "}{m.amount} ₴ {got ? "✓" : ""}
                 </li>
               );
@@ -69,7 +69,7 @@ export async function HabitsPage() {
             <article key={habit.id} className="card flex items-center gap-4">
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-center gap-2">
-                  <p className="truncate font-medium">{habit.title}</p>
+                  <p className="truncate font-medium">{t(habit.title)}</p>
                   {habit.streak > 0 && (
                     <span className="flex items-center gap-0.5 text-xs text-warn">
                       <Flame className="size-3.5" /> {habit.streak}
@@ -78,7 +78,7 @@ export async function HabitsPage() {
                 </div>
                 <div className="flex gap-1" aria-label={t("Останні 14 днів")}>
                   {habit.strip.map((day) => (
-                    <span key={day.date} title={day.date} className={cn("h-2 flex-1 rounded-full", day.done ? "bg-brand" : "bg-soft")} />
+                    <span key={day.date} title={t(day.date)} className={cn("h-2 flex-1 rounded-full", day.done ? "bg-brand" : "bg-soft")} />
                   ))}
                 </div>
                 {habit.endDate && <p className="text-xs text-muted">{t("Тимчасова, до")}{" "}{habit.endDate.split("-").reverse().join(".")}</p>}

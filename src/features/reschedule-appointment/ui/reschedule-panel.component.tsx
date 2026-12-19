@@ -38,10 +38,10 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
     startTransition(async () => {
       const result = await rescheduleAppointmentAction({ id, date, startsAt: selected });
       if (result.ok) {
-        setDone(`Запис перенесено на ${new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" })}, ${formatTime(new Date(selected))}`);
+        setDone(t("Запис перенесено на {v1}, {v2}", { v1: new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }), v2: formatTime(new Date(selected)) }));
         setSelected("");
         setOpen(false);
-      } else setError(result.error ?? "Помилка");
+      } else setError(result.error ?? t("Помилка"));
     });
   }
 
@@ -56,7 +56,7 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
         }}
       >
         <CalendarClock className="size-4" /> {t("Перенести")}</button>
-      {done && <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">{done}{t(". Новий час очікує підтвердження.")}</p>}
+      {done && <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">{t(done)}{t(". Новий час очікує підтвердження.")}</p>}
       {open && (
         <div className="mt-3 space-y-3 rounded-xl border border-border p-3 text-sm">
           <input
@@ -91,11 +91,11 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
                 {t("Нова дата:")}{" "}<b>{new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" })}, {formatTime(new Date(selected))}</b>
               </span>
               <button className="btn-primary h-9 px-4 text-sm" disabled={pending} onClick={confirm}>
-                {pending ? "Переносимо…" : "Підтвердити перенесення"}
+                {pending ? t("Переносимо…") : t("Підтвердити перенесення")}
               </button>
             </div>
           )}
-          {error && <p className="text-danger">{error}</p>}
+          {error && <p className="text-danger">{t(error)}</p>}
         </div>
       )}
     </div>

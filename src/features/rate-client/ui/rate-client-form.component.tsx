@@ -38,7 +38,7 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
       <p className="text-xs text-muted">{t("Оцінку бачать лише майстри й адміністратор. Вільного тексту немає, щоб оцінки лишались коректними.")}</p>
       {criteria.map(({ key, label }) => (
         <div key={key} className="flex items-center justify-between gap-3 text-sm">
-          <span>{label}</span>
+          <span>{t(label)}</span>
           <span className="flex gap-0.5">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" aria-label={`${label}: ${n}`} onClick={() => setScores((s) => ({ ...s, [key]: n }))}>
@@ -58,12 +58,12 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
               onClick={() => setTags((t) => (active ? t.filter((x) => x !== tag) : [...t, tag]))}
               className={cn("rounded-full border px-2.5 py-1 text-xs", active ? "border-brand bg-brand/10 text-brand" : "border-border")}
             >
-              {clientRatingTagLabels[tag]}
+              {t(clientRatingTagLabels[tag])}
             </button>
           );
         })}
       </div>
-      {message && <p className="text-xs text-danger">{message}</p>}
+      {message && <p className="text-xs text-danger">{t(message)}</p>}
       <button
         className="btn-primary h-8 px-3"
         disabled={!complete || pending}

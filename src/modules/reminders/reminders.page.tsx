@@ -32,7 +32,7 @@ export async function RemindersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">{t("Нагадування й автозапис")}</h1>
-        <p className="text-sm text-muted">{t("Telegram, Google Календар і автоматичний запис, щоб масаж не випадав із життя")}{prefs ? "" : ". Спершу пройдіть підбір масажу, тоді підказки стануть точнішими"}.</p>
+        <p className="text-sm text-muted">{t("Telegram, Google Календар і автоматичний запис, щоб масаж не випадав із життя")}{prefs ? "" : t(". Спершу пройдіть підбір масажу, тоді підказки стануть точнішими")}.</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card space-y-3">

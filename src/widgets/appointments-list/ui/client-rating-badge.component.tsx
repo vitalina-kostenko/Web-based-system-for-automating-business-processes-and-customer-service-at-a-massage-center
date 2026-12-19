@@ -14,7 +14,7 @@ export async function ClientRatingBadge({ summary }: { summary?: ClientRatingSum
   return (
     <p
       className={cn("flex flex-wrap items-center gap-1.5 text-xs", summary.attention ? "text-warn" : "text-muted")}
-      title={`Пунктуальність ${summary.punctuality} · Ввічливість ${summary.politeness} · Рекомендації ${summary.followsAdvice}`}
+      title={t("Пунктуальність {punctuality} · Ввічливість {politeness} · Рекомендації {followsAdvice}", { punctuality: summary.punctuality, politeness: summary.politeness, followsAdvice: summary.followsAdvice })}
     >
       {summary.attention ? <TriangleAlert className="size-3.5" /> : <Star className="size-3.5 fill-warn text-warn" />}
       {summary.average} {t("від майстрів (")}{summary.count})

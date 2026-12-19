@@ -28,17 +28,17 @@ export async function Reminders({ items }: RemindersProps) {
           <div key={item.id} className={cn("flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center", tone.box)}>
             <Icon className={cn("size-5 shrink-0", tone.iconClass)} />
             <div className="flex-1">
-              <p className="font-medium">{item.title}</p>
+              <p className="font-medium">{t(item.title)}</p>
               <p className="text-sm text-muted">{item.body}</p>
             </div>
             {item.href &&
               (external ? (
                 <a href={item.href} className="btn-outline">
-                  {item.action}
+                  {t(item.action)}
                 </a>
               ) : (
                 <Link href={item.href} className={item.tone === "info" ? "btn-outline" : "btn-primary"}>
-                  {item.action}
+                  {t(item.action)}
                 </Link>
               ))}
           </div>

@@ -27,7 +27,7 @@ export function BuyButtons({ target, walletBalance, price }: BuyButtonsProps) {
           : await buySupportAction({ method });
       if (!result.ok) return setMessage({ ok: false, text: result.error });
       if (result.redirect) return router.push(result.redirect);
-      setMessage({ ok: true, text: result.message ?? "Готово" });
+      setMessage({ ok: true, text: result.message ?? t("Готово") });
       router.refresh();
     });
   }
@@ -53,7 +53,7 @@ export function BuyButtons({ target, walletBalance, price }: BuyButtonsProps) {
           </p>
         </>
       )}
-      {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{message.text}</p>}
+      {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{t(message.text)}</p>}
     </div>
   );
 }

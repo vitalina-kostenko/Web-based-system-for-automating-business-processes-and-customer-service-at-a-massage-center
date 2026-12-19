@@ -39,14 +39,14 @@ export function DeleteAccountForm({ disabledReason }: { disabledReason?: string 
           {t("Ми видалимо ваш профіль, відповіді опитування, сповіщення й відгуки, скасуємо майбутні записи. Минулі візити залишаться в обліку центру без вашого імені та пошти. Цю дію не можна скасувати.")}</p>
       </div>
       {disabledReason ? (
-        <p className="text-sm text-muted">{disabledReason}</p>
+        <p className="text-sm text-muted">{t(disabledReason)}</p>
       ) : (
         <>
           <Field label={t("Пароль")} placeholder={t("Ваш пароль")} name="password" type="password" required autoComplete="current-password" />
           <Field label={t("Щоб підтвердити, введіть ВИДАЛИТИ")} placeholder={t("ВИДАЛИТИ")} name="confirm" required autoComplete="off" />
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p className="text-sm text-danger">{t(error)}</p>}
           <button className="btn-danger border border-danger/40" disabled={pending}>
-            {pending ? "Видаляємо…" : "Видалити акаунт назавжди"}
+            {pending ? t("Видаляємо…") : t("Видалити акаунт назавжди")}
           </button>
         </>
       )}

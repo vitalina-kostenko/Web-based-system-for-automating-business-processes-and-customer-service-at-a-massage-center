@@ -20,7 +20,7 @@ export async function AdminMastersPage({ city }: { city?: string } = {}) {
         <div className="flex flex-wrap gap-2">
           {locations.map((l) => (
             <Link key={l.id} href={`/dashboard/admin/masters?city=${l.id}`} className={l.id === location?.id ? "chip-link chip-active" : "chip-link"}>
-              {l.city} · {all.filter((m) => m.locationId === l.id).length}
+              {t(l.city)} · {all.filter((m) => m.locationId === l.id).length}
             </Link>
           ))}
         </div>
@@ -30,7 +30,7 @@ export async function AdminMastersPage({ city }: { city?: string } = {}) {
           <section key={master.id} className="card space-y-4">
             <div>
               <h2 className="font-semibold">{master.name}</h2>
-              <p className="text-sm text-muted">{master.specialty}</p>
+              <p className="text-sm text-muted">{t(master.specialty)}</p>
               <Link href={`/dashboard/admin/masters/${master.id}`} className="text-sm text-brand">
                 {t("Профіль, фото, сертифікати →")}</Link>
             </div>

@@ -27,7 +27,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
     const password = String(new FormData(event.currentTarget).get("password"));
     const result = await authClient.twoFactor.enable({ password });
     setPending(false);
-    if (result.error || !result.data || !("totpURI" in result.data)) return setError("Неправильний пароль");
+    if (result.error || !result.data || !("totpURI" in result.data)) return setError(t("Неправильний пароль"));
     const secret = new URL(result.data.totpURI).searchParams.get("secret") ?? "";
     setSetup({ qr: await QRCode.toDataURL(result.data.totpURI, { margin: 1, width: 192 }), secret, backupCodes: result.data.backupCodes });
   }
@@ -39,7 +39,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
     const code = String(new FormData(event.currentTarget).get("code")).replace(/\s/g, "");
     const result = await authClient.twoFactor.verifyTotp({ code });
     setPending(false);
-    if (result.error) return setError("Код не підійшов. Перевірте час на телефоні й спробуйте ще раз.");
+    if (result.error) return setError(t("Код не підійшов. Перевірте час на телефоні й спробуйте ще раз."));
     setSetup(undefined);
     router.refresh();
   }
@@ -51,7 +51,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
     const password = String(new FormData(event.currentTarget).get("password"));
     const result = await authClient.twoFactor.disable({ password });
     setPending(false);
-    if (result.error) return setError("Неправильний пароль");
+    if (result.error) return setError(t("Неправильний пароль"));
     router.refresh();
   }
 
@@ -64,10 +64,10 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
           <h2 className="font-semibold">{t("Двофакторна автентифікація")}</h2>
           <p className="text-sm text-muted">
             {enabled
-              ? "Увімкнено: при вході потрібен код із застосунку на телефоні."
+              ? t("Увімкнено: при вході потрібен код із застосунку на телефоні.")
               : required
-                ? "Обов'язково для персоналу: ви бачите дані клієнтів. Увімкніть, це 2 хвилини."
-                : "Додатковий захист: навіть знаючи пароль, без телефону ніхто не увійде."}
+                ? t("Обов'язково для персоналу: ви бачите дані клієнтів. Увімкніть, це 2 хвилини.")
+                : t("Додатковий захист: навіть знаючи пароль, без телефону ніхто не увійде.")}
           </p>
         </div>
       </div>
@@ -99,12 +99,12 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
             <img src={setup.qr} alt={t("QR-код для застосунку автентифікації")} className="size-48 rounded-xl border border-border bg-white p-2" />
             <div className="space-y-2 text-sm">
               <p className="text-muted">{t("Ключ для ручного введення:")}</p>
-              <code className="block break-all rounded-lg bg-soft p-2 text-xs">{setup.secret}</code>
+              <code className="block break-all rounded-lg bg-soft p-2 text-xs">{t(setup.secret)}</code>
               <p className="text-muted">{t("Резервні коди (збережіть, кожен спрацьовує один раз):")}</p>
               <ul className="grid grid-cols-2 gap-1 font-mono text-xs">
                 {setup.backupCodes.map((code) => (
                   <li key={code} className="rounded bg-soft px-2 py-1">
-                    {code}
+                    {t(code)}
                   </li>
                 ))}
               </ul>
@@ -117,7 +117,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
           </form>
         </div>
       )}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
     </section>
   );
 }

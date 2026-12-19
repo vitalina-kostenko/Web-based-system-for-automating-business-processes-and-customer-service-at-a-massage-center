@@ -54,10 +54,10 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-soft font-semibold text-brand">{item.clientName.slice(0, 1)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
-                      <span className={cn("truncate text-sm", item.unread > 0 ? "font-semibold" : "font-medium")}>{item.clientName}</span>
+                      <span className={cn("truncate text-sm", item.unread > 0 ? "font-semibold" : "font-medium")}>{t(item.clientName)}</span>
                       <span className="shrink-0 text-xs text-muted">{ago(item.at)}</span>
                     </span>
-                    <span className="block truncate text-sm text-muted">{item.preview || "Без повідомлень"}</span>
+                    <span className="block truncate text-sm text-muted">{t(item.preview || "Без повідомлень")}</span>
                   </span>
                   {item.unread > 0 && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">{item.unread}</span>}
                 </Link>
@@ -78,8 +78,8 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
                     <Icon className="size-4" />
                   </span>
                   <span>
-                    <span className="block text-sm font-medium">{label}</span>
-                    <span className="block text-xs text-muted">{hint}</span>
+                    <span className="block text-sm font-medium">{t(label)}</span>
+                    <span className="block text-xs text-muted">{t(hint)}</span>
                   </span>
                 </Link>
               </li>
@@ -91,7 +91,7 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
             <MessageCircleQuestion className="size-5 text-brand" /> {t("Як відповідати")}</h2>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-muted">
             {tips.map((tip) => (
-              <li key={tip}>{tip}</li>
+              <li key={tip}>{t(tip)}</li>
             ))}
           </ul>
         </section>

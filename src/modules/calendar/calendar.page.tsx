@@ -30,8 +30,8 @@ export async function CalendarPage({ month }: CalendarPageProps) {
         <h1 className="page-title">{t("Мій календар")}</h1>
         <p className="text-sm text-muted">
           {preferences
-            ? `Ваш графік: ${(frequencyLabels[preferences.frequencyDays as VisitFrequency] ?? `кожні ${preferences.frequencyDays} дн.`).toLowerCase()}. Пунктиром позначено, коли варто прийти знову.`
-            : "Пройдіть підбір масажу, і ми позначимо в календарі, коли варто прийти знову."}
+            ? t("Ваш графік: {v1}. Пунктиром позначено, коли варто прийти знову.", { v1: (frequencyLabels[preferences.frequencyDays as VisitFrequency] ?? `кожні ${preferences.frequencyDays} дн.`).toLowerCase() })
+            : t("Пройдіть підбір масажу, і ми позначимо в календарі, коли варто прийти знову.")}
         </p>
       </div>
       <VisitCalendar

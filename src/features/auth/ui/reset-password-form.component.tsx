@@ -17,11 +17,11 @@ export function ResetPasswordForm({ token, invalid }: { token?: string; invalid?
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password"));
-    if (password !== String(form.get("confirm"))) return setError("Паролі не збігаються");
+    if (password !== String(form.get("confirm"))) return setError(t("Паролі не збігаються"));
     setPending(true);
     const result = await authClient.resetPassword({ newPassword: password, token: token ?? "" });
     setPending(false);
-    if (result.error) return setError("Посилання недійсне або застаріло. Запросіть нове.");
+    if (result.error) return setError(t("Посилання недійсне або застаріло. Запросіть нове."));
     setDone(true);
   }
 
@@ -50,7 +50,7 @@ export function ResetPasswordForm({ token, invalid }: { token?: string; invalid?
     <form onSubmit={onSubmit} className="space-y-4">
       <Field label={t("Новий пароль")} placeholder={t("Мінімум 10 символів")} name="password" type="password" required minLength={10} autoComplete="new-password" />
       <Field label={t("Повторіть пароль")} placeholder={t("Повторіть новий пароль")} name="confirm" type="password" required minLength={10} autoComplete="new-password" />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         {t("Зберегти пароль")}</button>
     </form>

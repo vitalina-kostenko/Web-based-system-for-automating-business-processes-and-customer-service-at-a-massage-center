@@ -70,7 +70,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         certificates: certificates.filter((c) => c.title.trim()),
         ...(locations ? { locationId: locationId || null } : {}),
       });
-      if (result.ok) toast.success("Профіль збережено");
+      if (result.ok) toast.success(t("Профіль збережено"));
       else toast.error(result.error);
       if (result.ok) router.refresh();
     });
@@ -84,7 +84,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
       form.set("masterId", master.id);
       form.set("photo", new File([blob], "photo.jpg", { type: "image/jpeg" }));
       const result = await uploadMasterPhotoAction(form);
-      if (result.ok) toast.success("Фото оновлено");
+      if (result.ok) toast.success(t("Фото оновлено"));
       else toast.error(result.error);
       setPhotoKey((k) => k + 1);
       router.refresh();
@@ -130,7 +130,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
                 <option value="">{t("Не вказано")}</option>
                 {locations.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.city}
+                    {t(l.city)}
                   </option>
                 ))}
               </select>
@@ -155,7 +155,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
                   onClick={() => setFocus((f) => (active ? f.filter((x) => x !== option) : f.length < 6 ? [...f, option] : f))}
                   className={cn("rounded-full border px-3 py-1 text-sm", active ? "border-brand bg-brand/10 text-brand" : "border-border hover:bg-soft")}
                 >
-                  {painFocusLabels[option]}
+                  {t(painFocusLabels[option])}
                 </button>
               );
             })}
@@ -198,7 +198,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         </div>
 
         <button className="btn-primary" disabled={pending} onClick={save}>
-          {pending ? "Зберігаємо…" : "Зберегти профіль"}
+          {pending ? t("Зберігаємо…") : t("Зберегти профіль")}
         </button>
       </section>
     </div>

@@ -122,7 +122,7 @@ export function BookingForm({
       if (result.ok) setPromoPrice(result.finalPrice);
       else {
         setPromoPrice(undefined);
-        setPromoError(result.error ?? "Помилка");
+        setPromoError(result.error ?? t("Помилка"));
       }
     });
   }
@@ -135,7 +135,7 @@ export function BookingForm({
         promoCode: promoPrice === undefined ? undefined : promo,
         paymentMethod: effectiveMethod,
       });
-      if (!result.ok) return setError(result.error ?? "Помилка");
+      if (!result.ok) return setError(result.error ?? t("Помилка"));
       router.push(result.redirect ?? "/dashboard/appointments");
       router.refresh();
     });
@@ -162,7 +162,7 @@ export function BookingForm({
               >
                 {cities.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.city}
+                    {t(c.city)}
                   </option>
                 ))}
               </select>
@@ -181,7 +181,7 @@ export function BookingForm({
             options={visibleServices.map((s) => ({
               id: s.id,
               title: s.name,
-              hint: `${s.durationMin} хв · ${formatPrice(s.price)} · ${s.rating ? `★ ${s.rating.toFixed(1)}` : "☆ ще без оцінок"}`,
+              hint: t("{durationMin} хв · {v2} · {v3}", { durationMin: s.durationMin, v2: formatPrice(s.price), v3: s.rating ? `★ ${s.rating.toFixed(1)}` : "☆ ще без оцінок" }),
             }))}
           />
         </section>
@@ -195,7 +195,7 @@ export function BookingForm({
                 setSlot("");
                 setSlots([]);
               }}
-              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: `${m.specialty} · ${m.rating ? `★ ${m.rating}` : "☆ ще без оцінок"}` }))}
+              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: t("{specialty} · {v2}", { specialty: m.specialty, v2: m.rating ? `★ ${m.rating}` : "☆ ще без оцінок" }) }))}
             />
           </section>
         )}
@@ -225,7 +225,7 @@ export function BookingForm({
                       >
                         <span className="block text-xs capitalize">{day.toLocaleDateString(localeTags[locale], { weekday: "short" })}</span>
                         <span className="block font-medium">{day.toLocaleDateString(localeTags[locale], { day: "numeric", month: "short" })}</span>
-                        <span className="block text-xs">{d.free ? `${d.free} віл.` : "зайнято"}</span>
+                        <span className="block text-xs">{d.free ? t("{free} віл.", { free: d.free }) : t("зайнято")}</span>
                       </button>
                     );
                   })}
@@ -288,8 +288,8 @@ export function BookingForm({
                     onChange={() => setMethod(option.method)}
                   />
                   <span>
-                    <span className="block font-medium">{methodTitles[option.method]}</span>
-                    {option.reason && <span className="block text-xs text-muted">{option.reason}</span>}
+                    <span className="block font-medium">{t(methodTitles[option.method])}</span>
+                    {option.reason && <span className="block text-xs text-muted">{t(option.reason)}</span>}
                   </span>
                 </label>
               ))}
@@ -297,9 +297,9 @@ export function BookingForm({
               {t("Скасувати можна будь-коли, оплата повернеться на гаманець. Скасування менш ніж за 24 год знижує рейтинг. Якщо не прийти й не попередити, вартість візиту списується повністю.")}</p>
           </fieldset>
         )}
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-danger">{t(error)}</p>}
         <button className="btn-primary w-full" disabled={!slot || pending} onClick={submit}>
-          {effectiveMethod === "card" && price > 0 ? "Записатись і оплатити" : "Записатись"}
+          {effectiveMethod === "card" && price > 0 ? t("Записатись і оплатити") : t("Записатись")}
         </button>
       </BookingSummary>
     </div>

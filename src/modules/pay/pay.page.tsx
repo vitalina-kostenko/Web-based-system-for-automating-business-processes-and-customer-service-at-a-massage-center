@@ -27,7 +27,7 @@ export async function PayPage({ id }: { id: string }) {
   return (
     <div className="space-y-6 py-6">
       <h1 className="page-title text-center">{t("Оплата")}</h1>
-      <MockCheckout paymentId={payment.id} amountLabel={formatPrice(payment.amount)} title={titles[payment.purpose]} />
+      <MockCheckout paymentId={payment.id} amountLabel={formatPrice(payment.amount)} title={t(titles[payment.purpose])} />
     </div>
   );
 }

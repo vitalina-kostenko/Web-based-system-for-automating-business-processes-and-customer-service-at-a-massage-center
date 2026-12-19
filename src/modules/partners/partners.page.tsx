@@ -29,11 +29,11 @@ export async function PartnersPage() {
                 <ProductVisual category={product.category} className="size-20 shrink-0" />
                 <div className="space-y-1">
                   <p className="text-xs text-muted">
-                    {categoryLabels[product.category]} · {partnerName}
+                    {t(categoryLabels[product.category])} · {t(partnerName)}
                   </p>
-                  <h2 className="font-medium">{product.name}</h2>
-                  {product.usedFor && <p className="text-sm"><span className="text-muted">{t("На сеансах:")}{" "}</span>{product.usedFor}</p>}
-                  <p className="text-sm text-muted">{product.description}</p>
+                  <h2 className="font-medium">{t(product.name)}</h2>
+                  {product.usedFor && <p className="text-sm"><span className="text-muted">{t("На сеансах:")}{" "}</span>{t(product.usedFor)}</p>}
+                  <p className="text-sm text-muted">{t(product.description)}</p>
                   <p className="flex flex-wrap items-center gap-3 pt-1 text-sm">
                     <span className="font-semibold">{formatPrice(product.price)}</span>
                     <Link href="/dashboard/shop" className="text-brand">
@@ -58,17 +58,17 @@ export async function PartnersPage() {
               return (
                 <div key={p.id} className="card space-y-2">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
-                    {p.name}
+                    {t(p.name)}
                     {p.isOfficial && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">
                         <BadgeCheck className="size-3.5" /> {t("Офіційний партнер")}</span>
                     )}
                     {p.demo && <span className="rounded-full bg-soft px-2 py-0.5 text-xs text-muted">{t("демо")}</span>}
                   </p>
-                  <p className="text-sm text-muted">{p.description}</p>
+                  <p className="text-sm text-muted">{t(p.description)}</p>
                   {url && (
                     <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-sm text-brand">
-                      {new URL(url).hostname} <ExternalLink className="size-3" />
+                      {t(new URL(url).hostname)} <ExternalLink className="size-3" />
                     </a>
                   )}
                 </div>

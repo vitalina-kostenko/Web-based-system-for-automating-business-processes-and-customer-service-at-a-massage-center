@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { formatLongDate } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type DashboardHeaderProps = {
@@ -22,11 +23,12 @@ function greeting(hour: number) {
 }
 
 // component
-export function DashboardHeader({
+export async function DashboardHeader({
   name,
   subtitle,
   actions = [],
 }: DashboardHeaderProps) {
+  const t = await getT();
   const now = new Date();
   const firstName = name.split(/\s+/)[0] || name;
   // return
@@ -51,9 +53,9 @@ export function DashboardHeader({
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {greeting(now.getHours())},{" "}
-            <span className="text-[#f2c9a5]">{firstName}</span>
+            <span className="text-[#f2c9a5]">{t(firstName)}</span>
           </h1>
-          <p className="max-w-xl text-white/75">{subtitle}</p>
+          <p className="max-w-xl text-white/75">{t(subtitle)}</p>
         </div>
         {actions.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -67,7 +69,7 @@ export function DashboardHeader({
                     : "inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-medium text-white transition hover:bg-white/10"
                 }
               >
-                <Icon className="size-4" /> {label}
+                <Icon className="size-4" /> {t(label)}
               </Link>
             ))}
           </div>

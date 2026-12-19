@@ -26,13 +26,13 @@ export function ErrorPage({ error, reset, scope = "site" }: ErrorPageProps) {
         <h1 className="page-title">{t("Щось пішло не так")}</h1>
         <p className="text-sm text-muted">
           {t("Сторінка не змогла завантажитись. Ваші дані в безпеці. Спробуйте ще раз, а якщо помилка повторюється, поверніться на головну.")}</p>
-        {error.digest && <p className="text-xs text-muted">{t("Код помилки для підтримки:")}{" "}{error.digest}</p>}
+        {error.digest && <p className="text-xs text-muted">{t("Код помилки для підтримки:")}{" "}{t(error.digest)}</p>}
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" onClick={reset} className="btn-primary">
           <RotateCcw className="size-4" /> {t("Спробувати ще раз")}</button>
         <Link href={scope === "dashboard" ? "/dashboard" : "/"} className="btn-outline">
-          <Home className="size-4" /> {scope === "dashboard" ? "До кабінету" : "На головну"}
+          <Home className="size-4" /> {scope === "dashboard" ? t("До кабінету") : t("На головну")}
         </Link>
       </div>
     </div>

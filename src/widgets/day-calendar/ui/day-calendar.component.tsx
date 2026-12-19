@@ -97,9 +97,9 @@ export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
                       height: Math.max(((item.endsAt.getTime() - item.startsAt.getTime()) / 3_600_000) * HOUR_PX - 2, 24),
                     }}
                   >
-                    <p className="truncate font-medium">{item.serviceName}</p>
+                    <p className="truncate font-medium">{t(item.serviceName)}</p>
                     <p className="truncate text-muted">
-                      {formatTime(item.startsAt)} · {item.clientName}
+                      {formatTime(item.startsAt)} · {t(item.clientName)}
                     </p>
                   </div>
                 ))}

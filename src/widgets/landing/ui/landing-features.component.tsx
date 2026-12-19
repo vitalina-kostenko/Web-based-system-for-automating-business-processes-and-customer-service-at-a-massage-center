@@ -55,8 +55,8 @@ export async function LandingFeatures() {
             <span className="flex size-10 items-center justify-center rounded-xl bg-soft text-brand">
               <Icon className="size-5" />
             </span>
-            <h3 className="font-semibold">{title}</h3>
-            <p className="text-sm text-muted">{text}</p>
+            <h3 className="font-semibold">{t(title)}</h3>
+            <p className="text-sm text-muted">{t(text)}</p>
           </div>
         ))}
       </div>

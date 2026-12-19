@@ -23,7 +23,7 @@ export function ChangeEmailForm({ email }: { email: string }) {
         password: String(form.get("password")),
       });
       if (!result.ok) return setMessage({ ok: false, text: result.error });
-      setMessage({ ok: true, text: "Адресу змінено" });
+      setMessage({ ok: true, text: t("Адресу змінено") });
       formElement.reset();
       router.refresh();
     });
@@ -34,15 +34,15 @@ export function ChangeEmailForm({ email }: { email: string }) {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <h2 className="font-semibold">{t("Зміна email")}</h2>
-        <p className="text-sm text-muted">{t("Зараз:")}{" "}{email}{t(". Для зміни підтвердіть поточний пароль.")}</p>
+        <p className="text-sm text-muted">{t("Зараз:")}{" "}{t(email)}{t(". Для зміни підтвердіть поточний пароль.")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("Нова адреса")} placeholder="new@example.com" name="newEmail" type="email" required autoComplete="email" />
         <Field label={t("Поточний пароль")} placeholder={t("Ваш поточний пароль")} name="password" type="password" required autoComplete="current-password" />
       </div>
-      {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{message.text}</p>}
+      {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{t(message.text)}</p>}
       <button className="btn-primary" disabled={pending}>
-        {pending ? "Зберігаємо…" : "Змінити email"}
+        {pending ? t("Зберігаємо…") : t("Змінити email")}
       </button>
     </form>
   );

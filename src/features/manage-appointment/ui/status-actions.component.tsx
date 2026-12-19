@@ -23,9 +23,9 @@ export function StatusActions({ id, status, canManage, startsAt, arrivedLate, st
 
   function change(next: AppointmentStatus) {
     if (next === "cancelled" && !canManage && startsAt && startsAt.getTime() - Date.now() < 24 * 3_600_000) {
-      if (!window.confirm("До візиту менше 24 годин. Скасування знизить ваш рейтинг надійності. Скасувати?")) return;
+      if (!window.confirm(t("До візиту менше 24 годин. Скасування знизить ваш рейтинг надійності. Скасувати?"))) return;
     }
-    if (next === "no_show" && !window.confirm("Позначити неявку? Неоплачений візит буде списано з гаманця клієнта.")) return;
+    if (next === "no_show" && !window.confirm(t("Позначити неявку? Неоплачений візит буде списано з гаманця клієнта."))) return;
     setError("");
     startTransition(async () => {
       const result = await updateStatusAction({ id, status: next });
@@ -67,7 +67,7 @@ export function StatusActions({ id, status, canManage, startsAt, arrivedLate, st
         <button className="btn-danger h-8 px-3" disabled={pending} onClick={() => change("cancelled")}>
           {t("Скасувати")}</button>
       </div>
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p className="text-xs text-danger">{t(error)}</p>}
     </div>
   );
 }

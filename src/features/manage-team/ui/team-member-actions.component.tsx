@@ -18,7 +18,7 @@ export function TeamMemberActions({ masterId, inviteId, hasAccount }: TeamMember
         className="btn-danger h-8 px-3"
         disabled={pending}
         onClick={() => {
-          if (confirm("Відключити акаунт від майстра? Людина стане звичайним клієнтом, записи залишаться.")) {
+          if (confirm(t("Відключити акаунт від майстра? Людина стане звичайним клієнтом, записи залишаться."))) {
             startTransition(() => removeStaffAction({ id: masterId }));
           }
         }}

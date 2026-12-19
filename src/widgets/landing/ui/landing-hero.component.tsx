@@ -22,13 +22,13 @@ export async function LandingHero({
   const stats = [
     mastersTotal > 0 && {
       value: String(mastersTotal),
-      label: "майстрів у 5 містах",
+      label: t("майстрів у 5 містах"),
     },
     servicesTotal > 0 && {
       value: String(servicesTotal),
-      label: "видів масажу",
+      label: t("видів масажу"),
     },
-    { value: "24/7", label: "онлайн-запис" },
+    { value: "24/7", label: t("онлайн-запис") },
   ].filter(Boolean) as { value: string; label: string }[];
   // return
   return (
@@ -71,8 +71,8 @@ export async function LandingHero({
           <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
             {stats.map(({ value, label }) => (
               <div key={label}>
-                <dt className="font-display text-3xl font-semibold">{value}</dt>
-                <dd className="text-xs text-white/60">{label}</dd>
+                <dt className="font-display text-3xl font-semibold">{t(value)}</dt>
+                <dd className="text-xs text-white/60">{t(label)}</dd>
               </div>
             ))}
           </dl>

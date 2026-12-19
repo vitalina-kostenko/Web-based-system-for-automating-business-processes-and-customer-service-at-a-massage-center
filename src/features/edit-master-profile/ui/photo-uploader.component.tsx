@@ -46,13 +46,13 @@ export function PhotoUploader({ src, name, hasPhoto, pending, onFile, onRemove }
           )}
         >
           {pending ? <Loader2 className="size-6 animate-spin" /> : <Camera className="size-6" />}
-          {pending ? "Завантажуємо…" : dragging ? "Відпустіть тут" : hasPhoto ? "Змінити фото" : "Додати фото"}
+          {pending ? t("Завантажуємо…") : dragging ? t("Відпустіть тут") : hasPhoto ? t("Змінити фото") : t("Додати фото")}
         </span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          aria-label={`Завантажити фото: ${name}`}
+          aria-label={t("Завантажити фото: {name}", { name })}
           disabled={pending}
           onChange={(e) => {
             onFile(e.target.files?.[0]);

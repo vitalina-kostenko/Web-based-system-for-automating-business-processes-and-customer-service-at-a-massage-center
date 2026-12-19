@@ -19,7 +19,7 @@ export function ForgotPasswordForm() {
     const email = String(new FormData(event.currentTarget).get("email"));
     const result = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
     setPending(false);
-    if (result.error?.status === 429) return setError("Забагато спроб. Спробуйте за кілька хвилин.");
+    if (result.error?.status === 429) return setError(t("Забагато спроб. Спробуйте за кілька хвилин."));
     setSent(true);
   }
 
@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         {t("Надіслати посилання")}</button>
     </form>

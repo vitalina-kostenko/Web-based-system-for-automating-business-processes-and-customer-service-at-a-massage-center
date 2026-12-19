@@ -46,13 +46,13 @@ export async function WalletPage() {
             {packs.map((pack) => (
               <div key={pack.id} className="card space-y-2">
                 <p className="flex items-center gap-2 font-medium">
-                  <Package className="size-4 text-brand" /> {pack.name}
+                  <Package className="size-4 text-brand" /> {t(pack.name)}
                 </p>
                 <p className="text-xs text-muted">{t("Діє до")}{" "}{pack.expiresAt.toLocaleDateString(localeTags[locale])}</p>
                 {pack.credits.map((credit) => (
                   <div key={credit.serviceId} className="space-y-1">
                     <div className="flex justify-between text-sm">
-                      <span>{credit.serviceName}</span>
+                      <span>{t(credit.serviceName)}</span>
                       <span className="text-muted">
                         {credit.total - credit.used} {t("з")}{" "}{credit.total}
                       </span>
@@ -70,16 +70,16 @@ export async function WalletPage() {
             {transactions.length === 0 && <p className="card text-sm text-muted">{t("Операцій ще не було.")}</p>}
             {transactions.length > 0 && (
               <ul className="card divide-y divide-border p-0">
-                {transactions.map((t) => (
-                  <li key={t.id} className="flex items-center gap-3 px-5 py-3">
-                    {t.amount >= 0 ? <ArrowDownLeft className="size-4 text-brand" /> : <ArrowUpRight className="size-4 text-muted" />}
+                {transactions.map((tx) => (
+                  <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
+                    {tx.amount >= 0 ? <ArrowDownLeft className="size-4 text-brand" /> : <ArrowUpRight className="size-4 text-muted" />}
                     <span className="flex-1">
-                      <span className="block text-sm">{t.description}</span>
-                      <span className="block text-xs text-muted">{formatDateTime(t.createdAt)}</span>
+                      <span className="block text-sm">{t(tx.description)}</span>
+                      <span className="block text-xs text-muted">{formatDateTime(tx.createdAt)}</span>
                     </span>
-                    <span className={cn("font-medium", t.amount >= 0 ? "text-brand" : t.kind === "penalty" && "text-danger")}>
-                      {t.amount >= 0 ? "+" : "−"}
-                      {formatPrice(Math.abs(t.amount))}
+                    <span className={cn("font-medium", tx.amount >= 0 ? "text-brand" : tx.kind === "penalty" && "text-danger")}>
+                      {tx.amount >= 0 ? "+" : "−"}
+                      {formatPrice(Math.abs(tx.amount))}
                     </span>
                   </li>
                 ))}

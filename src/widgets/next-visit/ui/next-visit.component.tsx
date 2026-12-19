@@ -17,9 +17,9 @@ export async function NextVisit({ appointment }: NextVisitProps) {
         <div className="space-y-1">
           <p className="flex items-center gap-2 text-sm text-muted">
             <Clock className="size-4" /> {t("Найближчий візит")}</p>
-          <p className="text-xl font-semibold">{appointment.serviceName}</p>
+          <p className="text-xl font-semibold">{t(appointment.serviceName)}</p>
           <p className="flex items-center gap-2 text-sm">
-            {formatDateTime(appointment.startsAt)} · {appointment.masterName}
+            {formatDateTime(appointment.startsAt)} · {t(appointment.masterName)}
             <StatusBadge status={appointment.status} />
           </p>
         </div>

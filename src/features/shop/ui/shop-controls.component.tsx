@@ -25,8 +25,9 @@ function useAction() {
 }
 
 function Message({ message }: { message?: { ok: boolean; text: string } }) {
+  const t = useT();
   if (!message) return null;
-  return <p className={message.ok ? "text-xs font-medium text-brand" : "text-xs text-danger"}>{message.text}</p>;
+  return <p className={message.ok ? "text-xs font-medium text-brand" : "text-xs text-danger"}>{t(message.text)}</p>;
 }
 
 // component
@@ -37,7 +38,7 @@ export function BuyProductButtons({ productId, price, stock, walletBalance }: { 
   if (stock <= 0) return <p className="text-sm text-muted">{t("Немає в наявності")}</p>;
   const total = price * quantity;
   const max = Math.min(MAX_ORDER_QTY, stock);
-  const buy = (method: "wallet" | "card") => run(() => buyProductAction({ productId, quantity, method }), "Замовлено! Заберіть у центрі під час візиту.");
+  const buy = (method: "wallet" | "card") => run(() => buyProductAction({ productId, quantity, method }), t("Замовлено! Заберіть у центрі під час візиту."));
   // return
   return (
     <div className="space-y-2">
@@ -54,7 +55,7 @@ export function BuyProductButtons({ productId, price, stock, walletBalance }: { 
         <span className="text-sm font-semibold">{total} ₴</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <button className="btn-primary px-2 text-sm" disabled={pending || walletBalance < total} onClick={() => buy("wallet")} title={walletBalance < total ? `У гаманці ${walletBalance} ₴` : undefined}>
+        <button className="btn-primary px-2 text-sm" disabled={pending || walletBalance < total} onClick={() => buy("wallet")} title={walletBalance < total ? t("У гаманці {walletBalance} ₴", { walletBalance }) : undefined}>
           <Wallet className="size-4" /> {t("Гаманець")}</button>
         <button className="btn-outline px-2 text-sm" disabled={pending} onClick={() => buy("card")}>
           <CreditCard className="size-4" /> {t("Карткою")}</button>
@@ -70,7 +71,7 @@ export function ClaimGiftButton({ milestone, productId }: { milestone: number; p
   // return
   return (
     <div className="space-y-1">
-      <button className="btn-primary w-full text-sm" disabled={pending} onClick={() => run(() => claimGiftAction({ milestone, productId }), "Подарунок оформлено!")}>
+      <button className="btn-primary w-full text-sm" disabled={pending} onClick={() => run(() => claimGiftAction({ milestone, productId }), t("Подарунок оформлено!"))}>
         <Gift className="size-4" /> {t("Обрати подарунком")}</button>
       <Message message={message} />
     </div>
@@ -83,7 +84,7 @@ export function CancelOrderButton({ orderId }: { orderId: string }) {
   // return
   return (
     <div className="flex flex-col items-end gap-1">
-      <button className="inline-flex items-center gap-1 text-xs text-muted hover:text-danger" disabled={pending} onClick={() => run(() => cancelOrderAction({ orderId }), "Скасовано")}>
+      <button className="inline-flex items-center gap-1 text-xs text-muted hover:text-danger" disabled={pending} onClick={() => run(() => cancelOrderAction({ orderId }), t("Скасовано"))}>
         <X className="size-3.5" /> {t("Скасувати")}</button>
       <Message message={message} />
     </div>

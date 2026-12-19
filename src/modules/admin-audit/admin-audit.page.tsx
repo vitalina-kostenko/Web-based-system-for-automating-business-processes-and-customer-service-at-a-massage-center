@@ -46,7 +46,7 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
             href={group.prefix ? `/dashboard/admin/audit?action=${group.prefix}` : "/dashboard/admin/audit"}
             className={cn("rounded-full border px-3 py-1 text-sm", prefix === group.prefix ? "border-brand bg-brand/10 text-brand" : "border-border hover:bg-soft")}
           >
-            {group.label}
+            {t(group.label)}
           </Link>
         ))}
       </div>
@@ -68,10 +68,10 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
                 <tr key={row.id}>
                   <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDateTime(row.createdAt)}</td>
                   <td className="px-4 py-2.5">
-                    {row.actorName || "Система"}
-                    {row.actorRole && <span className="block text-xs text-muted">{roleLabels[toRole(row.actorRole)]}</span>}
+                    {t(row.actorName || "Система")}
+                    {row.actorRole && <span className="block text-xs text-muted">{t(roleLabels[toRole(row.actorRole)])}</span>}
                   </td>
-                  <td className="px-4 py-2.5 font-medium">{auditLabels[row.action] ?? row.action}</td>
+                  <td className="px-4 py-2.5 font-medium">{t(auditLabels[row.action] ?? row.action)}</td>
                   <td className="max-w-md px-4 py-2.5 text-xs text-muted">{describe(row.details)}</td>
                 </tr>
               ))}

@@ -61,7 +61,7 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
     <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="card space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold capitalize">{title}</h2>
+          <h2 className="text-lg font-semibold capitalize">{t(title)}</h2>
           <div className="flex gap-1">
             <Link href={`${basePath}?month=${monthParam(year, month - 1)}`} className="btn-ghost px-2" aria-label={t("Попередній місяць")}>
               <ChevronLeft className="size-4" />
@@ -77,7 +77,7 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
           <div className="grid grid-cols-7 border-b border-border bg-soft text-center text-sm font-medium text-muted">
             {weekdays.map((day) => (
               <span key={day} className="py-2">
-                {day}
+                {t(day)}
               </span>
             ))}
           </div>
@@ -153,11 +153,11 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
         {inMonth.map((item) => (
           <div key={item.id} className="card space-y-3">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-base font-semibold">{item.serviceName}</p>
+              <p className="text-base font-semibold">{t(item.serviceName)}</p>
               <StatusBadge status={item.status} />
             </div>
             <p className="text-sm text-muted">
-              {formatDateTime(item.startsAt)} · {item.masterName}
+              {formatDateTime(item.startsAt)} · {t(item.masterName)}
             </p>
             {item.startsAt > new Date() && item.status !== "cancelled" && (
               <div className="flex flex-wrap gap-2 border-t border-border pt-3">

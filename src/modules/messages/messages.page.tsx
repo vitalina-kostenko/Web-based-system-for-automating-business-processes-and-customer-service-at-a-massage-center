@@ -34,7 +34,7 @@ export async function MessagesPage() {
 
   const inbox = (
     <section className="space-y-3">
-      <h2 className="font-semibold">{user.role === "client" ? "Мої розмови" : "Звернення клієнтів"}</h2>
+      <h2 className="font-semibold">{user.role === "client" ? t("Мої розмови") : t("Звернення клієнтів")}</h2>
       {conversations.length === 0 && <p className="card text-sm text-muted">{t("Розмов поки немає.")}</p>}
       <ul className="space-y-2">
         {conversations.map((c) => (
@@ -43,10 +43,10 @@ export async function MessagesPage() {
               {c.kind === "support" ? <Headset className="size-5 text-brand" /> : <UserRound className="size-5 text-brand" />}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">
-                  {user.role === "client" ? (c.kind === "support" ? "Підтримка Calma" : c.masterName) : c.clientName}
+                  {user.role === "client" ? (c.kind === "support" ? t("Підтримка Calma") : c.masterName) : c.clientName}
                 </span>
                 <span className="block text-xs text-muted">
-                  {c.kind === "support" ? "Підтримка" : `Майстер ${c.masterName ?? ""}`}
+                  {c.kind === "support" ? t("Підтримка") : t("Майстер {v1}", { v1: c.masterName ?? "" })}
                   {c.lastMessageAt && ` · ${formatDateTime(c.lastMessageAt)}`}
                 </span>
               </span>
@@ -85,8 +85,8 @@ export async function MessagesPage() {
                 <h2 className="font-semibold">{t("Підтримка Calma")}</h2>
                 <p className="text-sm text-muted">
                   {support.allowed && support.source
-                    ? `Доступна до ${support.until!.toLocaleDateString(localeTags[locale])} (${sourceLabels[support.source]}).`
-                    : `Перші ${FREE_SUPPORT_DAYS} дні після реєстрації безкоштовно, далі ${SUPPORT_PRICE} ₴ за ${SUPPORT_DAYS} днів або в будь-якому пакеті.`}
+                    ? t("Доступна до {v1} ({v2}).", { v1: support.until!.toLocaleDateString(localeTags[locale]), v2: sourceLabels[support.source] })
+                    : t("Перші {FREE_SUPPORT_DAYS} дні після реєстрації безкоштовно, далі {SUPPORT_PRICE} ₴ за {SUPPORT_DAYS} днів або в будь-якому пакеті.", { FREE_SUPPORT_DAYS, SUPPORT_PRICE, SUPPORT_DAYS })}
                 </p>
               </div>
               {support.allowed ? <Badge tone="success">{t("Відкрито")}</Badge> : <Badge>{t("Закрито")}</Badge>}
@@ -111,13 +111,13 @@ export async function MessagesPage() {
               <div key={m.masterId} className="card flex flex-col gap-3 sm:flex-row sm:items-center">
                 <UserRound className="size-5 text-brand" />
                 <span className="flex-1">
-                  <span className="block font-medium">{m.masterName}</span>
+                  <span className="block font-medium">{t(m.masterName)}</span>
                   <span className="block text-xs text-muted">
                     {m.access.allowed
                       ? m.access.reason === "package"
-                        ? "Доступ відкрито пакетом"
-                        : "Доступ після консультації"
-                      : "Індивідуальні поради між сеансами: після консультації з майстром або з пакетом"}
+                        ? t("Доступ відкрито пакетом")
+                        : t("Доступ після консультації")
+                      : t("Індивідуальні поради між сеансами: після консультації з майстром або з пакетом")}
                   </span>
                 </span>
                 {m.access.allowed ? (
@@ -148,7 +148,7 @@ export async function ConversationPage({ id }: { id: string }) {
   const [items, master] = await Promise.all([listMessages(id), conversation.masterId ? getMasterById(conversation.masterId) : null]);
   const check = user.role === "client" ? await clientCanWrite(user.id, conversation.kind, conversation.masterId) : { ok: true as const };
   const balance = user.role === "client" && !check.ok ? await getBalance(user.id) : 0;
-  const title = conversation.kind === "support" ? "Підтримка Calma" : (master?.name ?? "Майстер");
+  const title = conversation.kind === "support" ? t("Підтримка Calma") : (master?.name ?? t("Майстер"));
   // return
   return (
     <div className="space-y-4">
@@ -157,7 +157,7 @@ export async function ConversationPage({ id }: { id: string }) {
           ←
         </Link>
         <MessageCircle className="size-5 text-brand" />
-        <h1 className="text-lg font-semibold">{title}</h1>
+        <h1 className="text-lg font-semibold">{t(title)}</h1>
       </div>
       <ChatThread
         conversationId={id}

@@ -24,7 +24,7 @@ export async function RevenueChart({ data }: RevenueChartProps) {
               className="w-full rounded-t-lg bg-brand/70 transition-colors hover:bg-brand"
               style={{ height: `${Math.max((d.value / max) * 100, 3)}%` }}
             />
-            <span className="text-[11px] text-muted">{d.label}</span>
+            <span className="text-[11px] text-muted">{t(d.label)}</span>
           </div>
         ))}
       </div>

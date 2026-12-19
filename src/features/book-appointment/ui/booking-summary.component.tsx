@@ -17,11 +17,11 @@ type BookingSummaryProps = {
 export async function BookingSummary({ service, masterName, slot, discountPercent = 0, finalPrice, children }: BookingSummaryProps) {
   const t = await getT();
   const rows = [
-    ["Послуга", service?.name],
-    ["Тривалість", service && `${service.durationMin} хв`],
-    ["Майстер", masterName],
-    ["Час", slot && formatDateTime(new Date(slot))],
-    ["Знижка лояльності", `${discountPercent}%`],
+    [t("Послуга"), service?.name],
+    [t("Тривалість"), service && t("{durationMin} хв", { durationMin: service.durationMin })],
+    [t("Майстер"), masterName],
+    [t("Час"), slot && formatDateTime(new Date(slot))],
+    [t("Знижка лояльності"), `${discountPercent}%`],
   ];
   // return
   return (
@@ -30,8 +30,8 @@ export async function BookingSummary({ service, masterName, slot, discountPercen
       <dl className="space-y-2 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-3">
-            <dt className="text-muted">{label}</dt>
-            <dd className="text-right font-medium">{value || "Не обрано"}</dd>
+            <dt className="text-muted">{t(label)}</dt>
+            <dd className="text-right font-medium">{t(value || "Не обрано")}</dd>
           </div>
         ))}
       </dl>

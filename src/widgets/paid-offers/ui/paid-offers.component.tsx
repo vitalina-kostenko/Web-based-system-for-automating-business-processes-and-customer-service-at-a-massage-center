@@ -34,10 +34,10 @@ export async function PaidOffers({ consultationServiceId }: PaidOffersProps) {
                 <Icon className="size-5 text-brand" />
                 {offer.available ? <Badge tone="success">{t("Доступно")}</Badge> : <Badge>{t("Скоро")}</Badge>}
               </div>
-              <h3 className="font-semibold">{offer.title}</h3>
-              <p className="flex-1 text-sm text-muted">{offer.description}</p>
+              <h3 className="font-semibold">{t(offer.title)}</h3>
+              <p className="flex-1 text-sm text-muted">{t(offer.description)}</p>
               <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold">{offer.price}</span>
+                <span className="font-semibold">{t(offer.price)}</span>
                 {bookable ? (
                   <Link href={`/dashboard/book?service=${consultationServiceId}`} className="btn-outline">
                     {t("Записатись")}</Link>

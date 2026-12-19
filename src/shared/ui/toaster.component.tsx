@@ -60,7 +60,7 @@ export function Toaster() {
           )}
         >
           {item.ok ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-brand" /> : <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger" />}
-          <p className="flex-1 font-medium">{item.text}</p>
+          <p className="flex-1 font-medium">{t(item.text)}</p>
           <button aria-label={t("Закрити")} className="rounded-full p-0.5 text-muted hover:bg-soft" onClick={() => dismiss(item.id)}>
             <X className="size-4" />
           </button>

@@ -120,12 +120,12 @@ export async function PrivacyPage() {
   // return
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-5 py-12">
-      <Link href={user ? "/dashboard" : "/"} aria-label={user ? "До дашборду" : "На головну"}>
+      <Link href={user ? "/dashboard" : "/"} aria-label={user ? t("До дашборду") : t("На головну")}>
         <Logo />
       </Link>
       <div className="space-y-2">
         <h1 className="page-title">{t("Політика конфіденційності")}</h1>
-        <p className="text-sm text-muted">{t("Редакція від")}{" "}{PRIVACY_UPDATED}{t(". Обробка персональних даних відповідно до Закону України «Про захист персональних даних».")}</p>
+        <p className="text-sm text-muted">{t("Редакція від")}{" "}{t(PRIVACY_UPDATED)}{t(". Обробка персональних даних відповідно до Закону України «Про захист персональних даних».")}</p>
         <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted">
           {t("Це базова політика навчального проєкту. Перед реальним запуском її має перевірити юрист і вказати реквізити володільця (юридична особа або ФОП, адреса).")}</p>
       </div>
@@ -135,7 +135,7 @@ export async function PrivacyPage() {
           {sections.map((s) => (
             <li key={s.id}>
               <a href={`#${s.id}`} className="text-brand hover:underline">
-                {s.title}
+                {t(s.title)}
               </a>
             </li>
           ))}
@@ -143,16 +143,16 @@ export async function PrivacyPage() {
       </nav>
       {sections.map((section) => (
         <section key={section.id} id={section.id} className="scroll-mt-20 space-y-2">
-          <h2 className="text-lg font-semibold">{section.title}</h2>
+          <h2 className="text-lg font-semibold">{t(section.title)}</h2>
           {section.paragraphs?.map((p) => (
             <p key={p} className="text-sm leading-relaxed">
-              {p}
+              {t(p)}
             </p>
           ))}
           {section.items && (
             <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
               {section.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>{t(item)}</li>
               ))}
             </ul>
           )}

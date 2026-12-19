@@ -37,7 +37,7 @@ export function TelegramCard({ linked, username, configured, remindVisits, remin
       {linked ? (
         <>
           <p className="text-sm">
-            {t("Підключено")}{username ? <> {t("як")}{" "}<b>@{username}</b></> : ""}{t(". Бот надсилає нагадування і приймає команди: /visits, /auto, /stop.")}</p>
+            {t("Підключено")}{username ? <> {t("як")}{" "}<b>@{t(username)}</b></> : ""}{t(". Бот надсилає нагадування і приймає команди: /visits, /auto, /stop.")}</p>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={options.remindVisits} onChange={(e) => save({ ...options, remindVisits: e.target.checked })} /> {t("Нагадувати про візити (за добу, з посиланням у Google Календар)")}</label>
           <label className="flex items-center gap-2 text-sm">
@@ -111,7 +111,7 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
         e.preventDefault();
         startTransition(async () => {
           const result = await saveAutoBookingAction({ ...form, masterId: form.masterId || null });
-          setMessage(result.ok ? { ok: true, text: result.message ?? "Збережено" } : { ok: false, text: result.error });
+          setMessage(result.ok ? { ok: true, text: result.message ?? t("Збережено") } : { ok: false, text: result.error });
           router.refresh();
         });
       }}
@@ -121,7 +121,7 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
           {t("Послуга")}<select className="input mt-1" value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value, masterId: "" })}>
             {services.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {t(s.name)}
               </option>
             ))}
           </select>
@@ -131,7 +131,7 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
             <option value="">{t("Будь-який вільний у моєму місті")}</option>
             {available.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {t(m.name)}
               </option>
             ))}
           </select>
@@ -150,7 +150,7 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
         {t("Запис створюється, лише якщо є вільне вікно не далі ніж за годину від бажаного часу. Оплата: спершу з пакета, далі з гаманця, інакше на місці. Скасувати запис можна безкоштовно за правилами центру.")}</p>
       {initial && (
         <p className="text-sm text-muted">
-          {t("Зараз:")}{" "}{describeSchedule(initial.everyDays, initial.time)}{t(". Наступний візит планується на")}{" "}{initial.nextDate}.{initial.lastResult ? ` Останній результат: ${initial.lastResult}.` : ""}
+          {t("Зараз:")}{" "}{describeSchedule(initial.everyDays, initial.time)}{t(". Наступний візит планується на")}{" "}{t(initial.nextDate)}.{initial.lastResult ? t(" Останній результат: {lastResult}.", { lastResult: initial.lastResult }) : ""}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">

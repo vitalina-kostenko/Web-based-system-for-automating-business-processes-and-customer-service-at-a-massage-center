@@ -19,13 +19,13 @@ export async function AdminServicesPage() {
         {services.map((service) => (
           <li key={service.id} className="card flex items-center justify-between gap-3">
             <div>
-              <p className="font-medium">{service.name}</p>
+              <p className="font-medium">{t(service.name)}</p>
               <p className="text-sm text-muted">
                 {service.durationMin} {t("хв ·")}{" "}{formatPrice(service.price)}
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Badge tone={service.active ? "success" : "neutral"}>{service.active ? "Активна" : "Вимкнена"}</Badge>
+              <Badge tone={service.active ? "success" : "neutral"}>{service.active ? t("Активна") : t("Вимкнена")}</Badge>
               <ServiceToggle id={service.id} active={service.active} />
             </div>
           </li>

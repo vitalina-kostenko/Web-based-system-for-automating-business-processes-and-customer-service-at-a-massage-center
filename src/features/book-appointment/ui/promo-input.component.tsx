@@ -25,7 +25,7 @@ export async function PromoInput({ code, onCode, onApply, applied, error, disabl
           {t("Застосувати")}</button>
       </div>
       {applied && <p className="text-sm text-brand">{t("Промокод застосовано")}</p>}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
     </div>
   );
 }

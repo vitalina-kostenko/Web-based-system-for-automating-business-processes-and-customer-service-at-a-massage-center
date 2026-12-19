@@ -34,8 +34,8 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
         <FlaskConical className="size-4 shrink-0" /> {t("Тестовий режим: гроші не списуються, дані картки не вводяться.")}</p>
       <div className="space-y-1 text-center">
         <CreditCard className="mx-auto size-8 text-brand" />
-        <p className="text-sm text-muted">{title}</p>
-        <p className="text-3xl font-semibold">{amountLabel}</p>
+        <p className="text-sm text-muted">{t(title)}</p>
+        <p className="text-3xl font-semibold">{t(amountLabel)}</p>
       </div>
       <div className="grid gap-2">
         <button className="btn-primary" disabled={pending} onClick={() => finish("paid")}>
@@ -45,7 +45,7 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
         <button className="btn-ghost" disabled={pending} onClick={() => finish("cancelled")}>
           {t("Скасувати")}</button>
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
     </section>
   );
 }

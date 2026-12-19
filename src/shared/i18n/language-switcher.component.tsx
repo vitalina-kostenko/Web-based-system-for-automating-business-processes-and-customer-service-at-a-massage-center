@@ -41,7 +41,7 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
           key={code}
           type="button"
           lang={code}
-          title={localeNames[code].full}
+          title={t(localeNames[code].full)}
           aria-pressed={code === locale}
           onClick={() => choose(code)}
           className={cn(
@@ -55,7 +55,7 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
                 : "hover:bg-soft hover:text-fg",
           )}
         >
-          {localeNames[code].short}
+          {t(localeNames[code].short)}
         </button>
       ))}
     </div>

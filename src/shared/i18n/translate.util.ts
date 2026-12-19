@@ -4,7 +4,7 @@ import type { Locale } from "./locales.constants";
 
 export type TranslateVars = Record<string, string | number>;
 
-export type TFunction = (text: string, vars?: TranslateVars) => string;
+export type TFunction = (text: string | null | undefined, vars?: TranslateVars) => string;
 
 // constant
 const dictionaries: Record<Locale, Record<string, string>> = { en: enDictionary, uk: {}, ru: ruDictionary };
@@ -13,7 +13,8 @@ function normalize(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
-export function translate(locale: Locale, text: string, vars?: TranslateVars) {
+export function translate(locale: Locale, text: string | null | undefined, vars?: TranslateVars) {
+  if (!text) return "";
   const found = locale === "uk" ? undefined : dictionaries[locale][text] ?? dictionaries[locale][normalize(text)];
   const result = found ?? text;
   if (!vars) return result;

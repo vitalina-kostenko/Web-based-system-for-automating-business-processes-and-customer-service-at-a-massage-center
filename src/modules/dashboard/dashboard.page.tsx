@@ -49,7 +49,7 @@ async function SupportOverview({ user }: { user: SessionUser }) {
   const items = await Promise.all(
     queue.map(async (c) => {
       const last = (await listMessages(c.id)).at(-1);
-      return { id: c.id, clientName: c.clientName, unread: c.unread, preview: last ? `${last.senderRole === "support" || last.senderRole === "admin" ? "Ви: " : ""}${last.body}` : "", at: last?.createdAt ?? null };
+      return { id: c.id, clientName: c.clientName, unread: c.unread, preview: last ? t("{v1}{body}", { v1: last.senderRole === "support" || last.senderRole === "admin" ? "Ви: " : "", body: last.body }) : "", at: last?.createdAt ?? null };
     }),
   );
   // return
@@ -59,14 +59,14 @@ async function SupportOverview({ user }: { user: SessionUser }) {
       <DashboardHeader
         name={user.name}
         subtitle={t("Допомагайте клієнтам обрати процедуру, майстра й пакет")}
-        actions={[{ href: "/dashboard/messages", label: "Звернення", icon: MessagesSquare, primary: true }]}
+        actions={[{ href: "/dashboard/messages", label: t("Звернення"), icon: MessagesSquare, primary: true }]}
       />
       <StatsGrid
         stats={[
-          { label: "Чекають відповіді", info: "Діалоги, де клієнт написав, а ви ще не прочитали повідомлення. Відповідайте першими на ці звернення.", value: waiting.length, icon: Hourglass, accent: waiting.length > 0 },
-          { label: "Усього звернень", info: "Скільки клієнтів коли-небудь писало в підтримку.", value: conversations.length, icon: MessagesSquare },
-          { label: "Непрочитаних повідомлень", info: "Загальна кількість нових повідомлень у всіх діалогах.", value: conversations.reduce((s, c) => s + c.unread, 0), icon: Clock4 },
-          { label: "Сьогодні нових", info: "Нові діалоги, які клієнти відкрили сьогодні.", value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
+          { label: t("Чекають відповіді"), info: t("Діалоги, де клієнт написав, а ви ще не прочитали повідомлення. Відповідайте першими на ці звернення."), value: waiting.length, icon: Hourglass, accent: waiting.length > 0 },
+          { label: t("Усього звернень"), info: t("Скільки клієнтів коли-небудь писало в підтримку."), value: conversations.length, icon: MessagesSquare },
+          { label: t("Непрочитаних повідомлень"), info: t("Загальна кількість нових повідомлень у всіх діалогах."), value: conversations.reduce((s, c) => s + c.unread, 0), icon: Clock4 },
+          { label: t("Сьогодні нових"), info: t("Нові діалоги, які клієнти відкрили сьогодні."), value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
         ]}
       />
       <SupportInbox items={items} />
@@ -96,10 +96,10 @@ async function ClientOverview({ user }: { user: SessionUser }) {
     reminders.push({
       id: "habits",
       tone: "info",
-      title: habitsBoard.streak ? `Серія ${habitsBoard.streak} дн.: відмітьте звички за сьогодні` : "Відмітьте звички за сьогодні",
-      body: habitsBoard.next ? `До нагороди ${habitsBoard.next.amount} ₴ лишилось ${habitsBoard.next.days - habitsBoard.streak} дн.` : "Тримайте ритм!",
+      title: habitsBoard.streak ? t("Серія {streak} дн.: відмітьте звички за сьогодні", { streak: habitsBoard.streak }) : t("Відмітьте звички за сьогодні"),
+      body: habitsBoard.next ? t("До нагороди {amount} ₴ лишилось {v2} дн.", { amount: habitsBoard.next.amount, v2: habitsBoard.next.days - habitsBoard.streak }) : t("Тримайте ритм!"),
       href: "/dashboard/habits",
-      action: "Відмітити",
+      action: t("Відмітити"),
     });
   }
   const completed = items.filter((i) => i.status === "completed");
@@ -110,48 +110,48 @@ async function ClientOverview({ user }: { user: SessionUser }) {
         name={user.name}
         subtitle={
           reliability.tier === "top"
-            ? "Топ-клієнт: жодної неявки чи пізнього скасування. Дякуємо!"
-            : "Ваш простір для відпочинку та відновлення"
+            ? t("Топ-клієнт: жодної неявки чи пізнього скасування. Дякуємо!")
+            : t("Ваш простір для відпочинку та відновлення")
         }
         actions={[
-          { href: "/dashboard/calendar", label: "Календар", icon: CalendarDays },
-          { href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck },
+          { href: "/dashboard/calendar", label: t("Календар"), icon: CalendarDays },
+          { href: "/dashboard/appointments", label: t("Мої записи"), icon: CalendarCheck },
         ]}
       />
       <DashboardGrid
         layout={layout}
         items={[
-          { id: "reminders", title: "Нагадування", size: "full", node: <Reminders items={reminders} /> },
+          { id: "reminders", title: t("Нагадування"), size: "full", node: <Reminders items={reminders} /> },
           {
             id: "next-visit",
-            title: "Наступний візит",
+            title: t("Наступний візит"),
             size: "full",
             node: upcoming[0] || !reminders.some((r) => r.id === "next-visit") ? <NextVisit appointment={upcoming[0]} /> : null,
           },
           {
             id: "stats",
-            title: "Показники",
+            title: t("Показники"),
             size: "full",
             node: (
               <StatsGrid
                 stats={[
-                  { label: "Майбутні записи", info: "Підтверджені та очікуючі візити, які ще не відбулися.", value: upcoming.length, icon: Clock4 },
-                  { label: "Завершені візити", info: "Візити, що відбулися. Від них залежать знижка, бонуси та можливість залишити відгук.", value: completed.length, icon: CircleCheck },
+                  { label: t("Майбутні записи"), info: t("Підтверджені та очікуючі візити, які ще не відбулися."), value: upcoming.length, icon: Clock4 },
+                  { label: t("Завершені візити"), info: t("Візити, що відбулися. Від них залежать знижка, бонуси та можливість залишити відгук."), value: completed.length, icon: CircleCheck },
                   {
-                    label: "Гаманець",
-                    info: "Бонусний баланс: ним можна оплатити частину записів. Поповнюється за звички, відгуки й візити.",
+                    label: t("Гаманець"),
+                    info: t("Бонусний баланс: ним можна оплатити частину записів. Поповнюється за звички, відгуки й візити."),
                     value: formatPrice(balance),
                     icon: Wallet,
-                    hint: `Рейтинг ${reliability.score}: ${reliabilityLabels[reliability.tier].title.toLowerCase()}`,
+                    hint: t("Рейтинг {score}: {v2}", { score: reliability.score, v2: reliabilityLabels[reliability.tier].title.toLowerCase() }),
                   },
-                  { label: "Знижка", info: "Постійна знижка залежить від кількості завершених візитів: що більше ходите, то вона вища.", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
+                  { label: t("Знижка"), info: t("Постійна знижка залежить від кількості завершених візитів: що більше ходите, то вона вища."), value: `${loyalty.discountPercent}%`, icon: Gem, hint: t("Рівень {tier}", { tier: loyalty.tier }), accent: true },
                 ]}
               />
             ),
           },
           {
             id: "appointments",
-            title: "Найближчі записи",
+            title: t("Найближчі записи"),
             size: "half",
             node: (
               <section className="space-y-3">
@@ -160,10 +160,10 @@ async function ClientOverview({ user }: { user: SessionUser }) {
               </section>
             ),
           },
-          { id: "loyalty", title: "Рівень лояльності", size: "half", node: <LoyaltyCard loyalty={loyalty} /> },
+          { id: "loyalty", title: t("Рівень лояльності"), size: "half", node: <LoyaltyCard loyalty={loyalty} /> },
           {
             id: "habits",
-            title: "Звички й серія",
+            title: t("Звички й серія"),
             size: "half",
             node: (
               <Link href="/dashboard/habits" className="card block space-y-2 hover:bg-soft">
@@ -173,8 +173,8 @@ async function ClientOverview({ user }: { user: SessionUser }) {
                   <>
                     <p className="text-3xl font-semibold">{habitsBoard.streak} <span className="text-base font-normal text-muted">{t("дн. поспіль")}</span></p>
                     <p className="text-sm text-muted">
-                      {habitsBoard.doneToday ? "Сьогодні все відмічено" : "Сьогодні ще є що відмітити"}
-                      {habitsBoard.next ? ` · до нагороди ${habitsBoard.next.amount} ₴ лишилось ${habitsBoard.next.days - habitsBoard.streak} дн.` : ""}
+                      {habitsBoard.doneToday ? t("Сьогодні все відмічено") : t("Сьогодні ще є що відмітити")}
+                      {habitsBoard.next ? t(" · до нагороди {amount} ₴ лишилось {v2} дн.", { amount: habitsBoard.next.amount, v2: habitsBoard.next.days - habitsBoard.streak }) : ""}
                     </p>
                   </>
                 ) : (
@@ -185,7 +185,7 @@ async function ClientOverview({ user }: { user: SessionUser }) {
           },
           {
             id: "wallet",
-            title: "Гаманець",
+            title: t("Гаманець"),
             size: "half",
             node: (
               <Link href="/dashboard/wallet" className="card block space-y-2 hover:bg-soft">
@@ -203,6 +203,7 @@ async function ClientOverview({ user }: { user: SessionUser }) {
 }
 
 async function StaffOverview({ user }: { user: SessionUser }) {
+  const t = await getT();
   const master = await getMasterByUserId(user.id);
   const items = master ? await listAppointments({ masterId: master.id }) : [];
   const { today, upcoming } = splitByDay(items);
@@ -212,24 +213,24 @@ async function StaffOverview({ user }: { user: SessionUser }) {
     <>
       <DashboardHeader
         name={user.name}
-        subtitle={master ? `${master.name} · ${master.specialty}` : "Акаунт ще не прив'язаний до майстра — зверніться до власника"}
+        subtitle={master ? `${master.name} · ${master.specialty}` : t("Акаунт ще не прив'язаний до майстра — зверніться до власника")}
         actions={[
-          { href: "/dashboard/staff/clients", label: "Мої клієнти", icon: Users },
-          { href: "/dashboard/staff/appointments", label: "Мої сеанси", icon: CalendarCheck, primary: true },
+          { href: "/dashboard/staff/clients", label: t("Мої клієнти"), icon: Users },
+          { href: "/dashboard/staff/appointments", label: t("Мої сеанси"), icon: CalendarCheck, primary: true },
         ]}
       />
       <StatsGrid
         stats={[
-          { label: "Сьогодні", info: "Скільки сеансів у вашому розкладі на сьогодні.", value: today.length, icon: CalendarClock, hint: "сеансів у розкладі", accent: true },
-          { label: "Чекають підтвердження", info: "Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час.", value: pending.length, icon: Hourglass },
-          { label: "Клієнтів", info: "Унікальні клієнти, які коли-небудь записувались.", value: summarizeClients(items).length, icon: Users },
-          { label: "Виконано на суму", info: "Сума за всіма завершеними сеансами.", value: formatPrice(sumCompleted(items)), icon: Wallet },
+          { label: t("Сьогодні"), info: t("Скільки сеансів у вашому розкладі на сьогодні."), value: today.length, icon: CalendarClock, hint: t("сеансів у розкладі"), accent: true },
+          { label: t("Чекають підтвердження"), info: t("Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час."), value: pending.length, icon: Hourglass },
+          { label: t("Клієнтів"), info: t("Унікальні клієнти, які коли-небудь записувались."), value: summarizeClients(items).length, icon: Users },
+          { label: t("Виконано на суму"), info: t("Сума за всіма завершеними сеансами."), value: formatPrice(sumCompleted(items)), icon: Wallet },
         ]}
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
         <TodaySchedule items={today} moreHref="/dashboard/staff/appointments" />
         <section className="space-y-3">
-          <h2 className="font-semibold">{pending.length ? "Потребують підтвердження" : "Найближчі сеанси"}</h2>
+          <h2 className="font-semibold">{pending.length ? t("Потребують підтвердження") : t("Найближчі сеанси")}</h2>
           <AppointmentsList items={(pending.length ? pending : upcoming).slice(0, 4)} manage clientRatings={await getClientRatingSummaries(items.map((i) => i.clientId))} />
         </section>
       </div>
@@ -251,16 +252,16 @@ async function AdminOverview({ user }: { user: SessionUser }) {
         name={user.name}
         subtitle={t("Стан центру на сьогодні")}
         actions={[
-          { href: "/dashboard/admin/team", label: "Команда", icon: UserPlus },
-          { href: "/dashboard/admin/calendar", label: "Календар", icon: CalendarClock, primary: true },
+          { href: "/dashboard/admin/team", label: t("Команда"), icon: UserPlus },
+          { href: "/dashboard/admin/calendar", label: t("Календар"), icon: CalendarClock, primary: true },
         ]}
       />
       <StatsGrid
         stats={[
-          { label: "Записів сьогодні", info: "Усі записи на сьогоднішній день по всіх майстрах.", value: today.length, icon: CalendarClock, accent: true },
-          { label: "Чекають підтвердження", info: "Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час.", value: pending.length, icon: Hourglass },
-          { label: "Клієнтів", info: "Унікальні клієнти, які коли-небудь записувались.", value: summarizeClients(items).length, icon: Users },
-          { label: "Дохід за 30 днів", info: "Сума завершених візитів за останні 30 днів.", value: formatPrice(sumCompleted(items.filter((i) => i.startsAt >= monthAgo))), icon: Wallet },
+          { label: t("Записів сьогодні"), info: t("Усі записи на сьогоднішній день по всіх майстрах."), value: today.length, icon: CalendarClock, accent: true },
+          { label: t("Чекають підтвердження"), info: t("Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час."), value: pending.length, icon: Hourglass },
+          { label: t("Клієнтів"), info: t("Унікальні клієнти, які коли-небудь записувались."), value: summarizeClients(items).length, icon: Users },
+          { label: t("Дохід за 30 днів"), info: t("Сума завершених візитів за останні 30 днів."), value: formatPrice(sumCompleted(items.filter((i) => i.startsAt >= monthAgo))), icon: Wallet },
         ]}
       />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
@@ -277,6 +278,7 @@ async function AdminOverview({ user }: { user: SessionUser }) {
 
 // component
 export async function DashboardPage() {
+  const t = await getT();
   const user = await requireUser();
   const needs2fa = user.role !== "client" && !(await hasTwoFactor(user.id));
   // return
@@ -288,10 +290,10 @@ export async function DashboardPage() {
             {
               id: "2fa",
               tone: "warn",
-              title: "Увімкніть двофакторну автентифікацію",
-              body: "Ви бачите дані клієнтів, тож вхід лише за паролем ризикований. Налаштування займе 2 хвилини.",
+              title: t("Увімкніть двофакторну автентифікацію"),
+              body: t("Ви бачите дані клієнтів, тож вхід лише за паролем ризикований. Налаштування займе 2 хвилини."),
               href: "/dashboard/profile",
-              action: "Увімкнути",
+              action: t("Увімкнути"),
             },
           ]}
         />

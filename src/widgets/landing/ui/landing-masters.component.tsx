@@ -53,11 +53,11 @@ export async function LandingMasters({
             />
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold">{master.name}</h3>
-              <p className="text-sm text-muted">{master.specialty}</p>
+              <p className="text-sm text-muted">{t(master.specialty)}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
                 {master.city && (
                   <span className="flex items-center gap-1">
-                    <MapPin className="size-3" /> {master.city}
+                    <MapPin className="size-3" /> {t(master.city)}
                   </span>
                 )}
                 {master.rating ? (

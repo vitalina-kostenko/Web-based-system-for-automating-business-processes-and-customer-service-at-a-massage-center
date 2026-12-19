@@ -22,7 +22,7 @@ async function ReviewCard({ review }: { review: Review }) {
       <div className="flex items-center justify-between">
         <div
           className="flex gap-0.5"
-          aria-label={`Оцінка ${review.rating} з 5`}
+          aria-label={t("Оцінка {rating} з 5", { rating: review.rating })}
         >
           {Array.from({ length: 5 }, (_, i) => (
             <Star
@@ -46,7 +46,7 @@ async function ReviewCard({ review }: { review: Review }) {
         </span>
         <span>
           <span className="block font-medium">
-            {t("Візит до майстра:")}{" "}{review.masterName}
+            {t("Візит до майстра:")}{" "}{t(review.masterName)}
           </span>
           <span className="block text-xs text-muted">
             {review.createdAt.toLocaleDateString(localeTags[locale], {

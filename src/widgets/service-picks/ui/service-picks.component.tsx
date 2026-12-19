@@ -26,11 +26,11 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
           {picks.map(({ service, matchedGoals }, index) => (
             <article key={service.id} className="card flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <Badge>{service.category}</Badge>
+                <Badge>{t(service.category)}</Badge>
                 {index === 0 && <Badge tone="success">{t("Найкращий збіг")}</Badge>}
               </div>
-              <h3 className="text-lg font-semibold">{service.name}</h3>
-              <p className="text-sm text-muted">{service.description}</p>
+              <h3 className="text-lg font-semibold">{t(service.name)}</h3>
+              <p className="text-sm text-muted">{t(service.description)}</p>
               <p className="flex-1 text-sm">
                 <span className="text-muted">{t("Підходить, щоб:")}{" "}</span>
                 {matchedGoals.map((goal) => goalLabels[goal].toLowerCase()).join(", ")}

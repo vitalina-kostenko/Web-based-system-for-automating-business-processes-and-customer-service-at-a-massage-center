@@ -64,7 +64,7 @@ export async function ShopPage({ category }: { category?: string }) {
             {giftable.map(({ product }) => (
               <div key={product.id} className="space-y-2 rounded-xl border border-border bg-surface p-3">
                 <ProductVisual category={product.category} className="h-16" />
-                <p className="text-sm font-medium">{product.name}</p>
+                <p className="text-sm font-medium">{t(product.name)}</p>
                 <ClaimGiftButton milestone={gifts[0]} productId={product.id} />
               </div>
             ))}
@@ -77,7 +77,7 @@ export async function ShopPage({ category }: { category?: string }) {
           {t("Усе")}</Link>
         {categories.map((c) => (
           <Link key={c} href={`/dashboard/shop?category=${c}`} className={cn("chip-link", active === c && "chip-active")}>
-            {categoryLabels[c]}
+            {t(categoryLabels[c])}
           </Link>
         ))}
       </nav>
@@ -95,10 +95,10 @@ export async function ShopPage({ category }: { category?: string }) {
               </div>
               <div className="flex-1 space-y-1">
                 <p className="text-xs text-muted">
-                  {categoryLabels[product.category]} · {partnerName}
+                  {t(categoryLabels[product.category])} · {t(partnerName)}
                 </p>
-                <h2 className="font-medium leading-snug">{product.name}</h2>
-                <p className="text-sm text-muted">{product.description}</p>
+                <h2 className="font-medium leading-snug">{t(product.name)}</h2>
+                <p className="text-sm text-muted">{t(product.description)}</p>
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
                     {t("На сайті партнера")}{" "}<ExternalLink className="size-3" />
@@ -124,18 +124,18 @@ export async function ShopPage({ category }: { category?: string }) {
                 <div>
                   <p className="font-medium">{o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}</p>
                   <p className="text-xs text-muted">
-                    {o.createdAt.toLocaleDateString(localeTags[locale])} · {o.paidWith === "gift" ? "Подарунок" : formatPrice(o.total)}
+                    {o.createdAt.toLocaleDateString(localeTags[locale])} · {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)}
                     {o.city && (
                       <>
                         {" "}
-                        · <MapPin className="inline size-3" /> {o.city}
+                        · <MapPin className="inline size-3" /> {t(o.city)}
                       </>
                     )}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs", o.status === "ready" ? "bg-brand/10 text-brand" : "bg-soft text-muted")}>
-                    {orderStatusLabels[o.status]}
+                    {t(orderStatusLabels[o.status])}
                   </span>
                   {openOrders.some((x) => x.id === o.id) && o.status !== "ready" && <CancelOrderButton orderId={o.id} />}
                 </div>

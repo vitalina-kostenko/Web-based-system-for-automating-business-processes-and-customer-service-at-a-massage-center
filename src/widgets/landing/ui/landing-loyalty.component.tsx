@@ -74,7 +74,7 @@ export async function LandingLoyalty() {
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${look.badge}`}
                   >
-                    {tier.name}
+                    {t(tier.name)}
                   </span>
                   <span className="text-xs opacity-70">{t("рівень")}{" "}{i + 1}</span>
                 </div>
@@ -85,8 +85,8 @@ export async function LandingLoyalty() {
                   <p className="mt-1 text-sm font-medium">{t("знижка")}</p>
                   <p className="mt-3 text-xs opacity-75">
                     {tier.min === 0
-                      ? "Одразу після реєстрації"
-                      : `від ${tier.min} балів`}
+                      ? t("Одразу після реєстрації")
+                      : t("від {min} балів", { min: tier.min })}
                   </p>
                   <p className="mt-1 text-xs opacity-75">{look.note}</p>
                 </div>

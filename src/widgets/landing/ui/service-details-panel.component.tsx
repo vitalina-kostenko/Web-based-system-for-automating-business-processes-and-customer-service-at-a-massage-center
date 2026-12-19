@@ -46,6 +46,7 @@ function Section({
   items: string[];
   tone?: "warn";
 }) {
+  const t = useT();
   // return
   return (
     <section
@@ -59,7 +60,7 @@ function Section({
         <Icon
           className={tone === "warn" ? "size-5 text-warn" : "size-5 text-brand"}
         />{" "}
-        {title}
+        {t(title)}
       </h4>
       <ul className="mt-3 space-y-2 text-sm text-muted">
         {items.map((item) => (
@@ -71,7 +72,7 @@ function Section({
                   : "mt-2 size-1.5 shrink-0 rounded-full bg-brand"
               }
             />
-            {item}
+            {t(item)}
           </li>
         ))}
       </ul>
@@ -95,20 +96,20 @@ export function ServiceDetailsPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   const facts = [
-    { icon: Clock, label: "Тривалість", value: `${service.durationMin} хв` },
-    { icon: Wallet, label: "Вартість", value: formatPrice(service.price) },
+    { icon: Clock, label: t("Тривалість"), value: `${service.durationMin} хв` },
+    { icon: Wallet, label: t("Вартість"), value: formatPrice(service.price) },
     {
       icon: Star,
-      label: "Оцінка клієнтів",
+      label: t("Оцінка клієнтів"),
       value: service.rating
         ? `${service.rating.average.toFixed(1)} · ${service.rating.total}`
-        : "Ще без відгуків",
+        : t("Ще без відгуків"),
     },
   ];
   // return
   return (
     <aside
-      aria-label={`Деталі: ${service.name}`}
+      aria-label={t("Деталі: {name}", { name: service.name })}
       className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
     >
       <div className="relative shrink-0">
@@ -123,7 +124,7 @@ export function ServiceDetailsPanel({
             aria-hidden
           />
           <span className="absolute left-5 top-5 rounded-full bg-[#1d4a3e] px-3.5 py-1.5 text-xs font-medium text-white">
-            {service.category}
+            {t(service.category)}
           </span>
           <button
             type="button"
@@ -139,7 +140,7 @@ export function ServiceDetailsPanel({
             <p className="text-xs font-medium uppercase tracking-wider text-brand">
               {t("Процедура Calma")}</p>
             <h3 className="mt-1 font-display text-3xl font-semibold leading-tight">
-              {service.name}
+              {t(service.name)}
             </h3>
           </div>
           <div className="float-slow flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-4 border-surface bg-[#1d4a3e] text-center text-white shadow-[0_12px_28px_-12px_rgb(20_50_44/0.5)]">
@@ -157,13 +158,13 @@ export function ServiceDetailsPanel({
             <div key={label} className="rounded-2xl border border-border p-3.5">
               <Icon className="size-4 text-brand" />
               <dd className="mt-1.5 text-lg font-semibold leading-tight">
-                {value}
+                {t(value)}
               </dd>
-              <dt className="text-xs text-muted">{label}</dt>
+              <dt className="text-xs text-muted">{t(label)}</dt>
             </div>
           ))}
         </dl>
-        <p className="text-base leading-relaxed">{details.goal}</p>
+        <p className="text-base leading-relaxed">{t(details.goal)}</p>
         <div className="grid gap-4 md:grid-cols-2">
           <Section icon={Users} title={t("Кому підійде")} items={details.forWhom} />
           <Section
@@ -184,7 +185,7 @@ export function ServiceDetailsPanel({
           />
         </div>
         <p className="flex gap-2 rounded-2xl bg-soft p-3.5 text-xs text-muted">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {MEDICAL_NOTE}
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {t(MEDICAL_NOTE)}
         </p>
         <Link
           href={`/dashboard/book?service=${service.id}`}

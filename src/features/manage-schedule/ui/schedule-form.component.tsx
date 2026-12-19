@@ -27,7 +27,7 @@ export async function ScheduleForm({ masterId, schedule }: ScheduleFormProps) {
             <div key={weekday} className="flex items-center gap-2 text-sm">
               <label className="flex w-14 items-center gap-2">
                 <input type="checkbox" name={`day${weekday}`} defaultChecked={Boolean(row)} className="accent-brand" />
-                {days[weekday]}
+                {t(days[weekday])}
               </label>
               <input type="time" name={`start${weekday}`} defaultValue={toTime(row?.startMin ?? 540)} className="input w-28" />
               <span className="text-muted">{t("до")}</span>

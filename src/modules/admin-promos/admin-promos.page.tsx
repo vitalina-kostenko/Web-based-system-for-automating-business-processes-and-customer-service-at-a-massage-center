@@ -20,15 +20,15 @@ export async function AdminPromosPage() {
         {promos.map((promo) => (
           <li key={promo.id} className="card flex items-center justify-between gap-3">
             <div>
-              <p className="font-mono font-semibold">{promo.code}</p>
+              <p className="font-mono font-semibold">{t(promo.code)}</p>
               <p className="text-sm text-muted">
                 {promo.kind === "percent" ? `${promo.value}%` : `${promo.value} ₴`} {t("· використано")}{" "}{promo.usedCount}
-                {promo.maxUses ? ` з ${promo.maxUses}` : ""}
-                {promo.expiresAt ? ` · до ${promo.expiresAt.toLocaleDateString(localeTags[locale])}` : ""}
+                {promo.maxUses ? t(" з {maxUses}", { maxUses: promo.maxUses }) : ""}
+                {promo.expiresAt ? t(" · до {v1}", { v1: promo.expiresAt.toLocaleDateString(localeTags[locale]) }) : ""}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Badge tone={promo.active ? "success" : "neutral"}>{promo.active ? "Активний" : "Вимкнений"}</Badge>
+              <Badge tone={promo.active ? "success" : "neutral"}>{promo.active ? t("Активний") : t("Вимкнений")}</Badge>
               <PromoToggle id={promo.id} active={promo.active} />
             </div>
           </li>

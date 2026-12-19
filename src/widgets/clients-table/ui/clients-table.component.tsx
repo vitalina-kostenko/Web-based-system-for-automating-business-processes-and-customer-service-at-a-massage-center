@@ -49,13 +49,13 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
                   </div>
                 </div>
               </td>
-              <td className="px-4 py-3" title={reliabilityLabels[client.reliability.tier].hint}>
+              <td className="px-4 py-3" title={t(reliabilityLabels[client.reliability.tier].hint)}>
                 <Badge
                   tone={
                     client.reliability.tier === "top" ? "success" : client.reliability.tier === "prepay" ? "danger" : client.reliability.tier === "regular" ? "warn" : "neutral"
                   }
                 >
-                  {reliabilityLabels[client.reliability.tier].title} · {client.reliability.score}
+                  {t(reliabilityLabels[client.reliability.tier].title)} · {client.reliability.score}
                 </Badge>
               </td>
               <td className="px-4 py-3">
@@ -65,7 +65,7 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
                   return (
                     <span
                       className={r.attention ? "flex items-center gap-1 text-warn" : "flex items-center gap-1"}
-                      title={`Пунктуальність ${r.punctuality} · Ввічливість ${r.politeness} · Рекомендації ${r.followsAdvice}`}
+                      title={t("Пунктуальність {punctuality} · Ввічливість {politeness} · Рекомендації {followsAdvice}", { punctuality: r.punctuality, politeness: r.politeness, followsAdvice: r.followsAdvice })}
                     >
                       {r.attention ? <TriangleAlert className="size-3.5" /> : <Star className="size-3.5 fill-warn text-warn" />}
                       {r.average} <span className="text-xs text-muted">({r.count})</span>

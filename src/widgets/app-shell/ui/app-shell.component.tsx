@@ -46,7 +46,7 @@ export async function AppShell({ user, children }: AppShellProps) {
               {user.name}
             </span>
             <span className="block truncate text-xs text-muted">
-              {roleLabels[user.role]}
+              {t(roleLabels[user.role])}
             </span>
           </span>
         </Link>

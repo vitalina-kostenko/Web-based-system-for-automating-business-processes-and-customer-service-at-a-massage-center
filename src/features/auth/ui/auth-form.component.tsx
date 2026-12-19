@@ -49,18 +49,18 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
     if (result.error) {
       setError(
         result.error.status === 403
-          ? "Підтвердіть пошту: ми надіслали лист із посиланням. Не прийшов? Спробуйте увійти ще раз через кілька хвилин."
+          ? t("Підтвердіть пошту: ми надіслали лист із посиланням. Не прийшов? Спробуйте увійти ще раз через кілька хвилин.")
           : result.error.status === 429
-            ? "Забагато спроб. Зачекайте хвилину."
+            ? t("Забагато спроб. Зачекайте хвилину.")
             : result.error.status === 401
-              ? "Неправильна пошта або пароль"
-              : (result.error.message ?? "Помилка авторизації"),
+              ? t("Неправильна пошта або пароль")
+              : (result.error.message ?? t("Помилка авторизації")),
       );
       return;
     }
     if (result.data && "twoFactorRedirect" in result.data && result.data.twoFactorRedirect) return;
     if (isSignUp && result.data && "token" in result.data && !result.data.token) {
-      setNotice("Майже готово! Ми надіслали лист для підтвердження пошти. Відкрийте його, щоб увійти.");
+      setNotice(t("Майже готово! Ми надіслали лист для підтвердження пошти. Відкрийте його, щоб увійти."));
       return;
     }
     router.push(isSignUp && !inviteToken && accountType === "personal" ? "/dashboard/onboarding" : "/dashboard");
@@ -94,8 +94,8 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
                 className="sr-only"
               />
               <Icon className={cn("size-5", accountType === value ? "text-brand" : "text-muted")} />
-              <span className="font-medium">{title}</span>
-              <span className="text-xs text-muted">{text}</span>
+              <span className="font-medium">{t(title)}</span>
+              <span className="text-xs text-muted">{t(text)}</span>
             </label>
           ))}
         </fieldset>
@@ -104,7 +104,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
       <Field
         label={t("Пароль")}
-        placeholder={isSignUp ? "Мінімум 10 символів" : "Ваш пароль"}
+        placeholder={isSignUp ? t("Мінімум 10 символів") : t("Ваш пароль")}
         name="password"
         type="password"
         required
@@ -127,19 +127,19 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
             {t("Забули пароль?")}</Link>
         </p>
       )}
-      {error && <p className="text-sm text-danger">{error}</p>}
-      {notice && <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand">{notice}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
+      {notice && <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand">{t(notice)}</p>}
       <button className="btn-primary w-full" disabled={pending}>
-        {!isSignUp ? "Увійти" : inviteToken ? "Приєднатись до команди" : accountType === "business" ? "Створити бізнес-акаунт" : "Створити акаунт"}
+        {!isSignUp ? t("Увійти") : inviteToken ? t("Приєднатись до команди") : accountType === "business" ? t("Створити бізнес-акаунт") : t("Створити акаунт")}
       </button>
       {siteConfig.isClerkEnabled && !inviteToken && accountType === "personal" && (
         <Link href="/clerk" className="btn-outline w-full">
           {t("Продовжити через Clerk")}</Link>
       )}
       <p className="text-center text-sm text-muted">
-        {isSignUp ? "Вже є акаунт? " : "Немає акаунта? "}
+        {isSignUp ? t("Вже є акаунт? ") : t("Немає акаунта? ")}
         <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-brand">
-          {isSignUp ? "Увійти" : "Зареєструватись"}
+          {isSignUp ? t("Увійти") : t("Зареєструватись")}
         </Link>
       </p>
     </form>

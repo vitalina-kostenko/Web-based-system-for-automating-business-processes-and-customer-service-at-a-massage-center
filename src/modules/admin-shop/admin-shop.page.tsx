@@ -28,10 +28,10 @@ export async function AdminShopPage() {
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <div>
                   <p className="font-medium">
-                    {o.client} · {o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}
+                    {t(o.client)} · {o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}
                   </p>
                   <p className="text-xs text-muted">
-                    {o.paidWith === "gift" ? "Подарунок" : formatPrice(o.total)} · {o.city ?? "місто не обрано"} · {orderStatusLabels[o.status]}
+                    {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)} · {t(o.city ?? "місто не обрано")} · {t(orderStatusLabels[o.status])}
                   </p>
                 </div>
                 {o.status === "paid" ? (
@@ -59,7 +59,7 @@ export async function AdminShopPage() {
         {products.map(({ product }) => (
           <div key={product.id} className="card space-y-2">
             <p className="text-sm font-medium">
-              {product.name} <span className="font-normal text-muted">· {categoryLabels[product.category]}</span>
+              {t(product.name)} <span className="font-normal text-muted">· {t(categoryLabels[product.category])}</span>
             </p>
             <ProductAdminForm
               product={{
