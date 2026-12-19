@@ -41,7 +41,7 @@ export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal 
               Переглянути послуги
             </Link>
           </div>
-          <dl className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
+          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5 border-t border-border pt-6">
             {stats.map(({ value, label, star }) => (
               <div key={label}>
                 <dt className="flex items-center gap-1 text-2xl font-semibold">
