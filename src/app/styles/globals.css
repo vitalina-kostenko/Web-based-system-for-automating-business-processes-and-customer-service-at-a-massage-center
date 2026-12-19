@@ -185,3 +185,22 @@ input[type="radio"]:not(.sr-only):disabled {
     transform: none;
   }
 }
+
+@keyframes marquee-slide {
+  to {
+    transform: translateX(calc(-50% - 0.625rem));
+  }
+}
+
+.marquee-track {
+  animation: marquee-slide 60s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}

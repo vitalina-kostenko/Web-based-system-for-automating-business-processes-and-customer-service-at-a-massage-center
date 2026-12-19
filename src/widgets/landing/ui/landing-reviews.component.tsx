@@ -1,32 +1,56 @@
-import { Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 
 // interface
-type LandingReviewsProps = {
-  reviews: { id: string; rating: number; comment: string | null; masterName: string; createdAt: Date }[];
-};
+type Review = { id: string; rating: number; comment: string | null; masterName: string; createdAt: Date };
+type LandingReviewsProps = { reviews: Review[] };
 
 // component
-export function LandingReviews({ reviews }: LandingReviewsProps) {
-  if (reviews.length === 0) return null;
+function ReviewCard({ review }: { review: Review }) {
   // return
   return (
-    <section id="reviews" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 className="page-title mb-2">Відгуки клієнтів</h2>
-      <p className="mb-8 text-sm text-muted">Відгук можна залишити лише після завершеного візиту, тому вони справжні.</p>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {reviews.map((review) => (
-          <figure key={review.id} className="card flex flex-col gap-3">
-            <div className="flex gap-0.5" aria-label={`Оцінка ${review.rating} з 5`}>
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star key={i} className={i < review.rating ? "size-4 fill-warn text-warn" : "size-4 text-border"} />
+    <figure className="flex h-full w-[min(86vw,24rem)] shrink-0 flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-sm">
+      <div className="flex items-center justify-between">
+        <div className="flex gap-0.5" aria-label={`Оцінка ${review.rating} з 5`}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <Star key={i} className={i < review.rating ? "size-5 fill-warn text-warn" : "size-5 text-border"} />
+          ))}
+        </div>
+        <Quote className="size-7 text-brand/25" aria-hidden />
+      </div>
+      <blockquote className="flex-1 text-base leading-relaxed">{review.comment}</blockquote>
+      <figcaption className="flex items-center gap-3 border-t border-border pt-4 text-sm">
+        <span className="flex size-9 items-center justify-center rounded-full bg-soft font-semibold text-brand">{review.masterName.slice(0, 1)}</span>
+        <span>
+          <span className="block font-medium">Візит до майстра: {review.masterName}</span>
+          <span className="block text-xs text-muted">{review.createdAt.toLocaleDateString("uk-UA", { month: "long", year: "numeric" })}</span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function LandingReviews({ reviews }: LandingReviewsProps) {
+  const withText = reviews.filter((r) => r.comment);
+  if (withText.length === 0) return null;
+  // Repeat the list so one half of the track is always wider than the screen, then render it twice for a seamless loop.
+  const half = Array.from({ length: Math.ceil(8 / withText.length) }, () => withText).flat();
+  // return
+  return (
+    <section id="reviews" className="py-12">
+      <div className="mx-auto max-w-6xl px-4">
+        <h2 className="page-title mb-2">Відгуки клієнтів</h2>
+        <p className="mb-8 text-sm text-muted">Відгук можна залишити лише після завершеного візиту. Наведіть курсор, щоб зупинити стрічку.</p>
+      </div>
+      <div className="marquee group overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
+        <div className="marquee-track flex w-max gap-5 py-2 group-hover:[animation-play-state:paused]">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex gap-5" aria-hidden={copy === 1 || undefined}>
+              {half.map((review, index) => (
+                <ReviewCard key={`${review.id}-${index}`} review={review} />
               ))}
             </div>
-            <blockquote className="flex-1 text-sm">{review.comment}</blockquote>
-            <figcaption className="text-xs text-muted">
-              Майстер: {review.masterName} · {review.createdAt.toLocaleDateString("uk-UA", { month: "long", year: "numeric" })}
-            </figcaption>
-          </figure>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );
