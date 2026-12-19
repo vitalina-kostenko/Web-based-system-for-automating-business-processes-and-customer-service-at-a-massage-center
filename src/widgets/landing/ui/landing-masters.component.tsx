@@ -1,19 +1,11 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
+import { initials } from "@/shared/lib/format.util";
 
 // interface
 type LandingMastersProps = {
   masters: { id: string; name: string; specialty: string; rating?: number; reviews?: number }[];
 };
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-}
 
 // component
 export function LandingMasters({ masters }: LandingMastersProps) {

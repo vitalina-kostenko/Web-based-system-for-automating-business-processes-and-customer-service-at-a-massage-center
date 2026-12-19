@@ -1,52 +1,149 @@
-import { CalendarCheck, CircleCheck, Clock, Wallet } from "lucide-react";
-import { listAppointments } from "@/entities/appointment";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { CalendarCheck, CalendarClock, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
+import { listAppointments, splitByDay, summarizeClients, type AppointmentView } from "@/entities/appointment";
+import { getUserLoyalty } from "@/entities/loyalty";
+import { getMasterByUserId } from "@/entities/master";
+import { requireUser, type SessionUser } from "@/shared/lib/auth/session.service";
 import { formatPrice } from "@/shared/lib/format.util";
 import { AppointmentsList } from "@/widgets/appointments-list";
-import { getUserLoyalty } from "@/entities/loyalty";
+import { DashboardHeader } from "@/widgets/dashboard-header";
 import { LoyaltyCard } from "@/widgets/loyalty-card";
 import { NextVisit } from "@/widgets/next-visit";
 import { RevenueChart } from "@/widgets/revenue-chart";
 import { StatsGrid } from "@/widgets/stats-grid";
+import { TodaySchedule } from "@/widgets/today-schedule";
+
+function revenueByDay(items: AppointmentView[], now: Date) {
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(now);
+    day.setDate(now.getDate() - (6 - index));
+    const value = items
+      .filter((i) => i.status === "completed" && i.startsAt.toDateString() === day.toDateString())
+      .reduce((sum, i) => sum + i.price, 0);
+    return { label: day.toLocaleDateString("uk-UA", { weekday: "short" }), value };
+  });
+}
+
+function sumCompleted(items: AppointmentView[]) {
+  return items.filter((i) => i.status === "completed").reduce((sum, i) => sum + i.price, 0);
+}
+
+async function ClientOverview({ user }: { user: SessionUser }) {
+  const [items, loyalty] = await Promise.all([listAppointments({ userId: user.id }), getUserLoyalty(user.id)]);
+  const { upcoming } = splitByDay(items);
+  const completed = items.filter((i) => i.status === "completed");
+  // return
+  return (
+    <>
+      <DashboardHeader
+        name={user.name}
+        subtitle="Ваш простір для відпочинку та відновлення"
+        actions={[{ href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck }]}
+      />
+      <NextVisit appointment={upcoming[0]} />
+      <StatsGrid
+        stats={[
+          { label: "Майбутні записи", value: upcoming.length, icon: Clock4 },
+          { label: "Завершені візити", value: completed.length, icon: CircleCheck },
+          { label: "Витрачено", value: formatPrice(sumCompleted(items)), icon: Wallet },
+          { label: "Знижка", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
+        ]}
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <section className="space-y-3">
+          <h2 className="font-semibold">Найближчі записи</h2>
+          <AppointmentsList items={upcoming.slice(0, 4)} />
+        </section>
+        <LoyaltyCard loyalty={loyalty} />
+      </div>
+    </>
+  );
+}
+
+async function StaffOverview({ user }: { user: SessionUser }) {
+  const master = await getMasterByUserId(user.id);
+  const items = master ? await listAppointments({ masterId: master.id }) : [];
+  const { today, upcoming } = splitByDay(items);
+  const pending = items.filter((i) => i.status === "pending" && i.startsAt > new Date());
+  // return
+  return (
+    <>
+      <DashboardHeader
+        name={user.name}
+        subtitle={master ? `${master.name} · ${master.specialty}` : "Акаунт ще не прив'язаний до майстра — зверніться до власника"}
+        actions={[
+          { href: "/dashboard/staff/clients", label: "Мої клієнти", icon: Users },
+          { href: "/dashboard/staff/appointments", label: "Мої сеанси", icon: CalendarCheck, primary: true },
+        ]}
+      />
+      <StatsGrid
+        stats={[
+          { label: "Сьогодні", value: today.length, icon: CalendarClock, hint: "сеансів у розкладі", accent: true },
+          { label: "Чекають підтвердження", value: pending.length, icon: Hourglass },
+          { label: "Клієнтів", value: summarizeClients(items).length, icon: Users },
+          { label: "Виконано на суму", value: formatPrice(sumCompleted(items)), icon: Wallet },
+        ]}
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
+        <TodaySchedule items={today} moreHref="/dashboard/staff/appointments" />
+        <section className="space-y-3">
+          <h2 className="font-semibold">{pending.length ? "Потребують підтвердження" : "Найближчі сеанси"}</h2>
+          <AppointmentsList items={(pending.length ? pending : upcoming).slice(0, 4)} manage />
+        </section>
+      </div>
+    </>
+  );
+}
+
+async function AdminOverview({ user }: { user: SessionUser }) {
+  const items = await listAppointments();
+  const now = new Date();
+  const { today } = splitByDay(items, now);
+  const pending = items.filter((i) => i.status === "pending" && i.startsAt > now);
+  const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  // return
+  return (
+    <>
+      <DashboardHeader
+        name={user.name}
+        subtitle="Стан центру на сьогодні"
+        actions={[
+          { href: "/dashboard/admin/team", label: "Команда", icon: UserPlus },
+          { href: "/dashboard/admin/calendar", label: "Календар", icon: CalendarClock, primary: true },
+        ]}
+      />
+      <StatsGrid
+        stats={[
+          { label: "Записів сьогодні", value: today.length, icon: CalendarClock, accent: true },
+          { label: "Чекають підтвердження", value: pending.length, icon: Hourglass },
+          { label: "Клієнтів", value: summarizeClients(items).length, icon: Users },
+          { label: "Дохід за 30 днів", value: formatPrice(sumCompleted(items.filter((i) => i.startsAt >= monthAgo))), icon: Wallet },
+        ]}
+      />
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <RevenueChart data={revenueByDay(items, now)} />
+        <TodaySchedule items={today} showMaster moreHref="/dashboard/admin/calendar" />
+      </div>
+      <section className="space-y-3">
+        <h2 className="font-semibold">Потребують підтвердження</h2>
+        <AppointmentsList items={pending.slice(0, 5)} manage />
+      </section>
+    </>
+  );
+}
 
 // page
 export async function DashboardPage() {
   const user = await requireUser();
-  const isAdmin = user.role === "admin";
-  const items = await listAppointments(isAdmin ? undefined : user.id);
-  const now = new Date();
-  const upcoming = items.filter((i) => i.startsAt > now && i.status !== "cancelled").reverse();
-  const completed = items.filter((i) => i.status === "completed");
-  const revenue = completed.reduce((sum, i) => sum + i.price, 0);
-
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(now);
-    day.setDate(now.getDate() - (6 - index));
-    const value = completed
-      .filter((i) => i.startsAt.toDateString() === day.toDateString())
-      .reduce((sum, i) => sum + i.price, 0);
-    return { label: day.toLocaleDateString("uk-UA", { weekday: "short" }), value };
-  });
-
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">Привіт, {user.name}</h1>
-      <StatsGrid
-        stats={[
-          { label: "Майбутні записи", value: upcoming.length, icon: Clock },
-          { label: "Завершені візити", value: completed.length, icon: CircleCheck },
-          { label: "Всього записів", value: items.filter((i) => i.status !== "cancelled").length, icon: CalendarCheck },
-          { label: isAdmin ? "Дохід" : "Витрачено", value: formatPrice(revenue), icon: Wallet },
-        ]}
-      />
-      {!isAdmin && <NextVisit appointment={upcoming[0]} />}
-      {!isAdmin && <LoyaltyCard loyalty={await getUserLoyalty(user.id)} />}
-      {isAdmin && <RevenueChart data={days} />}
-      <section className="space-y-3">
-        <h2 className="font-semibold">Найближчі записи</h2>
-        <AppointmentsList items={upcoming.slice(0, 5)} isAdmin={isAdmin} />
-      </section>
+      {user.role === "admin" ? (
+        <AdminOverview user={user} />
+      ) : user.role === "staff" ? (
+        <StaffOverview user={user} />
+      ) : (
+        <ClientOverview user={user} />
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   phone: text("phone"),
-  role: text("role", { enum: ["client", "admin"] }).notNull().default("client"),
+  role: text("role", { enum: ["client", "staff", "admin"] }).notNull().default("client"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -69,6 +69,9 @@ export const masters = pgTable("masters", {
   name: text("name").notNull(),
   specialty: text("specialty").notNull(),
   active: boolean("active").notNull().default(true),
+  userId: text("user_id")
+    .unique()
+    .references(() => user.id, { onDelete: "set null" }),
 });
 
 export const masterServices = pgTable(
@@ -148,6 +151,16 @@ export const reviews = pgTable("reviews", {
   masterId: text("master_id").notNull().references(() => masters.id),
   rating: integer("rating").notNull(),
   comment: text("comment"),
+  createdAt: createdAt(),
+});
+
+export const staffInvites = pgTable("staff_invites", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull(),
+  masterId: text("master_id").notNull().references(() => masters.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+  acceptedAt: timestamp("accepted_at", { mode: "date" }),
   createdAt: createdAt(),
 });
 

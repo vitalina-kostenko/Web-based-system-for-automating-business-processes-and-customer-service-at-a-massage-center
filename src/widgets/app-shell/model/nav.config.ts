@@ -1,23 +1,53 @@
-import { CalendarCheck, CalendarDays, ChartColumn, CalendarClock, CalendarPlus, LayoutDashboard, Sparkles, Ticket, UserRound, Users, type LucideIcon } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CalendarPlus,
+  ChartColumn,
+  LayoutDashboard,
+  Sparkles,
+  Ticket,
+  UserRound,
+  Users,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
+import type { Role } from "@/shared/config/roles.config";
 
 // interface
 export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  adminOnly?: boolean;
+  roles: Role[];
+  group: "main" | "work" | "manage";
 };
 
+export const navGroupLabels: Record<NavItem["group"], string> = {
+  main: "Основне",
+  work: "Робота",
+  manage: "Керування центром",
+};
+
+const everyone: Role[] = ["client", "staff", "admin"];
+
 export const navItems: NavItem[] = [
-  { href: "/dashboard", label: "Огляд", icon: LayoutDashboard },
-  { href: "/dashboard/book", label: "Запис", icon: CalendarPlus },
-  { href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck },
-  { href: "/dashboard/profile", label: "Профіль", icon: UserRound },
-  { href: "/dashboard/admin/calendar", label: "Календар", icon: CalendarDays, adminOnly: true },
-  { href: "/dashboard/admin/analytics", label: "Аналітика", icon: ChartColumn, adminOnly: true },
-  { href: "/dashboard/admin/appointments", label: "Всі записи", icon: CalendarCheck, adminOnly: true },
-  { href: "/dashboard/admin/services", label: "Послуги", icon: Sparkles, adminOnly: true },
-  { href: "/dashboard/admin/masters", label: "Графік", icon: CalendarClock, adminOnly: true },
-  { href: "/dashboard/admin/promos", label: "Промокоди", icon: Ticket, adminOnly: true },
-  { href: "/dashboard/admin/clients", label: "Клієнти", icon: Users, adminOnly: true },
+  { href: "/dashboard", label: "Огляд", icon: LayoutDashboard, roles: everyone, group: "main" },
+  { href: "/dashboard/book", label: "Запис", icon: CalendarPlus, roles: ["client"], group: "main" },
+  { href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck, roles: ["client"], group: "main" },
+  { href: "/dashboard/staff/appointments", label: "Мої сеанси", icon: CalendarCheck, roles: ["staff"], group: "work" },
+  { href: "/dashboard/staff/clients", label: "Мої клієнти", icon: Users, roles: ["staff"], group: "work" },
+  { href: "/dashboard/admin/calendar", label: "Календар", icon: CalendarDays, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/appointments", label: "Всі записи", icon: CalendarCheck, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/clients", label: "Клієнти", icon: Users, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/team", label: "Команда", icon: UsersRound, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/services", label: "Послуги", icon: Sparkles, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/masters", label: "Графік", icon: CalendarClock, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/promos", label: "Промокоди", icon: Ticket, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/analytics", label: "Аналітика", icon: ChartColumn, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/profile", label: "Профіль", icon: UserRound, roles: everyone, group: "main" },
 ];
+
+export function navFor(role: Role) {
+  return navItems.filter((item) => item.roles.includes(role));
+}

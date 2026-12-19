@@ -37,6 +37,12 @@ export async function requireUser() {
   return user;
 }
 
+export async function requireStaff() {
+  const user = await requireUser();
+  if (user.role !== "staff") redirect("/dashboard");
+  return user;
+}
+
 export async function requireAdmin() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/dashboard");

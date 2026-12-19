@@ -1,0 +1,98 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import { Check, Copy, UserPlus } from "lucide-react";
+import { inviteStaffAction } from "../api/manage-team.actions";
+
+// interface
+type InviteStaffFormProps = {
+  masters: { id: string; name: string }[];
+};
+
+const NEW = "__new";
+
+// component
+export function InviteStaffForm({ masters }: InviteStaffFormProps) {
+  const [pending, startTransition] = useTransition();
+  const [masterId, setMasterId] = useState(masters[0]?.id ?? NEW);
+  const [error, setError] = useState("");
+  const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setError("");
+    setLink("");
+    setCopied(false);
+    startTransition(async () => {
+      const result = await inviteStaffAction({
+        email: String(form.get("email") ?? ""),
+        masterId: masterId === NEW ? undefined : masterId,
+        newName: masterId === NEW ? String(form.get("newName") ?? "") : undefined,
+        newSpecialty: masterId === NEW ? String(form.get("newSpecialty") ?? "") : undefined,
+      });
+      if (!result.ok) return setError(result.error);
+      setLink(result.link);
+    });
+  }
+
+  async function copy() {
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+  }
+
+  // return
+  return (
+    <form onSubmit={onSubmit} className="card space-y-4">
+      <div className="flex items-center gap-2 font-semibold">
+        <UserPlus className="size-5 text-brand" /> Запросити працівника
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1.5 text-sm">
+          <span className="font-medium">Пошта працівника</span>
+          <input name="email" type="email" required className="input" placeholder="name@example.com" />
+        </label>
+        <label className="space-y-1.5 text-sm">
+          <span className="font-medium">Майстер</span>
+          <select className="input" value={masterId} onChange={(event) => setMasterId(event.target.value)}>
+            {masters.map((master) => (
+              <option key={master.id} value={master.id}>
+                {master.name}
+              </option>
+            ))}
+            <option value={NEW}>+ Новий майстер</option>
+          </select>
+        </label>
+        {masterId === NEW && (
+          <>
+            <label className="space-y-1.5 text-sm">
+              <span className="font-medium">Ім&apos;я та прізвище</span>
+              <input name="newName" required minLength={2} className="input" />
+            </label>
+            <label className="space-y-1.5 text-sm">
+              <span className="font-medium">Спеціалізація</span>
+              <input name="newSpecialty" className="input" placeholder="Масажист" />
+            </label>
+          </>
+        )}
+      </div>
+      {error && <p className="text-sm text-danger">{error}</p>}
+      {link && (
+        <div className="space-y-2 rounded-xl bg-soft p-3 text-sm">
+          <p>Надішліть це посилання працівнику. Воно діє 7 днів і спрацює лише для вказаної пошти.</p>
+          <div className="flex gap-2">
+            <input readOnly value={link} className="input font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+            <button type="button" className="btn-outline shrink-0" onClick={copy}>
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? "Скопійовано" : "Копіювати"}
+            </button>
+          </div>
+        </div>
+      )}
+      <button className="btn-primary" disabled={pending}>
+        {pending ? "Створюємо…" : "Створити запрошення"}
+      </button>
+    </form>
+  );
+}

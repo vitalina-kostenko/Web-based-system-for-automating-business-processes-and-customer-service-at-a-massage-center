@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { CalendarX2 } from "lucide-react";
+import { StatusBadge, type AppointmentView } from "@/entities/appointment";
+import { formatTime } from "@/shared/lib/format.util";
+import { cn } from "@/shared/lib/cn.util";
+
+// interface
+type TodayScheduleProps = {
+  title?: string;
+  items: AppointmentView[];
+  showMaster?: boolean;
+  moreHref?: string;
+};
+
+// component
+export function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+  const now = new Date();
+  // return
+  return (
+    <section className="card space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">{title}</h2>
+        {moreHref && (
+          <Link href={moreHref} className="text-sm font-medium text-brand">
+            Усі
+          </Link>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted">
+          <CalendarX2 className="size-8 text-border" />
+          Сьогодні записів немає
+        </div>
+      ) : (
+        <ol className="relative space-y-3 before:absolute before:inset-y-2 before:left-[52px] before:w-px before:bg-border">
+          {items.map((item) => {
+            const isNow = item.startsAt <= now && item.endsAt > now;
+            const isDone = item.endsAt <= now || item.status === "completed";
+            return (
+              <li key={item.id} className="relative flex items-start gap-4">
+                <span className={cn("w-11 shrink-0 pt-0.5 text-right text-sm font-medium tabular-nums", isDone && "text-muted")}>
+                  {formatTime(item.startsAt)}
+                </span>
+                <span
+                  className={cn(
+                    "relative z-[1] mt-1.5 size-2.5 shrink-0 rounded-full ring-4 ring-surface",
+                    isNow ? "bg-brand" : isDone ? "bg-border" : "bg-brand/40",
+                  )}
+                />
+                <div className={cn("min-w-0 flex-1 rounded-xl border border-border px-3 py-2", isNow && "border-brand/40 bg-soft")}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="truncate text-sm font-medium">{item.clientName}</span>
+                    <StatusBadge status={item.status} />
+                  </div>
+                  <p className="truncate text-xs text-muted">
+                    {item.serviceName} · до {formatTime(item.endsAt)}
+                    {showMaster && ` · ${item.masterName}`}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}

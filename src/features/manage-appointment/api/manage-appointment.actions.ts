@@ -3,7 +3,7 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db } from "@/shared/lib/db";
+import { appointments, db, masters } from "@/shared/lib/db";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { canChangeStatus } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
@@ -30,7 +30,11 @@ export async function updateStatusAction(input: z.infer<typeof schema>) {
   const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
   if (!appointment) return;
   const isOwner = appointment.userId === user.id;
-  if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner })) return;
+  const isMaster =
+    user.role === "staff" &&
+    (await db.select({ id: masters.id }).from(masters).where(and(eq(masters.id, appointment.masterId), eq(masters.userId, user.id))))
+      .length > 0;
+  if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner, isMaster })) return;
 
   const [updated] = await db
     .update(appointments)
@@ -39,7 +43,7 @@ export async function updateStatusAction(input: z.infer<typeof schema>) {
     .returning({ id: appointments.id });
   if (!updated) return;
 
-  if (user.role === "admin" && !isOwner) {
+  if ((user.role === "admin" || isMaster) && !isOwner) {
     const [title, body] = messages[status];
     await notify(appointment.userId, title, body);
   }

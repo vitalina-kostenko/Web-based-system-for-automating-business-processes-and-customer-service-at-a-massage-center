@@ -5,6 +5,7 @@ import { z } from "zod";
 import { fail } from "@/shared/lib/action-result.types";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
+import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 import { bookAppointment, listSlotsFor, loadBookableService } from "./booking.service";
@@ -54,7 +55,11 @@ export async function createAppointmentAction(input: z.infer<typeof bookingSchem
 
   const result = await bookAppointment(user, parsed.data);
   if (!result.ok) return result;
-  await notify(user.id, "Запис створено", "Очікуйте підтвердження від адміністратора.");
+  await notify(user.id, "Запис створено", "Очікуйте підтвердження від майстра або адміністратора.");
+  const master = await getMasterById(parsed.data.masterId);
+  if (master?.userId && master.userId !== user.id) {
+    await notify(master.userId, "Новий запис", `${user.name} записався(-лась) на ${parsed.data.date}.`);
+  }
   revalidatePath("/dashboard", "layout");
   return result;
 }

@@ -4,10 +4,10 @@ import { ThemeToggle } from "@/features/toggle-theme";
 import { Logo } from "@/shared/ui";
 
 // interface
-type AuthPageProps = { mode: "sign-in" | "sign-up" };
+type AuthPageProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
 
 // page
-export function AuthPage({ mode }: AuthPageProps) {
+export function AuthPage({ mode, inviteToken }: AuthPageProps) {
   const isSignUp = mode === "sign-up";
   // return
   return (
@@ -18,14 +18,20 @@ export function AuthPage({ mode }: AuthPageProps) {
       <Link href="/">
         <Logo />
       </Link>
-      <div className="card w-full max-w-sm space-y-5">
+      <div className="card w-full max-w-md space-y-5">
         <div>
-          <h1 className="page-title">{isSignUp ? "Створення акаунта" : "Вітаємо знову"}</h1>
+          <h1 className="page-title">
+            {inviteToken ? "Приєднання до команди" : isSignUp ? "Створення акаунта" : "Вітаємо знову"}
+          </h1>
           <p className="text-sm text-muted">
-            {isSignUp ? "Зареєструйтесь, щоб записатись на масаж" : "Увійдіть до особистого кабінету"}
+            {inviteToken
+              ? "Зареєструйтесь на пошту, на яку прийшло запрошення"
+              : isSignUp
+                ? "Оберіть тип акаунта та зареєструйтесь"
+                : "Увійдіть до особистого кабінету"}
           </p>
         </div>
-        <AuthForm mode={mode} />
+        <AuthForm mode={mode} inviteToken={inviteToken} />
       </div>
     </div>
   );
