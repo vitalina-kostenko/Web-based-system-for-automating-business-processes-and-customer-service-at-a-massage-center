@@ -109,26 +109,47 @@ export function ServiceDetailsPanel({
       aria-label={`Деталі: ${service.name}`}
       className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
     >
-      <div className="relative h-52 shrink-0 overflow-hidden rounded-t-3xl bg-soft sm:h-60">
-        <img
-          src={servicePhoto(service.name)}
-          alt={service.name}
-          className="absolute inset-0 size-full object-cover"
-        />
-        <button
-          type="button"
-          aria-label="Закрити деталі"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-fg transition hover:bg-white"
-        >
-          <X className="size-5" />
-        </button>
-      </div>
-      <div className="-mt-1 px-6">
-        <span className="badge bg-soft text-brand">{service.category}</span>
-        <h3 className="mt-2 font-display text-3xl font-semibold leading-tight">
-          {service.name}
-        </h3>
+      <div className="relative shrink-0">
+        <div className="relative h-64 overflow-hidden rounded-t-3xl bg-soft">
+          <img
+            src={servicePhoto(service.name)}
+            alt=""
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div
+            className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full border border-white/40"
+            aria-hidden
+          />
+          <span className="absolute left-5 top-5 rounded-full bg-[#1d4a3e] px-3.5 py-1.5 text-xs font-medium text-white">
+            {service.category}
+          </span>
+          <button
+            type="button"
+            aria-label="Закрити деталі"
+            onClick={onClose}
+            className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-fg transition hover:bg-white"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+        <div className="relative z-10 -mt-12 flex items-end justify-between gap-3 px-5">
+          <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface px-5 py-4 shadow-[0_12px_28px_-14px_rgb(20_50_44/0.35)]">
+            <p className="text-xs font-medium uppercase tracking-wider text-brand">
+              Процедура Calma
+            </p>
+            <h3 className="mt-1 font-display text-3xl font-semibold leading-tight">
+              {service.name}
+            </h3>
+          </div>
+          <div className="float-slow flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-4 border-surface bg-[#1d4a3e] text-center text-white shadow-[0_12px_28px_-12px_rgb(20_50_44/0.5)]">
+            <span className="text-lg font-semibold leading-none">
+              {formatPrice(service.price)}
+            </span>
+            <span className="mt-1 text-[11px] text-white/70">
+              {service.durationMin} хв
+            </span>
+          </div>
+        </div>
       </div>
       <div className="flex flex-col gap-5 px-6 pb-6">
         <dl className="grid grid-cols-3 gap-3">
