@@ -21,3 +21,7 @@ export async function getWorkWindow(masterId: string, date: string, executor: Db
     .where(and(eq(masterSchedules.masterId, masterId), eq(masterSchedules.weekday, weekday)));
   return row ? { startMin: row.startMin, endMin: row.endMin } : null;
 }
+
+export async function listActiveMasters() {
+  return db.select().from(masters).where(eq(masters.active, true)).orderBy(asc(masters.name));
+}

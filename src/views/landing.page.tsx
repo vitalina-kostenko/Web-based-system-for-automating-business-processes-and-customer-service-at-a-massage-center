@@ -1,24 +1,52 @@
-import { ServiceCard, listServices } from "@/entities/service";
-import { LandingFeatures, LandingFooter, LandingHeader, LandingHero } from "@/widgets/landing";
+import { listActiveMasters } from "@/entities/master";
+import { getMasterRatings, listLatestReviews, summarizeRatings } from "@/entities/review";
+import { listServices } from "@/entities/service";
+import {
+  LandingCta,
+  LandingFaq,
+  LandingFeatures,
+  LandingFooter,
+  LandingHeader,
+  LandingHero,
+  LandingLoyalty,
+  LandingMasters,
+  LandingReviews,
+  LandingServices,
+  LandingSteps,
+} from "@/widgets/landing";
 
 // page
 export async function LandingPage() {
-  const services = await listServices();
+  const [services, masters, ratings, reviews] = await Promise.all([
+    listServices(),
+    listActiveMasters(),
+    getMasterRatings(),
+    listLatestReviews(3),
+  ]);
+  const summary = summarizeRatings(ratings.values());
+  const mastersView = masters.map((master) => {
+    const rating = ratings.get(master.id);
+    return { id: master.id, name: master.name, specialty: master.specialty, rating: rating?.average, reviews: rating?.total };
+  });
   // return
   return (
     <>
       <LandingHeader />
       <main>
-        <LandingHero />
+        <LandingHero
+          rating={summary.average}
+          reviewsTotal={summary.total}
+          mastersTotal={masters.length}
+          servicesTotal={services.length}
+        />
+        <LandingSteps />
+        <LandingServices services={services} />
+        <LandingMasters masters={mastersView} />
         <LandingFeatures />
-        <section id="services" className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="page-title mb-6">Наші послуги</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <ServiceCard key={service.id} {...service} />
-            ))}
-          </div>
-        </section>
+        <LandingLoyalty />
+        <LandingReviews reviews={reviews} />
+        <LandingFaq />
+        <LandingCta />
       </main>
       <LandingFooter />
     </>

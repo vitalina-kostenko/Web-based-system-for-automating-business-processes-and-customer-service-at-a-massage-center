@@ -1,0 +1,31 @@
+import { CalendarCheck, Sparkles, UserRound } from "lucide-react";
+
+// interface
+const steps = [
+  { icon: Sparkles, title: "Оберіть послугу", text: "Від класичного масажу до релакс-програм — з ціною та тривалістю наперед." },
+  { icon: UserRound, title: "Оберіть свого майстра", text: "Дивіться спеціалізацію й рейтинг та записуйтесь до того, кому довіряєте." },
+  { icon: CalendarCheck, title: "Підтвердіть час", text: "Бачите лише вільні слоти. Без дзвінків, без очікування відповіді." },
+];
+
+// component
+export function LandingSteps() {
+  // return
+  return (
+    <section id="how" className="mx-auto max-w-6xl px-4 py-12">
+      <h2 className="page-title mb-2">Як це працює</h2>
+      <p className="mb-8 text-sm text-muted">Онлайн-запис без дзвінків: цілодобово й у реальному часі.</p>
+      <ol className="grid gap-4 sm:grid-cols-3">
+        {steps.map(({ icon: Icon, title, text }, i) => (
+          <li key={title} className="card relative space-y-3">
+            <span className="absolute right-5 top-4 text-4xl font-semibold text-border">{i + 1}</span>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-soft text-brand">
+              <Icon className="size-5" />
+            </span>
+            <h3 className="font-semibold">{title}</h3>
+            <p className="text-sm text-muted">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

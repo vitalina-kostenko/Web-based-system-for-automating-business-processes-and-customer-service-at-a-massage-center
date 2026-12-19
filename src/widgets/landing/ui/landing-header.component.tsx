@@ -4,6 +4,13 @@ import { getSessionUser } from "@/shared/lib/auth/session.service";
 import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/features/toggle-theme";
 
+const navLinks = [
+  { href: "#services", label: "Послуги" },
+  { href: "#masters", label: "Майстри" },
+  { href: "#loyalty", label: "Лояльність" },
+  { href: "#faq", label: "Питання" },
+];
+
 // component
 export async function LandingHeader() {
   const user = await getSessionUser();
@@ -14,6 +21,13 @@ export async function LandingHeader() {
         <Link href="/">
           <Logo />
         </Link>
+        <nav aria-label="Розділи сторінки" className="hidden items-center gap-1 text-sm text-muted md:flex">
+          {navLinks.map(({ href, label }) => (
+            <a key={href} href={href} className="rounded-lg px-3 py-2 transition-colors hover:bg-soft hover:text-fg">
+              {label}
+            </a>
+          ))}
+        </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {user ? (
