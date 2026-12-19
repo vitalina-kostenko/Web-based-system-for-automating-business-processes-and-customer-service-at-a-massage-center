@@ -19,6 +19,7 @@ import {
   genericDetails,
   MEDICAL_NOTE,
   serviceDetails,
+  servicePhoto,
 } from "@/entities/service/client";
 import { formatPrice } from "@/shared/utils/format.util";
 
@@ -31,21 +32,6 @@ export type PanelService = {
   durationMin: number;
   price: number;
   rating?: { average: number; total: number };
-};
-
-const photos = [
-  "ritual-1",
-  "ritual-2",
-  "ritual-3",
-  "ritual-4",
-  "hero-1",
-  "hero-2",
-  "hero-3",
-];
-const photoFor = (name: string) => {
-  let hash = 0;
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return `/photos/${photos[hash % photos.length]}.jpg`;
 };
 
 function Section({
@@ -123,10 +109,10 @@ export function ServiceDetailsPanel({
       aria-label={`Деталі: ${service.name}`}
       className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
     >
-      <div className="relative h-56 shrink-0 overflow-hidden rounded-t-3xl bg-soft">
+      <div className="relative h-52 shrink-0 overflow-hidden rounded-t-3xl bg-soft sm:h-60">
         <img
-          src={photoFor(service.name)}
-          alt=""
+          src={servicePhoto(service.name)}
+          alt={service.name}
           className="absolute inset-0 size-full object-cover"
         />
         <button
@@ -137,12 +123,12 @@ export function ServiceDetailsPanel({
         >
           <X className="size-5" />
         </button>
-        <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-white/95 p-4 text-fg">
-          <span className="badge bg-soft text-brand">{service.category}</span>
-          <h3 className="mt-1.5 font-display text-3xl font-semibold leading-tight">
-            {service.name}
-          </h3>
-        </div>
+      </div>
+      <div className="-mt-1 px-6">
+        <span className="badge bg-soft text-brand">{service.category}</span>
+        <h3 className="mt-2 font-display text-3xl font-semibold leading-tight">
+          {service.name}
+        </h3>
       </div>
       <div className="flex flex-col gap-5 px-6 pb-6">
         <dl className="grid grid-cols-3 gap-3">
