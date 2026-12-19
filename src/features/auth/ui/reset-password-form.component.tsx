@@ -1,0 +1,59 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { authClient } from "@/shared/lib/auth/auth.client";
+import { Field } from "@/shared/ui";
+
+// component
+export function ResetPasswordForm({ token, invalid }: { token?: string; invalid?: boolean }) {
+  const [done, setDone] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get("password"));
+    if (password !== String(form.get("confirm"))) return setError("Паролі не збігаються");
+    setPending(true);
+    const result = await authClient.resetPassword({ newPassword: password, token: token ?? "" });
+    setPending(false);
+    if (result.error) return setError("Посилання недійсне або застаріло. Запросіть нове.");
+    setDone(true);
+  }
+
+  if (invalid || !token) {
+    // return
+    return (
+      <p className="text-sm text-danger">
+        Посилання недійсне або застаріло.{" "}
+        <Link href="/forgot-password" className="font-medium text-brand">
+          Запросити нове
+        </Link>
+      </p>
+    );
+  }
+  if (done) {
+    // return
+    return (
+      <p className="text-sm">
+        Пароль змінено, усі інші сесії завершено.{" "}
+        <Link href="/sign-in" className="font-medium text-brand">
+          Увійти
+        </Link>
+      </p>
+    );
+  }
+  // return
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <Field label="Новий пароль" name="password" type="password" required minLength={8} autoComplete="new-password" />
+      <Field label="Повторіть пароль" name="confirm" type="password" required minLength={8} autoComplete="new-password" />
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <button className="btn-primary w-full" disabled={pending}>
+        Зберегти пароль
+      </button>
+    </form>
+  );
+}

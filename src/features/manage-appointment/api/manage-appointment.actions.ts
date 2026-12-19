@@ -9,6 +9,7 @@ import { canChangeStatus } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { applyStatusChange } from "./status.service";
+import { audit } from "@/entities/audit";
 
 const schema = z.object({
   id: z.string().min(1),
@@ -50,6 +51,12 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   const result = await applyStatusChange(appointment, status, { byOwner: isOwner });
   if (!result.ok) return result;
   const note = result.note;
+  await audit(user, status === "no_show" ? "appointment.no_show" : "appointment.status", { type: "appointment", id }, {
+    from: appointment.status,
+    to: status,
+    byOwner: isOwner,
+    note: note.trim(),
+  });
 
   if ((user.role === "admin" || isMaster) && !isOwner) {
     const [title, body] = messages[status];
@@ -70,6 +77,7 @@ export async function toggleLateArrivalAction(input: { id: string }): Promise<Re
   if (!(user.role === "admin" || access.isMaster)) return { ok: false, error: "Недостатньо прав" };
   if (access.appointment.status !== "completed") return { ok: false, error: "Лише для завершених візитів" };
   await db.update(appointments).set({ arrivedLate: !access.appointment.arrivedLate }).where(eq(appointments.id, input.id));
+  await audit(user, "appointment.late_arrival", { type: "appointment", id: input.id }, { arrivedLate: !access.appointment.arrivedLate });
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }

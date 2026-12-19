@@ -5,6 +5,7 @@ import {
   CalendarPlus,
   ChartColumn,
   LayoutDashboard,
+  ScrollText,
   Package,
   Wallet,
   Wand2,
@@ -52,6 +53,7 @@ export const navItems: NavItem[] = [
   { href: "/dashboard/admin/masters", label: "Графік", icon: CalendarClock, roles: ["admin"], group: "manage" },
   { href: "/dashboard/admin/promos", label: "Промокоди", icon: Ticket, roles: ["admin"], group: "manage" },
   { href: "/dashboard/admin/analytics", label: "Аналітика", icon: ChartColumn, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/admin/audit", label: "Журнал дій", icon: ScrollText, roles: ["admin"], group: "manage" },
   { href: "/dashboard/profile", label: "Профіль", icon: UserRound, roles: everyone, group: "main" },
 ];
 

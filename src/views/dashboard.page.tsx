@@ -5,6 +5,8 @@ import { getMasterByUserId } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
 import { getBalance } from "@/entities/wallet";
 import { requireUser, type SessionUser } from "@/shared/lib/auth/session.service";
+import { db, user as userTable } from "@/shared/lib/db";
+import { eq } from "drizzle-orm";
 import { formatPrice } from "@/shared/lib/format.util";
 import { AppointmentsList } from "@/widgets/appointments-list";
 import { DashboardHeader } from "@/widgets/dashboard-header";
@@ -28,6 +30,11 @@ function revenueByDay(items: AppointmentView[], now: Date) {
 
 function sumCompleted(items: AppointmentView[]) {
   return items.filter((i) => i.status === "completed").reduce((sum, i) => sum + i.price, 0);
+}
+
+async function hasTwoFactor(userId: string) {
+  const [row] = await db.select({ enabled: userTable.twoFactorEnabled }).from(userTable).where(eq(userTable.id, userId));
+  return Boolean(row?.enabled);
 }
 
 async function ClientOverview({ user }: { user: SessionUser }) {
@@ -157,9 +164,24 @@ async function AdminOverview({ user }: { user: SessionUser }) {
 // page
 export async function DashboardPage() {
   const user = await requireUser();
+  const needs2fa = user.role !== "client" && !(await hasTwoFactor(user.id));
   // return
   return (
     <div className="space-y-6">
+      {needs2fa && (
+        <Reminders
+          items={[
+            {
+              id: "2fa",
+              tone: "warn",
+              title: "Увімкніть двофакторну автентифікацію",
+              body: "Ви бачите дані клієнтів, тож вхід лише за паролем ризикований. Налаштування займе 2 хвилини.",
+              href: "/dashboard/profile",
+              action: "Увімкнути",
+            },
+          ]}
+        />
+      )}
       {user.role === "admin" ? (
         <AdminOverview user={user} />
       ) : user.role === "staff" ? (

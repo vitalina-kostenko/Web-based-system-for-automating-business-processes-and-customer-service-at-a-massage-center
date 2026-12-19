@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { audit } from "@/entities/audit";
 import { z } from "zod";
 import { db, masters, staffInvites, user } from "@/shared/lib/db";
 
@@ -38,7 +39,7 @@ type InviteResult = { ok: true; link: string } | { ok: false; error: string };
 const fail = (error: string): InviteResult => ({ ok: false, error });
 
 export async function inviteStaffAction(input: z.infer<typeof inviteSchema>): Promise<InviteResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Некоректні дані");
   const email = normalizeEmail(parsed.data.email);
@@ -73,22 +74,24 @@ export async function inviteStaffAction(input: z.infer<typeof inviteSchema>): Pr
     return null;
   });
   if (result) return fail(result);
+  await audit(admin, "team.invite", { type: "invite" }, { email });
 
   revalidatePath("/dashboard/admin/team");
   return { ok: true, link: `${await baseUrl()}/sign-up?invite=${token}` };
 }
 
 export async function revokeInviteAction(input: z.infer<typeof idSchema>) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = idSchema.safeParse(input);
   if (!parsed.success) return;
   await db.delete(staffInvites).where(and(eq(staffInvites.id, parsed.data.id), isNull(staffInvites.acceptedAt)));
+  await audit(admin, "team.revoke", { type: "invite", id: parsed.data.id });
   revalidatePath("/dashboard/admin/team");
 }
 
 // Відключає акаунт від майстра: людина стає звичайним клієнтом, записи й графік майстра лишаються.
 export async function removeStaffAction(input: z.infer<typeof idSchema>) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = idSchema.safeParse(input);
   if (!parsed.success) return;
   await db.transaction(async (tx) => {
@@ -97,5 +100,6 @@ export async function removeStaffAction(input: z.infer<typeof idSchema>) {
     await tx.update(user).set({ role: "client" }).where(and(eq(user.id, master.userId), eq(user.role, "staff")));
     await tx.update(masters).set({ userId: null }).where(eq(masters.id, master.id));
   });
+  await audit(admin, "team.remove", { type: "master", id: parsed.data.id });
   revalidatePath("/dashboard/admin/team");
 }

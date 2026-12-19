@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { boolean, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 const createdAt = () =>
   timestamp("created_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
@@ -14,6 +14,7 @@ export const user = pgTable("user", {
   image: text("image"),
   phone: text("phone"),
   role: text("role", { enum: ["client", "staff", "admin"] }).notNull().default("client"),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -52,6 +53,47 @@ export const verification = pgTable("verification", {
   expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
+});
+
+// Двофакторна автентифікація (TOTP). Секрет і резервні коди Better Auth зберігає зашифрованими.
+export const twoFactor = pgTable("two_factor", {
+  id: text("id").primaryKey(),
+  secret: text("secret").notNull(),
+  backupCodes: text("backup_codes").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  verified: boolean("verified").default(true),
+  failedVerificationCount: integer("failed_verification_count").default(0),
+  lockedUntil: timestamp("locked_until", { mode: "date" }),
+});
+
+// Ліміти частоти запитів до входу й реєстрації (Better Auth, спільні для всіх серверних інстансів).
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+// Ліміти частоти дій застосунку (запис, оплата, повідомлення): фіксоване вікно на ключ.
+export const actionLimits = pgTable("action_limits", {
+  key: text("key").primaryKey(),
+  windowStart: bigint("window_start", { mode: "number" }).notNull(),
+  count: integer("count").notNull(),
+});
+
+// Журнал дій: хто, що і коли змінив (персонал, гроші, безпека акаунта).
+export const auditLog = pgTable("audit_log", {
+  id: text("id").primaryKey(),
+  actorId: text("actor_id"),
+  actorName: text("actor_name").notNull().default(""),
+  actorRole: text("actor_role").notNull().default(""),
+  action: text("action").notNull(),
+  targetType: text("target_type").notNull().default(""),
+  targetId: text("target_id"),
+  details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt(),
 });
 
 export const services = pgTable("services", {

@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins";
+import { actionMail, isMailConfigured, sendMail } from "../mail/mail.service";
 import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import {
   appointments,
@@ -15,6 +17,7 @@ import {
   waitlist,
 } from "../db";
 import { encryptField } from "../crypto/field-crypto";
+import { audit } from "../audit/audit.service";
 import * as schema from "../db/db.schema";
 import { hashInviteToken, normalizeEmail } from "./invite-token.util";
 import { decideSignUpRole } from "./sign-up-role.util";
@@ -57,7 +60,47 @@ async function findInvite(token: string | null) {
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  appName: "Calma",
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    // Вимагаємо підтвердження пошти лише коли налаштовано поштовий сервіс, інакше ніхто не зміг би увійти.
+    requireEmailVerification: isMailConfigured(),
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 60 * 30,
+    onPasswordReset: async ({ user }) => {
+      await audit({ id: user.id, name: user.name }, "account.password_reset", { type: "user", id: user.id });
+      await sendMail({ to: user.email, subject: "Пароль Calma змінено", text: "Пароль вашого акаунта щойно змінили. Якщо це були не ви, негайно відновіть пароль." });
+    },
+    sendResetPassword: async ({ user, url }) => {
+      await sendMail(actionMail(user.email, "Відновлення пароля Calma", "Ви попросили відновити пароль. Посилання діє 30 хвилин.", url, "Задати новий пароль"));
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60 * 24,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendMail(actionMail(user.email, "Підтвердіть пошту в Calma", `Вітаємо, ${user.name}! Підтвердіть, що це ваша пошта.`, url, "Підтвердити пошту"));
+    },
+  },
+  rateLimit: {
+    enabled: process.env.NODE_ENV === "production",
+    storage: "database",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 10 },
+      "/sign-up/email": { window: 60, max: 5 },
+      "/request-password-reset": { window: 300, max: 3 },
+      "/send-verification-email": { window: 300, max: 3 },
+      "/two-factor/verify-totp": { window: 60, max: 5 },
+      "/two-factor/verify-backup-code": { window: 60, max: 5 },
+      "/change-email": { window: 300, max: 5 },
+      "/delete-user": { window: 300, max: 5 },
+    },
+  },
   user: {
     additionalFields: {
       role: { type: "string", defaultValue: "client", input: false },
@@ -72,6 +115,7 @@ export const auth = betterAuth({
           throw new APIError("BAD_REQUEST", { message: "Акаунт власника центру не можна видалити з кабінету" });
         }
         await erasePersonalData(deleted.id);
+        await audit({ id: deleted.id, name: "", role: (deleted as { role?: string }).role }, "account.delete", { type: "user", id: deleted.id });
       },
     },
   },
@@ -118,7 +162,15 @@ export const auth = betterAuth({
       },
       update: {
         // Телефон зберігається зашифрованим.
-        before: async (data) => {
+        before: async (data, context) => {
+          const enabled = (data as { twoFactorEnabled?: unknown }).twoFactorEnabled;
+          const actor = (context as { context?: { session?: { user?: { id: string; name: string; email: string; role?: string } } } } | null)?.context?.session?.user;
+          if (typeof enabled === "boolean" && actor) {
+            await audit({ id: actor.id, name: actor.name, role: actor.role }, enabled ? "account.2fa_enable" : "account.2fa_disable", { type: "user", id: actor.id });
+            if (!enabled) {
+              await sendMail({ to: actor.email, subject: "2FA вимкнено", text: "Двофакторну автентифікацію вашого акаунта Calma вимкнено. Якщо це були не ви, змініть пароль." });
+            }
+          }
           if (typeof (data as { phone?: unknown }).phone !== "string") return;
           return { data: { ...data, phone: encryptField((data as { phone: string }).phone) } };
         },
@@ -126,5 +178,8 @@ export const auth = betterAuth({
     },
   },
   session: { expiresIn: 60 * 60 * 24 * 7 },
-  plugins: [nextCookies()],
+  plugins: [
+    twoFactor({ issuer: "Calma", backupCodeOptions: { amount: 8, length: 10 } }),
+    nextCookies(),
+  ],
 });

@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { audit } from "@/entities/audit";
 import { z } from "zod";
 import { db, masterSchedules, masters } from "@/shared/lib/db";
 import { requireAdmin } from "@/shared/lib/auth/session.service";
@@ -24,7 +25,7 @@ function readDay(formData: FormData, weekday: number) {
 }
 
 export async function saveScheduleAction(masterId: string, formData: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = z.string().min(1).safeParse(masterId);
   if (!id.success) return;
   const [master] = await db.select({ id: masters.id }).from(masters).where(eq(masters.id, id.data));
@@ -38,5 +39,6 @@ export async function saveScheduleAction(masterId: string, formData: FormData) {
     await tx.delete(masterSchedules).where(eq(masterSchedules.masterId, master.id));
     if (rows.length) await tx.insert(masterSchedules).values(rows);
   });
+  await audit(admin, "schedule.update", { type: "master", id: master.id }, { days: rows.map((r) => r.weekday) });
   revalidatePath("/dashboard", "layout");
 }

@@ -8,6 +8,7 @@ import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 import { createPayment } from "@/entities/payment";
+import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
 import { bookAppointment, listSlotsFor, loadBookableService } from "./booking.service";
 
 const slotsSchema = z.object({
@@ -53,6 +54,8 @@ export async function createAppointmentAction(input: z.input<typeof bookingSchem
   const user = await requireUser();
   const parsed = bookingSchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, error: "Некоректні дані запису" };
+  const limit = await rateLimit(`book:${user.id}`, 10, 60);
+  if (!limit.allowed) return { ok: false as const, error: limitMessage(limit) };
 
   const result = await bookAppointment(user, parsed.data);
   if (!result.ok) return result;

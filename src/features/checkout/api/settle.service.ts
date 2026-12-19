@@ -5,6 +5,7 @@ import { finishPayment, type PaymentRow } from "@/entities/payment";
 import { grantPackage } from "@/entities/package";
 import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
 import { SUPPORT_DAYS } from "@/shared/config/wellness.config";
+import { audit } from "@/shared/lib/audit/audit.service";
 
 const DAY = 86_400_000;
 
@@ -15,7 +16,13 @@ const DAY = 86_400_000;
 export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
   return db.transaction(async (tx) => {
     const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
-    if (!payment || outcome !== "paid") return payment;
+    if (!payment) return payment;
+    await audit({ id: payment.userId }, "payment.settled", { type: "payment", id: payment.id }, {
+      purpose: payment.purpose,
+      amount: payment.amount,
+      outcome,
+    }, tx);
+    if (outcome !== "paid") return payment;
     await lockWallet(tx, payment.userId);
 
     if (payment.purpose === "topup") {
