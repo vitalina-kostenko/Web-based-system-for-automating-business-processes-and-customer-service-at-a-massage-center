@@ -1,15 +1,13 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db, services } from "@/shared/lib/db";
 import { fail } from "@/shared/lib/action-result.types";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
-import { bookAppointment, listSlotsFor } from "./booking.service";
+import { bookAppointment, listSlotsFor, loadBookableService } from "./booking.service";
 
 const slotsSchema = z.object({
   masterId: z.string().min(1),
@@ -23,6 +21,11 @@ const bookingSchema = slotsSchema.extend({
   promoCode: z.string().max(20).optional(),
 });
 
+const promoPreviewSchema = z.object({
+  code: z.string().trim().min(1).max(20),
+  serviceId: z.string().min(1),
+});
+
 export async function getSlotsAction(input: z.infer<typeof slotsSchema>) {
   await requireUser();
   const parsed = slotsSchema.safeParse(input);
@@ -31,12 +34,14 @@ export async function getSlotsAction(input: z.infer<typeof slotsSchema>) {
   return slots.map((slot) => slot.toISOString());
 }
 
-export async function previewPromoAction(input: { code: string; serviceId: string }) {
+export async function previewPromoAction(input: z.infer<typeof promoPreviewSchema>) {
   const user = await requireUser();
-  const promo = await findPromoByCode(input.code);
+  const parsed = promoPreviewSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Введіть промокод та оберіть послугу" };
+  const promo = await findPromoByCode(parsed.data.code);
   const check = checkPromo(promo);
   if (!promo || !check.ok) return { ok: false, error: check.ok ? "Промокод не знайдено" : check.error };
-  const [service] = await db.select().from(services).where(eq(services.id, input.serviceId));
+  const service = await loadBookableService(parsed.data.serviceId);
   if (!service) return { ok: false, error: "Оберіть послугу" };
   const { discountPercent } = await getUserLoyalty(user.id);
   return { ok: true, finalPrice: applyPromo(applyDiscount(service.price, discountPercent), promo) };

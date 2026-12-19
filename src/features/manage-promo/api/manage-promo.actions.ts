@@ -12,8 +12,10 @@ const schema = z.object({
   kind: z.enum(["percent", "fixed"]),
   value: z.coerce.number().int().min(1).max(100000),
   maxUses: z.coerce.number().int().min(1).optional(),
-  expiresAt: z.string().optional(),
-});
+  expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+}).refine((promo) => promo.kind !== "percent" || promo.value <= 100, { path: ["value"] });
+
+const toggleSchema = z.object({ id: z.string().min(1), active: z.boolean() });
 
 export async function createPromoAction(formData: FormData) {
   await requireAdmin();
@@ -21,7 +23,6 @@ export async function createPromoAction(formData: FormData) {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return;
   const { code, kind, value, maxUses, expiresAt } = parsed.data;
-  if (kind === "percent" && value > 100) return;
   await db
     .insert(promoCodes)
     .values({
@@ -38,6 +39,8 @@ export async function createPromoAction(formData: FormData) {
 
 export async function togglePromoAction(id: string, active: boolean) {
   await requireAdmin();
-  await db.update(promoCodes).set({ active }).where(eq(promoCodes.id, id));
+  const parsed = toggleSchema.safeParse({ id, active });
+  if (!parsed.success) return;
+  await db.update(promoCodes).set({ active: parsed.data.active }).where(eq(promoCodes.id, parsed.data.id));
   revalidatePath("/dashboard", "layout");
 }
