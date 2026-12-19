@@ -9,7 +9,9 @@ export function LandingFooter() {
         <Logo />
         <span className="text-center sm:text-right">
           © {new Date().getFullYear()} Calma. Усі права захищено.
-          <span className="block text-xs">Фото: Pexels (безкоштовна ліцензія)</span>
+          <span className="block text-xs">
+            Фото: Pexels (безкоштовна ліцензія)
+          </span>
         </span>
       </div>
     </footer>

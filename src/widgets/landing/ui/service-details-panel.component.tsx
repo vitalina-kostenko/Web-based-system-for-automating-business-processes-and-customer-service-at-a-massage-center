@@ -2,24 +2,90 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowRight, Ban, CalendarCheck, Clock, ListChecks, Sparkles, TriangleAlert, Users, X } from "lucide-react";
-import { genericDetails, MEDICAL_NOTE, serviceDetails } from "@/entities/service/client";
+import {
+  ArrowRight,
+  Ban,
+  CalendarCheck,
+  Clock,
+  ListChecks,
+  Sparkles,
+  Star,
+  TriangleAlert,
+  Users,
+  Wallet,
+  X,
+} from "lucide-react";
+import {
+  genericDetails,
+  MEDICAL_NOTE,
+  serviceDetails,
+} from "@/entities/service/client";
 import { formatPrice } from "@/shared/utils/format.util";
-import { Badge } from "@/shared/ui";
 
 // interface
-export type PanelService = { id: string; name: string; description: string; category: string; durationMin: number; price: number };
+export type PanelService = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  durationMin: number;
+  price: number;
+  rating?: { average: number; total: number };
+};
 
-function Section({ icon: Icon, title, items, tone }: { icon: typeof Ban; title: string; items: string[]; tone?: "warn" }) {
+const photos = [
+  "ritual-1",
+  "ritual-2",
+  "ritual-3",
+  "ritual-4",
+  "hero-1",
+  "hero-2",
+  "hero-3",
+];
+const photoFor = (name: string) => {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return `/photos/${photos[hash % photos.length]}.jpg`;
+};
+
+function Section({
+  icon: Icon,
+  title,
+  items,
+  tone,
+}: {
+  icon: typeof Ban;
+  title: string;
+  items: string[];
+  tone?: "warn";
+}) {
   // return
   return (
-    <section className={tone === "warn" ? "rounded-2xl border border-warn/40 bg-warn/10 p-4" : ""}>
-      <h4 className="flex items-center gap-2 text-sm font-semibold">
-        <Icon className={tone === "warn" ? "size-4 text-warn" : "size-4 text-brand"} /> {title}
+    <section
+      className={
+        tone === "warn"
+          ? "rounded-2xl border border-warn/40 bg-warn/10 p-5"
+          : "rounded-2xl bg-soft p-5"
+      }
+    >
+      <h4 className="flex items-center gap-2 text-base font-semibold">
+        <Icon
+          className={tone === "warn" ? "size-5 text-warn" : "size-5 text-brand"}
+        />{" "}
+        {title}
       </h4>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted marker:text-border">
+      <ul className="mt-3 space-y-2 text-sm text-muted">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item} className="flex gap-2.5">
+            <span
+              className={
+                tone === "warn"
+                  ? "mt-2 size-1.5 shrink-0 rounded-full bg-warn"
+                  : "mt-2 size-1.5 shrink-0 rounded-full bg-brand"
+              }
+            />
+            {item}
+          </li>
         ))}
       </ul>
     </section>
@@ -27,42 +93,100 @@ function Section({ icon: Icon, title, items, tone }: { icon: typeof Ban; title: 
 }
 
 // component
-export function ServiceDetailsPanel({ service, onClose }: { service: PanelService; onClose: () => void }) {
+export function ServiceDetailsPanel({
+  service,
+  onClose,
+}: {
+  service: PanelService;
+  onClose: () => void;
+}) {
   const details = serviceDetails[service.name] ?? genericDetails;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+  const facts = [
+    { icon: Clock, label: "Тривалість", value: `${service.durationMin} хв` },
+    { icon: Wallet, label: "Вартість", value: formatPrice(service.price) },
+    {
+      icon: Star,
+      label: "Оцінка клієнтів",
+      value: service.rating
+        ? `${service.rating.average.toFixed(1)} · ${service.rating.total}`
+        : "Ще без відгуків",
+    },
+  ];
   // return
   return (
-    <aside aria-label={`Деталі: ${service.name}`} className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto p-6 lg:sticky lg:top-24">
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-2">
-          <Badge>{service.category}</Badge>
-          <h3 className="font-display text-2xl font-semibold leading-tight">{service.name}</h3>
-        </div>
-        <button type="button" aria-label="Закрити деталі" onClick={onClose} className="rounded-full p-1.5 text-muted transition hover:bg-soft">
+    <aside
+      aria-label={`Деталі: ${service.name}`}
+      className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
+    >
+      <div className="relative h-56 shrink-0 overflow-hidden rounded-t-3xl bg-soft">
+        <img
+          src={photoFor(service.name)}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+        />
+        <button
+          type="button"
+          aria-label="Закрити деталі"
+          onClick={onClose}
+          className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-fg transition hover:bg-white"
+        >
           <X className="size-5" />
         </button>
+        <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-white/95 p-4 text-fg">
+          <span className="badge bg-soft text-brand">{service.category}</span>
+          <h3 className="mt-1.5 font-display text-3xl font-semibold leading-tight">
+            {service.name}
+          </h3>
+        </div>
       </div>
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="flex items-center gap-1.5 text-muted">
-          <Clock className="size-4" /> {service.durationMin} хв
-        </span>
-        <span className="font-semibold">{formatPrice(service.price)}</span>
-      </p>
-      <p className="text-sm leading-relaxed">{details.goal}</p>
-      <Section icon={Users} title="Кому підійде" items={details.forWhom} />
-      <Section icon={Sparkles} title="Що ви отримаєте" items={details.effects} />
-      <Section icon={Ban} title="Протипоказання" items={details.contraindications} tone="warn" />
-      <Section icon={ListChecks} title="Як підготуватися" items={details.preparation} />
-      <p className="flex gap-2 rounded-2xl bg-soft p-3 text-xs text-muted">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {MEDICAL_NOTE}
-      </p>
-      <Link href={`/dashboard/book?service=${service.id}`} className="btn-primary sticky bottom-0 justify-center">
-        <CalendarCheck className="size-4" /> Записатися на цю процедуру <ArrowRight className="size-4" />
-      </Link>
+      <div className="flex flex-col gap-5 px-6 pb-6">
+        <dl className="grid grid-cols-3 gap-3">
+          {facts.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="rounded-2xl border border-border p-3.5">
+              <Icon className="size-4 text-brand" />
+              <dd className="mt-1.5 text-lg font-semibold leading-tight">
+                {value}
+              </dd>
+              <dt className="text-xs text-muted">{label}</dt>
+            </div>
+          ))}
+        </dl>
+        <p className="text-base leading-relaxed">{details.goal}</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Section icon={Users} title="Кому підійде" items={details.forWhom} />
+          <Section
+            icon={Sparkles}
+            title="Що ви отримаєте"
+            items={details.effects}
+          />
+          <Section
+            icon={Ban}
+            title="Протипоказання"
+            items={details.contraindications}
+            tone="warn"
+          />
+          <Section
+            icon={ListChecks}
+            title="Як підготуватися"
+            items={details.preparation}
+          />
+        </div>
+        <p className="flex gap-2 rounded-2xl bg-soft p-3.5 text-xs text-muted">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {MEDICAL_NOTE}
+        </p>
+        <Link
+          href={`/dashboard/book?service=${service.id}`}
+          className="btn-primary h-12 justify-center text-base"
+        >
+          <CalendarCheck className="size-5" /> Записатися на цю процедуру{" "}
+          <ArrowRight className="size-4" />
+        </Link>
+      </div>
     </aside>
   );
 }

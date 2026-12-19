@@ -11,34 +11,63 @@ type LandingHeroProps = {
 };
 
 // component
-export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal }: LandingHeroProps) {
+export function LandingHero({
+  rating,
+  reviewsTotal,
+  mastersTotal,
+  servicesTotal,
+}: LandingHeroProps) {
   const stats = [
-    mastersTotal > 0 && { value: String(mastersTotal), label: "майстрів у 5 містах" },
-    servicesTotal > 0 && { value: String(servicesTotal), label: "видів масажу" },
+    mastersTotal > 0 && {
+      value: String(mastersTotal),
+      label: "майстрів у 5 містах",
+    },
+    servicesTotal > 0 && {
+      value: String(servicesTotal),
+      label: "видів масажу",
+    },
     { value: "24/7", label: "онлайн-запис" },
   ].filter(Boolean) as { value: string; label: string }[];
   // return
   return (
     <section className="relative overflow-hidden bg-[#1d4a3e] text-white">
-      <div className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full border border-white/10" aria-hidden />
-      <div className="pointer-events-none absolute -right-16 -top-16 size-[20rem] rounded-full border border-white/10" aria-hidden />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 size-[22rem] rounded-full bg-white/[0.04]" aria-hidden />
+      <div
+        className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full border border-white/10"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -right-16 -top-16 size-[20rem] rounded-full border border-white/10"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -left-24 size-[22rem] rounded-full bg-white/[0.04]"
+        aria-hidden
+      />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white/85">
             <Leaf className="size-3.5" /> Масажний центр · онлайн-запис
           </span>
           <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">
-            Дозвольте тілу <span className="italic text-[#f2c9a5]">видихнути</span>
+            Дозвольте тілу{" "}
+            <span className="italic text-[#f2c9a5]">видихнути</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-            Оберіть масаж, свого майстра та зручний час за хвилину. Лише вільні слоти, нагадування про візит і вся історія ваших записів в одному місці.
+            Оберіть масаж, свого майстра та зручний час за хвилину. Лише вільні
+            слоти, нагадування про візит і вся історія ваших записів в одному
+            місці.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/sign-up" className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-medium text-[#1d4a3e] transition hover:bg-[#f2c9a5]">
+            <Link
+              href="/sign-up"
+              className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-medium text-[#1d4a3e] transition hover:bg-[#f2c9a5]"
+            >
               Записатись <ArrowRight className="size-4" />
             </Link>
-            <Link href="#services" className="inline-flex items-center justify-center rounded-full border border-white/30 px-7 py-3.5 font-medium text-white transition hover:bg-white/10">
+            <Link
+              href="#services"
+              className="inline-flex items-center justify-center rounded-full border border-white/30 px-7 py-3.5 font-medium text-white transition hover:bg-white/10"
+            >
               Переглянути послуги
             </Link>
           </div>
@@ -51,18 +80,40 @@ export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal 
             ))}
           </dl>
         </div>
-        <div className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4 pb-6" aria-label="Інтер'єр центру">
-          <PhotoTile name="hero-1.jpg" alt="Масажний кабінет" priority className="row-span-2 min-h-[26rem] !rounded-b-3xl !rounded-t-[999px]" />
-          <PhotoTile name="hero-2.jpg" alt="Зона відпочинку" priority className="mt-10 min-h-[11rem] !rounded-3xl" />
-          <PhotoTile name="hero-3.jpg" alt="Рецепція" priority className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl" />
+        <div
+          className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4 pb-6"
+          aria-label="Інтер'єр центру"
+        >
+          <PhotoTile
+            name="hero-1.jpg"
+            alt="Масажний кабінет"
+            priority
+            className="row-span-2 min-h-[26rem] !rounded-b-3xl !rounded-t-[999px]"
+          />
+          <PhotoTile
+            name="hero-2.jpg"
+            alt="Зона відпочинку"
+            priority
+            className="mt-10 min-h-[11rem] !rounded-3xl"
+          />
+          <PhotoTile
+            name="hero-3.jpg"
+            alt="Рецепція"
+            priority
+            className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl"
+          />
           {rating !== null && (
             <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-fg shadow-lg sm:-left-10">
               <span className="flex size-10 items-center justify-center rounded-full bg-[#fbeedd]">
                 <Star className="size-5 fill-warn text-warn" />
               </span>
               <span>
-                <span className="block text-lg font-semibold leading-none">{rating.toFixed(1)} з 5</span>
-                <span className="text-xs text-muted">{reviewsTotal} відгуків клієнтів</span>
+                <span className="block text-lg font-semibold leading-none">
+                  {rating.toFixed(1)} з 5
+                </span>
+                <span className="text-xs text-muted">
+                  {reviewsTotal} відгуків клієнтів
+                </span>
               </span>
             </div>
           )}

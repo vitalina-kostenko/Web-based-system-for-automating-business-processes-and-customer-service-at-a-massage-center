@@ -3,13 +3,25 @@ import { ArrowRight, MapPin, Star } from "lucide-react";
 
 // interface
 type LandingMastersProps = {
-  masters: { id: string; name: string; specialty: string; rating?: number; reviews?: number; city?: string | null; experienceYears?: number }[];
+  masters: {
+    id: string;
+    name: string;
+    specialty: string;
+    rating?: number;
+    reviews?: number;
+    city?: string | null;
+    experienceYears?: number;
+  }[];
   total: number;
   cities: string[];
 };
 
 // component
-export function LandingMasters({ masters, total, cities }: LandingMastersProps) {
+export function LandingMasters({
+  masters,
+  total,
+  cities,
+}: LandingMastersProps) {
   if (masters.length === 0) return null;
   // return
   return (
@@ -18,8 +30,9 @@ export function LandingMasters({ masters, total, cities }: LandingMastersProps) 
         <div>
           <h2 className="page-title mb-2">Ваш майстер</h2>
           <p className="text-sm text-muted">
-            {total} майстрів у {cities.length} містах: {cities.join(", ")}. У кожного відкриті освіта, сертифікати й те, з якими болями
-            він працює.
+            {total} майстрів у {cities.length} містах: {cities.join(", ")}. У
+            кожного відкриті освіта, сертифікати й те, з якими болями він
+            працює.
           </p>
         </div>
         <Link href="/masters" className="btn-outline shrink-0">
@@ -28,8 +41,17 @@ export function LandingMasters({ masters, total, cities }: LandingMastersProps) 
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {masters.map((master) => (
-          <Link key={master.id} href={`/masters/${master.id}`} className="card flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            <img src={`/api/masters/${master.id}/photo`} alt="" className="size-16 shrink-0 rounded-2xl object-cover" loading="lazy" />
+          <Link
+            key={master.id}
+            href={`/masters/${master.id}`}
+            className="card flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <img
+              src={`/api/masters/${master.id}/photo`}
+              alt=""
+              className="size-16 shrink-0 rounded-2xl object-cover"
+              loading="lazy"
+            />
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold">{master.name}</h3>
               <p className="text-sm text-muted">{master.specialty}</p>
@@ -41,11 +63,12 @@ export function LandingMasters({ masters, total, cities }: LandingMastersProps) 
                 )}
                 {master.rating ? (
                   <span className="flex items-center gap-1 text-fg">
-                    <Star className="size-3 fill-warn text-warn" /> {master.rating.toFixed(1)} · {master.reviews}
+                    <Star className="size-3 fill-warn text-warn" />{" "}
+                    {master.rating.toFixed(1)} · {master.reviews}
                   </span>
-                ) : (
-                  master.experienceYears ? <span>{master.experienceYears} р. досвіду</span> : null
-                )}
+                ) : master.experienceYears ? (
+                  <span>{master.experienceYears} р. досвіду</span>
+                ) : null}
               </p>
             </div>
           </Link>
