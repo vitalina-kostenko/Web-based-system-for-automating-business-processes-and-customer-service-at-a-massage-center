@@ -1,5 +1,6 @@
+import { PhotoTile } from "./photo-tile.component";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Clock, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 
 // interface
 type LandingHeroProps = {
@@ -8,8 +9,6 @@ type LandingHeroProps = {
   mastersTotal: number;
   servicesTotal: number;
 };
-
-const sampleSlots = ["10:00", "11:30", "13:00", "15:30", "17:00", "18:30"];
 
 // component
 export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal }: LandingHeroProps) {
@@ -50,43 +49,10 @@ export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal 
             ))}
           </dl>
         </div>
-        <div className="card relative space-y-4 p-6 shadow-lg" aria-label="Приклад вибору часу запису">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <CalendarCheck className="size-4 text-brand" /> Запис за 3 кроки
-          </div>
-          <ol className="space-y-2 text-sm">
-            <li className="flex items-center gap-3 rounded-xl bg-soft px-3 py-2">
-              <span className="flex size-6 items-center justify-center rounded-full bg-brand text-xs text-white dark:text-bg">1</span>
-              Послуга і тривалість
-            </li>
-            <li className="flex items-center gap-3 rounded-xl bg-soft px-3 py-2">
-              <span className="flex size-6 items-center justify-center rounded-full bg-brand text-xs text-white dark:text-bg">2</span>
-              Ваш майстер
-            </li>
-            <li className="flex items-center gap-3 rounded-xl border border-border px-3 py-2">
-              <span className="flex size-6 items-center justify-center rounded-full border border-brand text-xs text-brand">3</span>
-              Вільний час
-            </li>
-          </ol>
-          <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
-              <Clock className="size-3.5" /> Приклад: вільні слоти
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {sampleSlots.map((slot, i) => (
-                <span
-                  key={slot}
-                  className={
-                    i === 2
-                      ? "rounded-lg bg-brand py-2 text-center text-sm font-medium text-white dark:text-bg"
-                      : "rounded-lg border border-border py-2 text-center text-sm"
-                  }
-                >
-                  {slot}
-                </span>
-              ))}
-            </div>
-          </div>
+        <div className="grid grid-cols-2 grid-rows-[1fr_1fr] gap-4" aria-label="Інтер'єр центру">
+          <PhotoTile name="hero-1.jpg" alt="Масажний кабінет" priority className="row-span-2 min-h-[26rem]" />
+          <PhotoTile name="hero-2.jpg" alt="Зона відпочинку" priority className="min-h-[12rem]" />
+          <PhotoTile name="hero-3.jpg" alt="Рецепція" priority className="min-h-[12rem]" />
         </div>
       </div>
     </section>
