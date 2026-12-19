@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { roleLabels } from "@/shared/config/roles.config";
 import type { SessionUser } from "@/shared/lib/auth/session.service";
 import { Logo } from "@/shared/ui";
 import { SignOutButton } from "@/features/auth";
@@ -31,7 +32,7 @@ export function AppShell({ user, children }: AppShellProps) {
             <Logo />
           </Link>
           <div className="hidden text-sm text-muted md:block">
-            {user.name} · {isAdmin ? "Адміністратор" : "Клієнт"}
+            {user.name} · {roleLabels[user.role]}
           </div>
           <div className="flex items-center gap-1">
             <NotificationBell userId={user.id} />

@@ -1,7 +1,8 @@
+import type { Role } from "@/shared/config/roles.config";
 import type { AppointmentStatus } from "../model/appointment.types";
 
 // interface
-export type Actor = { role: "client" | "admin"; isOwner: boolean };
+export type Actor = { role: Role; isOwner: boolean };
 
 export const statusTransitions: Record<AppointmentStatus, AppointmentStatus[]> = {
   pending: ["confirmed", "cancelled"],
