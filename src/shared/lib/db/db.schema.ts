@@ -378,6 +378,43 @@ export const clientRatings = pgTable("client_ratings", {
   createdAt: createdAt(),
 });
 
+// Щоденні звички (йога, розтяжка, правила після масажу) і відмітки виконання.
+export const habits = pgTable("habits", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  title: text("title").notNull(),
+  template: text("template"),
+  /** Остання дата звички (для тимчасових правил після масажу); null — без кінця. */
+  endDate: text("end_date"),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const habitCheckins = pgTable(
+  "habit_checkins",
+  {
+    habitId: text("habit_id")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    date: text("date").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.habitId, t.date] })],
+);
+
+// Нагороди за серію днів: кожна віха видається користувачу один раз.
+export const habitRewards = pgTable(
+  "habit_rewards",
+  {
+    userId: text("user_id").notNull(),
+    milestone: integer("milestone").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.milestone] })],
+);
+
 export const appointmentRelations = relations(appointments, ({ one }) => ({
   service: one(services, { fields: [appointments.serviceId], references: [services.id] }),
   master: one(masters, { fields: [appointments.masterId], references: [masters.id] }),

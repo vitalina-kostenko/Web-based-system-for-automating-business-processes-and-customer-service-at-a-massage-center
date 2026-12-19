@@ -3,6 +3,7 @@ import { buildReminders, computeReliability, listAppointments, reliabilityLabels
 import { getUserLoyalty } from "@/entities/loyalty";
 import { getMasterByUserId } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
+import { getHabitBoard } from "@/entities/habit";
 import { listConversations } from "@/entities/chat";
 import { getClientRatingSummaries } from "@/entities/client-rating";
 import { getBalance } from "@/entities/wallet";
@@ -72,6 +73,17 @@ async function ClientOverview({ user }: { user: SessionUser }) {
   const reliability = computeReliability(items);
   const { upcoming } = splitByDay(items);
   const reminders = buildReminders({ visits: items, preferences });
+  const habitsBoard = await getHabitBoard(user.id);
+  if (habitsBoard.habits.length && !habitsBoard.doneToday) {
+    reminders.push({
+      id: "habits",
+      tone: "info",
+      title: habitsBoard.streak ? `Серія ${habitsBoard.streak} дн.: відмітьте звички за сьогодні` : "Відмітьте звички за сьогодні",
+      body: habitsBoard.next ? `До нагороди ${habitsBoard.next.amount} ₴ лишилось ${habitsBoard.next.days - habitsBoard.streak} дн.` : "Тримайте ритм!",
+      href: "/dashboard/habits",
+      action: "Відмітити",
+    });
+  }
   const completed = items.filter((i) => i.status === "completed");
   // return
   return (
