@@ -46,6 +46,7 @@ export const navItems: NavItem[] = [
   { href: "/dashboard/wallet", label: "Гаманець", icon: Wallet, roles: ["client"], group: "main" },
   { href: "/dashboard/staff/appointments", label: "Мої сеанси", icon: CalendarCheck, roles: ["staff"], group: "work" },
   { href: "/dashboard/staff/clients", label: "Мої клієнти", icon: Users, roles: ["staff"], group: "work" },
+  { href: "/dashboard/staff/profile", label: "Мій профіль майстра", icon: UserRound, roles: ["staff"], group: "work" },
   { href: "/dashboard/admin/calendar", label: "Календар", icon: CalendarDays, roles: ["admin"], group: "manage" },
   { href: "/dashboard/admin/appointments", label: "Всі записи", icon: CalendarCheck, roles: ["admin"], group: "manage" },
   { href: "/dashboard/admin/clients", label: "Клієнти", icon: Users, roles: ["admin"], group: "manage" },

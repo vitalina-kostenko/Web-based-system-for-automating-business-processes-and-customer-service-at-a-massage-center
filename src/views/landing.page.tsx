@@ -1,4 +1,4 @@
-import { listActiveMasters } from "@/entities/master";
+import { listActiveMasters, listMasterDirectory } from "@/entities/master";
 import { getMasterRatings, getServiceRatings, listLatestReviews, summarizeRatings } from "@/entities/review";
 import { listPackages } from "@/entities/package";
 import { listServices } from "@/entities/service";
@@ -32,10 +32,14 @@ export async function LandingPage() {
   const featured = [...packages].sort((a, b) => Number(b.highlight) - Number(a.highlight));
   const landingPackages = featured.length >= 3 ? [featured[1], featured[0], featured[2]] : featured;
   const summary = summarizeRatings(ratings.values());
-  const mastersView = masters.map((master) => {
-    const rating = ratings.get(master.id);
-    return { id: master.id, name: master.name, specialty: master.specialty, rating: rating?.average, reviews: rating?.total };
-  });
+  const directory = await listMasterDirectory();
+  const cityNames = [...new Set(directory.map((m) => m.city).filter(Boolean))] as string[];
+  // На головній — 6 найкращих: спершу з відгуками, далі найдосвідченіші, з різних міст.
+  const mastersView = [...directory]
+    .sort((a, b) => (ratings.get(b.id)?.average ?? 0) - (ratings.get(a.id)?.average ?? 0) || b.experienceYears - a.experienceYears)
+    .filter((m, i, all) => all.findIndex((x) => x.city === m.city) === i || i < 3)
+    .slice(0, 6)
+    .map((m) => ({ ...m, rating: ratings.get(m.id)?.average, reviews: ratings.get(m.id)?.total }));
   // return
   return (
     <>
@@ -50,7 +54,7 @@ export async function LandingPage() {
         <LandingSteps />
         <LandingServices services={ratedServices} />
         <LandingPackages packages={landingPackages} />
-        <LandingMasters masters={mastersView} />
+        <LandingMasters masters={mastersView} total={directory.length} cities={cityNames} />
         <LandingFeatures />
         <LandingLoyalty />
         <LandingReviews reviews={reviews} />

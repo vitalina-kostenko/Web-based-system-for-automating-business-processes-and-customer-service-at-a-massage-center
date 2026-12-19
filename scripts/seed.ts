@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { auth } from "../src/shared/lib/auth/auth.config";
 import { randomUUID as uuid } from "node:crypto";
+import { generateMasters, locationData, profiles } from "./demo-masters";
 import {
   clientPackageCredits,
   clientPackages,
   clientRatings,
   conversations,
+  locations,
   packageItems,
   packages,
   payments,
@@ -26,9 +28,9 @@ const serviceData = [
   { name: "Консультація з майстром", category: "Консультація", durationMin: 30, price: 400, description: "Розбираємо цілі й самопочуття, після неї майстер складає індивідуальний план.", tags: ["consultation"] },
 ];
 const masterData = [
-  { name: "Олена Коваль", specialty: "Класичний та лікувальний" },
-  { name: "Андрій Мельник", specialty: "Спортивний масаж" },
-  { name: "Ірина Шевченко", specialty: "Релакс та догляд" },
+  { name: "Олена Коваль", profile: "classic", years: 9 },
+  { name: "Андрій Мельник", profile: "sport", years: 7 },
+  { name: "Ірина Шевченко", profile: "relax", years: 5 },
 ];
 
 async function main() {
@@ -48,13 +50,37 @@ async function main() {
   await db.delete(masterServices);
   await db.delete(masters);
   await db.delete(services);
+  await db.update(user).set({ preferredLocationId: null });
+  await db.delete(locations);
 
+  const locationRows = locationData.map((l, sort) => ({ id: randomUUID(), sort, ...l }));
+  await db.insert(locations).values(locationRows);
   const serviceRows = serviceData.map((s) => ({ id: randomUUID(), ...s }));
-  const masterRows = masterData.map((m) => ({ id: randomUUID(), ...m }));
   await db.insert(services).values(serviceRows);
+  const serviceId = (name: string) => serviceRows.find((s) => s.name === name)!.id;
+  const profileOf = (key: string) => profiles.find((p) => p.key === key)!;
+
+  // 3 основні демо-майстри (Київ) + згенеровані: разом по 15 у кожному з 5 міст.
+  const generated = generateMasters(locationRows.length);
+  const allMasters = [
+    ...masterData.map((m) => ({ cityIndex: 0, name: m.name, profile: profileOf(m.profile), years: m.years, school: "Бакалавр фізичної терапії, ерготерапії", certYears: [2019, 2021, 2023], issuer: "Навчальний центр Calma" })),
+    ...generated,
+  ];
+  const masterRows = allMasters.map((m) => ({
+    id: randomUUID(),
+    name: m.name,
+    specialty: m.profile.specialty,
+    locationId: locationRows[m.cityIndex].id,
+    experienceYears: m.years,
+    bio: m.profile.bio(m.years),
+    painFocus: m.profile.painFocus,
+    education: m.school,
+    diploma: { title: m.profile.key === "physio" ? "Фізичний терапевт" : "Масажист", institution: m.school.split(",")[0], year: 2026 - m.years },
+    certificates: m.profile.certificates.map((title, i) => ({ title, issuer: m.issuer, year: Math.max(2026 - m.years, m.certYears[i] ?? 2024) })),
+  }));
   await db.insert(masters).values(masterRows);
   await db.insert(masterServices).values(
-    masterRows.flatMap((m) => serviceRows.map((s) => ({ masterId: m.id, serviceId: s.id }))),
+    masterRows.flatMap((m, i) => allMasters[i].profile.services.map((name) => ({ masterId: m.id, serviceId: serviceId(name) }))),
   );
 
   const shifts = [
@@ -95,7 +121,9 @@ async function main() {
   const statuses = ["completed", "completed", "confirmed", "pending"] as const;
   await db.insert(appointments).values(
     statuses.map((status, index) => {
-      const service = serviceRows[index % serviceRows.length];
+      const masterIndex = index % 3;
+      const own = allMasters[masterIndex].profile.services;
+      const service = serviceRows.find((row) => row.name === own[index % (own.length - 1)])!;
       const start = new Date();
       start.setDate(start.getDate() + (status === "completed" ? -(index + 1) : index));
       start.setHours(10 + index, 0, 0, 0);
@@ -105,7 +133,7 @@ async function main() {
         clientName: client.name,
         clientEmail: client.email,
         serviceId: service.id,
-        masterId: masterRows[index % masterRows.length].id,
+        masterId: masterRows[masterIndex].id,
         startsAt: start,
         endsAt: new Date(start.getTime() + service.durationMin * 60_000),
         status,
@@ -113,6 +141,7 @@ async function main() {
       };
     }),
   );
+  await db.update(user).set({ preferredLocationId: locationRows[0].id }).where(eq(user.id, client.id));
   // Демо-клієнт уже пройшов опитування: у календарі видно рекомендовану дату наступного сеансу.
   await db.insert(clientPreferences).values({
     userId: client.id,

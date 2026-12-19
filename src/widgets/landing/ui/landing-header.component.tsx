@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/features/toggle-theme";
 
 const navLinks = [
   { href: "#services", label: "Послуги" },
-  { href: "#masters", label: "Майстри" },
+  { href: "/masters", label: "Майстри" },
   { href: "#loyalty", label: "Лояльність" },
   { href: "#faq", label: "Питання" },
 ];

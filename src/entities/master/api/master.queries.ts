@@ -1,5 +1,16 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
-import { db, masterSchedules, masters, staffInvites, user, type DbExecutor } from "@/shared/lib/db";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import {
+  db,
+  locations,
+  masterPhotos,
+  masterSchedules,
+  masterServices,
+  masters,
+  services,
+  staffInvites,
+  user,
+  type DbExecutor,
+} from "@/shared/lib/db";
 import type { WorkWindow } from "../model/master.types";
 
 export async function listMastersWithSchedule() {
@@ -64,4 +75,53 @@ export async function listTeam() {
       .filter((invite) => invite.masterId === master.id && invite.expiresAt > now)
       .map(({ id, email: inviteEmail, expiresAt }) => ({ id, email: inviteEmail, expiresAt }))[0] ?? null,
   }));
+}
+
+// ---- Профілі майстрів і довідник
+
+export async function getMasterProfile(id: string) {
+  const [row] = await db
+    .select({ master: masters, city: locations.city, address: locations.address })
+    .from(masters)
+    .leftJoin(locations, eq(masters.locationId, locations.id))
+    .where(eq(masters.id, id));
+  if (!row) return null;
+  const serviceRows = await db
+    .select({ id: services.id, name: services.name, price: services.price, durationMin: services.durationMin })
+    .from(masterServices)
+    .innerJoin(services, eq(masterServices.serviceId, services.id))
+    .where(and(eq(masterServices.masterId, id), eq(services.active, true)));
+  return { ...row.master, city: row.city, address: row.address, services: serviceRows };
+}
+
+export type MasterProfile = NonNullable<Awaited<ReturnType<typeof getMasterProfile>>>;
+
+/** Довідник активних майстрів з фільтрами за містом, болем і послугою. */
+export async function listMasterDirectory(filter: { locationId?: string; focus?: string; serviceId?: string } = {}) {
+  const conditions = [eq(masters.active, true)];
+  if (filter.locationId) conditions.push(eq(masters.locationId, filter.locationId));
+  if (filter.focus) conditions.push(sql`${filter.focus} = any(${masters.painFocus})`);
+  if (filter.serviceId) {
+    conditions.push(sql`exists (select 1 from master_services ms where ms.master_id = ${masters.id} and ms.service_id = ${filter.serviceId})`);
+  }
+  return db
+    .select({
+      id: masters.id,
+      name: masters.name,
+      specialty: masters.specialty,
+      experienceYears: masters.experienceYears,
+      painFocus: masters.painFocus,
+      hasPhoto: masters.hasPhoto,
+      locationId: masters.locationId,
+      city: locations.city,
+    })
+    .from(masters)
+    .leftJoin(locations, eq(masters.locationId, locations.id))
+    .where(and(...conditions))
+    .orderBy(asc(masters.name));
+}
+
+export async function getMasterPhoto(id: string) {
+  const [row] = await db.select().from(masterPhotos).where(eq(masterPhotos.masterId, id));
+  return row ?? null;
 }

@@ -1,3 +1,6 @@
 import { AdminMastersPage } from "@/views/admin-masters.page";
 
-export default AdminMastersPage;
+export default async function Page({ searchParams }: { searchParams: Promise<{ city?: string }> }) {
+  const { city } = await searchParams;
+  return <AdminMastersPage city={city} />;
+}

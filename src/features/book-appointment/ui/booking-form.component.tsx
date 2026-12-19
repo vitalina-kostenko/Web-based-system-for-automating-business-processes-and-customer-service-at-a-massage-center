@@ -8,6 +8,7 @@ import { paymentOptions, type PaymentMethod, type ReliabilityTier } from "@/enti
 import { applyDiscount } from "@/entities/loyalty/client";
 import { createAppointmentAction, getSlotsAction, previewPromoAction } from "../api/book-appointment.actions";
 import { WaitlistButton } from "@/features/join-waitlist";
+import { setCityAction } from "@/features/select-city";
 import { PromoInput } from "./promo-input.component";
 import { BookingSummary } from "./booking-summary.component";
 import { OptionList } from "./option-list.component";
@@ -30,7 +31,10 @@ type BookingFormProps = {
   tier?: ReliabilityTier;
   freeFirstServiceIds?: string[];
   services: { id: string; name: string; durationMin: number; price: number; rating?: number }[];
-  masters: Record<string, { id: string; name: string; specialty: string; rating?: string }[]>;
+  masters: Record<string, { id: string; name: string; specialty: string; rating?: string; locationId?: string | null; painFocus?: string[] }[]>;
+  cities?: { id: string; city: string }[];
+  initialCity?: string | null;
+  initialMasterId?: string;
 };
 
 // component
@@ -44,7 +48,11 @@ export function BookingForm({
   packageCredits = {},
   tier = "regular",
   freeFirstServiceIds = [],
+  cities = [],
+  initialCity = null,
+  initialMasterId,
 }: BookingFormProps) {
+  const [city, setCity] = useState(initialCity ?? "");
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
   const [serviceId, setServiceId] = useState(initialServiceId ?? "");
@@ -61,7 +69,10 @@ export function BookingForm({
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const service = services.find((s) => s.id === serviceId);
-  const master = (masters[serviceId] ?? []).find((m) => m.id === masterId);
+  const cityMasters = (masters[serviceId] ?? []).filter((m) => !city || !cities.length || m.locationId === city);
+  const master = cityMasters.find((m) => m.id === masterId);
+  // Коли прийшли зі сторінки майстра: показуємо лише його послуги й одразу обираємо його.
+  const visibleServices = initialMasterId ? services.filter((s) => (masters[s.id] ?? []).some((m) => m.id === initialMasterId)) : services;
   const freeFirst = freeFirstServiceIds.includes(serviceId);
   const price = service ? (freeFirst ? 0 : (promoPrice ?? applyDiscount(service.price, discountPercent))) : 0;
   const options = paymentOptions({ price, walletBalance, packageCredits: packageCredits[serviceId] ?? 0, tier });
@@ -112,17 +123,39 @@ export function BookingForm({
     <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
       <div className="space-y-6">
         <section className="card space-y-3">
+          {cities.length > 1 && (
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-muted">Місто:</span>
+              <select
+                className="input h-9 w-auto"
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setMasterId("");
+                  setSlot("");
+                  setSlots([]);
+                  void setCityAction({ locationId: e.target.value });
+                }}
+              >
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.city}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <h2 className="font-semibold">1. Послуга</h2>
           <OptionList
             value={serviceId}
             onChange={(id) => {
               setServiceId(id);
               setPromoPrice(undefined);
-              setMasterId("");
+              setMasterId(initialMasterId && (masters[id] ?? []).some((m) => m.id === initialMasterId) ? initialMasterId : "");
               setSlots([]);
               setSlot("");
             }}
-            options={services.map((s) => ({
+            options={visibleServices.map((s) => ({
               id: s.id,
               title: s.name,
               hint: `${s.durationMin} хв · ${formatPrice(s.price)}${s.rating ? ` · ★ ${s.rating.toFixed(1)}` : ""}`,
@@ -139,7 +172,7 @@ export function BookingForm({
                 setSlot("");
                 setSlots([]);
               }}
-              options={(masters[serviceId] ?? []).map((m) => ({ id: m.id, title: m.name, hint: m.rating ? `${m.specialty} · ★ ${m.rating}` : m.specialty }))}
+              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: m.rating ? `${m.specialty} · ★ ${m.rating}` : m.specialty }))}
             />
           </section>
         )}

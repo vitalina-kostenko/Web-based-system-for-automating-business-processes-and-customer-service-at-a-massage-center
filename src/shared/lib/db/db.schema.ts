@@ -1,5 +1,7 @@
 import { relations, sql } from "drizzle-orm";
-import { bigint, boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 const createdAt = () =>
   timestamp("created_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
@@ -15,6 +17,7 @@ export const user = pgTable("user", {
   phone: text("phone"),
   role: text("role", { enum: ["client", "staff", "admin", "support"] }).notNull().default("client"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  preferredLocationId: text("preferred_location_id"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -107,14 +110,45 @@ export const services = pgTable("services", {
   tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
 });
 
+// Філії центру в різних містах.
+export const locations = pgTable("locations", {
+  id: text("id").primaryKey(),
+  city: text("city").notNull(),
+  address: text("address").notNull(),
+  phone: text("phone").notNull().default(""),
+  hours: text("hours").notNull().default("09:00–21:00"),
+  sort: integer("sort").notNull().default(0),
+});
+
+export type Certificate = { title: string; issuer: string; year: number };
+export type Diploma = { title: string; institution: string; year: number } | null;
+
 export const masters = pgTable("masters", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   specialty: text("specialty").notNull(),
   active: boolean("active").notNull().default(true),
+  locationId: text("location_id").references(() => locations.id, { onDelete: "set null" }),
+  bio: text("bio").notNull().default(""),
+  experienceYears: integer("experience_years").notNull().default(0),
+  painFocus: text("pain_focus").array().notNull().default(sql`'{}'::text[]`),
+  education: text("education").notNull().default(""),
+  diploma: jsonb("diploma").$type<Diploma>(),
+  certificates: jsonb("certificates").$type<Certificate[]>().notNull().default([]),
+  hasPhoto: boolean("has_photo").notNull().default(false),
   userId: text("user_id")
     .unique()
     .references(() => user.id, { onDelete: "set null" }),
+});
+
+// Фото майстра (до 300 КБ, JPEG/PNG/WebP), щоб не залежати від стороннього сховища.
+export const masterPhotos = pgTable("master_photos", {
+  masterId: text("master_id")
+    .primaryKey()
+    .references(() => masters.id, { onDelete: "cascade" }),
+  mime: text("mime").notNull(),
+  data: bytea("data").notNull(),
+  updatedAt: updatedAt(),
 });
 
 export const masterServices = pgTable(

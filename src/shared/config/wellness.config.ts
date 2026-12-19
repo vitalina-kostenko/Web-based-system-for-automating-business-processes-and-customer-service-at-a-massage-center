@@ -74,3 +74,30 @@ export const FREE_SUPPORT_DAYS = 3;
 export const SUPPORT_PRICE = 150;
 export const SUPPORT_DAYS = 30;
 export const LATE_CANCEL_HOURS = 24;
+
+// Профіль майстра: з якими болями й станами працює.
+export const painFocusOptions = [
+  "lower_back",
+  "neck",
+  "headache",
+  "sports",
+  "posture",
+  "joints",
+  "stress",
+  "lymph",
+  "pregnancy",
+  "rehab",
+] as const;
+export type PainFocus = (typeof painFocusOptions)[number];
+export const painFocusLabels: Record<PainFocus, string> = {
+  lower_back: "Біль у попереку",
+  neck: "Шия й плечі",
+  headache: "Головний біль напруги",
+  sports: "Спортивні перевантаження",
+  posture: "Порушення постави",
+  joints: "Скутість суглобів",
+  stress: "Стрес і безсоння",
+  lymph: "Набряки, лімфодренаж",
+  pregnancy: "Масаж для вагітних",
+  rehab: "Відновлення після травм",
+};

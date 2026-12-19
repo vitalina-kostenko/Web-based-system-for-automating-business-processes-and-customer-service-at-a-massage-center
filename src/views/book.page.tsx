@@ -6,12 +6,13 @@ import { requireUser } from "@/shared/lib/auth/session.service";
 import { getMasterRatings, getServiceRatings } from "@/entities/review";
 import { listMastersWithServices, listServices } from "@/entities/service";
 import { BookingForm } from "@/features/book-appointment";
+import { getPreferredLocationId, listLocations } from "@/entities/location";
 
 // interface
-type BookPageProps = { serviceId?: string; date?: string };
+type BookPageProps = { serviceId?: string; date?: string; masterId?: string };
 
 // page
-export async function BookPage({ serviceId, date }: BookPageProps = {}) {
+export async function BookPage({ serviceId, date, masterId }: BookPageProps = {}) {
   const user = await requireUser();
   const [services, links, ratings, loyalty, history, walletBalance, packageCredits] = await Promise.all([
     listServices(),
@@ -22,19 +23,29 @@ export async function BookPage({ serviceId, date }: BookPageProps = {}) {
     getBalance(user.id),
     packageCreditsByService(user.id),
   ]);
+  const [locations, preferredCity] = await Promise.all([listLocations(), getPreferredLocationId(user.id)]);
   const serviceRatings = await getServiceRatings();
   const { tier } = computeReliability(history);
   const freeFirstServiceIds = services
     .filter((s) => isFreeFirstVisit(s.tags, history.filter((h) => h.serviceId === s.id && h.status !== "cancelled").length))
     .map((s) => s.id);
-  const masters: Record<string, { id: string; name: string; specialty: string; rating?: string }[]> = {};
+  const masters: Record<string, { id: string; name: string; specialty: string; rating?: string; locationId: string | null; painFocus: string[] }[]> = {};
   for (const { serviceId, master } of links) {
     const rating = ratings.get(master.id);
     if (master.active) {
-      (masters[serviceId] ??= []).push({ ...master, rating: rating?.average.toFixed(1) });
+      (masters[serviceId] ??= []).push({
+        id: master.id,
+        name: master.name,
+        specialty: master.specialty,
+        locationId: master.locationId,
+        painFocus: master.painFocus,
+        rating: rating?.average.toFixed(1),
+      });
     }
   }
   const initialService = services.some((s) => s.id === serviceId) ? serviceId : undefined;
+  const targetMaster = masterId ? links.find((l) => l.master.id === masterId)?.master : undefined;
+  const initialCity = targetMaster?.locationId ?? preferredCity ?? locations[0]?.id ?? null;
   const today = new Date().toISOString().slice(0, 10);
   const initialDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today ? date : undefined;
   // return
@@ -51,6 +62,9 @@ export async function BookPage({ serviceId, date }: BookPageProps = {}) {
         packageCredits={packageCredits}
         tier={tier}
         freeFirstServiceIds={freeFirstServiceIds}
+        cities={locations.map((l) => ({ id: l.id, city: l.city }))}
+        initialCity={initialCity}
+        initialMasterId={targetMaster?.id}
       />
     </div>
   );

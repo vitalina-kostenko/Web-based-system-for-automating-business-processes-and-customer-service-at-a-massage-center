@@ -74,6 +74,12 @@ body {
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
+  .chip-link {
+    @apply inline-flex items-center rounded-full border border-border px-3 py-1 text-sm transition-colors hover:bg-soft;
+  }
+  .chip-active {
+    @apply border-brand bg-brand/10 text-brand;
+  }
   .page-title {
     @apply text-2xl font-semibold tracking-tight;
   }
