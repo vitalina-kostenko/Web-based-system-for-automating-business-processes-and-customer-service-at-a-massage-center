@@ -1,49 +1,103 @@
 import { eq } from "drizzle-orm";
+import { Download, KeyRound, ShieldCheck, ShieldOff, UserRound, Database } from "lucide-react";
 import { PasswordForm, ProfileForm } from "@/features/edit-profile";
 import { ChangeEmailForm, DeleteAccountForm, TwoFactorSettings } from "@/features/manage-account";
-import { Download } from "lucide-react";
+import { ProfileTabs } from "@/widgets/profile-tabs";
+import { roleLabels } from "@/shared/config/roles.config";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { decryptField } from "@/shared/lib/crypto/field-crypto";
 import { db, user as userTable } from "@/shared/lib/db";
+import { initials } from "@/shared/lib/format.util";
 
 // page
 export async function ProfilePage() {
   const user = await requireUser();
   const [row] = await db.select().from(userTable).where(eq(userTable.id, user.id));
+  if (!row) return <p className="card text-sm text-muted">Профіль керується через Clerk.</p>;
+
+  const phone = decryptField(row.phone) ?? "";
+  const twoFactor = Boolean(row.twoFactorEnabled);
+
   // return
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="page-title">Профіль</h1>
-      {row ? (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <div className="space-y-6">
-            <ProfileForm name={row.name} email={row.email} phone={decryptField(row.phone) ?? ""} />
-            <ChangeEmailForm email={row.email} />
-            <PasswordForm />
-          </div>
-          <div className="space-y-6">
-            <TwoFactorSettings enabled={Boolean(row.twoFactorEnabled)} required={user.role !== "client"} />
-          <section className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-semibold">Мої дані</h2>
-              <p className="text-sm text-muted">Завантажте все, що ми зберігаємо про вас, одним файлом JSON.</p>
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-soft via-surface to-surface p-6 shadow-sm sm:p-8">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-brand/10 blur-2xl" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-brand text-2xl font-semibold text-white shadow-md ring-4 ring-surface dark:text-bg">
+            {initials(row.name)}
+          </span>
+          <div className="min-w-0 flex-1 space-y-1">
+            <h1 className="truncate text-2xl font-semibold tracking-tight">{row.name}</h1>
+            <p className="truncate text-sm text-muted">{row.email}</p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium ring-1 ring-border">{roleLabels[user.role]}</span>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
+                  twoFactor ? "bg-surface text-brand ring-brand/30" : "bg-surface text-warn ring-warn/30"
+                }`}
+              >
+                {twoFactor ? <ShieldCheck className="size-3.5" /> : <ShieldOff className="size-3.5" />}
+                {twoFactor ? "Акаунт захищено 2FA" : "2FA вимкнено"}
+              </span>
+              {!phone && <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted ring-1 ring-border">Додайте телефон</span>}
             </div>
-            <a href="/api/me/export" className="btn-outline">
-              <Download className="size-4" /> Завантажити
-            </a>
-          </section>
-          <DeleteAccountForm
-            disabledReason={
-              user.role === "admin"
-                ? "Акаунт власника центру видаляється лише разом із центром. Зверніться до розробника."
-                : undefined
-            }
-          />
           </div>
         </div>
-      ) : (
-        <p className="card text-sm text-muted">Профіль керується через Clerk.</p>
-      )}
+      </section>
+
+      <ProfileTabs
+        tabs={[
+          {
+            id: "personal",
+            label: "Особисті дані",
+            hint: "Ім'я, телефон, email",
+            icon: <UserRound className="size-[18px]" />,
+            content: (
+              <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+                <ProfileForm name={row.name} email={row.email} phone={phone} />
+                <ChangeEmailForm email={row.email} />
+              </div>
+            ),
+          },
+          {
+            id: "security",
+            label: "Безпека",
+            hint: "Пароль і двофакторний вхід",
+            icon: <KeyRound className="size-[18px]" />,
+            content: (
+              <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+                <PasswordForm />
+                <TwoFactorSettings enabled={twoFactor} required={user.role !== "client"} />
+              </div>
+            ),
+          },
+          {
+            id: "data",
+            label: "Дані й акаунт",
+            hint: "Експорт і видалення",
+            icon: <Database className="size-[18px]" />,
+            content: (
+              <div className="space-y-5">
+                <section className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="font-semibold">Мої дані</h2>
+                    <p className="text-sm text-muted">Завантажте все, що ми зберігаємо про вас, одним файлом JSON.</p>
+                  </div>
+                  <a href="/api/me/export" className="btn-outline shrink-0">
+                    <Download className="size-4" /> Завантажити
+                  </a>
+                </section>
+                <DeleteAccountForm
+                  disabledReason={
+                    user.role === "admin" ? "Акаунт власника центру видаляється лише разом із центром. Зверніться до розробника." : undefined
+                  }
+                />
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

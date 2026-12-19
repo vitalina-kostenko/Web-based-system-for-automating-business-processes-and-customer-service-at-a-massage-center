@@ -29,13 +29,15 @@ export function ChangeEmailForm({ email }: { email: string }) {
 
   // return
   return (
-    <form onSubmit={onSubmit} className="card space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <h2 className="font-semibold">Зміна email</h2>
         <p className="text-sm text-muted">Зараз: {email}. Для зміни підтвердіть поточний пароль.</p>
       </div>
-      <Field label="Нова адреса" name="newEmail" type="email" required autoComplete="email" />
-      <Field label="Поточний пароль" name="password" type="password" required autoComplete="current-password" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Нова адреса" name="newEmail" type="email" required autoComplete="email" />
+        <Field label="Поточний пароль" name="password" type="password" required autoComplete="current-password" />
+      </div>
       {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{message.text}</p>}
       <button className="btn-primary" disabled={pending}>
         {pending ? "Зберігаємо…" : "Змінити email"}

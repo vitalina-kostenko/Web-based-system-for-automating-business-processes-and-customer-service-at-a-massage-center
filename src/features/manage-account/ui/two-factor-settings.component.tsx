@@ -55,7 +55,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
 
   // return
   return (
-    <section className="card space-y-4">
+    <section className="space-y-4">
       <div className="flex items-start gap-3">
         {enabled ? <ShieldCheck className="size-5 text-brand" /> : <ShieldOff className="size-5 text-warn" />}
         <div>
