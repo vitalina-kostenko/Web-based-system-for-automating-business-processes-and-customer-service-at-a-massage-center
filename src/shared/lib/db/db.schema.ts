@@ -512,6 +512,13 @@ export const autoBookings = pgTable("auto_bookings", {
   updatedAt: updatedAt(),
 });
 
+// Розташування віджетів на огляді (порядок і приховані) для кожного користувача.
+export const dashboardLayouts = pgTable("dashboard_layouts", {
+  userId: text("user_id").primaryKey(),
+  layout: jsonb("layout").$type<{ order: string[]; hidden: string[] }>().notNull(),
+  updatedAt: updatedAt(),
+});
+
 export const appointmentRelations = relations(appointments, ({ one }) => ({
   service: one(services, { fields: [appointments.serviceId], references: [services.id] }),
   master: one(masters, { fields: [appointments.masterId], references: [masters.id] }),

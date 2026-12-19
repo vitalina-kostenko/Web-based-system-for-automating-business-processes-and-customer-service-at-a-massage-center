@@ -12,15 +12,17 @@ export async function ProfilePage() {
   const [row] = await db.select().from(userTable).where(eq(userTable.id, user.id));
   // return
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <h1 className="page-title">Профіль</h1>
       {row ? (
-        <>
-          <ProfileForm name={row.name} email={row.email} phone={decryptField(row.phone) ?? ""} />
-          <h2 className="pt-2 text-lg font-semibold">Безпека акаунта</h2>
-          <ChangeEmailForm email={row.email} />
-          <PasswordForm />
-          <TwoFactorSettings enabled={Boolean(row.twoFactorEnabled)} required={user.role !== "client"} />
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <ProfileForm name={row.name} email={row.email} phone={decryptField(row.phone) ?? ""} />
+            <ChangeEmailForm email={row.email} />
+            <PasswordForm />
+          </div>
+          <div className="space-y-6">
+            <TwoFactorSettings enabled={Boolean(row.twoFactorEnabled)} required={user.role !== "client"} />
           <section className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-semibold">Мої дані</h2>
@@ -37,7 +39,8 @@ export async function ProfilePage() {
                 : undefined
             }
           />
-        </>
+          </div>
+        </div>
       ) : (
         <p className="card text-sm text-muted">Профіль керується через Clerk.</p>
       )}

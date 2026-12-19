@@ -1,10 +1,13 @@
-import { CalendarCheck, CalendarClock, CalendarDays, MessagesSquare, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
+import Link from "next/link";
+import { Flame, CalendarCheck, CalendarClock, CalendarDays, MessagesSquare, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
 import { buildReminders, computeReliability, listAppointments, reliabilityLabels, splitByDay, summarizeClients, type AppointmentView } from "@/entities/appointment";
 import { getUserLoyalty } from "@/entities/loyalty";
 import { getMasterByUserId } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
 import { getHabitBoard } from "@/entities/habit";
 import { listConversations } from "@/entities/chat";
+import { getLayout, normalizeLayout } from "@/entities/dashboard-layout";
+import { clientWidgetIds, DashboardGrid } from "@/features/customize-dashboard";
 import { getClientRatingSummaries } from "@/entities/client-rating";
 import { getBalance } from "@/entities/wallet";
 import { requireUser, type SessionUser } from "@/shared/lib/auth/session.service";
@@ -74,6 +77,7 @@ async function ClientOverview({ user }: { user: SessionUser }) {
   const { upcoming } = splitByDay(items);
   const reminders = buildReminders({ visits: items, preferences });
   const habitsBoard = await getHabitBoard(user.id);
+  const layout = normalizeLayout(await getLayout(user.id), clientWidgetIds);
   if (habitsBoard.habits.length && !habitsBoard.doneToday) {
     reminders.push({
       id: "habits",
@@ -100,28 +104,87 @@ async function ClientOverview({ user }: { user: SessionUser }) {
           { href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck },
         ]}
       />
-      <Reminders items={reminders} />
-      {(upcoming[0] || !reminders.some((r) => r.id === "next-visit")) && <NextVisit appointment={upcoming[0]} />}
-      <StatsGrid
-        stats={[
-          { label: "Майбутні записи", value: upcoming.length, icon: Clock4 },
-          { label: "Завершені візити", value: completed.length, icon: CircleCheck },
+      <DashboardGrid
+        layout={layout}
+        items={[
+          { id: "reminders", title: "Нагадування", size: "full", node: <Reminders items={reminders} /> },
           {
-            label: "Гаманець",
-            value: formatPrice(balance),
-            icon: Wallet,
-            hint: `Рейтинг ${reliability.score}: ${reliabilityLabels[reliability.tier].title.toLowerCase()}`,
+            id: "next-visit",
+            title: "Наступний візит",
+            size: "full",
+            node: upcoming[0] || !reminders.some((r) => r.id === "next-visit") ? <NextVisit appointment={upcoming[0]} /> : null,
           },
-          { label: "Знижка", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
+          {
+            id: "stats",
+            title: "Показники",
+            size: "full",
+            node: (
+              <StatsGrid
+                stats={[
+                  { label: "Майбутні записи", value: upcoming.length, icon: Clock4 },
+                  { label: "Завершені візити", value: completed.length, icon: CircleCheck },
+                  {
+                    label: "Гаманець",
+                    value: formatPrice(balance),
+                    icon: Wallet,
+                    hint: `Рейтинг ${reliability.score}: ${reliabilityLabels[reliability.tier].title.toLowerCase()}`,
+                  },
+                  { label: "Знижка", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
+                ]}
+              />
+            ),
+          },
+          {
+            id: "appointments",
+            title: "Найближчі записи",
+            size: "half",
+            node: (
+              <section className="space-y-3">
+                <h2 className="font-semibold">Найближчі записи</h2>
+                <AppointmentsList items={upcoming.slice(0, 4)} />
+              </section>
+            ),
+          },
+          { id: "loyalty", title: "Рівень лояльності", size: "half", node: <LoyaltyCard loyalty={loyalty} /> },
+          {
+            id: "habits",
+            title: "Звички й серія",
+            size: "half",
+            node: (
+              <Link href="/dashboard/habits" className="card block space-y-2 hover:bg-soft">
+                <p className="flex items-center gap-2 font-semibold">
+                  <Flame className="size-4 text-brand" /> Звички
+                </p>
+                {habitsBoard.habits.length ? (
+                  <>
+                    <p className="text-3xl font-semibold">{habitsBoard.streak} <span className="text-base font-normal text-muted">дн. поспіль</span></p>
+                    <p className="text-sm text-muted">
+                      {habitsBoard.doneToday ? "Сьогодні все відмічено" : "Сьогодні ще є що відмітити"}
+                      {habitsBoard.next ? ` · до нагороди ${habitsBoard.next.amount} ₴ лишилось ${habitsBoard.next.days - habitsBoard.streak} дн.` : ""}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted">Додайте звичку (йога, розтяжка, вода) і отримуйте нагороди за серію.</p>
+                )}
+              </Link>
+            ),
+          },
+          {
+            id: "wallet",
+            title: "Гаманець",
+            size: "half",
+            node: (
+              <Link href="/dashboard/wallet" className="card block space-y-2 hover:bg-soft">
+                <p className="flex items-center gap-2 font-semibold">
+                  <Wallet className="size-4 text-brand" /> Гаманець
+                </p>
+                <p className="text-3xl font-semibold">{formatPrice(balance)}</p>
+                <p className="text-sm text-muted">Поповніть від 3000 ₴ і отримайте бонус 5%. Оплачуйте сеанси, пакети й покупки в магазині.</p>
+              </Link>
+            ),
+          },
         ]}
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <section className="space-y-3">
-          <h2 className="font-semibold">Найближчі записи</h2>
-          <AppointmentsList items={upcoming.slice(0, 4)} />
-        </section>
-        <LoyaltyCard loyalty={loyalty} />
-      </div>
     </>
   );
 }
