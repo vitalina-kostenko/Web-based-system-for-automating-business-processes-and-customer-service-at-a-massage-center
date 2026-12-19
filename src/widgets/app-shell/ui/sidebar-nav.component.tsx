@@ -13,7 +13,9 @@ type SidebarNavProps = {
 };
 
 function isActive(pathname: string, href: string) {
-  return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return href === "/dashboard"
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 // component
@@ -31,7 +33,9 @@ export function SidebarNav({ role, variant }: SidebarNavProps) {
             href={href}
             className={cn(
               "flex min-w-16 shrink-0 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition-colors",
-              isActive(pathname, href) ? "bg-soft text-brand" : "text-muted hover:bg-soft hover:text-fg",
+              isActive(pathname, href)
+                ? "bg-soft text-brand"
+                : "text-muted hover:bg-soft hover:text-fg",
             )}
           >
             <Icon className="size-5" />
@@ -43,35 +47,53 @@ export function SidebarNav({ role, variant }: SidebarNavProps) {
   }
 
   const groups = (Object.keys(navGroupLabels) as NavItem["group"][])
-    .map((group) => ({ group, items: items.filter((item) => item.group === group) }))
+    .map((group) => ({
+      group,
+      items: items.filter((item) => item.group === group),
+    }))
     .filter(({ items: groupItems }) => groupItems.length > 0);
 
   // return
   return (
-    <nav className="flex flex-col gap-5">
+    <nav className="flex flex-col gap-6">
       {groups.map(({ group, items: groupItems }) => (
-        <div key={group} className="flex flex-col gap-1">
+        <div key={group}>
           {groups.length > 1 && (
-            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted">{navGroupLabels[group]}</p>
+            <p className="mb-2 pl-7 text-[11px] font-medium uppercase tracking-wider text-muted">
+              {navGroupLabels[group]}
+            </p>
           )}
-          {groupItems.map(({ href, label, icon: Icon }) => {
-            const active = isActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
-                  active ? "bg-soft text-brand" : "text-muted hover:bg-soft hover:text-fg",
-                )}
-              >
-                {active && <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-brand" />}
-                <Icon className="size-[18px]" />
-                {label}
-              </Link>
-            );
-          })}
+          <ol className="relative ml-[11px] border-l-[1.5px] border-border">
+            {groupItems.map(({ href, label, icon: Icon }) => {
+              const active = isActive(pathname, href);
+              return (
+                <li key={href} className="relative">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute -left-[7px] top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-surface transition-all",
+                      active
+                        ? "bg-warn ring-4 ring-warn/25"
+                        : "bg-border group-hover:bg-brand",
+                    )}
+                  />
+                  <Link
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "group ml-5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors",
+                      active
+                        ? "bg-soft font-medium text-brand"
+                        : "text-muted hover:bg-soft hover:text-fg",
+                    )}
+                  >
+                    <Icon className="size-[17px]" />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       ))}
     </nav>

@@ -55,7 +55,7 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-3xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgb(60_40_20/0.05),0_12px_32px_-16px_rgb(60_40_20/0.18)] sm:p-6;
+    @apply rounded-3xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgb(20_50_44/0.05),0_12px_32px_-18px_rgb(20_50_44/0.2)] transition-shadow hover:shadow-[0_1px_2px_rgb(20_50_44/0.06),0_16px_36px_-16px_rgb(20_50_44/0.28)] sm:p-6;
   }
   .btn {
     @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50;
@@ -250,5 +250,45 @@ input[type="radio"]:not(.sr-only):disabled {
   .bar-fill {
     width: var(--w);
     transition: none;
+  }
+}
+
+main:has([data-band]) .page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stagger > * {
+  animation: stagger-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 70ms;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 210ms;
+}
+.stagger > *:nth-child(n + 5) {
+  animation-delay: 280ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: none;
   }
 }

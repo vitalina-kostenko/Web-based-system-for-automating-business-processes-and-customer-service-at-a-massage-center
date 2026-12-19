@@ -6,7 +6,12 @@ import { formatLongDate } from "@/shared/utils/format.util";
 type DashboardHeaderProps = {
   name: string;
   subtitle: string;
-  actions?: { href: string; label: string; icon: LucideIcon; primary?: boolean }[];
+  actions?: {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    primary?: boolean;
+  }[];
 };
 
 function greeting(hour: number) {
@@ -17,28 +22,57 @@ function greeting(hour: number) {
 }
 
 // component
-export function DashboardHeader({ name, subtitle, actions = [] }: DashboardHeaderProps) {
+export function DashboardHeader({
+  name,
+  subtitle,
+  actions = [],
+}: DashboardHeaderProps) {
   const now = new Date();
   const firstName = name.split(/\s+/)[0] || name;
   // return
   return (
-    <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1">
-        <p className="text-sm capitalize text-muted">{formatLongDate(now)}</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {greeting(now.getHours())}, {firstName}
-        </h1>
-        <p className="text-sm text-muted">{subtitle}</p>
-      </div>
-      {actions.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {actions.map(({ href, label, icon: Icon, primary }) => (
-            <Link key={href} href={href} className={primary ? "btn-primary" : "btn-outline"}>
-              <Icon className="size-4" /> {label}
-            </Link>
-          ))}
+    <section className="relative mb-6 overflow-hidden rounded-3xl bg-[#1d4a3e] px-6 py-8 text-white sm:px-9 sm:py-10">
+      <div
+        className="pointer-events-none absolute -right-16 -top-20 size-72 rounded-full border border-white/10"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -right-2 -top-6 size-44 rounded-full border border-white/10"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-1/3 size-56 rounded-full bg-white/[0.05]"
+        aria-hidden
+      />
+      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <p className="text-sm capitalize text-white/60">
+            {formatLongDate(now)}
+          </p>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            {greeting(now.getHours())},{" "}
+            <span className="text-[#f2c9a5]">{firstName}</span>
+          </h1>
+          <p className="max-w-xl text-white/75">{subtitle}</p>
         </div>
-      )}
+        {actions.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {actions.map(({ href, label, icon: Icon, primary }) => (
+              <Link
+                key={href}
+                href={href}
+                className={
+                  primary
+                    ? "inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-[#1d4a3e] transition hover:bg-[#f2c9a5]"
+                    : "inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-medium text-white transition hover:bg-white/10"
+                }
+              >
+                <Icon className="size-4" /> {label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

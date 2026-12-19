@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/features/toggle-theme";
 import { LiveSync } from "@/features/live-sync";
 import { NotificationBell } from "@/widgets/notification-bell";
 import { SidebarNav } from "./sidebar-nav.component";
+import { PageBand } from "./page-band.component";
 
 // interface
 type AppShellProps = {
@@ -31,19 +32,30 @@ export function AppShell({ user, children }: AppShellProps) {
         <div className="flex-1 overflow-y-auto">
           <SidebarNav role={user.role} variant="side" />
         </div>
-        <Link href="/dashboard/profile" className="flex items-center gap-3 rounded-xl border border-border p-2.5 transition-colors hover:bg-soft">
+        <Link
+          href="/dashboard/profile"
+          className="flex items-center gap-3 rounded-xl border border-border p-2.5 transition-colors hover:bg-soft"
+        >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white dark:text-bg">
             {initials(user.name)}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-sm font-medium">{user.name}</span>
-            <span className="block truncate text-xs text-muted">{roleLabels[user.role]}</span>
+            <span className="block truncate text-sm font-medium">
+              {user.name}
+            </span>
+            <span className="block truncate text-xs text-muted">
+              {roleLabels[user.role]}
+            </span>
           </span>
         </Link>
       </aside>
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur md:justify-end md:px-8">
-          <Link href="/dashboard" aria-label="До дашборду" className="md:hidden">
+          <Link
+            href="/dashboard"
+            aria-label="До дашборду"
+            className="md:hidden"
+          >
             <Logo />
           </Link>
           <div className="flex items-center gap-1">
@@ -57,7 +69,8 @@ export function AppShell({ user, children }: AppShellProps) {
             <Suspense fallback={null}>
               <PaymentResult />
             </Suspense>
-            {children}
+            <PageBand role={user.role} />
+            <div className="stagger">{children}</div>
           </div>
         </main>
       </div>
