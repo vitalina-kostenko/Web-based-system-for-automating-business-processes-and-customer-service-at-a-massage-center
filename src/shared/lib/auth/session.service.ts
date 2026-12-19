@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { siteConfig } from "@/shared/config/site.config";
+import { toRole, type Role } from "@/shared/config/roles.config";
 import { auth } from "./auth.config";
 
 // interface
@@ -8,13 +9,13 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
-  role: "client" | "admin";
+  role: Role;
 };
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) {
-    const role = (session.user as { role?: string }).role === "admin" ? "admin" : "client";
+    const role = toRole((session.user as { role?: string }).role);
     return { id: session.user.id, name: session.user.name, email: session.user.email, role };
   }
   if (!siteConfig.isClerkEnabled) return null;

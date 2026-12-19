@@ -11,14 +11,19 @@ npm run db:push
 npm run db:seed
 npm run dev
 ```
+## Актори
+- **Клієнт** — реєстрація, запис до майстра, перенесення та скасування, промокоди, лист очікування, відгуки, лояльність.
+- **Адміністратор** — підтвердження й завершення записів, календар, послуги, графік майстрів, промокоди, клієнти, аналітика.
+
 Clerk необов'язковий: додайте `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` і `CLERK_SECRET_KEY`.
 Тестові акаунти — у `scripts/seed.ts`.
 
 ## Скрипти
-`dev`, `build`, `lint`, `test`, `db:push`, `db:seed`.
+`dev`, `build`, `lint`, `typecheck`, `test` (unit), `test:db` (інтеграційні, потрібна БД), `check` (typecheck + lint + test), `db:push`, `db:seed`, `db:demo`.
+CI (GitHub Actions) запускає typecheck, lint і unit-тести для кожного pull request.
 
 ## Документація
-`docs/REPORT_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SCREENSHOTS.md`.
+`docs/sprint-1/README.md` (групи вимог, діаграма пакетів), `docs/REPORT_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SCREENSHOTS.md`.
 
 ## Git-процес
 `main` — стабільна гілка; нові функції — `feature/<назва>`, виправлення — `fix/<назва>`; злиття через pull request.

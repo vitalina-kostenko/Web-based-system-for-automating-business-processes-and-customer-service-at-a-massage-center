@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, lt, ne } from "drizzle-orm";
-import { appointments, db, masters, services } from "@/shared/lib/db";
+import { appointments, db, masters, services, type DbExecutor } from "@/shared/lib/db";
 import type { AppointmentView } from "../model/appointment.types";
 
 const selection = {
@@ -26,8 +26,14 @@ export async function listAppointments(userId?: string): Promise<AppointmentView
   return rows.orderBy(desc(appointments.startsAt));
 }
 
-export async function listBusyIntervals(masterId: string, dayStart: Date, dayEnd: Date, excludeId?: string) {
-  const rows = await db
+export async function listBusyIntervals(
+  masterId: string,
+  dayStart: Date,
+  dayEnd: Date,
+  excludeId?: string,
+  executor: DbExecutor = db,
+) {
+  const rows = await executor
     .select({ start: appointments.startsAt, end: appointments.endsAt })
     .from(appointments)
     .where(

@@ -1,0 +1,43 @@
+import { and, eq, inArray } from "drizzle-orm";
+import { appointments, db, services } from "@/shared/lib/db";
+import { fail, type ActionResult } from "@/shared/lib/action-result.types";
+import { findFreeSlots, isSlotFree, withMasterLock } from "@/entities/appointment";
+
+// interface
+export type AppointmentRow = typeof appointments.$inferSelect;
+
+export async function listRescheduleSlots(appointment: AppointmentRow, date: string) {
+  const [service] = await db.select().from(services).where(eq(services.id, appointment.serviceId));
+  if (!service) return [];
+  return findFreeSlots({
+    masterId: appointment.masterId,
+    date,
+    durationMin: service.durationMin,
+    excludeId: appointment.id,
+  });
+}
+
+export async function rescheduleAppointment(
+  appointment: AppointmentRow,
+  date: string,
+  startsAt: string,
+): Promise<ActionResult> {
+  const start = new Date(startsAt);
+  return withMasterLock(appointment.masterId, async (tx) => {
+    const [service] = await tx.select().from(services).where(eq(services.id, appointment.serviceId));
+    if (!service) return fail("Послугу не знайдено");
+
+    const slots = await findFreeSlots(
+      { masterId: appointment.masterId, date, durationMin: service.durationMin, excludeId: appointment.id },
+      tx,
+    );
+    if (!isSlotFree(slots, start)) return fail("Цей час вже зайнятий, оберіть інший");
+
+    const [updated] = await tx
+      .update(appointments)
+      .set({ startsAt: start, endsAt: new Date(start.getTime() + service.durationMin * 60_000), status: "pending" })
+      .where(and(eq(appointments.id, appointment.id), inArray(appointments.status, ["pending", "confirmed"])))
+      .returning({ id: appointments.id });
+    return updated ? ({ ok: true } as ActionResult) : fail("Запис не можна перенести");
+  });
+}
