@@ -30,11 +30,11 @@ export function PasswordForm() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <h2 className="font-semibold">Зміна пароля</h2>
-        <p className="text-sm text-muted">Після зміни ми вийдемо з інших пристроїв. Мінімум 8 символів.</p>
+        <p className="text-sm text-muted">Після зміни ми вийдемо з інших пристроїв. Мінімум 10 символів.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Поточний пароль" name="current" type="password" required autoComplete="current-password" />
-        <Field label="Новий пароль" name="next" type="password" required minLength={8} autoComplete="new-password" />
+        <Field label="Новий пароль" name="next" type="password" required minLength={10} autoComplete="new-password" />
       </div>
       {message && <p className="text-sm text-muted">{message}</p>}
       <button className="btn-primary" disabled={pending}>

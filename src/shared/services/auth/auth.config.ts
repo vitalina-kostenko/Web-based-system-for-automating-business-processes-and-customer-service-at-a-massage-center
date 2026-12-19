@@ -63,7 +63,7 @@ export const auth = betterAuth({
   appName: "Calma",
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 8,
+    minPasswordLength: 10,
     maxPasswordLength: 128,
     requireEmailVerification: isMailConfigured(),
     revokeSessionsOnPasswordReset: true,

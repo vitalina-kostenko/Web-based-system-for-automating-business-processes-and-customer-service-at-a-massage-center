@@ -1,5 +1,6 @@
 "use server";
 
+import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -33,6 +34,8 @@ async function canEdit(masterId: string) {
 }
 
 export async function saveMasterProfileAction(input: z.infer<typeof schema>): Promise<Result> {
+  const limited = await actionLimit("saveMasterProfileAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Перевірте поля профілю" };
   const { user, master, allowed } = await canEdit(parsed.data.masterId);
@@ -50,6 +53,8 @@ export async function saveMasterProfileAction(input: z.infer<typeof schema>): Pr
 const MAX_PHOTO = 300 * 1024;
 
 export async function uploadMasterPhotoAction(formData: FormData): Promise<Result> {
+  const limited = await actionLimit("uploadMasterPhotoAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const masterId = String(formData.get("masterId") ?? "");
   const file = formData.get("photo");
   const { user, master, allowed } = await canEdit(masterId);

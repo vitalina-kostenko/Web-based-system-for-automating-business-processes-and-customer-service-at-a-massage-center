@@ -1,5 +1,6 @@
 "use server";
 
+import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -38,6 +39,8 @@ async function loadWithAccess(id: string, userId: string, role: string) {
 }
 
 export async function updateStatusAction(input: z.infer<typeof schema>): Promise<Result> {
+  const limited = await actionLimit("updateStatusAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Некоректний статус" };
@@ -70,6 +73,8 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
 }
 
 export async function toggleLateArrivalAction(input: { id: string }): Promise<Result> {
+  const limited = await actionLimit("toggleLateArrivalAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const access = await loadWithAccess(input.id, user.id, user.role);
   if (!access) return { ok: false, error: "Запис не знайдено" };

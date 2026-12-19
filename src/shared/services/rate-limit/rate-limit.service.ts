@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/shared/models";
+import { getSessionUser } from "@/shared/services/auth/session.service";
 
 // interface
 export type LimitResult = { allowed: boolean; retryAfterSec: number };
@@ -30,4 +31,11 @@ export async function rateLimit(key: string, limit: number, windowSec: number, n
 
 export function limitMessage(result: LimitResult) {
   return `Забагато спроб. Спробуйте через ${result.retryAfterSec} с.`;
+}
+
+export async function actionLimit(scope: string, limit = 30, windowSec = 60): Promise<string | null> {
+  const user = await getSessionUser();
+  const who = user?.id ?? "anon";
+  const result = await rateLimit(`act:${scope}:${who}`, limit, windowSec);
+  return result.allowed ? null : limitMessage(result);
 }

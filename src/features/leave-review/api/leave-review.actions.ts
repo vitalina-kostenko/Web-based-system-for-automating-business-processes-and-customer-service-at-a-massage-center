@@ -1,5 +1,6 @@
 "use server";
 
+import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -14,6 +15,8 @@ const schema = z.object({
 });
 
 export async function leaveReviewAction(input: z.infer<typeof schema>) {
+  const limited = await actionLimit("leaveReviewAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Некоректна оцінка" };

@@ -48,8 +48,8 @@ export function ResetPasswordForm({ token, invalid }: { token?: string; invalid?
   // return
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <Field label="Новий пароль" name="password" type="password" required minLength={8} autoComplete="new-password" />
-      <Field label="Повторіть пароль" name="confirm" type="password" required minLength={8} autoComplete="new-password" />
+      <Field label="Новий пароль" name="password" type="password" required minLength={10} autoComplete="new-password" />
+      <Field label="Повторіть пароль" name="confirm" type="password" required minLength={10} autoComplete="new-password" />
       {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         Зберегти пароль

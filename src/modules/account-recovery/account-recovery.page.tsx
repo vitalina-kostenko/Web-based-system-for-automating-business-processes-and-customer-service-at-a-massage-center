@@ -14,7 +14,7 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage({ token, error }: { token?: string; error?: string }) {
   // return
   return (
-    <AuthShell title="Новий пароль" subtitle="Щонайменше 8 символів">
+    <AuthShell title="Новий пароль" subtitle="Щонайменше 10 символів">
       <ResetPasswordForm token={token} invalid={Boolean(error)} />
     </AuthShell>
   );

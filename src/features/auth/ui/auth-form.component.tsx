@@ -106,7 +106,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
         name="password"
         type="password"
         required
-        minLength={8}
+        minLength={10}
         autoComplete={isSignUp ? "new-password" : "current-password"}
       />
       {isSignUp && (
