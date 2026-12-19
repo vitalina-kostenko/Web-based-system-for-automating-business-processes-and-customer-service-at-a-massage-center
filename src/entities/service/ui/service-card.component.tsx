@@ -1,6 +1,7 @@
 import { Clock, Star } from "lucide-react";
 import { formatPrice } from "@/shared/utils/format.util";
 import { Badge } from "@/shared/ui";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type ServiceCardProps = {
@@ -10,13 +11,14 @@ type ServiceCardProps = {
   durationMin: number;
   price: number;
   rating?: { average: number; total: number };
+  selected?: boolean;
+  onSelect?: () => void;
 };
 
 // component
-export function ServiceCard({ name, description, category, durationMin, price, rating }: ServiceCardProps) {
-  // return
-  return (
-    <article className="card flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-md">
+export function ServiceCard({ name, description, category, durationMin, price, rating, selected, onSelect }: ServiceCardProps) {
+  const body = (
+    <>
       <span className="flex items-center justify-between">
         <Badge>{category}</Badge>
         {rating && rating.total > 0 && (
@@ -34,6 +36,15 @@ export function ServiceCard({ name, description, category, durationMin, price, r
         </span>
         <span className="font-semibold">{formatPrice(price)}</span>
       </div>
-    </article>
+      {onSelect && <span className="text-sm font-medium text-brand">{selected ? "Відкрито справа →" : "Деталі та протипоказання →"}</span>}
+    </>
+  );
+  const cls = cn("card flex flex-col gap-3 text-left transition hover:-translate-y-0.5 hover:shadow-md", selected && "border-brand ring-2 ring-brand/30");
+  // return
+  if (!onSelect) return <article className={cls}>{body}</article>;
+  return (
+    <button type="button" aria-pressed={selected} onClick={onSelect} className={cn(cls, "w-full")}>
+      {body}
+    </button>
   );
 }

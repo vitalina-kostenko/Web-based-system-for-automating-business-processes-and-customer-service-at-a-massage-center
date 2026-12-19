@@ -26,10 +26,10 @@ export async function AdminAnalyticsPage() {
       <h1 className="page-title">Аналітика за {PERIOD_DAYS} днів</h1>
       <StatsGrid
         stats={[
-          { label: "Візитів", value: items.length, icon: CalendarCheck },
-          { label: "Дохід", value: formatPrice(revenue), icon: Wallet },
-          { label: "Середній чек", value: formatPrice(items.length ? Math.round(revenue / items.length) : 0), icon: TrendingUp },
-          { label: "Завантаження", value: `${average}%`, icon: Percent },
+          { label: "Візитів", info: "Кількість візитів за обраний період.", value: items.length, icon: CalendarCheck },
+          { label: "Дохід", info: "Сума завершених візитів за період.", value: formatPrice(revenue), icon: Wallet },
+          { label: "Середній чек", info: "Дохід, поділений на кількість візитів.", value: formatPrice(items.length ? Math.round(revenue / items.length) : 0), icon: TrendingUp },
+          { label: "Завантаження", info: "Яку частку робочих годин майстрів зайнято записами.", value: `${average}%`, icon: Percent },
         ]}
       />
       <div className="grid gap-4 lg:grid-cols-2">

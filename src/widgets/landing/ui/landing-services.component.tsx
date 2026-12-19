@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ServiceCard } from "@/entities/service/client";
+import { ServiceDetailsPanel } from "./service-details-panel.component";
 import { cn } from "@/shared/utils/cn.util";
 
 // interface
@@ -14,6 +15,8 @@ const ALL = "Усі";
 // component
 export function LandingServices({ services }: LandingServicesProps) {
   const [category, setCategory] = useState(ALL);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = services.find((s) => s.id === openId) ?? null;
   const categories = useMemo(() => [ALL, ...Array.from(new Set(services.map((s) => s.category)))], [services]);
   const visible = category === ALL ? services : services.filter((s) => s.category === category);
   // return
@@ -42,10 +45,13 @@ export function LandingServices({ services }: LandingServicesProps) {
       {visible.length === 0 ? (
         <p className="text-sm text-muted">Послуги скоро з&apos;являться.</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((service) => (
-            <ServiceCard key={service.id} {...service} />
-          ))}
+        <div className={cn("grid items-start gap-6", open && "lg:grid-cols-[minmax(0,1fr)_26rem]")}>
+          <div className={cn("grid gap-4 sm:grid-cols-2", open ? "xl:grid-cols-2" : "lg:grid-cols-3")}>
+            {visible.map((service) => (
+              <ServiceCard key={service.id} {...service} selected={service.id === openId} onSelect={() => setOpenId(service.id === openId ? null : service.id)} />
+            ))}
+          </div>
+          {open && <ServiceDetailsPanel service={open} onClose={() => setOpenId(null)} />}
         </div>
       )}
     </section>

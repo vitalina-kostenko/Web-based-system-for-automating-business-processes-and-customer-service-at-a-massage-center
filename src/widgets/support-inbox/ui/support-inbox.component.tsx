@@ -6,7 +6,7 @@ import { cn } from "@/shared/utils/cn.util";
 export type InboxItem = { id: string; clientName: string; unread: number; preview: string; at: Date | null };
 
 const helpLinks = [
-  { href: "/services", label: "Каталог процедур", hint: "Ціни, тривалість, протипоказання", icon: BookOpen },
+  { href: "/#services", label: "Каталог процедур", hint: "Ціни, тривалість, протипоказання", icon: BookOpen },
   { href: "/masters", label: "Майстри", hint: "Спеціалізація й рейтинг — для порад", icon: UserRound },
   { href: "/#packages", label: "Пакети й лояльність", hint: "Знижки, підтримка, бонуси", icon: Gem },
 ];

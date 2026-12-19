@@ -3,3 +3,4 @@ export { Field } from "./field.component";
 export { Badge } from "./badge.component";
 export { Toaster, toast } from "./toaster.component";
 export { AutoRefresh } from "./auto-refresh.component";
+export { InfoTip } from "./info-tip.component";
