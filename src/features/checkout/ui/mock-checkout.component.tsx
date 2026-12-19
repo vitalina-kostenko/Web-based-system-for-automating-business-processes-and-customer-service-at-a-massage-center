@@ -18,7 +18,8 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
     startTransition(async () => {
       const result = await mockPayAction({ paymentId, outcome });
       if (!result.ok) return setError(result.error);
-      const target = outcome === "paid" ? `${result.next}?paid=1` : `${result.next}?payment=${outcome}`;
+      const base = `for=${result.purpose}&sum=${result.amount}`;
+      const target = outcome === "paid" ? `${result.next}?paid=1&${base}` : `${result.next}?payment=${outcome}&${base}`;
       router.push(target);
       router.refresh();
     });

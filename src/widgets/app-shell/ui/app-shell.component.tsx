@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { PaymentResult } from "@/features/checkout";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { roleLabels } from "@/shared/constants/roles.constants";
@@ -51,7 +53,12 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
         </header>
         <main className="flex-1 p-4 pb-24 md:p-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <div className="mx-auto w-full max-w-6xl">
+            <Suspense fallback={null}>
+              <PaymentResult />
+            </Suspense>
+            {children}
+          </div>
         </main>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/95 p-1.5 backdrop-blur md:hidden">
