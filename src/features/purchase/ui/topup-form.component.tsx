@@ -53,6 +53,7 @@ export function TopUpForm() {
           min={TOPUP_MIN}
           max={TOPUP_MAX}
           step={50}
+          placeholder="Наприклад, 1000"
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
           className="input"

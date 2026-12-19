@@ -43,8 +43,8 @@ export function DeleteAccountForm({ disabledReason }: { disabledReason?: string 
         <p className="text-sm text-muted">{disabledReason}</p>
       ) : (
         <>
-          <Field label="Пароль" name="password" type="password" required autoComplete="current-password" />
-          <Field label="Щоб підтвердити, введіть ВИДАЛИТИ" name="confirm" required autoComplete="off" />
+          <Field label="Пароль" placeholder="Ваш пароль" name="password" type="password" required autoComplete="current-password" />
+          <Field label="Щоб підтвердити, введіть ВИДАЛИТИ" placeholder="ВИДАЛИТИ" name="confirm" required autoComplete="off" />
           {error && <p className="text-sm text-danger">{error}</p>}
           <button className="btn-danger border border-danger/40" disabled={pending}>
             {pending ? "Видаляємо…" : "Видалити акаунт назавжди"}

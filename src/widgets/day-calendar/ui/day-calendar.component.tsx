@@ -32,7 +32,19 @@ export function DayCalendar({ date, masters, items }: DayCalendarProps) {
   const height = px(END_MIN);
   // return
   return (
-    <div className="card overflow-x-auto p-0">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+        <span className="flex items-center gap-2">
+          <span className="size-4 rounded border border-border bg-surface" /> Робочий час, можна записувати
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="size-4 rounded bg-muted/20" /> Майстер не працює (поза зміною або вихідний)
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="size-4 rounded border-l-4 border-brand bg-brand/10" /> Запис клієнта
+        </span>
+      </div>
+      <div className="card overflow-x-auto p-0">
       <div className="flex" style={{ minWidth: 80 + masters.length * 180 }}>
         <div className="w-14 shrink-0 border-r border-border">
           <div className="h-10 border-b border-border" />
@@ -65,15 +77,15 @@ export function DayCalendar({ date, masters, items }: DayCalendarProps) {
                   />
                 ))}
                 {!shift && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-muted/10 text-sm text-muted">
+                  <div className="absolute inset-0 flex items-center justify-center bg-muted/20 text-sm text-muted">
                     Вихідний
                   </div>
                 )}
                 {shift && (
                   <>
-                    <div className="absolute inset-x-0 top-0 bg-muted/10" style={{ height: px(shift.startMin) }} />
+                    <div className="absolute inset-x-0 top-0 bg-muted/20" style={{ height: px(shift.startMin) }} />
                     <div
-                      className="absolute inset-x-0 bg-muted/10"
+                      className="absolute inset-x-0 bg-muted/20"
                       style={{ top: px(shift.endMin), height: height - px(shift.endMin) }}
                     />
                   </>
@@ -98,6 +110,7 @@ export function DayCalendar({ date, masters, items }: DayCalendarProps) {
           );
         })}
       </div>
+    </div>
     </div>
   );
 }

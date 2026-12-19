@@ -24,7 +24,10 @@ export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">Календар</h1>
+        <div className="space-y-1">
+          <h1 className="page-title">Календар</h1>
+          <p className="page-lead">Розклад усіх майстрів на обраний день. Кожен стовпець — один майстер, години йдуть згори вниз.</p>
+        </div>
         <div className="flex items-center gap-2">
           <Link href={`?date=${toIso(prev)}`} className="btn-outline size-10 px-0" aria-label="Попередній день">
             <ChevronLeft className="size-4" />

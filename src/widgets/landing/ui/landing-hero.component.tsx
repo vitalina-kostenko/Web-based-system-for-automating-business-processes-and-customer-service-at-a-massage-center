@@ -22,6 +22,8 @@ export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal 
   // return
   return (
     <section className="relative overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -right-24 top-10 -z-10 size-[420px] rounded-[58%_42%_63%_37%/45%_55%_45%_55%] bg-brand/10 blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute -left-20 bottom-0 -z-10 size-[300px] rounded-[40%_60%_35%_65%/55%_45%_55%_45%] bg-accent/15 blur-2xl" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--soft),transparent)]" />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]">
         <div>

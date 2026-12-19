@@ -99,10 +99,11 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
           ))}
         </fieldset>
       )}
-      {isSignUp && <Field label="Ім'я" name="name" required minLength={2} autoComplete="name" />}
-      <Field label="Email" name="email" type="email" required autoComplete="email" />
+      {isSignUp && <Field label="Ім'я" placeholder="Як до вас звертатись" name="name" required minLength={2} autoComplete="name" />}
+      <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
       <Field
         label="Пароль"
+        placeholder={isSignUp ? "Мінімум 10 символів" : "Ваш пароль"}
         name="password"
         type="password"
         required

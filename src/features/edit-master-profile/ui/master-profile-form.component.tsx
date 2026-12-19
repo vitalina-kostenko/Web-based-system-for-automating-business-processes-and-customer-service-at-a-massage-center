@@ -119,7 +119,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">Спеціалізація</span>
-            <input className="input" value={specialty} onChange={(e) => setSpecialty(e.target.value)} maxLength={120} />
+            <input className="input" placeholder="Наприклад, класичний та лікувальний масаж" value={specialty} onChange={(e) => setSpecialty(e.target.value)} maxLength={120} />
           </label>
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">Досвід, років</span>

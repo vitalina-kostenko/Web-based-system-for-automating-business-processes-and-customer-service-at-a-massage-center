@@ -72,7 +72,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
 
       {enabled && (
         <form onSubmit={disable} className="space-y-3">
-          <Field label="Пароль, щоб вимкнути" name="password" type="password" required autoComplete="current-password" />
+          <Field label="Пароль, щоб вимкнути" placeholder="Ваш поточний пароль" name="password" type="password" required autoComplete="current-password" />
           <button className="btn-danger border border-danger/40" disabled={pending}>
             Вимкнути 2FA
           </button>
@@ -81,7 +81,7 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
 
       {!enabled && !setup && (
         <form onSubmit={start} className="space-y-3">
-          <Field label="Поточний пароль" name="password" type="password" required autoComplete="current-password" />
+          <Field label="Поточний пароль" placeholder="Ваш поточний пароль" name="password" type="password" required autoComplete="current-password" />
           <button className="btn-primary" disabled={pending}>
             Увімкнути 2FA
           </button>
