@@ -8,45 +8,68 @@ import { requireUser } from "@/shared/lib/auth/session.service";
 import { canChangeStatus } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
+import { applyStatusChange } from "./status.service";
 
 const schema = z.object({
   id: z.string().min(1),
-  status: z.enum(["pending", "confirmed", "completed", "cancelled"]),
+  status: z.enum(["pending", "confirmed", "completed", "cancelled", "no_show"]),
 });
 
 const messages = {
   confirmed: ["Запис підтверджено", "Чекаємо на вас у призначений час."],
   completed: ["Візит завершено", "Дякуємо! Залиште відгук у розділі «Мої записи»."],
   cancelled: ["Запис скасовано", "Ви можете обрати інший час."],
+  no_show: ["Неявку зафіксовано", ""],
   pending: ["Запис оновлено", ""],
 } as const;
 
-export async function updateStatusAction(input: z.infer<typeof schema>) {
+type Result = { ok: true } | { ok: false; error: string };
+
+async function loadWithAccess(id: string, userId: string, role: string) {
+  const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
+  if (!appointment) return null;
+  const isOwner = appointment.userId === userId;
+  const isMaster =
+    role === "staff" &&
+    (await db.select({ id: masters.id }).from(masters).where(and(eq(masters.id, appointment.masterId), eq(masters.userId, userId))))
+      .length > 0;
+  return { appointment, isOwner, isMaster };
+}
+
+export async function updateStatusAction(input: z.infer<typeof schema>): Promise<Result> {
   const user = await requireUser();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return;
+  if (!parsed.success) return { ok: false, error: "Некоректний статус" };
   const { id, status } = parsed.data;
-
-  const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
-  if (!appointment) return;
-  const isOwner = appointment.userId === user.id;
-  const isMaster =
-    user.role === "staff" &&
-    (await db.select({ id: masters.id }).from(masters).where(and(eq(masters.id, appointment.masterId), eq(masters.userId, user.id))))
-      .length > 0;
-  if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner, isMaster })) return;
-
-  const [updated] = await db
-    .update(appointments)
-    .set({ status })
-    .where(and(eq(appointments.id, id), eq(appointments.status, appointment.status)))
-    .returning({ id: appointments.id });
-  if (!updated) return;
+  const access = await loadWithAccess(id, user.id, user.role);
+  if (!access) return { ok: false, error: "Запис не знайдено" };
+  const { appointment, isOwner, isMaster } = access;
+  if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner, isMaster })) {
+    return { ok: false, error: "Цю дію виконати не можна" };
+  }
+  const result = await applyStatusChange(appointment, status, { byOwner: isOwner });
+  if (!result.ok) return result;
+  const note = result.note;
 
   if ((user.role === "admin" || isMaster) && !isOwner) {
     const [title, body] = messages[status];
-    await notify(appointment.userId, title, body);
+    await notify(appointment.userId, title, `${body}${note}`.trim());
+  } else if (note) {
+    await notify(appointment.userId, messages[status][0], note.trim());
   }
   if (status === "cancelled") await notifyWaitlist(appointment.masterId, appointment.startsAt);
   revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+
+/** Майстер позначає, що клієнт запізнився (впливає на рейтинг надійності). */
+export async function toggleLateArrivalAction(input: { id: string }): Promise<Result> {
+  const user = await requireUser();
+  const access = await loadWithAccess(input.id, user.id, user.role);
+  if (!access) return { ok: false, error: "Запис не знайдено" };
+  if (!(user.role === "admin" || access.isMaster)) return { ok: false, error: "Недостатньо прав" };
+  if (access.appointment.status !== "completed") return { ok: false, error: "Лише для завершених візитів" };
+  await db.update(appointments).set({ arrivedLate: !access.appointment.arrivedLate }).where(eq(appointments.id, input.id));
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
 }

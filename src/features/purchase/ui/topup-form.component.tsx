@@ -1,0 +1,68 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { cn } from "@/shared/lib/cn.util";
+import { TOPUP_BONUS_FROM, TOPUP_BONUS_PERCENT, TOPUP_MAX, TOPUP_MIN } from "@/shared/config/wellness.config";
+import { topUpAction } from "../api/purchase.actions";
+
+const presets = [500, 1000, 3000, 5000];
+
+// component
+export function TopUpForm() {
+  const router = useRouter();
+  const [amount, setAmount] = useState(1000);
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  const bonus = amount >= TOPUP_BONUS_FROM ? Math.round((amount * TOPUP_BONUS_PERCENT) / 100) : 0;
+
+  function submit() {
+    setError("");
+    startTransition(async () => {
+      const result = await topUpAction({ amount });
+      if (!result.ok) return setError(result.error);
+      if (result.redirect) router.push(result.redirect);
+    });
+  }
+
+  // return
+  return (
+    <section className="card space-y-4">
+      <div>
+        <h2 className="font-semibold">Поповнити гаманець</h2>
+        <p className="text-sm text-muted">
+          Від {TOPUP_BONUS_FROM} ₴ нараховуємо +{TOPUP_BONUS_PERCENT}% бонусом. Гаманцем можна оплачувати процедури й пакети.
+        </p>
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {presets.map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setAmount(value)}
+            className={cn("rounded-xl border py-2 text-sm font-medium", amount === value ? "border-brand bg-brand/10" : "border-border hover:bg-soft")}
+          >
+            {value} ₴
+          </button>
+        ))}
+      </div>
+      <label className="block space-y-1.5 text-sm">
+        <span className="font-medium">Сума, ₴</span>
+        <input
+          type="number"
+          min={TOPUP_MIN}
+          max={TOPUP_MAX}
+          step={50}
+          value={amount}
+          onChange={(e) => setAmount(Number(e.target.value))}
+          className="input"
+        />
+      </label>
+      {bonus > 0 && <p className="text-sm text-brand">+{bonus} ₴ бонусом</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <button className="btn-primary w-full" disabled={pending || amount < TOPUP_MIN || amount > TOPUP_MAX} onClick={submit}>
+        Поповнити на {amount} ₴
+      </button>
+    </section>
+  );
+}

@@ -20,6 +20,7 @@ const dotByStatus = {
   confirmed: "bg-brand",
   completed: "bg-muted",
   cancelled: "bg-danger/60",
+  no_show: "bg-danger",
 };
 
 function monthParam(year: number, month: number) {

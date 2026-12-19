@@ -1,4 +1,7 @@
+import { computeReliability, isFreeFirstVisit, listAppointments } from "@/entities/appointment";
 import { getUserLoyalty } from "@/entities/loyalty";
+import { packageCreditsByService } from "@/entities/package";
+import { getBalance } from "@/entities/wallet";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { getMasterRatings } from "@/entities/review";
 import { listMastersWithServices, listServices } from "@/entities/service";
@@ -10,12 +13,19 @@ type BookPageProps = { serviceId?: string; date?: string };
 // page
 export async function BookPage({ serviceId, date }: BookPageProps = {}) {
   const user = await requireUser();
-  const [services, links, ratings, loyalty] = await Promise.all([
+  const [services, links, ratings, loyalty, history, walletBalance, packageCredits] = await Promise.all([
     listServices(),
     listMastersWithServices(),
     getMasterRatings(),
     getUserLoyalty(user.id),
+    listAppointments({ userId: user.id }),
+    getBalance(user.id),
+    packageCreditsByService(user.id),
   ]);
+  const { tier } = computeReliability(history);
+  const freeFirstServiceIds = services
+    .filter((s) => isFreeFirstVisit(s.tags, history.filter((h) => h.serviceId === s.id && h.status !== "cancelled").length))
+    .map((s) => s.id);
   const masters: Record<string, { id: string; name: string; specialty: string; rating?: string }[]> = {};
   for (const { serviceId, master } of links) {
     const rating = ratings.get(master.id);
@@ -36,6 +46,10 @@ export async function BookPage({ serviceId, date }: BookPageProps = {}) {
         discountPercent={loyalty.discountPercent}
         initialServiceId={initialService}
         initialDate={initialDate}
+        walletBalance={walletBalance}
+        packageCredits={packageCredits}
+        tier={tier}
+        freeFirstServiceIds={freeFirstServiceIds}
       />
     </div>
   );

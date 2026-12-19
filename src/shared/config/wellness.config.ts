@@ -64,3 +64,13 @@ export const paidOffers: PaidOffer[] = [
     available: false,
   },
 ];
+
+// Гаманець і доступи.
+export const TOPUP_MIN = 100;
+export const TOPUP_MAX = 50_000;
+export const TOPUP_BONUS_FROM = 3000;
+export const TOPUP_BONUS_PERCENT = 5;
+export const FREE_SUPPORT_DAYS = 3;
+export const SUPPORT_PRICE = 150;
+export const SUPPORT_DAYS = 30;
+export const LATE_CANCEL_HOURS = 24;

@@ -1,4 +1,6 @@
-export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled";
+export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
+export type PaymentStatus = "unpaid" | "paid" | "refunded";
+export type PaymentMethod = "onsite" | "wallet" | "card" | "package";
 
 export type AppointmentView = {
   id: string;
@@ -12,6 +14,10 @@ export type AppointmentView = {
   endsAt: Date;
   status: AppointmentStatus;
   price: number;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
+  arrivedLate: boolean;
+  lateCancel: boolean;
 };
 
 export const statusLabels: Record<AppointmentStatus, string> = {
@@ -19,4 +25,12 @@ export const statusLabels: Record<AppointmentStatus, string> = {
   confirmed: "Підтверджено",
   completed: "Завершено",
   cancelled: "Скасовано",
+  no_show: "Не прийшов",
+};
+
+export const paymentLabels: Record<PaymentMethod, string> = {
+  onsite: "Оплата на місці",
+  wallet: "Оплачено з гаманця",
+  card: "Оплата карткою",
+  package: "За пакетом",
 };

@@ -1,9 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { and, count, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { appointments, db, masters, masterServices, promoCodes, services, type DbExecutor } from "@/shared/lib/db";
-import { fail, type ActionResult } from "@/shared/lib/action-result.types";
 import { encryptField } from "@/shared/lib/crypto/field-crypto";
-import { findFreeSlots, isSlotFree, withMasterLock } from "@/entities/appointment";
+import {
+  computeReliability,
+  findFreeSlots,
+  isFreeFirstVisit,
+  isSlotFree,
+  listAppointments,
+  paymentOptions,
+  withMasterLock,
+  type PaymentMethod,
+} from "@/entities/appointment";
+import { getBalance, chargeWallet } from "@/entities/wallet";
+import { packageCreditsByService, useCredit } from "@/entities/package";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 
@@ -28,7 +38,12 @@ export type BookingRequest = {
   startsAt: string;
   notes?: string;
   promoCode?: string;
+  paymentMethod?: PaymentMethod;
 };
+
+export type BookingResult = { ok: true; appointmentId: string; price: number; method: PaymentMethod } | { ok: false; error: string };
+
+const bookingFail = (error: string): BookingResult => ({ ok: false, error });
 
 export async function loadBookableService(serviceId: string, executor: DbExecutor = db) {
   const [service] = await executor.select().from(services).where(eq(services.id, serviceId));
@@ -56,46 +71,84 @@ async function claimPromo(promoId: string, executor: DbExecutor) {
   return Boolean(claimed);
 }
 
-export async function bookAppointment(user: BookingUser, request: BookingRequest): Promise<ActionResult> {
+export async function bookAppointment(user: BookingUser, request: BookingRequest): Promise<BookingResult> {
   const [master] = await db.select().from(masters).where(eq(masters.id, request.masterId));
-  if (!master?.active) return fail("Майстра не знайдено");
+  if (!master?.active) return bookingFail("Майстра не знайдено");
 
   const [link] = await db
     .select()
     .from(masterServices)
     .where(and(eq(masterServices.masterId, request.masterId), eq(masterServices.serviceId, request.serviceId)));
-  if (!link) return fail("Майстер не надає цю послугу");
+  if (!link) return bookingFail("Майстер не надає цю послугу");
 
   const { discountPercent } = await getUserLoyalty(user.id);
   const promo = request.promoCode ? await findPromoByCode(request.promoCode) : undefined;
   if (request.promoCode) {
     const check = checkPromo(promo);
-    if (!promo || !check.ok) return fail(check.ok ? "Промокод не знайдено" : check.error);
+    if (!promo || !check.ok) return bookingFail(check.ok ? "Промокод не знайдено" : check.error);
   }
 
   const start = new Date(request.startsAt);
+  const method: PaymentMethod = request.paymentMethod ?? "onsite";
+  const history = await listAppointments({ userId: user.id });
+  const reliability = computeReliability(history);
+  // Поза транзакцією: усередині не можна брати друге з'єднання з пулу (дедлок під навантаженням).
+  const credits = await packageCreditsByService(user.id);
   const active = await countActiveUpcoming(user.id);
   if (active >= MAX_ACTIVE_BOOKINGS) {
-    return fail(`Можна мати не більше ${MAX_ACTIVE_BOOKINGS} майбутніх записів. Скасуйте один або дочекайтесь візиту.`);
+    return bookingFail(`Можна мати не більше ${MAX_ACTIVE_BOOKINGS} майбутніх записів. Скасуйте один або дочекайтесь візиту.`);
   }
   return withMasterLock(request.masterId, async (tx) => {
     const service = await loadBookableService(request.serviceId, tx);
-    if (!service) return fail("Послугу не знайдено");
+    if (!service) return bookingFail("Послугу не знайдено");
 
     const slots = await findFreeSlots(
       { masterId: request.masterId, date: request.date, durationMin: service.durationMin },
       tx,
     );
-    if (!isSlotFree(slots, start)) return fail("Цей час вже зайнятий, оберіть інший");
+    if (!isSlotFree(slots, start)) return bookingFail("Цей час вже зайнятий, оберіть інший");
 
-    let price = applyDiscount(service.price, discountPercent);
-    if (promo) {
-      if (!(await claimPromo(promo.id, tx))) return fail("Ліміт використань вичерпано");
+    const previous = history.filter((h) => h.serviceId === service.id && h.status !== "cancelled").length;
+    const freeFirst = isFreeFirstVisit(service.tags, previous);
+    let price = freeFirst ? 0 : applyDiscount(service.price, discountPercent);
+    if (promo && !freeFirst && method !== "package") {
+      if (!(await claimPromo(promo.id, tx))) return bookingFail("Ліміт використань вичерпано");
       price = applyPromo(price, promo);
     }
 
+    const option = paymentOptions({
+      price,
+      walletBalance: await getBalance(user.id, tx),
+      packageCredits: credits[service.id] ?? 0,
+      tier: reliability.tier,
+    }).find((o) => o.method === method);
+    if (!option?.available) return bookingFail(option?.reason ?? "Спосіб оплати недоступний");
+
+    const id = randomUUID();
+    let paymentStatus: "unpaid" | "paid" = price === 0 ? "paid" : "unpaid";
+    let clientPackageId: string | null = null;
+    if (method === "wallet" && price > 0) {
+      const charge = await chargeWallet(tx, {
+        userId: user.id,
+        amount: price,
+        kind: "payment",
+        description: `Оплата: ${service.name}`,
+        appointmentId: id,
+      });
+      if (!charge.ok) return charge;
+      paymentStatus = "paid";
+    }
+    if (method === "package") {
+      clientPackageId = await useCredit(tx, user.id, service.id);
+      if (!clientPackageId) return bookingFail("Немає вільних сеансів у пакеті");
+      paymentStatus = "paid";
+    }
+
     await tx.insert(appointments).values({
-      id: randomUUID(),
+      id,
+      paymentStatus,
+      paymentMethod: method,
+      clientPackageId,
       userId: user.id,
       clientName: user.name,
       clientEmail: user.email,
@@ -108,6 +161,6 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
       promoCode: promo?.code,
       notes: encryptField(request.notes),
     });
-    return { ok: true } as ActionResult;
+    return { ok: true, appointmentId: id, price, method } as BookingResult;
   });
 }

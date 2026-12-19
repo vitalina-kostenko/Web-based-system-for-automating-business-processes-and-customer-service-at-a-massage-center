@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { Check, Sparkles } from "lucide-react";
+import { sessionsCount, type PackageView } from "@/entities/package";
+import { BuyButtons } from "@/features/purchase";
+import { cn } from "@/shared/lib/cn.util";
+import { formatPrice } from "@/shared/lib/format.util";
+
+// interface
+type PackageCardProps = { pkg: PackageView; walletBalance?: number; buyable?: boolean };
+
+// component
+export function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageCardProps) {
+  const perks = [
+    `${sessionsCount(pkg.items)} процедур на ${pkg.validDays} днів`,
+    pkg.supportDays > 0 && `Підтримка в чаті ${pkg.supportDays} днів`,
+    pkg.includesPlan && "Індивідуальний план від майстра",
+    "Скасування без втрат: сеанс повертається в пакет",
+  ].filter(Boolean) as string[];
+  // return
+  return (
+    <article className={cn("card relative flex flex-col gap-4 transition hover:-translate-y-0.5 hover:shadow-md", pkg.highlight && "border-2 border-brand bg-gradient-to-b from-brand/10 to-surface shadow-md")}>
+      {pkg.highlight && (
+        <span className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-xs font-medium text-white dark:text-bg">
+          <Sparkles className="size-3" /> Найпопулярніший
+        </span>
+      )}
+      <div className="space-y-1">
+        <h3 className="text-lg font-semibold">{pkg.name}</h3>
+        <p className="text-sm text-muted">{pkg.tagline}</p>
+      </div>
+      <ul className="space-y-1 text-sm">
+        {pkg.items.map((item) => (
+          <li key={item.serviceId} className="flex justify-between gap-3">
+            <span>{item.serviceName}</span>
+            <span className="shrink-0 whitespace-nowrap text-muted">× {item.quantity}</span>
+          </li>
+        ))}
+      </ul>
+      <ul className="flex-1 space-y-1.5 text-sm">
+        {perks.map((perk) => (
+          <li key={perk} className="flex gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-brand" /> {perk}
+          </li>
+        ))}
+      </ul>
+      <div className="space-y-1 border-t border-border pt-3">
+        <div className="flex items-end justify-between">
+          <span className="text-2xl font-semibold">{formatPrice(pkg.price)}</span>
+          <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-sm font-medium text-brand">−{pkg.savings.percent}%</span>
+        </div>
+        <p className="text-sm text-muted">
+          Окремо <s>{formatPrice(pkg.savings.regular)}</s>, ви економите{" "}
+          <span className="font-medium text-brand">{formatPrice(pkg.savings.saved)}</span>
+        </p>
+        <p className="text-xs text-muted">≈ {formatPrice(Math.round(pkg.price / sessionsCount(pkg.items)))} за процедуру</p>
+      </div>
+      {!buyable && (
+        <Link href="/dashboard/packages" className={pkg.highlight ? "btn-primary" : "btn-outline"}>
+          Обрати пакет
+        </Link>
+      )}
+      {buyable && <BuyButtons target={{ kind: "package", packageId: pkg.id }} walletBalance={walletBalance} price={pkg.price} />}
+    </article>
+  );
+}

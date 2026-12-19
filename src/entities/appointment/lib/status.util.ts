@@ -7,9 +7,10 @@ export type Actor = { role: Role; isOwner: boolean; isMaster?: boolean };
 
 export const statusTransitions: Record<AppointmentStatus, AppointmentStatus[]> = {
   pending: ["confirmed", "cancelled"],
-  confirmed: ["completed", "cancelled"],
+  confirmed: ["completed", "cancelled", "no_show"],
   completed: [],
   cancelled: [],
+  no_show: [],
 };
 
 export function isEditable(status: AppointmentStatus) {

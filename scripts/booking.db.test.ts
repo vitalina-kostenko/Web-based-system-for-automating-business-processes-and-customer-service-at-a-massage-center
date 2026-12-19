@@ -18,6 +18,8 @@ const request = (hour: number, extra: Partial<BookingRequest> = {}): BookingRequ
   startsAt: at(hour),
   ...extra,
 });
+// Окремий клієнт на тест: діє ліміт активних записів на одного клієнта.
+const clientNo = (n: number): BookingUser => ({ ...client, id: `${ids.user}-${n}` });
 const booked = () => db.select().from(appointments).where(eq(appointments.masterId, ids.master));
 
 before(async () => {
@@ -47,7 +49,7 @@ test("parallel bookings of one slot produce exactly one appointment", async () =
 });
 
 test("different slots of one master are all booked", async () => {
-  const results = await Promise.all([12, 14, 16].map((hour) => bookAppointment(client, request(hour))));
+  const results = await Promise.all([12, 14, 16].map((hour) => bookAppointment(clientNo(2), request(hour))));
   assert.ok(results.every((result) => result.ok));
 });
 
@@ -58,7 +60,7 @@ test("overlapping slot is rejected", async () => {
 
 test("promo limit holds under parallel bookings", async () => {
   const code = `T${tag}`.toUpperCase();
-  const results = await Promise.all([17, 18, 19].map((hour) => bookAppointment(client, request(hour, { promoCode: code }))));
+  const results = await Promise.all([17, 18, 19].map((hour) => bookAppointment(clientNo(4), request(hour, { promoCode: code }))));
   assert.equal(results.filter((result) => result.ok).length, 1);
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.id, ids.promo));
   assert.equal(promo.usedCount, 1);
@@ -66,7 +68,7 @@ test("promo limit holds under parallel bookings", async () => {
 
 test("rejected booking does not consume a promo use", async () => {
   await db.update(promoCodes).set({ maxUses: 5, usedCount: 0 }).where(eq(promoCodes.id, ids.promo));
-  const result = await bookAppointment(client, request(10, { promoCode: `T${tag}`.toUpperCase() }));
+  const result = await bookAppointment(clientNo(5), request(10, { promoCode: `T${tag}`.toUpperCase() }));
   assert.equal(result.ok, false);
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.id, ids.promo));
   assert.equal(promo.usedCount, 0);

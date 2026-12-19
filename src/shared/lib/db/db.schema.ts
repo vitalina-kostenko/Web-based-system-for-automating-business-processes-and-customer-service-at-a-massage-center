@@ -104,13 +104,95 @@ export const appointments = pgTable("appointments", {
   masterId: text("master_id").notNull().references(() => masters.id),
   startsAt: timestamp("starts_at", { mode: "date" }).notNull(),
   endsAt: timestamp("ends_at", { mode: "date" }).notNull(),
-  status: text("status", { enum: ["pending", "confirmed", "completed", "cancelled"] })
+  status: text("status", { enum: ["pending", "confirmed", "completed", "cancelled", "no_show"] })
     .notNull()
     .default("pending"),
   price: integer("price").notNull(),
   discountPercent: integer("discount_percent").notNull().default(0),
   promoCode: text("promo_code"),
   notes: text("notes"),
+  paymentStatus: text("payment_status", { enum: ["unpaid", "paid", "refunded"] }).notNull().default("unpaid"),
+  paymentMethod: text("payment_method", { enum: ["onsite", "wallet", "card", "package"] }).notNull().default("onsite"),
+  clientPackageId: text("client_package_id"),
+  cancelledAt: timestamp("cancelled_at", { mode: "date" }),
+  lateCancel: boolean("late_cancel").notNull().default(false),
+  arrivedLate: boolean("arrived_late").notNull().default(false),
+  createdAt: createdAt(),
+});
+
+// Гаманець: баланс = сума всіх операцій користувача (поповнення +, оплати й штрафи −).
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  amount: integer("amount").notNull(),
+  kind: text("kind", { enum: ["topup", "payment", "refund", "penalty", "purchase", "bonus"] }).notNull(),
+  description: text("description").notNull(),
+  appointmentId: text("appointment_id"),
+  createdAt: createdAt(),
+});
+
+// Онлайн-платежі карткою через провайдера (зараз симуляція, пізніше monobank).
+export const payments = pgTable("payments", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  purpose: text("purpose", { enum: ["topup", "appointment", "package", "support"] }).notNull(),
+  refId: text("ref_id"),
+  amount: integer("amount").notNull(),
+  status: text("status", { enum: ["pending", "paid", "failed", "cancelled"] }).notNull().default("pending"),
+  provider: text("provider").notNull().default("mock"),
+  createdAt: createdAt(),
+  paidAt: timestamp("paid_at", { mode: "date" }),
+});
+
+// Пакети (курси) процедур зі знижкою.
+export const packages = pgTable("packages", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  tagline: text("tagline").notNull().default(""),
+  price: integer("price").notNull(),
+  validDays: integer("valid_days").notNull(),
+  supportDays: integer("support_days").notNull().default(0),
+  includesPlan: boolean("includes_plan").notNull().default(false),
+  highlight: boolean("highlight").notNull().default(false),
+  sort: integer("sort").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+});
+
+export const packageItems = pgTable(
+  "package_items",
+  {
+    packageId: text("package_id").notNull().references(() => packages.id, { onDelete: "cascade" }),
+    serviceId: text("service_id").notNull().references(() => services.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.packageId, t.serviceId] })],
+);
+
+export const clientPackages = pgTable("client_packages", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  packageId: text("package_id").notNull().references(() => packages.id),
+  purchasedAt: createdAt(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+});
+
+export const clientPackageCredits = pgTable(
+  "client_package_credits",
+  {
+    clientPackageId: text("client_package_id").notNull().references(() => clientPackages.id, { onDelete: "cascade" }),
+    serviceId: text("service_id").notNull().references(() => services.id),
+    total: integer("total").notNull(),
+    used: integer("used").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.clientPackageId, t.serviceId] })],
+);
+
+// Платні доступи на період: підтримка, відстеження самопочуття.
+export const subscriptions = pgTable("subscriptions", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  kind: text("kind", { enum: ["support", "tracking"] }).notNull(),
+  validUntil: timestamp("valid_until", { mode: "date" }).notNull(),
   createdAt: createdAt(),
 });
 

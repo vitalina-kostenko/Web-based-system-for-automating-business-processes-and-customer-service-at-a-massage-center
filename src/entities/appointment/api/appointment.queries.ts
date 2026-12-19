@@ -14,6 +14,10 @@ const selection = {
   endsAt: appointments.endsAt,
   status: appointments.status,
   price: appointments.price,
+  paymentStatus: appointments.paymentStatus,
+  paymentMethod: appointments.paymentMethod,
+  arrivedLate: appointments.arrivedLate,
+  lateCancel: appointments.lateCancel,
 };
 
 // interface
