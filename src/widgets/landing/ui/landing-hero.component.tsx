@@ -56,7 +56,7 @@ export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal 
           <PhotoTile name="hero-2.jpg" alt="Зона відпочинку" priority className="mt-10 min-h-[11rem] !rounded-3xl" />
           <PhotoTile name="hero-3.jpg" alt="Рецепція" priority className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl" />
           {rating !== null && (
-            <div className="absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-fg shadow-lg sm:-left-10">
+            <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-fg shadow-lg sm:-left-10">
               <span className="flex size-10 items-center justify-center rounded-full bg-[#fbeedd]">
                 <Star className="size-5 fill-warn text-warn" />
               </span>
@@ -66,7 +66,7 @@ export function LandingHero({ rating, reviewsTotal, mastersTotal, servicesTotal 
               </span>
             </div>
           )}
-          <div className="absolute -right-2 top-4 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-medium text-fg shadow-lg">
+          <div className="float-slower absolute -right-2 top-4 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-medium text-fg shadow-lg">
             <CalendarCheck className="size-4 text-brand" /> Запис без дзвінків
           </div>
         </div>
