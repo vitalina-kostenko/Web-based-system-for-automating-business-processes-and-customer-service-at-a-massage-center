@@ -9,6 +9,7 @@ const titles = {
   appointment: "Оплата запису",
   package: "Покупка пакета",
   support: "Підтримка на 30 днів",
+  order: "Замовлення в магазині",
 };
 
 // page

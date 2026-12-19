@@ -9,9 +9,9 @@
     "lint": "eslint",
     "db:push": "node --env-file=.env.local ./node_modules/drizzle-kit/bin.cjs push --force",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "test": "tsx --test scripts/slots.test.ts scripts/analytics.test.ts scripts/loyalty.test.ts scripts/promo.test.ts scripts/status.test.ts scripts/roles.test.ts scripts/rating.test.ts scripts/team.test.ts scripts/onboarding.test.ts scripts/crypto.test.ts scripts/payments.test.ts scripts/security.test.ts scripts/chat.test.ts scripts/masters.test.ts scripts/habits.test.ts",
+    "test": "tsx --test scripts/slots.test.ts scripts/analytics.test.ts scripts/loyalty.test.ts scripts/promo.test.ts scripts/status.test.ts scripts/roles.test.ts scripts/rating.test.ts scripts/team.test.ts scripts/onboarding.test.ts scripts/crypto.test.ts scripts/payments.test.ts scripts/security.test.ts scripts/chat.test.ts scripts/masters.test.ts scripts/habits.test.ts scripts/shop.test.ts",
     "db:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
-    "test:db": "tsx --env-file=.env.local --test --test-concurrency=1 scripts/booking.db.test.ts scripts/wallet.db.test.ts scripts/security.db.test.ts scripts/chat.db.test.ts scripts/habits.db.test.ts",
+    "test:db": "tsx --env-file=.env.local --test --test-concurrency=1 scripts/booking.db.test.ts scripts/wallet.db.test.ts scripts/security.db.test.ts scripts/chat.db.test.ts scripts/habits.db.test.ts scripts/shop.db.test.ts",
     "db:backup": "bash scripts/backup.sh",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test"

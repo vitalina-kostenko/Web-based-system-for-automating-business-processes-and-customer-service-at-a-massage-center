@@ -2,6 +2,7 @@ import { listActiveMasters, listMasterDirectory } from "@/entities/master";
 import { getMasterRatings, getServiceRatings, listLatestReviews, summarizeRatings } from "@/entities/review";
 import { listPackages } from "@/entities/package";
 import { listServices } from "@/entities/service";
+import { listPartners, listProducts } from "@/entities/shop";
 import {
   LandingCta,
   LandingFaq,
@@ -12,6 +13,7 @@ import {
   LandingLoyalty,
   LandingMasters,
   LandingPackages,
+  LandingPartners,
   LandingReviews,
   LandingServices,
   LandingSteps,
@@ -19,13 +21,15 @@ import {
 
 // page
 export async function LandingPage() {
-  const [services, masters, ratings, reviews, packages, serviceRatings] = await Promise.all([
+  const [services, masters, ratings, reviews, packages, serviceRatings, partners, usedProducts] = await Promise.all([
     listServices(),
     listActiveMasters(),
     getMasterRatings(),
     listLatestReviews(3),
     listPackages(),
     getServiceRatings(),
+    listPartners({ officialOnly: true }),
+    listProducts({ usedOnly: true }),
   ]);
   const ratedServices = services.map((s) => ({ ...s, rating: serviceRatings.get(s.id) }));
   // На головній показуємо найпопулярніший пакет посередині.
@@ -55,6 +59,10 @@ export async function LandingPage() {
         <LandingServices services={ratedServices} />
         <LandingPackages packages={landingPackages} />
         <LandingMasters masters={mastersView} total={directory.length} cities={cityNames} />
+        <LandingPartners
+          partners={partners.map((p) => ({ id: p.id, name: p.name, description: p.description, demo: p.demo }))}
+          products={usedProducts.map(({ product }) => ({ id: product.id, name: product.name, category: product.category, usedFor: product.usedFor }))}
+        />
         <LandingFeatures />
         <LandingLoyalty />
         <LandingReviews reviews={reviews} />

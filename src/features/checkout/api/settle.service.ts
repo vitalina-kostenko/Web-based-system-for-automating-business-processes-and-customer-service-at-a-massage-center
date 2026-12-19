@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { appointments, db, subscriptions } from "@/shared/lib/db";
 import { finishPayment, type PaymentRow } from "@/entities/payment";
 import { grantPackage } from "@/entities/package";
+import { moveOrder, releaseStock } from "@/entities/shop";
 import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
 import { SUPPORT_DAYS } from "@/shared/config/wellness.config";
 import { audit } from "@/shared/lib/audit/audit.service";
@@ -22,6 +23,11 @@ export async function settlePayment(paymentId: string, outcome: "paid" | "failed
       amount: payment.amount,
       outcome,
     }, tx);
+    if (payment.purpose === "order" && payment.refId && outcome !== "paid") {
+      // Оплата не пройшла: знімаємо резерв товару.
+      const cancelled = await moveOrder(tx, payment.refId, ["awaiting_payment"], "cancelled");
+      if (cancelled) await releaseStock(tx, payment.refId);
+    }
     if (outcome !== "paid") return payment;
     await lockWallet(tx, payment.userId);
 
@@ -49,6 +55,14 @@ export async function settlePayment(paymentId: string, outcome: "paid" | "failed
       }
     }
 
+    if (payment.purpose === "order" && payment.refId) {
+      const paid = await moveOrder(tx, payment.refId, ["awaiting_payment"], "paid");
+      // Замовлення скасували, поки йшла оплата, — гроші на гаманець.
+      if (!paid) {
+        await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "refund", description: "Повернення: замовлення скасовано до завершення оплати" });
+      }
+    }
+
     if (payment.purpose === "package" && payment.refId) await grantPackage(tx, payment.userId, payment.refId);
 
     if (payment.purpose === "support") {
@@ -65,4 +79,5 @@ export const returnPathByPurpose: Record<PaymentRow["purpose"], string> = {
   appointment: "/dashboard/appointments",
   package: "/dashboard/wallet",
   support: "/dashboard/messages",
+  order: "/dashboard/shop",
 };

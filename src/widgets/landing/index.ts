@@ -10,3 +10,4 @@ export { LandingFaq } from "./ui/landing-faq.component";
 export { LandingCta } from "./ui/landing-cta.component";
 export { LandingFooter } from "./ui/landing-footer.component";
 export { LandingPackages } from "./ui/landing-packages.component";
+export { LandingPartners } from "./ui/landing-partners.component";

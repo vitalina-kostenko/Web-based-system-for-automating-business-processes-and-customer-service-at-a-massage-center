@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { BadgeCheck, ExternalLink } from "lucide-react";
+import { categoryLabels, listPartners, listProducts, safePartnerUrl } from "@/entities/shop";
+import { formatPrice } from "@/shared/lib/format.util";
+import { LandingFooter, LandingHeader } from "@/widgets/landing";
+import { ProductVisual } from "@/widgets/product-visual";
+
+// page
+export async function PartnersPage() {
+  const [partners, used] = await Promise.all([listPartners(), listProducts({ usedOnly: true })]);
+  // return
+  return (
+    <>
+      <LandingHeader />
+      <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+        <div className="max-w-2xl space-y-2">
+          <h1 className="page-title">Що ми використовуємо на сеансах</h1>
+          <p className="text-muted">
+            Відкритий список: кожне масло, свічка й приладдя, яких торкається ваша шкіра. Склад і призначення без секретів, а
+            все це можна купити для дому в нашому центрі.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {used.map(({ product, partnerName }) => {
+            const url = safePartnerUrl(product.partnerUrl);
+            return (
+              <article key={product.id} id={product.id} className="card flex gap-4">
+                <ProductVisual category={product.category} className="size-20 shrink-0" />
+                <div className="space-y-1">
+                  <p className="text-xs text-muted">
+                    {categoryLabels[product.category]} · {partnerName}
+                  </p>
+                  <h2 className="font-medium">{product.name}</h2>
+                  {product.usedFor && <p className="text-sm"><span className="text-muted">На сеансах: </span>{product.usedFor}</p>}
+                  <p className="text-sm text-muted">{product.description}</p>
+                  <p className="flex flex-wrap items-center gap-3 pt-1 text-sm">
+                    <span className="font-semibold">{formatPrice(product.price)}</span>
+                    <Link href="/dashboard/shop" className="text-brand">
+                      Купити в центрі
+                    </Link>
+                    {url && (
+                      <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-brand">
+                        Сайт партнера <ExternalLink className="size-3" />
+                      </a>
+                    )}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold">Наші партнери</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {partners.map((p) => {
+              const url = safePartnerUrl(p.website);
+              return (
+                <div key={p.id} className="card space-y-2">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                    {p.name}
+                    {p.isOfficial && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">
+                        <BadgeCheck className="size-3.5" /> Офіційний партнер
+                      </span>
+                    )}
+                    {p.demo && <span className="rounded-full bg-soft px-2 py-0.5 text-xs text-muted">демо</span>}
+                  </p>
+                  <p className="text-sm text-muted">{p.description}</p>
+                  {url && (
+                    <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-sm text-brand">
+                      {new URL(url).hostname} <ExternalLink className="size-3" />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+      <LandingFooter />
+    </>
+  );
+}

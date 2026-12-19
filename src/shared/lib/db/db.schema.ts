@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
@@ -211,7 +211,7 @@ export const walletTransactions = pgTable("wallet_transactions", {
 export const payments = pgTable("payments", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
-  purpose: text("purpose", { enum: ["topup", "appointment", "package", "support"] }).notNull(),
+  purpose: text("purpose", { enum: ["topup", "appointment", "package", "support", "order"] }).notNull(),
   refId: text("ref_id"),
   amount: integer("amount").notNull(),
   status: text("status", { enum: ["pending", "paid", "failed", "cancelled"] }).notNull().default("pending"),
@@ -413,6 +413,62 @@ export const habitRewards = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.milestone] })],
+);
+
+// Партнери-постачальники й товари (масла, свічки, одяг, приладдя для самомасажу).
+export const partners = pgTable("partners", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  website: text("website").notNull().default(""),
+  /** Показувати на головній як офіційного партнера (лише за реальною угодою). */
+  isOfficial: boolean("is_official").notNull().default(false),
+  /** Демо-дані: на сайті позначаються «демо». */
+  demo: boolean("demo").notNull().default(false),
+});
+
+export const products = pgTable("products", {
+  id: text("id").primaryKey(),
+  partnerId: text("partner_id")
+    .notNull()
+    .references(() => partners.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  category: text("category", { enum: ["oil", "candle", "clothing", "self_massage", "care"] }).notNull(),
+  description: text("description").notNull().default(""),
+  price: integer("price").notNull(),
+  stock: integer("stock").notNull().default(0),
+  partnerUrl: text("partner_url").notNull().default(""),
+  /** Відкритий список: що саме використовують майстри на сеансах. */
+  usedInSessions: boolean("used_in_sessions").notNull().default(false),
+  usedFor: text("used_for").notNull().default(""),
+  giftable: boolean("giftable").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+});
+
+export const orders = pgTable("orders", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  status: text("status", { enum: ["awaiting_payment", "paid", "ready", "completed", "cancelled"] }).notNull(),
+  total: integer("total").notNull(),
+  paidWith: text("paid_with", { enum: ["wallet", "card", "gift"] }).notNull(),
+  pickupLocationId: text("pickup_location_id").references(() => locations.id),
+  giftMilestone: integer("gift_milestone"),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("orders_gift_once").on(t.userId, t.giftMilestone)]);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+    quantity: integer("quantity").notNull(),
+    price: integer("price").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orderId, t.productId] })],
 );
 
 export const appointmentRelations = relations(appointments, ({ one }) => ({

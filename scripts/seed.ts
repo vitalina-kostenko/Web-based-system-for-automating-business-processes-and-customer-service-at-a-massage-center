@@ -11,11 +11,15 @@ import {
   locations,
   packageItems,
   packages,
+  partners,
+  products,
+  orders,
   payments,
   subscriptions,
   walletTransactions,
 } from "../src/shared/lib/db";
 import { appointments, clientPreferences, db, masterSchedules, masterServices, masters, promoCodes, reviews, services, user } from "../src/shared/lib/db";
+import { demoPartner, demoProducts } from "./demo-shop";
 
 const serviceData = [
   { name: "Класичний масаж спини", category: "Класичний", durationMin: 60, price: 800, description: "Глибоке розслаблення м'язів спини та шиї.", tags: ["pain", "stress", "medium"] },
@@ -34,6 +38,9 @@ const masterData = [
 ];
 
 async function main() {
+  await db.delete(orders);
+  await db.delete(products);
+  await db.delete(partners);
   await db.delete(clientPackageCredits);
   await db.delete(clientPackages);
   await db.delete(packageItems);
@@ -198,6 +205,8 @@ async function main() {
     .insert(promoCodes)
     .values({ id: randomUUID(), code: "WELCOME10", kind: "percent", value: 10, maxUses: 100 })
     .onConflictDoNothing();
+  await db.insert(partners).values(demoPartner);
+  await db.insert(products).values(demoProducts.map((p) => ({ ...p, partnerId: demoPartner.id, partnerUrl: "" })));
   console.log("Seed completed");
 }
 

@@ -1,0 +1,144 @@
+import Link from "next/link";
+import { ExternalLink, Gift, Leaf, MapPin, ShoppingBag } from "lucide-react";
+import { givenMilestones } from "@/entities/habit";
+import {
+  categoryLabels,
+  claimedGiftMilestones,
+  listOrders,
+  listProducts,
+  orderStatusLabels,
+  pendingGifts,
+  safePartnerUrl,
+  type ProductCategory,
+} from "@/entities/shop";
+import { getBalance } from "@/entities/wallet";
+import { BuyProductButtons, CancelOrderButton, ClaimGiftButton } from "@/features/shop";
+import { requireUser } from "@/shared/lib/auth/session.service";
+import { cn } from "@/shared/lib/cn.util";
+import { formatPrice } from "@/shared/lib/format.util";
+import { ProductVisual } from "@/widgets/product-visual";
+
+const categories = Object.keys(categoryLabels) as ProductCategory[];
+
+// page
+export async function ShopPage({ category }: { category?: string }) {
+  const user = await requireUser();
+  const active = categories.includes(category as ProductCategory) ? (category as ProductCategory) : undefined;
+  const [rows, orders, balance, reached, claimed, giftRows] = await Promise.all([
+    listProducts({ category: active }),
+    listOrders(user.id),
+    getBalance(user.id),
+    givenMilestones(user.id),
+    claimedGiftMilestones(user.id),
+    listProducts(),
+  ]);
+  const gifts = pendingGifts(reached, claimed);
+  const giftable = giftRows.filter((r) => r.product.giftable && r.product.stock > 0);
+  const openOrders = orders.filter((o) => o.status !== "completed" && o.status !== "cancelled");
+  // return
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="page-title">Магазин партнерів</h1>
+          <p className="text-sm text-muted">Те саме, що наші майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.</p>
+        </div>
+        <Link href="/partners" className="btn-outline text-sm">
+          <Leaf className="size-4" /> Що ми використовуємо на сеансах
+        </Link>
+      </div>
+
+      {gifts.length > 0 && (
+        <section className="card space-y-4 border-brand/40 bg-brand/5">
+          <p className="flex items-center gap-2 font-medium">
+            <Gift className="size-5 text-brand" /> Вам подарунок за {gifts[0]} днів звичок поспіль! Оберіть одне:
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {giftable.map(({ product }) => (
+              <div key={product.id} className="space-y-2 rounded-xl border border-border bg-surface p-3">
+                <ProductVisual category={product.category} className="h-16" />
+                <p className="text-sm font-medium">{product.name}</p>
+                <ClaimGiftButton milestone={gifts[0]} productId={product.id} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <nav className="flex flex-wrap gap-2">
+        <Link href="/dashboard/shop" className={cn("chip-link", !active && "chip-active")}>
+          Усе
+        </Link>
+        {categories.map((c) => (
+          <Link key={c} href={`/dashboard/shop?category=${c}`} className={cn("chip-link", active === c && "chip-active")}>
+            {categoryLabels[c]}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {rows.map(({ product, partnerName }) => {
+          const url = safePartnerUrl(product.partnerUrl);
+          return (
+            <article key={product.id} className="card flex flex-col gap-3">
+              <div className="relative">
+                <ProductVisual category={product.category} className="h-28" />
+                {product.usedInSessions && (
+                  <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-medium text-brand">На наших сеансах</span>
+                )}
+              </div>
+              <div className="flex-1 space-y-1">
+                <p className="text-xs text-muted">
+                  {categoryLabels[product.category]} · {partnerName}
+                </p>
+                <h2 className="font-medium leading-snug">{product.name}</h2>
+                <p className="text-sm text-muted">{product.description}</p>
+                {url && (
+                  <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
+                    На сайті партнера <ExternalLink className="size-3" />
+                  </a>
+                )}
+              </div>
+              <p className="text-lg font-semibold">{formatPrice(product.price)}</p>
+              <BuyProductButtons productId={product.id} price={product.price} stock={product.stock} walletBalance={balance} />
+            </article>
+          );
+        })}
+      </div>
+
+      <section className="card space-y-3">
+        <h2 className="flex items-center gap-2 font-medium">
+          <ShoppingBag className="size-4 text-brand" /> Мої замовлення
+        </h2>
+        {orders.length === 0 ? (
+          <p className="text-sm text-muted">Поки що немає. Тут з’являться покупки й подарунки.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {orders.slice(0, 12).map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                <div>
+                  <p className="font-medium">{o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}</p>
+                  <p className="text-xs text-muted">
+                    {o.createdAt.toLocaleDateString("uk-UA")} · {o.paidWith === "gift" ? "Подарунок" : formatPrice(o.total)}
+                    {o.city && (
+                      <>
+                        {" "}
+                        · <MapPin className="inline size-3" /> {o.city}
+                      </>
+                    )}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs", o.status === "ready" ? "bg-brand/10 text-brand" : "bg-soft text-muted")}>
+                    {orderStatusLabels[o.status]}
+                  </span>
+                  {openOrders.some((x) => x.id === o.id) && o.status !== "ready" && <CancelOrderButton orderId={o.id} />}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
