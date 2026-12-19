@@ -20,6 +20,7 @@ const tones: Record<AppointmentView["status"], string> = {
   confirmed: "border-brand bg-brand/15",
   completed: "border-border bg-soft",
   cancelled: "hidden",
+  no_show: "border-danger bg-danger/10",
 };
 
 function minutesOfDay(date: Date) {

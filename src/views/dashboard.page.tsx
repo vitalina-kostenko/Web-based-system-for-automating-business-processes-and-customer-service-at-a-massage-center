@@ -1,13 +1,16 @@
-import { CalendarCheck, CalendarClock, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
-import { listAppointments, splitByDay, summarizeClients, type AppointmentView } from "@/entities/appointment";
+import { CalendarCheck, CalendarClock, CalendarDays, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
+import { buildReminders, computeReliability, listAppointments, reliabilityLabels, splitByDay, summarizeClients, type AppointmentView } from "@/entities/appointment";
 import { getUserLoyalty } from "@/entities/loyalty";
 import { getMasterByUserId } from "@/entities/master";
+import { getPreferences } from "@/entities/preference";
+import { getBalance } from "@/entities/wallet";
 import { requireUser, type SessionUser } from "@/shared/lib/auth/session.service";
 import { formatPrice } from "@/shared/lib/format.util";
 import { AppointmentsList } from "@/widgets/appointments-list";
 import { DashboardHeader } from "@/widgets/dashboard-header";
 import { LoyaltyCard } from "@/widgets/loyalty-card";
 import { NextVisit } from "@/widgets/next-visit";
+import { Reminders } from "@/widgets/reminders";
 import { RevenueChart } from "@/widgets/revenue-chart";
 import { StatsGrid } from "@/widgets/stats-grid";
 import { TodaySchedule } from "@/widgets/today-schedule";
@@ -28,23 +31,43 @@ function sumCompleted(items: AppointmentView[]) {
 }
 
 async function ClientOverview({ user }: { user: SessionUser }) {
-  const [items, loyalty] = await Promise.all([listAppointments({ userId: user.id }), getUserLoyalty(user.id)]);
+  const [items, loyalty, preferences, balance] = await Promise.all([
+    listAppointments({ userId: user.id }),
+    getUserLoyalty(user.id),
+    getPreferences(user.id),
+    getBalance(user.id),
+  ]);
+  const reliability = computeReliability(items);
   const { upcoming } = splitByDay(items);
+  const reminders = buildReminders({ visits: items, preferences });
   const completed = items.filter((i) => i.status === "completed");
   // return
   return (
     <>
       <DashboardHeader
         name={user.name}
-        subtitle="Ваш простір для відпочинку та відновлення"
-        actions={[{ href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck }]}
+        subtitle={
+          reliability.tier === "top"
+            ? "Топ-клієнт: жодної неявки чи пізнього скасування. Дякуємо!"
+            : "Ваш простір для відпочинку та відновлення"
+        }
+        actions={[
+          { href: "/dashboard/calendar", label: "Календар", icon: CalendarDays },
+          { href: "/dashboard/appointments", label: "Мої записи", icon: CalendarCheck },
+        ]}
       />
-      <NextVisit appointment={upcoming[0]} />
+      <Reminders items={reminders} />
+      {(upcoming[0] || !reminders.some((r) => r.id === "next-visit")) && <NextVisit appointment={upcoming[0]} />}
       <StatsGrid
         stats={[
           { label: "Майбутні записи", value: upcoming.length, icon: Clock4 },
           { label: "Завершені візити", value: completed.length, icon: CircleCheck },
-          { label: "Витрачено", value: formatPrice(sumCompleted(items)), icon: Wallet },
+          {
+            label: "Гаманець",
+            value: formatPrice(balance),
+            icon: Wallet,
+            hint: `Рейтинг ${reliability.score}: ${reliabilityLabels[reliability.tier].title.toLowerCase()}`,
+          },
           { label: "Знижка", value: `${loyalty.discountPercent}%`, icon: Gem, hint: `Рівень ${loyalty.tier}`, accent: true },
         ]}
       />

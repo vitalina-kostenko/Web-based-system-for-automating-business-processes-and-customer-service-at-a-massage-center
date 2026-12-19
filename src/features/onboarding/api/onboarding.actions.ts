@@ -1,0 +1,26 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { savePreferences } from "@/entities/preference";
+import { requireUser } from "@/shared/lib/auth/session.service";
+import { intensities, MAX_GOALS, timesOfDay, visitFrequencies, wellnessGoals } from "@/shared/config/wellness.config";
+
+const schema = z.object({
+  goals: z.array(z.enum(wellnessGoals)).min(1).max(MAX_GOALS),
+  intensity: z.enum(intensities),
+  frequencyDays: z.number().refine((value) => (visitFrequencies as readonly number[]).includes(value)),
+  timeOfDay: z.enum(timesOfDay),
+  reminders: z.boolean(),
+});
+
+export type OnboardingInput = z.infer<typeof schema>;
+
+export async function saveOnboardingAction(input: OnboardingInput) {
+  const user = await requireUser();
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: "Перевірте відповіді" };
+  await savePreferences(user.id, { ...parsed.data, goals: [...new Set(parsed.data.goals)] });
+  revalidatePath("/dashboard", "layout");
+  return { ok: true as const };
+}

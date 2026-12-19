@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { ClipboardList, HeartPulse, MessagesSquare } from "lucide-react";
+import { paidOffers, type PaidOfferId } from "@/shared/config/wellness.config";
+import { Badge } from "@/shared/ui";
+
+// interface
+type PaidOffersProps = { consultationServiceId?: string };
+
+const icons: Record<PaidOfferId, typeof ClipboardList> = {
+  consultation: MessagesSquare,
+  plan: ClipboardList,
+  tracking: HeartPulse,
+};
+
+// component
+export function PaidOffers({ consultationServiceId }: PaidOffersProps) {
+  // return
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="font-semibold">Індивідуальний супровід</h2>
+        <p className="text-sm text-muted">
+          Опитування, підбір, нагадування й календар безкоштовні. Платні лише послуги нижче.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        {paidOffers.map((offer) => {
+          const Icon = icons[offer.id];
+          const bookable = offer.available && consultationServiceId;
+          return (
+            <article key={offer.id} className="card flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <Icon className="size-5 text-brand" />
+                {offer.available ? <Badge tone="success">Доступно</Badge> : <Badge>Скоро</Badge>}
+              </div>
+              <h3 className="font-semibold">{offer.title}</h3>
+              <p className="flex-1 text-sm text-muted">{offer.description}</p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-semibold">{offer.price}</span>
+                {bookable ? (
+                  <Link href={`/dashboard/book?service=${consultationServiceId}`} className="btn-outline">
+                    Записатись
+                  </Link>
+                ) : (
+                  <span className="text-xs text-muted">Після консультації</span>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

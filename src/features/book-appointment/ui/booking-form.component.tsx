@@ -3,6 +3,9 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/shared/lib/format.util";
+import { cn } from "@/shared/lib/cn.util";
+import { paymentOptions, type PaymentMethod, type ReliabilityTier } from "@/entities/appointment/client";
+import { applyDiscount } from "@/entities/loyalty/client";
 import { createAppointmentAction, getSlotsAction, previewPromoAction } from "../api/book-appointment.actions";
 import { WaitlistButton } from "@/features/join-waitlist";
 import { PromoInput } from "./promo-input.component";
@@ -10,24 +13,48 @@ import { BookingSummary } from "./booking-summary.component";
 import { OptionList } from "./option-list.component";
 import { SlotGrid } from "./slot-grid.component";
 
+const methodTitles: Record<PaymentMethod, string> = {
+  package: "Сеанс із пакета",
+  wallet: "З гаманця",
+  card: "Карткою онлайн",
+  onsite: "На місці після візиту",
+};
+
 // interface
 type BookingFormProps = {
   discountPercent?: number;
+  initialServiceId?: string;
+  initialDate?: string;
+  walletBalance?: number;
+  packageCredits?: Record<string, number>;
+  tier?: ReliabilityTier;
+  freeFirstServiceIds?: string[];
   services: { id: string; name: string; durationMin: number; price: number }[];
   masters: Record<string, { id: string; name: string; specialty: string; rating?: string }[]>;
 };
 
 // component
-export function BookingForm({ services, masters, discountPercent = 0 }: BookingFormProps) {
+export function BookingForm({
+  services,
+  masters,
+  discountPercent = 0,
+  initialServiceId,
+  initialDate,
+  walletBalance = 0,
+  packageCredits = {},
+  tier = "regular",
+  freeFirstServiceIds = [],
+}: BookingFormProps) {
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
-  const [serviceId, setServiceId] = useState("");
+  const [serviceId, setServiceId] = useState(initialServiceId ?? "");
   const [masterId, setMasterId] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(initialDate ?? today);
   const [slots, setSlots] = useState<string[]>([]);
   const [slot, setSlot] = useState("");
   const [loadedKey, setLoadedKey] = useState("");
   const [notes, setNotes] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("onsite");
   const [promo, setPromo] = useState("");
   const [promoPrice, setPromoPrice] = useState<number>();
   const [promoError, setPromoError] = useState("");
@@ -35,6 +62,11 @@ export function BookingForm({ services, masters, discountPercent = 0 }: BookingF
   const [pending, startTransition] = useTransition();
   const service = services.find((s) => s.id === serviceId);
   const master = (masters[serviceId] ?? []).find((m) => m.id === masterId);
+  const freeFirst = freeFirstServiceIds.includes(serviceId);
+  const price = service ? (freeFirst ? 0 : (promoPrice ?? applyDiscount(service.price, discountPercent))) : 0;
+  const options = paymentOptions({ price, walletBalance, packageCredits: packageCredits[serviceId] ?? 0, tier });
+  const chosen = options.find((o) => o.method === method);
+  const effectiveMethod = chosen?.available ? method : options.find((o) => o.available)?.method ?? "onsite";
 
   useEffect(() => {
     if (!serviceId || !masterId) return;
@@ -67,9 +99,11 @@ export function BookingForm({ services, masters, discountPercent = 0 }: BookingF
       const result = await createAppointmentAction({ serviceId, masterId, date, startsAt: slot,
         notes,
         promoCode: promoPrice === undefined ? undefined : promo,
+        paymentMethod: effectiveMethod,
       });
       if (!result.ok) return setError(result.error ?? "Помилка");
-      router.push("/dashboard/appointments");
+      router.push(result.redirect ?? "/dashboard/appointments");
+      router.refresh();
     });
   }
 
@@ -137,7 +171,7 @@ export function BookingForm({ services, masters, discountPercent = 0 }: BookingF
           </section>
         )}
       </div>
-      <BookingSummary service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={promoPrice}>
+      <BookingSummary service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={service ? (effectiveMethod === "package" ? 0 : price) : undefined}>
         {serviceId && (
           <PromoInput
             code={promo}
@@ -151,9 +185,44 @@ export function BookingForm({ services, masters, discountPercent = 0 }: BookingF
             disabled={pending}
           />
         )}
+        {serviceId && (
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-sm font-medium">Оплата</legend>
+            {freeFirst && <p className="rounded-xl bg-brand/10 p-2 text-sm text-brand">Перша консультація безкоштовна</p>}
+            {options
+              .filter((o) => !(price === 0 && o.method === "card"))
+              .map((option) => (
+                <label
+                  key={option.method}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-sm",
+                    effectiveMethod === option.method ? "border-brand bg-brand/10" : "border-border",
+                    !option.available && "cursor-not-allowed opacity-50",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    className="mt-0.5 accent-[var(--brand)]"
+                    disabled={!option.available}
+                    checked={effectiveMethod === option.method}
+                    onChange={() => setMethod(option.method)}
+                  />
+                  <span>
+                    <span className="block font-medium">{methodTitles[option.method]}</span>
+                    {option.reason && <span className="block text-xs text-muted">{option.reason}</span>}
+                  </span>
+                </label>
+              ))}
+            <p className="text-xs text-muted">
+              Скасувати можна будь-коли, оплата повернеться на гаманець. Скасування менш ніж за 24 год знижує рейтинг. Якщо
+              не прийти й не попередити, вартість візиту списується повністю.
+            </p>
+          </fieldset>
+        )}
         {error && <p className="text-sm text-danger">{error}</p>}
         <button className="btn-primary w-full" disabled={!slot || pending} onClick={submit}>
-          Записатись
+          {effectiveMethod === "card" && price > 0 ? "Записатись і оплатити" : "Записатись"}
         </button>
       </BookingSummary>
     </div>

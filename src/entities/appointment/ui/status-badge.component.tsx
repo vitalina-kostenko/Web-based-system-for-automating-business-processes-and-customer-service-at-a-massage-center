@@ -7,6 +7,7 @@ const tones = {
   confirmed: "success",
   completed: "neutral",
   cancelled: "danger",
+  no_show: "danger",
 } as const;
 
 // component

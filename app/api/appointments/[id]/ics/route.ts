@@ -1,0 +1,29 @@
+import { buildIcs, getAppointmentWithAccess } from "@/entities/appointment";
+import { getSessionUser } from "@/shared/lib/auth/session.service";
+import { siteConfig } from "@/shared/config/site.config";
+
+// Файл .ics для календаря телефону з нагадуваннями за добу та за 2 години до візиту.
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getSessionUser();
+  if (!user) return new Response("Unauthorized", { status: 401 });
+  const { id } = await params;
+  const item = await getAppointmentWithAccess(id);
+  const allowed = item && (item.ownerId === user.id || item.masterUserId === user.id || user.role === "admin");
+  if (!item || !allowed) return new Response("Not found", { status: 404 });
+
+  const body = buildIcs({
+    id: item.id,
+    title: `${item.serviceName} · ${siteConfig.name}`,
+    description: `Майстер: ${item.masterName}`,
+    location: siteConfig.name,
+    startsAt: item.startsAt,
+    endsAt: item.endsAt,
+  });
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/calendar; charset=utf-8",
+      "Content-Disposition": `attachment; filename="calma-${item.startsAt.toISOString().slice(0, 10)}.ics"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}

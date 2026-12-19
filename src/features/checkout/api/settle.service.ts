@@ -1,0 +1,61 @@
+import { randomUUID } from "node:crypto";
+import { and, eq } from "drizzle-orm";
+import { appointments, db, subscriptions } from "@/shared/lib/db";
+import { finishPayment, type PaymentRow } from "@/entities/payment";
+import { grantPackage } from "@/entities/package";
+import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
+import { SUPPORT_DAYS } from "@/shared/config/wellness.config";
+
+const DAY = 86_400_000;
+
+/**
+ * Завершення платежу. Викликається симуляцією зараз і вебхуком провайдера потім.
+ * Ідемпотентно: повторний виклик для того самого платежу нічого не змінює.
+ */
+export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
+  return db.transaction(async (tx) => {
+    const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
+    if (!payment || outcome !== "paid") return payment;
+    await lockWallet(tx, payment.userId);
+
+    if (payment.purpose === "topup") {
+      await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "topup", description: "Поповнення гаманця карткою" });
+      const bonus = topupBonus(payment.amount);
+      if (bonus) await addEntry(tx, { userId: payment.userId, amount: bonus, kind: "bonus", description: "Бонус за поповнення" });
+    }
+
+    if (payment.purpose === "appointment" && payment.refId) {
+      const [updated] = await tx
+        .update(appointments)
+        .set({ paymentStatus: "paid", paymentMethod: "card" })
+        .where(and(eq(appointments.id, payment.refId), eq(appointments.paymentStatus, "unpaid")))
+        .returning({ status: appointments.status });
+      // Запис скасували, поки йшла оплата, — гроші повертаються на гаманець.
+      if (!updated || updated.status === "cancelled") {
+        await addEntry(tx, {
+          userId: payment.userId,
+          amount: payment.amount,
+          kind: "refund",
+          description: "Повернення: запис скасовано до завершення оплати",
+          appointmentId: payment.refId,
+        });
+      }
+    }
+
+    if (payment.purpose === "package" && payment.refId) await grantPackage(tx, payment.userId, payment.refId);
+
+    if (payment.purpose === "support") {
+      await tx
+        .insert(subscriptions)
+        .values({ id: randomUUID(), userId: payment.userId, kind: "support", validUntil: new Date(Date.now() + SUPPORT_DAYS * DAY) });
+    }
+    return payment;
+  });
+}
+
+export const returnPathByPurpose: Record<PaymentRow["purpose"], string> = {
+  topup: "/dashboard/wallet",
+  appointment: "/dashboard/appointments",
+  package: "/dashboard/wallet",
+  support: "/dashboard/messages",
+};

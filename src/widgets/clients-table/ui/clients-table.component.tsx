@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
-import type { ClientSummary } from "@/entities/appointment";
+import { reliabilityLabels, type ClientSummary } from "@/entities/appointment";
+import { Badge } from "@/shared/ui";
 import { formatDateTime, formatPrice, initials } from "@/shared/lib/format.util";
 
 // interface
@@ -23,6 +24,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
         <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Клієнт</th>
+            <th className="px-4 py-3 font-medium">Надійність</th>
             <th className="px-4 py-3 font-medium">Візити</th>
             <th className="px-4 py-3 font-medium">Останній</th>
             <th className="px-4 py-3 font-medium">Наступний</th>
@@ -42,6 +44,15 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                     <p className="truncate text-xs text-muted">{client.email}</p>
                   </div>
                 </div>
+              </td>
+              <td className="px-4 py-3" title={reliabilityLabels[client.reliability.tier].hint}>
+                <Badge
+                  tone={
+                    client.reliability.tier === "top" ? "success" : client.reliability.tier === "prepay" ? "danger" : client.reliability.tier === "regular" ? "warn" : "neutral"
+                  }
+                >
+                  {reliabilityLabels[client.reliability.tier].title} · {client.reliability.score}
+                </Badge>
               </td>
               <td className="px-4 py-3 tabular-nums">{client.visits}</td>
               <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit) : "—"}</td>

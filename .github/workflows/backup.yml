@@ -1,0 +1,38 @@
+name: Daily database backup
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # щодня о 03:17 за Києвом (01:17 UTC)
+  workflow_dispatch: # ручний запуск: Actions → Daily database backup → Run workflow
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Add DATABASE_URL and BACKUP_PASSPHRASE in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+      - name: Dump, compress and encrypt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          # pg_dump тієї ж версії, що й Neon (17), з офіційного образу Postgres
+          PG_DUMP: docker run --rm --network host postgres:17-alpine pg_dump
+        run: scripts/backup.sh backups
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backups/*.enc
+          retention-days: 14
+          if-no-files-found: error

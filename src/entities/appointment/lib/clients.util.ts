@@ -1,4 +1,5 @@
 import type { AppointmentView } from "../model/appointment.types";
+import { computeReliability, type Reliability } from "./reliability.util";
 
 // interface
 export type ClientSummary = {
@@ -8,12 +9,15 @@ export type ClientSummary = {
   spent: number;
   lastVisit: Date | null;
   nextVisit: Date | null;
+  reliability: Reliability;
 };
 
 // Клієнтська база з записів: скасовані не рахуються як візити, витрати — лише за завершені.
 export function summarizeClients(items: AppointmentView[], now = new Date()): ClientSummary[] {
   const clients = new Map<string, ClientSummary>();
+  const history = new Map<string, AppointmentView[]>();
   for (const item of items) {
+    history.set(item.clientEmail, [...(history.get(item.clientEmail) ?? []), item]);
     const entry = clients.get(item.clientEmail) ?? {
       email: item.clientEmail,
       name: item.clientName,
@@ -21,8 +25,9 @@ export function summarizeClients(items: AppointmentView[], now = new Date()): Cl
       spent: 0,
       lastVisit: null,
       nextVisit: null,
+      reliability: computeReliability([], now),
     };
-    if (item.status !== "cancelled") {
+    if (item.status !== "cancelled" && item.status !== "no_show") {
       entry.visits += 1;
       if (item.startsAt <= now && (!entry.lastVisit || item.startsAt > entry.lastVisit)) entry.lastVisit = item.startsAt;
       if (item.startsAt > now && (!entry.nextVisit || item.startsAt < entry.nextVisit)) entry.nextVisit = item.startsAt;
@@ -30,6 +35,7 @@ export function summarizeClients(items: AppointmentView[], now = new Date()): Cl
     if (item.status === "completed") entry.spent += item.price;
     clients.set(item.clientEmail, entry);
   }
+  for (const [email, entry] of clients) entry.reliability = computeReliability(history.get(email) ?? [], now);
   return [...clients.values()].sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name, "uk"));
 }
 

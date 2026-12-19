@@ -38,15 +38,17 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
           email,
           password,
           name: String(form.get("name")),
+          acceptTerms: form.get("acceptTerms") === "on",
           ...(inviteToken ? { inviteToken } : { accountType }),
-        } as Parameters<typeof authClient.signUp.email>[0])
+        } as unknown as Parameters<typeof authClient.signUp.email>[0])
       : await authClient.signIn.email({ email, password });
     setPending(false);
     if (result.error) {
       setError(result.error.message ?? "Помилка авторизації");
       return;
     }
-    router.push("/dashboard");
+    // Новий клієнт одразу потрапляє на безкоштовний підбір масажу.
+    router.push(isSignUp && !inviteToken && accountType === "personal" ? "/dashboard/onboarding" : "/dashboard");
     router.refresh();
   }
 
@@ -94,6 +96,17 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
         minLength={8}
         autoComplete={isSignUp ? "new-password" : "current-password"}
       />
+      {isSignUp && (
+        <label className="flex items-start gap-2 text-sm text-muted">
+          <input type="checkbox" name="acceptTerms" required className="mt-0.5 size-4 accent-[var(--brand)]" />
+          <span>
+            Погоджуюсь на обробку персональних даних згідно з{" "}
+            <Link href="/privacy" target="_blank" className="font-medium text-brand">
+              політикою конфіденційності
+            </Link>
+          </span>
+        </label>
+      )}
       {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         {!isSignUp ? "Увійти" : inviteToken ? "Приєднатись до команди" : accountType === "business" ? "Створити бізнес-акаунт" : "Створити акаунт"}

@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { fail } from "@/shared/lib/action-result.types";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
+import { createPayment } from "@/entities/payment";
 import { bookAppointment, listSlotsFor, loadBookableService } from "./booking.service";
 
 const slotsSchema = z.object({
@@ -20,6 +20,7 @@ const bookingSchema = slotsSchema.extend({
   startsAt: z.string().datetime(),
   notes: z.string().max(300).optional(),
   promoCode: z.string().max(20).optional(),
+  paymentMethod: z.enum(["onsite", "wallet", "card", "package"]).default("onsite"),
 });
 
 const promoPreviewSchema = z.object({
@@ -48,10 +49,10 @@ export async function previewPromoAction(input: z.infer<typeof promoPreviewSchem
   return { ok: true, finalPrice: applyPromo(applyDiscount(service.price, discountPercent), promo) };
 }
 
-export async function createAppointmentAction(input: z.infer<typeof bookingSchema>) {
+export async function createAppointmentAction(input: z.input<typeof bookingSchema>) {
   const user = await requireUser();
   const parsed = bookingSchema.safeParse(input);
-  if (!parsed.success) return fail("Некоректні дані запису");
+  if (!parsed.success) return { ok: false as const, error: "Некоректні дані запису" };
 
   const result = await bookAppointment(user, parsed.data);
   if (!result.ok) return result;
@@ -61,5 +62,10 @@ export async function createAppointmentAction(input: z.infer<typeof bookingSchem
     await notify(master.userId, "Новий запис", `${user.name} записався(-лась) на ${parsed.data.date}.`);
   }
   revalidatePath("/dashboard", "layout");
-  return result;
+  // Оплата карткою: запис уже тримає час, клієнт переходить на сторінку оплати.
+  if (result.method === "card" && result.price > 0) {
+    const paymentId = await createPayment({ userId: user.id, purpose: "appointment", amount: result.price, refId: result.appointmentId });
+    return { ok: true as const, redirect: `/dashboard/pay/${paymentId}` };
+  }
+  return { ok: true as const, redirect: "/dashboard/appointments" };
 }

@@ -1,5 +1,6 @@
 import { listActiveMasters } from "@/entities/master";
 import { getMasterRatings, listLatestReviews, summarizeRatings } from "@/entities/review";
+import { listPackages } from "@/entities/package";
 import { listServices } from "@/entities/service";
 import {
   LandingCta,
@@ -10,6 +11,7 @@ import {
   LandingHero,
   LandingLoyalty,
   LandingMasters,
+  LandingPackages,
   LandingReviews,
   LandingServices,
   LandingSteps,
@@ -17,12 +19,16 @@ import {
 
 // page
 export async function LandingPage() {
-  const [services, masters, ratings, reviews] = await Promise.all([
+  const [services, masters, ratings, reviews, packages] = await Promise.all([
     listServices(),
     listActiveMasters(),
     getMasterRatings(),
     listLatestReviews(3),
+    listPackages(),
   ]);
+  // На головній показуємо найпопулярніший пакет посередині.
+  const featured = [...packages].sort((a, b) => Number(b.highlight) - Number(a.highlight));
+  const landingPackages = featured.length >= 3 ? [featured[1], featured[0], featured[2]] : featured;
   const summary = summarizeRatings(ratings.values());
   const mastersView = masters.map((master) => {
     const rating = ratings.get(master.id);
@@ -41,6 +47,7 @@ export async function LandingPage() {
         />
         <LandingSteps />
         <LandingServices services={services} />
+        <LandingPackages packages={landingPackages} />
         <LandingMasters masters={mastersView} />
         <LandingFeatures />
         <LandingLoyalty />

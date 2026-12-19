@@ -1,4 +1,4 @@
-import { StatusBadge, type AppointmentView } from "@/entities/appointment";
+import { paymentLabels, StatusBadge, type AppointmentView } from "@/entities/appointment";
 import { StatusActions } from "@/features/manage-appointment";
 import { ReviewForm } from "@/features/leave-review";
 import { ReschedulePanel } from "@/features/reschedule-appointment";
@@ -37,8 +37,26 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [] }: Ap
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-end">
-                <span className="whitespace-nowrap font-semibold">{formatPrice(item.price)}</span>
-                <StatusActions id={item.id} status={item.status} canManage={manage} />
+                <span className="text-right">
+                  <span className="block whitespace-nowrap font-semibold">
+                    {item.paymentMethod === "package" ? "Пакет" : formatPrice(item.price)}
+                  </span>
+                  <span className="block text-xs text-muted">
+                    {item.paymentStatus === "refunded"
+                      ? "Повернено"
+                      : item.paymentStatus === "paid"
+                        ? item.paymentMethod === "onsite" ? "Оплачено" : paymentLabels[item.paymentMethod]
+                        : item.paymentMethod === "card" ? "Очікує оплати" : "Оплата на місці"}
+                  </span>
+                </span>
+                <StatusActions
+                  id={item.id}
+                  status={item.status}
+                  canManage={manage}
+                  startsAt={item.startsAt}
+                  arrivedLate={item.arrivedLate}
+                  started={item.startsAt <= now}
+                />
               </div>
             </div>
             {canReschedule && <ReschedulePanel id={item.id} />}
