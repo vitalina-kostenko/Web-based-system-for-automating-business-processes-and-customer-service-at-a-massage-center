@@ -6,6 +6,7 @@ import { initials } from "@/shared/lib/format.util";
 import { Logo } from "@/shared/ui";
 import { SignOutButton } from "@/features/auth";
 import { ThemeToggle } from "@/features/toggle-theme";
+import { LiveSync } from "@/features/live-sync";
 import { NotificationBell } from "@/widgets/notification-bell";
 import { SidebarNav } from "./sidebar-nav.component";
 
@@ -20,6 +21,7 @@ export function AppShell({ user, children }: AppShellProps) {
   // return
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
+      <LiveSync />
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-border bg-surface p-4 md:flex">
         <Link href="/" className="px-2 pt-1">
           <Logo />
