@@ -112,7 +112,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       />
       {isSignUp && (
         <label className="flex items-start gap-2 text-sm text-muted">
-          <input type="checkbox" name="acceptTerms" required className="mt-0.5 size-4 accent-[var(--brand)]" />
+          <input type="checkbox" name="acceptTerms" required className="mt-0.5 size-4" />
           <span>
             Погоджуюсь на обробку персональних даних згідно з{" "}
             <Link href="/privacy" target="_blank" className="font-medium text-brand">

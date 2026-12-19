@@ -2,9 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/constants/wellness.constants";
 import { cn } from "@/shared/utils/cn.util";
+import { toast } from "@/shared/ui";
+import { PhotoUploader } from "./photo-uploader.component";
 import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "../api/master-profile.actions";
 
 // interface
@@ -51,11 +53,9 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
   const [certificates, setCertificates] = useState<Certificate[]>(master.certificates);
   const [locationId, setLocationId] = useState(master.locationId ?? "");
   const [photoKey, setPhotoKey] = useState(0);
-  const [message, setMessage] = useState<{ ok: boolean; text: string }>();
   const [pending, startTransition] = useTransition();
 
   function save() {
-    setMessage(undefined);
     startTransition(async () => {
       const result = await saveMasterProfileAction({
         masterId: master.id,
@@ -68,7 +68,8 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         certificates: certificates.filter((c) => c.title.trim()),
         ...(locations ? { locationId: locationId || null } : {}),
       });
-      setMessage(result.ok ? { ok: true, text: "Профіль збережено" } : { ok: false, text: result.error });
+      if (result.ok) toast.success("Профіль збережено");
+      else toast.error(result.error);
       if (result.ok) router.refresh();
     });
   }
@@ -81,7 +82,8 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
       form.set("masterId", master.id);
       form.set("photo", new File([blob], "photo.jpg", { type: "image/jpeg" }));
       const result = await uploadMasterPhotoAction(form);
-      setMessage(result.ok ? { ok: true, text: "Фото оновлено" } : { ok: false, text: result.error });
+      if (result.ok) toast.success("Фото оновлено");
+      else toast.error(result.error);
       setPhotoKey((k) => k + 1);
       router.refresh();
     });
@@ -91,28 +93,22 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
       <section className="card space-y-3 text-center">
-        <img src={`/api/masters/${master.id}/photo?v=${photoKey}`} alt={master.name} className="mx-auto size-40 rounded-2xl object-cover" />
-        <p className="font-semibold">{master.name}</p>
-        <label className="btn-outline w-full cursor-pointer">
-          <Camera className="size-4" /> Завантажити фото
-          <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => uploadPhoto(e.target.files?.[0])} />
-        </label>
-        {master.hasPhoto && (
-          <button
-            type="button"
-            className="btn-ghost w-full text-sm"
-            onClick={() =>
-              startTransition(async () => {
-                await removeMasterPhotoAction({ masterId: master.id });
-                setPhotoKey((k) => k + 1);
-                router.refresh();
-              })
-            }
-          >
-            Прибрати фото
-          </button>
-        )}
-        <p className="text-xs text-muted">Справжнє фото майстра підвищує довіру. JPEG, PNG або WebP, зменшимо автоматично.</p>
+        <PhotoUploader
+          src={`/api/masters/${master.id}/photo?v=${photoKey}`}
+          name={master.name}
+          hasPhoto={master.hasPhoto}
+          pending={pending}
+          onFile={uploadPhoto}
+          onRemove={() =>
+            startTransition(async () => {
+              await removeMasterPhotoAction({ masterId: master.id });
+              setPhotoKey((k) => k + 1);
+              router.refresh();
+            })
+          }
+        />
+        <p className="text-lg font-semibold">{master.name}</p>
+        <p className="text-sm text-muted">Справжнє фото підвищує довіру клієнтів.</p>
       </section>
 
       <section className="card space-y-5">
@@ -201,7 +197,6 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
           )}
         </div>
 
-        {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{message.text}</p>}
         <button className="btn-primary" disabled={pending} onClick={save}>
           {pending ? "Зберігаємо…" : "Зберегти профіль"}
         </button>

@@ -279,7 +279,7 @@ export function BookingForm({
                   <input
                     type="radio"
                     name="paymentMethod"
-                    className="mt-0.5 accent-[var(--brand)]"
+                    className="mt-0.5"
                     disabled={!option.available}
                     checked={effectiveMethod === option.method}
                     onChange={() => setMethod(option.method)}
