@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { formatPrice } from "@/shared/lib/format.util";
-import { cn } from "@/shared/lib/cn.util";
+import { formatPrice } from "@/shared/utils/format.util";
+import { cn } from "@/shared/utils/cn.util";
 import { paymentOptions, type PaymentMethod, type ReliabilityTier } from "@/entities/appointment/client";
 import { applyDiscount } from "@/entities/loyalty/client";
 import { createAppointmentAction, getSlotsAction, previewPromoAction } from "../api/book-appointment.actions";
@@ -71,7 +71,6 @@ export function BookingForm({
   const service = services.find((s) => s.id === serviceId);
   const cityMasters = (masters[serviceId] ?? []).filter((m) => !city || !cities.length || m.locationId === city);
   const master = cityMasters.find((m) => m.id === masterId);
-  // Коли прийшли зі сторінки майстра: показуємо лише його послуги й одразу обираємо його.
   const visibleServices = initialMasterId ? services.filter((s) => (masters[s.id] ?? []).some((m) => m.id === initialMasterId)) : services;
   const freeFirst = freeFirstServiceIds.includes(serviceId);
   const price = service ? (freeFirst ? 0 : (promoPrice ?? applyDiscount(service.price, discountPercent))) : 0;

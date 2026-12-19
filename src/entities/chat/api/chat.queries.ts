@@ -10,9 +10,9 @@ import {
   services,
   subscriptions,
   user as userTable,
-} from "@/shared/lib/db";
-import { decryptField, encryptField } from "@/shared/lib/crypto/field-crypto";
-import { CONSULTATION_TAG } from "@/shared/config/wellness.config";
+} from "@/shared/models";
+import { decryptField, encryptField } from "@/shared/services/crypto/field-crypto.util";
+import { CONSULTATION_TAG } from "@/shared/constants/wellness.constants";
 import { masterChatAccess, supportAccess, type Viewer } from "../lib/access.util";
 
 export async function getConversation(id: string) {
@@ -37,7 +37,6 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
   return (await getConversation(id))!;
 }
 
-/** Розмови, які бачить користувач, з іменами та кількістю непрочитаних. */
 export async function listConversations(viewer: Viewer) {
   const scope =
     viewer.role === "admin"
@@ -105,7 +104,6 @@ export async function unreadTotal(viewer: Viewer) {
   return (await listConversations(viewer)).reduce((sum, c) => sum + c.unread, 0);
 }
 
-/** Чи має клієнт доступ до підтримки і до якої дати. */
 export async function getSupportAccess(userId: string, userCreatedAt?: Date | null) {
   const [[sub], [pkg], [account]] = await Promise.all([
     db
@@ -126,7 +124,6 @@ export async function getSupportAccess(userId: string, userCreatedAt?: Date | nu
   });
 }
 
-/** Майстри, з якими клієнт може листуватися, і ті, до кого ходив, але доступ ще не відкрито. */
 export async function getMasterChatOptions(userId: string) {
   const [visits, [activePackage]] = await Promise.all([
     db

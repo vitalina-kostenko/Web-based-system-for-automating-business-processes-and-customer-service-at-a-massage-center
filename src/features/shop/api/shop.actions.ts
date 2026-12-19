@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin, requireUser } from "@/shared/lib/auth/session.service";
+import { requireAdmin, requireUser } from "@/shared/services/auth/session.service";
 import { notify } from "@/entities/notification";
 import { getPreferredLocationId } from "@/entities/location";
 import { getOrder, MAX_ORDER_QTY, updatePartner, updateProduct } from "@/entities/shop";
-import { audit } from "@/shared/lib/audit/audit.service";
-import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
+import { audit } from "@/shared/services/audit/audit.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { advanceOrder, cancelOrder, claimGift, placeOrder, type ShopResult } from "./shop.service";
 
 type Plain = { ok: true; message?: string } | { ok: false; error: string };

@@ -5,7 +5,7 @@ import { bestStreak, currentStreak, dayKey, lastDays, newMilestones, nextMilesto
 test("дата за Києвом: о 23:30 UTC у Києві вже наступний день", () => {
   assert.equal(dayKey(new Date("2026-12-19T23:30:00Z")), "2026-12-20");
   assert.equal(dayKey(new Date("2026-06-30T20:59:00Z")), "2026-06-30");
-  assert.equal(dayKey(new Date("2026-06-30T21:01:00Z")), "2026-07-01"); // літній час UTC+3
+  assert.equal(dayKey(new Date("2026-06-30T21:01:00Z")), "2026-07-01");
 });
 
 test("зсув дат через межу місяця й року", () => {

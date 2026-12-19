@@ -1,3 +1,3 @@
-import { PackagesPage } from "@/views/packages.page";
+import { PackagesPage } from "@/modules/packages";
 
 export default PackagesPage;

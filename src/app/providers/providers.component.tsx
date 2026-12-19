@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "next-themes";
-import { siteConfig } from "@/shared/config/site.config";
+import { siteConfig } from "@/shared/constants/site.constants";
 
 // component
 export function Providers({ children }: { children: ReactNode }) {

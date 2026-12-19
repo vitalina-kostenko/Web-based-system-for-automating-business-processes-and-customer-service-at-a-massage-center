@@ -3,7 +3,7 @@ import { reliabilityLabels, type ClientSummary } from "@/entities/appointment";
 import { Badge } from "@/shared/ui";
 import type { ClientRatingSummary } from "@/entities/client-rating";
 import { Star, TriangleAlert } from "lucide-react";
-import { formatDateTime, formatPrice, initials } from "@/shared/lib/format.util";
+import { formatDateTime, formatPrice, initials } from "@/shared/utils/format.util";
 
 // interface
 type ClientsTableProps = { clients: ClientSummary[]; ratings?: Map<string, ClientRatingSummary> };

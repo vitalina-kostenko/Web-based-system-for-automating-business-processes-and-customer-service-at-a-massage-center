@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
-import { clientRatings, db } from "@/shared/lib/db";
+import { clientRatings, db } from "@/shared/models";
 import { summarizeClientRatings, type ClientRatingSummary } from "../lib/client-rating.util";
 
 export async function saveClientRating(input: {
@@ -23,7 +23,6 @@ export async function saveClientRating(input: {
     });
 }
 
-/** Підсумки оцінок для набору клієнтів: бачать усі майстри й адміністратор. */
 export async function getClientRatingSummaries(clientIds: string[]): Promise<Map<string, ClientRatingSummary>> {
   const ids = [...new Set(clientIds)].filter(Boolean);
   if (!ids.length) return new Map();

@@ -1,6 +1,5 @@
-import type { PainFocus, WellnessGoal } from "@/shared/config/wellness.config";
+import type { PainFocus, WellnessGoal } from "@/shared/constants/wellness.constants";
 
-// Які напрями роботи майстра закривають ціль клієнта з опитування.
 export const goalToFocus: Record<WellnessGoal, PainFocus[]> = {
   pain: ["lower_back", "neck", "posture", "joints"],
   stress: ["stress", "headache"],
@@ -12,10 +11,6 @@ export const goalToFocus: Record<WellnessGoal, PainFocus[]> = {
 // interface
 type Candidate = { id: string; painFocus: string[]; experienceYears: number; locationId: string | null };
 
-/**
- * Найкращі майстри для клієнта: лише в обраному місті, +1 за кожен збіг напряму з цілями,
- * далі вищий рейтинг і більший досвід.
- */
 export function matchMasters<T extends Candidate>(
   masters: T[],
   input: { goals: WellnessGoal[]; locationId: string | null; ratings?: Map<string, { average: number }> },

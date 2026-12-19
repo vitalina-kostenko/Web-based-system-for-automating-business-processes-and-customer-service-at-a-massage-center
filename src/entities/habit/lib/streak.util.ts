@@ -1,8 +1,6 @@
-// Серії днів і нагороди за звички. Дати — рядки YYYY-MM-DD за київським часом.
 
 export const TIME_ZONE = "Europe/Kyiv";
 
-/** Дата YYYY-MM-DD у київському часовому поясі (сервер Vercel працює в UTC). */
 export function dayKey(date: Date, timeZone = TIME_ZONE) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
@@ -13,10 +11,6 @@ export function shiftDay(key: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-/**
- * Поточна серія: дні поспіль з відміткою, що закінчуються сьогодні.
- * Якщо сьогодні ще не відмічено, серія не обривається, поки не минув день: рахуємо від учора.
- */
 export function currentStreak(dates: Iterable<string>, today: string) {
   const set = new Set(dates);
   let cursor = set.has(today) ? today : shiftDay(today, -1);
@@ -41,14 +35,12 @@ export function bestStreak(dates: Iterable<string>) {
   return best;
 }
 
-/** Віхи серії й бонус на гаманець. */
 export const milestones = [
   { days: 7, amount: 50, title: "Тиждень поспіль" },
   { days: 30, amount: 300, title: "Місяць поспіль" },
   { days: 100, amount: 1000, title: "100 днів поспіль" },
 ] as const;
 
-/** Які віхи щойно досягнуто й ще не видано. */
 export function newMilestones(streak: number, alreadyGiven: number[]) {
   return milestones.filter((m) => streak >= m.days && !alreadyGiven.includes(m.days));
 }
@@ -57,12 +49,10 @@ export function nextMilestone(streak: number) {
   return milestones.find((m) => streak < m.days) ?? null;
 }
 
-/** Останні N днів (від старшого до сьогодні) для смужки відміток. */
 export function lastDays(today: string, count: number) {
   return Array.from({ length: count }, (_, i) => shiftDay(today, i - count + 1));
 }
 
-// Готові звички: щоденні та тимчасові правила після масажу.
 export const habitTemplates = [
   { key: "yoga", title: "Йога 15 хвилин", days: null },
   { key: "stretch_neck", title: "Розтяжка шиї й плечей", days: null },

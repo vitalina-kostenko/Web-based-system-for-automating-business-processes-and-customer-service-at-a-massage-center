@@ -1,3 +1,3 @@
-import { ProfilePage } from "@/views/profile.page";
+import { ProfilePage } from "@/modules/profile";
 
 export default ProfilePage;

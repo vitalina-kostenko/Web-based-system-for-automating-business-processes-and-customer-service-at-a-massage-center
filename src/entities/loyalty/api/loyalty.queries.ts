@@ -1,5 +1,5 @@
 import { and, eq, sum } from "drizzle-orm";
-import { appointments, db } from "@/shared/lib/db";
+import { appointments, db } from "@/shared/models";
 import { getLoyalty, pointsForPrice } from "../lib/loyalty.util";
 
 export async function getUserLoyalty(userId: string) {

@@ -1,11 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decideWindow } from "../src/shared/lib/rate-limit/rate-limit.service";
-import { sanitizeDetails } from "../src/shared/lib/audit/audit.service";
-import { actionMail, devOutbox, isMailConfigured, sendMail } from "../src/shared/lib/mail/mail.service";
+import { decideWindow } from "../src/shared/services/rate-limit/rate-limit.service";
+import { sanitizeDetails } from "../src/shared/services/audit/audit.service";
+import { actionMail, devOutbox, isMailConfigured, sendMail } from "../src/shared/services/mail/mail.service";
 import { auditLabels } from "../src/entities/audit/lib/audit.util";
 
-// ---- фіксоване вікно ліміту
 test("ліміт: перший запит відкриває вікно", () => {
   assert.deepEqual(decideWindow(null, 3, 60_000, 1000), { allowed: true, next: { windowStart: 1000, count: 1 } });
 });
@@ -30,7 +29,6 @@ test("ліміт: retryAfter округлюється вгору й рахує �
   assert.equal(decideWindow({ windowStart: 0, count: 5 }, 5, 60_000, 59_500).retryAfterSec, 1);
 });
 
-// ---- журнал не зберігає секретів
 test("журнал: паролі, токени, коди, ключі й картки вирізаються", () => {
   const clean = sanitizeDetails({
     password: "x",
@@ -58,7 +56,6 @@ test("журнал: кожна дія, що пишеться в коді, має
   }
 });
 
-// ---- пошта без сервісу
 test("пошта: без RESEND_API_KEY лист іде в журнал розробника", async () => {
   delete process.env.RESEND_API_KEY;
   assert.equal(isMailConfigured(), false);

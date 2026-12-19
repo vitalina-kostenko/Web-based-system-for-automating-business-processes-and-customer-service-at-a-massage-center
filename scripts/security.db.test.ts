@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq, like } from "drizzle-orm";
-import { actionLimits, appointments, auditLog, db, masters, services, user } from "../src/shared/lib/db";
-import { rateLimit } from "../src/shared/lib/rate-limit/rate-limit.service";
-import { audit } from "../src/shared/lib/audit/audit.service";
-import { encryptField } from "../src/shared/lib/crypto/field-crypto";
+import { actionLimits, appointments, auditLog, db, masters, services, user } from "../src/shared/models";
+import { rateLimit } from "../src/shared/services/rate-limit/rate-limit.service";
+import { audit } from "../src/shared/services/audit/audit.service";
+import { encryptField } from "../src/shared/services/crypto/field-crypto.util";
 import { buildPersonalExport } from "../src/features/manage-account/api/export.service";
 
 process.env.DATA_ENCRYPTION_KEY ??= "c".repeat(64);

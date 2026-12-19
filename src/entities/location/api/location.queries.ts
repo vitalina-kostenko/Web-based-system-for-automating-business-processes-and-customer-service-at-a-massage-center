@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { db, locations, user as userTable } from "@/shared/lib/db";
+import { db, locations, user as userTable } from "@/shared/models";
 
 export async function listLocations() {
   return db.select().from(locations).orderBy(asc(locations.sort));

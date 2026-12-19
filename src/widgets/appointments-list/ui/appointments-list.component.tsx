@@ -6,17 +6,14 @@ import { RateClientForm } from "@/features/rate-client";
 import type { ClientRatingSummary } from "@/entities/client-rating";
 import { ClientRatingBadge } from "./client-rating-badge.component";
 import { ReschedulePanel } from "@/features/reschedule-appointment";
-import { formatDateTime, formatPrice } from "@/shared/lib/format.util";
+import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 
 // interface
 type AppointmentsListProps = {
   items: AppointmentView[];
-  /** Режим керування: власник або майстер бачить клієнта й може підтверджувати / завершувати. */
   manage?: boolean;
   reviewedIds?: string[];
-  /** Підсумки оцінок клієнтів від усіх майстрів (лише в режимі керування). */
   clientRatings?: Map<string, ClientRatingSummary>;
-  /** Записи, за якими клієнта вже оцінено. */
   ratedIds?: string[];
 };
 

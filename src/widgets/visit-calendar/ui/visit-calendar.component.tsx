@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { monthWeeks, StatusBadge, toDateKey, type AppointmentView } from "@/entities/appointment";
 import { googleCalendarUrl } from "@/entities/telegram/client";
-import { cn } from "@/shared/lib/cn.util";
-import { formatDateTime } from "@/shared/lib/format.util";
+import { cn } from "@/shared/utils/cn.util";
+import { formatDateTime } from "@/shared/utils/format.util";
 
 // interface
 type VisitCalendarProps = {

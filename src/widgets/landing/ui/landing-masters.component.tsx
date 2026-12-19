@@ -29,7 +29,6 @@ export function LandingMasters({ masters, total, cities }: LandingMastersProps) 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {masters.map((master) => (
           <Link key={master.id} href={`/masters/${master.id}`} className="card flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/api/masters/${master.id}/photo`} alt="" className="size-16 shrink-0 rounded-2xl object-cover" loading="lazy" />
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold">{master.name}</h3>

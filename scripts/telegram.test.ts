@@ -81,7 +81,7 @@ test("вибір слота: найближчий до бажаного часу
   const slots = [at(9), at(10), at(17, 30), at(19, 30)];
   assert.deepEqual(pickSlot(slots, "18:00"), at(17, 30));
   assert.equal(pickSlot(slots, "13:00"), null);
-  assert.deepEqual(pickSlot([at(17), at(19)], "18:00"), at(17)); // однакова відстань → раніший
+  assert.deepEqual(pickSlot([at(17), at(19)], "18:00"), at(17));
   assert.equal(pickSlot([], "18:00"), null);
   assert.equal(pickSlot(slots, "xx"), null);
 });
@@ -90,7 +90,7 @@ test("дати автозапису", () => {
   const now = new Date("2026-12-19T10:00:00Z");
   assert.equal(initialNextDate(null, 20, now), "2026-12-20");
   assert.equal(initialNextDate(new Date("2026-12-10T10:00:00Z"), 20, now), "2026-12-30");
-  assert.equal(initialNextDate(new Date("2026-11-01T10:00:00Z"), 20, now), "2026-12-20"); // прострочено → завтра
+  assert.equal(initialNextDate(new Date("2026-11-01T10:00:00Z"), 20, now), "2026-12-20");
   assert.equal(nextAfterBooking("2026-12-30", 20), "2027-01-19");
   assert.equal(bookingWindow("2026-12-22", now).due, true);
   assert.equal(bookingWindow("2027-01-30", now).due, false);

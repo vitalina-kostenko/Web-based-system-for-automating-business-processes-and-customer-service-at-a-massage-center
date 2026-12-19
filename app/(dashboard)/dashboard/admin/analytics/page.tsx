@@ -1,3 +1,3 @@
-import { AdminAnalyticsPage } from "@/views/admin-analytics.page";
+import { AdminAnalyticsPage } from "@/modules/admin-analytics";
 
 export default AdminAnalyticsPage;

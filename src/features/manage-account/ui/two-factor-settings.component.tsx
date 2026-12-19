@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { ShieldCheck, ShieldOff } from "lucide-react";
-import { authClient } from "@/shared/lib/auth/auth.client";
+import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
 
 // interface
@@ -96,7 +96,6 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
             <li>Введіть 6-значний код нижче.</li>
           </ol>
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-start">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={setup.qr} alt="QR-код для застосунку автентифікації" className="size-48 rounded-xl border border-border bg-white p-2" />
             <div className="space-y-2 text-sm">
               <p className="text-muted">Ключ для ручного введення:</p>

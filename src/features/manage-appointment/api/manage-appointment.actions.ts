@@ -3,8 +3,8 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db, masters } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { appointments, db, masters } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { canChangeStatus } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
@@ -69,7 +69,6 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   return { ok: true };
 }
 
-/** Майстер позначає, що клієнт запізнився (впливає на рейтинг надійності). */
 export async function toggleLateArrivalAction(input: { id: string }): Promise<Result> {
   const user = await requireUser();
   const access = await loadWithAccess(input.id, user.id, user.role);

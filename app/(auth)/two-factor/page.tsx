@@ -1,3 +1,3 @@
-import { TwoFactorPage } from "@/views/account-recovery.page";
+import { TwoFactorPage } from "@/modules/account-recovery";
 
 export default TwoFactorPage;

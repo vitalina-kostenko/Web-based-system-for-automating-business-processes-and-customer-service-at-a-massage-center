@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { clientPreferences, db } from "@/shared/lib/db";
-import type { Intensity, TimeOfDay, WellnessGoal } from "@/shared/config/wellness.config";
+import { clientPreferences, db } from "@/shared/models";
+import type { Intensity, TimeOfDay, WellnessGoal } from "@/shared/constants/wellness.constants";
 
 // interface
 export type ClientPreferences = {

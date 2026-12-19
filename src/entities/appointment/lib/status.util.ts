@@ -1,8 +1,7 @@
-import type { Role } from "@/shared/config/roles.config";
+import type { Role } from "@/shared/constants/roles.constants";
 import type { AppointmentStatus } from "../model/appointment.types";
 
 // interface
-// isOwner — клієнт, який створив запис; isMaster — працівник, до якого цей запис.
 export type Actor = { role: Role; isOwner: boolean; isMaster?: boolean };
 
 export const statusTransitions: Record<AppointmentStatus, AppointmentStatus[]> = {

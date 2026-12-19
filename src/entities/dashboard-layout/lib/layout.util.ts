@@ -1,9 +1,5 @@
 export type Layout = { order: string[]; hidden: string[] };
 
-/**
- * Зводить збережене розташування до поточного набору віджетів: невідомі id відкидаються,
- * нові віджети (яких користувач ще не бачив) додаються в кінець за замовчуванням видимими.
- */
 export function normalizeLayout(saved: Partial<Layout> | null | undefined, available: string[]): Layout {
   const known = new Set(available);
   const order: string[] = [];
@@ -13,7 +9,6 @@ export function normalizeLayout(saved: Partial<Layout> | null | undefined, avail
   return { order, hidden };
 }
 
-/** Перевірка вхідних даних із клієнта: лише рядки відомих id, без дублікатів. */
 export function sanitizeLayout(input: unknown, available: string[]): Layout | null {
   if (!input || typeof input !== "object") return null;
   const { order, hidden } = input as Partial<Layout>;

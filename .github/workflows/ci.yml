@@ -18,5 +18,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      # Вразливості в залежностях, що потрапляють у production (dev-інструменти не блокують збірку).
       - run: npm audit --omit=dev --audit-level=high

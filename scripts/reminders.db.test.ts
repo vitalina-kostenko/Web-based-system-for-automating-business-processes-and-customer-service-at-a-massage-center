@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { eq, inArray, like } from "drizzle-orm";
 import {
   appointments, autoBookings, db, masters, masterSchedules, masterServices, reminderLog, services, telegramLinks, telegramLinkTokens, user,
-} from "../src/shared/lib/db";
+} from "../src/shared/models";
 import { claimReminder, consumeLinkToken, createLinkToken, getLink } from "../src/entities/telegram";
 import { getAutoBooking, saveAutoBooking } from "../src/entities/auto-booking";
 import { dayKey, shiftDay } from "../src/entities/habit";
@@ -46,11 +46,11 @@ after(async () => {
 test("токен прив'язки одноразовий; чат переходить до нового акаунта", async () => {
   const token = await createLinkToken(ids.u1);
   assert.equal(await consumeLinkToken(token, { chatId: chat("1"), username: "a" }), ids.u1);
-  assert.equal(await consumeLinkToken(token, { chatId: chat("2"), username: "b" }), null); // вдруге не спрацює
+  assert.equal(await consumeLinkToken(token, { chatId: chat("2"), username: "b" }), null);
   assert.equal((await getLink(ids.u1))?.chatId, chat("1"));
   const second = await createLinkToken(ids.u2);
   assert.equal(await consumeLinkToken(second, { chatId: chat("1"), username: "a" }), ids.u2);
-  assert.equal(await getLink(ids.u1), null); // один чат — один акаунт
+  assert.equal(await getLink(ids.u1), null);
   assert.equal((await getLink(ids.u2))?.chatId, chat("1"));
 });
 
@@ -85,7 +85,7 @@ test("бот: /auto керує автозаписом, некоректні зн
   const c = { id: chat("1"), type: "private" };
   const say = (text: string) => handleUpdate({ message: { text, chat: c } }, send);
   assert.equal(await say("/auto"), "auto-show");
-  assert.equal(await say("/auto 20 18:00"), "auto-missing"); // ще немає налаштованої послуги
+  assert.equal(await say("/auto 20 18:00"), "auto-missing");
   await saveAutoBooking({ userId: ids.u1, enabled: true, everyDays: 20, timeOfDay: "18:00", serviceId: ids.service, masterId: null, nextDate: day(30) });
   assert.equal(await say("/auto 0 18:00"), "auto-bad");
   assert.equal(await say("/auto 61 18:00"), "auto-bad");
@@ -115,14 +115,12 @@ test("автозапис: бронює найближче до бажаного 
   assert.equal(outcome.startsAt.getHours(), 18);
   const after = (await getAutoBooking(ids.u2))!;
   assert.equal(after.nextDate, day(23));
-  // Повторний запуск не створює дубль: наступна дата вже далеко.
   assert.equal((await runAutoBooking(after)).status, "not_due");
   const mine = await db.select().from(appointments).where(eq(appointments.userId, ids.u2));
   assert.equal(mine.length, 1);
 });
 
 test("автозапис: якщо потрібного вікна нема, бере наступний день; якщо вікон нема взагалі — no_slot", async () => {
-  // Бажаний час 03:00 поза робочими годинами (09–20): допуск 60 хв не дозволяє.
   await saveAutoBooking({ userId: ids.u3, enabled: true, everyDays: 5, timeOfDay: "03:00", serviceId: ids.service, masterId: ids.master, nextDate: day(2) });
   assert.equal((await runAutoBooking((await getAutoBooking(ids.u3))!)).status, "no_slot");
   assert.match((await getAutoBooking(ids.u3))!.lastResult, /вікон/);

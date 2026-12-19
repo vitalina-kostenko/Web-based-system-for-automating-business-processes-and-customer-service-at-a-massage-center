@@ -1,6 +1,6 @@
 # База даних (Neon Postgres + Drizzle ORM)
 
-Схема: `src/shared/lib/db/db.schema.ts`. Застосування: `npm run db:push`. Тестові дані: `npm run db:seed`, демо-дані акаунта: `npm run db:demo -- <email>`.
+Схема: `src/shared/models/db.schema.ts`. Застосування: `npm run db:push`. Тестові дані: `npm run db:seed`, демо-дані акаунта: `npm run db:demo -- <email>`.
 Підключення: пул `pg` через `DATABASE_URL` (runtime), міграції через `DATABASE_URL_UNPOOLED`.
 
 ```mermaid

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, gte } from "drizzle-orm";
-import { db, habitCheckins, habitRewards, habits, type DbExecutor } from "@/shared/lib/db";
+import { db, habitCheckins, habitRewards, habits, type DbExecutor } from "@/shared/models";
 import { bestStreak, currentStreak, dayKey, lastDays, nextMilestone, shiftDay } from "../lib/streak.util";
 
 export const MAX_ACTIVE_HABITS = 8;
@@ -29,7 +29,6 @@ export async function givenMilestones(userId: string, executor: DbExecutor = db)
   return rows.map((r) => r.milestone);
 }
 
-/** Усе для сторінки звичок: серії загальна й по кожній звичці, 14 днів відміток, наступна нагорода. */
 export async function getHabitBoard(userId: string, now = new Date()) {
   const today = dayKey(now);
   const since = shiftDay(today, -120);

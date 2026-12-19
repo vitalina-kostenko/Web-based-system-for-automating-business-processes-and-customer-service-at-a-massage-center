@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import {
   frequencyLabels,
   goalLabels,
@@ -17,7 +17,7 @@ import {
   type Intensity,
   type TimeOfDay,
   type WellnessGoal,
-} from "@/shared/config/wellness.config";
+} from "@/shared/constants/wellness.constants";
 import { saveOnboardingAction, type OnboardingInput } from "../api/onboarding.actions";
 
 // interface

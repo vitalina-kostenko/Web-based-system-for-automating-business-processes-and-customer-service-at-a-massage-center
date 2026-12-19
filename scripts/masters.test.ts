@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { matchMasters } from "../src/entities/master/lib/match.util";
-import { avatarSvg, initialsOf, sniffImage } from "../src/shared/lib/avatar.util";
-import { generateMasters, locationData, profiles } from "./demo-masters";
+import { avatarSvg, initialsOf, sniffImage } from "../src/shared/utils/avatar.util";
+import { generateMasters, locationData, profiles } from "./demo-masters.script";
 
 const m = (id: string, painFocus: string[], locationId: string, experienceYears = 5) => ({ id, painFocus, locationId, experienceYears });
 
@@ -42,7 +42,7 @@ test("аватар: ініціали, без можливості вставит
 
 test("демо-дані: 5 міст по 15 майстрів, імена унікальні, профілі з сертифікатами", () => {
   const list = generateMasters(locationData.length);
-  assert.equal(list.length, 72); // + 3 наявні майстри Києва = 75
+  assert.equal(list.length, 72);
   for (let c = 0; c < 5; c++) assert.equal(list.filter((x) => x.cityIndex === c).length + (c === 0 ? 3 : 0), 15);
   assert.equal(new Set(list.map((x) => x.name)).size, list.length);
   assert.ok(list.every((x) => x.years >= 2 && x.years <= 18 && x.profile.certificates.length >= 3));

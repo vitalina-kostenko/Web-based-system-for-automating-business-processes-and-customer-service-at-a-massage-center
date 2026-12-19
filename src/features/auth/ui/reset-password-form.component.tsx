@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { authClient } from "@/shared/lib/auth/auth.client";
+import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
 
 // component

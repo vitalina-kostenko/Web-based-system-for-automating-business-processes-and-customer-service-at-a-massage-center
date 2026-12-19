@@ -6,10 +6,10 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/entities/audit";
 import { z } from "zod";
-import { db, masters, staffInvites, user } from "@/shared/lib/db";
+import { db, masters, staffInvites, user } from "@/shared/models";
 
-import { requireAdmin } from "@/shared/lib/auth/session.service";
-import { createInviteToken, normalizeEmail } from "@/shared/lib/auth/invite-token.util";
+import { requireAdmin } from "@/shared/services/auth/session.service";
+import { createInviteToken, normalizeEmail } from "@/shared/services/auth/invite-token.util";
 
 const INVITE_DAYS = 7;
 
@@ -76,7 +76,6 @@ export async function inviteStaffAction(input: z.input<typeof inviteSchema>): Pr
         specialty: parsed.data.newSpecialty || "Масажист",
       });
     }
-    // Одне активне запрошення на майстра: старі відкликаються.
     await tx.delete(staffInvites).where(and(eq(staffInvites.masterId, masterId), isNull(staffInvites.acceptedAt)));
     await tx.insert(staffInvites).values({
       id: randomUUID(),
@@ -103,7 +102,6 @@ export async function revokeInviteAction(input: z.infer<typeof idSchema>) {
   revalidatePath("/dashboard/admin/team");
 }
 
-// Відключає акаунт від майстра: людина стає звичайним клієнтом, записи й графік майстра лишаються.
 export async function removeStaffAction(input: z.infer<typeof idSchema>) {
   const admin = await requireAdmin();
   const parsed = idSchema.safeParse(input);

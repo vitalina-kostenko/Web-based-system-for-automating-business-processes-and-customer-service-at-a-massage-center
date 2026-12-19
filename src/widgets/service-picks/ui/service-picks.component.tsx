@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Clock, Sparkles } from "lucide-react";
 import type { Recommendation } from "@/entities/service";
-import { goalLabels } from "@/shared/config/wellness.config";
-import { formatPrice } from "@/shared/lib/format.util";
+import { goalLabels } from "@/shared/constants/wellness.constants";
+import { formatPrice } from "@/shared/utils/format.util";
 import { Badge } from "@/shared/ui";
 
 // interface

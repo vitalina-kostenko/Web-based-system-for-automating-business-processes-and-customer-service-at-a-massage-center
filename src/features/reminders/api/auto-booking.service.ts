@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { db, masters, masterServices, services, user as userTable } from "@/shared/lib/db";
+import { db, masters, masterServices, services, user as userTable } from "@/shared/models";
 import { dayKey } from "@/entities/habit";
 import { findFreeSlots, listAppointments } from "@/entities/appointment";
 import {
@@ -11,7 +11,7 @@ import {
   type AutoBookingRow,
 } from "@/entities/auto-booking";
 import { bookAppointment, type BookingResult } from "@/features/book-appointment";
-import { audit } from "@/shared/lib/audit/audit.service";
+import { audit } from "@/shared/services/audit/audit.service";
 
 export type AutoOutcome =
   | { status: "booked"; appointmentId: string; startsAt: Date; masterName: string; serviceName: string }
@@ -19,7 +19,6 @@ export type AutoOutcome =
   | { status: "no_slot" }
   | { status: "failed"; reason: string };
 
-/** Способи оплати за порядком: спершу пакет, потім гаманець, насамкінець оплата на місці. */
 const METHODS = ["package", "wallet", "onsite"] as const;
 
 async function candidateMasters(row: AutoBookingRow, locationId: string | null) {
@@ -34,10 +33,6 @@ async function candidateMasters(row: AutoBookingRow, locationId: string | null) 
     .orderBy(asc(masters.name));
 }
 
-/**
- * Один крок автозапису для одного клієнта: якщо дата візиту вже в горизонті, шукає вільне вікно
- * біля бажаного часу (на запланований день і два наступні) і бронює. Нічого не робить, якщо слота немає.
- */
 export async function runAutoBooking(row: AutoBookingRow, now = new Date()): Promise<AutoOutcome> {
   const { effective, due } = bookingWindow(row.nextDate, now);
   if (!due) return { status: "not_due" };
@@ -50,7 +45,6 @@ export async function runAutoBooking(row: AutoBookingRow, now = new Date()): Pro
     return { status: "failed", reason: "Послуга більше недоступна" };
   }
 
-  // Якщо на цей день уже є активний запис (наприклад, клієнт записався сам), просто рухаємо розклад далі.
   const existing = await listAppointments({ userId: row.userId });
   const clash = existing.find((a) => a.status !== "cancelled" && dayKey(a.startsAt) === effective && a.startsAt > now);
   if (clash) {

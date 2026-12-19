@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db, reviews } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { appointments, db, reviews } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 
 const schema = z.object({
   appointmentId: z.string().min(1),

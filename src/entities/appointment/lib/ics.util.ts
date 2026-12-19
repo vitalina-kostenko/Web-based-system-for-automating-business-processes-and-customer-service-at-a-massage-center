@@ -1,4 +1,3 @@
-// Файл календаря (RFC 5545) для одного візиту з двома нагадуваннями: за добу і за 2 години.
 
 function stamp(date: Date) {
   return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");

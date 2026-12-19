@@ -10,7 +10,7 @@ import {
   staffInvites,
   user,
   type DbExecutor,
-} from "@/shared/lib/db";
+} from "@/shared/models";
 import type { WorkWindow } from "../model/master.types";
 
 export async function listMastersWithSchedule() {
@@ -47,8 +47,6 @@ export async function getMasterById(masterId: string, executor: DbExecutor = db)
   return master ?? null;
 }
 
-// Команда: майстри з підключеним акаунтом та активні запрошення.
-/** Співробітники підтримки та відкриті запрошення в підтримку. */
 export async function listSupportTeam() {
   const [members, invites] = await Promise.all([
     db.select({ id: user.id, name: user.name, email: user.email }).from(user).where(eq(user.role, "support")),
@@ -77,7 +75,6 @@ export async function listTeam() {
   }));
 }
 
-// ---- Профілі майстрів і довідник
 
 export async function getMasterProfile(id: string) {
   const [row] = await db
@@ -96,7 +93,6 @@ export async function getMasterProfile(id: string) {
 
 export type MasterProfile = NonNullable<Awaited<ReturnType<typeof getMasterProfile>>>;
 
-/** Довідник активних майстрів з фільтрами за містом, болем і послугою. */
 export async function listMasterDirectory(filter: { locationId?: string; focus?: string; serviceId?: string } = {}) {
   const conditions = [eq(masters.active, true)];
   if (filter.locationId) conditions.push(eq(masters.locationId, filter.locationId));

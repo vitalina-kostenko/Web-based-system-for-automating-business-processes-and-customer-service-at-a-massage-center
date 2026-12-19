@@ -12,13 +12,9 @@ import {
   subscriptions,
   user as userTable,
   walletTransactions,
-} from "@/shared/lib/db";
-import { decryptField } from "@/shared/lib/crypto/field-crypto";
+} from "@/shared/models";
+import { decryptField } from "@/shared/services/crypto/field-crypto.util";
 
-/**
- * Усі персональні дані користувача в одному JSON (право на доступ до своїх даних).
- * Зашифровані поля розшифровуються, службові секрети (паролі, токени, 2FA) не потрапляють.
- */
 export async function buildPersonalExport(userId: string) {
   const [profile] = await db
     .select({
@@ -66,7 +62,6 @@ export async function buildPersonalExport(userId: string) {
     subscriptions: subs,
     notifications: inbox,
     reviews: myReviews,
-    // Оцінки, які вам поставили майстри (закон дає право їх бачити).
     ratingsFromMasters: ratingsAboutMe,
     conversations: chats,
   };

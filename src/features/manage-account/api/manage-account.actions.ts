@@ -2,11 +2,11 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { auth } from "@/shared/lib/auth/auth.config";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { auth } from "@/shared/services/auth/auth.config";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { audit } from "@/entities/audit";
-import { sendMail } from "@/shared/lib/mail/mail.service";
-import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
+import { sendMail } from "@/shared/services/mail/mail.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -22,7 +22,6 @@ async function checkPassword(password: string) {
 
 const emailSchema = z.object({ newEmail: z.string().trim().toLowerCase().email(), password: z.string().min(1) });
 
-/** Зміна email лише з підтвердженням поточного пароля. */
 export async function changeEmailAction(input: z.infer<typeof emailSchema>): Promise<Result> {
   const user = await requireUser();
   const limit = await rateLimit(`account:${user.id}`, 5, 300);
@@ -36,11 +35,9 @@ export async function changeEmailAction(input: z.infer<typeof emailSchema>): Pro
   } catch (error) {
     return { ok: false, error: messageOf(error, "Не вдалося змінити адресу") };
   }
-  // Better Auth не розкриває, чи адреса вже зайнята: перевіряємо, чи вона справді змінилась.
   const session = await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } });
   if (session?.user.email !== parsed.data.newEmail) return { ok: false, error: "Цю адресу використати не можна" };
   await audit(user, "account.email_change", { type: "user", id: user.id }, { from: user.email, to: parsed.data.newEmail });
-  // Сповіщення на стару адресу: якщо зміну зробив зловмисник, власник дізнається.
   await sendMail({
     to: user.email,
     subject: "Email акаунта Calma змінено",
@@ -51,7 +48,6 @@ export async function changeEmailAction(input: z.infer<typeof emailSchema>): Pro
 
 const deleteSchema = z.object({ password: z.string().min(1), confirm: z.literal("ВИДАЛИТИ") });
 
-/** Видалення акаунта: пароль + слово-підтвердження. Персональні дані стираються в auth.config. */
 export async function deleteAccountAction(input: { password: string; confirm: string }): Promise<Result> {
   const user = await requireUser();
   const limit = await rateLimit(`account:${user.id}`, 5, 300);

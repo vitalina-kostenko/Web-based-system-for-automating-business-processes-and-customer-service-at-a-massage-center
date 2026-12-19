@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { savePreferences } from "@/entities/preference";
 import { listLocations, setPreferredLocation } from "@/entities/location";
-import { requireUser } from "@/shared/lib/auth/session.service";
-import { intensities, MAX_GOALS, timesOfDay, visitFrequencies, wellnessGoals } from "@/shared/config/wellness.config";
+import { requireUser } from "@/shared/services/auth/session.service";
+import { intensities, MAX_GOALS, timesOfDay, visitFrequencies, wellnessGoals } from "@/shared/constants/wellness.constants";
 
 const schema = z.object({
   goals: z.array(z.enum(wellnessGoals)).min(1).max(MAX_GOALS),

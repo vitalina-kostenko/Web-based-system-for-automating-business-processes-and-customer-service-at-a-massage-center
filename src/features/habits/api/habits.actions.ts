@@ -3,8 +3,8 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db, habitCheckins, habitRewards, habits } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { db, habitCheckins, habitRewards, habits } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 import {
   archiveHabit,
   createHabit,
@@ -20,7 +20,7 @@ import {
 } from "@/entities/habit";
 import { notify } from "@/entities/notification";
 import { addEntry, lockWallet } from "@/entities/wallet";
-import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 
 type Result = { ok: true; reward?: { days: number; amount: number } } | { ok: false; error: string };
 
@@ -54,10 +54,6 @@ export async function removeHabitAction(input: { habitId: string }): Promise<Res
   return { ok: true };
 }
 
-/**
- * Відмітка «зроблено сьогодні» (лише за сьогодні: заднім числом відмітити не можна).
- * Повторне натискання знімає відмітку. Нагорода за серію видається один раз на віху.
- */
 export async function toggleCheckinAction(input: { habitId: string }): Promise<Result> {
   const user = await requireUser();
   const limit = await rateLimit(`habit:${user.id}`, 60, 60);

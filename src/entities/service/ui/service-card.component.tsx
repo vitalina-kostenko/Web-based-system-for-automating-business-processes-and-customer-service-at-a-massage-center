@@ -1,5 +1,5 @@
 import { Clock, Star } from "lucide-react";
-import { formatPrice } from "@/shared/lib/format.util";
+import { formatPrice } from "@/shared/utils/format.util";
 import { Badge } from "@/shared/ui";
 
 // interface

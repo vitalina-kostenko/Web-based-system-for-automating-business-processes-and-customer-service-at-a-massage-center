@@ -1,4 +1,3 @@
-// Дії, що пишуться в журнал, і їхні підписи для сторінки власника.
 export const auditLabels: Record<string, string> = {
   "appointment.status": "Зміна статусу запису",
   "order.placed": "Замовлення в магазині",

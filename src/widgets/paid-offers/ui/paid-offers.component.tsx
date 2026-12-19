@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ClipboardList, HeartPulse, MessagesSquare } from "lucide-react";
-import { paidOffers, type PaidOfferId } from "@/shared/config/wellness.config";
+import { paidOffers, type PaidOfferId } from "@/shared/constants/wellness.constants";
 import { Badge } from "@/shared/ui";
 
 // interface

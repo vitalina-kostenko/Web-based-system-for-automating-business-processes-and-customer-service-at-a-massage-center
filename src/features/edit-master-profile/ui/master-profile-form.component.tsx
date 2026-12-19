@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Plus, Trash2 } from "lucide-react";
-import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/config/wellness.config";
-import { cn } from "@/shared/lib/cn.util";
+import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/constants/wellness.constants";
+import { cn } from "@/shared/utils/cn.util";
 import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "../api/master-profile.actions";
 
 // interface
@@ -28,7 +28,6 @@ type MasterProfileFormProps = {
 
 const thisYear = new Date().getFullYear();
 
-/** Зменшує фото в браузері до 512 px JPEG, щоб влізти в ліміт 300 КБ. */
 async function shrink(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
@@ -92,7 +91,6 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
       <section className="card space-y-3 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/api/masters/${master.id}/photo?v=${photoKey}`} alt={master.name} className="mx-auto size-40 rounded-2xl object-cover" />
         <p className="font-semibold">{master.name}</p>
         <label className="btn-outline w-full cursor-pointer">

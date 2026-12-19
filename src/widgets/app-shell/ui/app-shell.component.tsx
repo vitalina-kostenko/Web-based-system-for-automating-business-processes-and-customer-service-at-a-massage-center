@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { roleLabels } from "@/shared/config/roles.config";
-import type { SessionUser } from "@/shared/lib/auth/session.service";
-import { initials } from "@/shared/lib/format.util";
+import { roleLabels } from "@/shared/constants/roles.constants";
+import type { SessionUser } from "@/shared/services/auth/session.service";
+import { initials } from "@/shared/utils/format.util";
 import { Logo } from "@/shared/ui";
 import { SignOutButton } from "@/features/auth";
 import { ThemeToggle } from "@/features/toggle-theme";

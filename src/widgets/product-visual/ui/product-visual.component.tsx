@@ -1,6 +1,6 @@
 import { Droplets, Flame, HandHeart, Shirt, Sparkles, type LucideIcon } from "lucide-react";
 import type { ProductCategory } from "@/entities/shop/client";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 const looks: Record<ProductCategory, { icon: LucideIcon; tone: string }> = {
   oil: { icon: Droplets, tone: "from-amber-100 to-amber-50 text-amber-700 dark:from-amber-500/20 dark:to-amber-500/5 dark:text-amber-300" },
@@ -10,7 +10,6 @@ const looks: Record<ProductCategory, { icon: LucideIcon; tone: string }> = {
   care: { icon: Sparkles, tone: "from-violet-100 to-fuchsia-50 text-violet-700 dark:from-violet-500/20 dark:to-fuchsia-500/5 dark:text-violet-300" },
 };
 
-/** Ілюстрація товару за категорією (фото товарів додасть партнер). */
 export function ProductVisual({ category, className }: { category: ProductCategory; className?: string }) {
   const { icon: Icon, tone } = looks[category];
   // return

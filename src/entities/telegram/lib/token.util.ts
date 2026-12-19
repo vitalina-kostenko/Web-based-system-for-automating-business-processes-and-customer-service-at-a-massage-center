@@ -11,7 +11,6 @@ export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-/** Порівняння секрету вебхука за сталий час. */
 export function secretsMatch(provided: string | null | undefined, expected: string | undefined) {
   if (!provided || !expected) return false;
   const a = Buffer.from(provided);

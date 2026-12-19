@@ -81,7 +81,7 @@ test("нагадування: вимкнені -> лише про створен
 
 test("календар: тиждень з понеділка, грудень 2026", () => {
   const weeks = monthWeeks(2026, 11);
-  assert.equal(weeks[0][0].date.getDate(), 30); // пн 30 листопада
+  assert.equal(weeks[0][0].date.getDate(), 30);
   assert.equal(weeks[0][1].date.getDate(), 1);
   assert.ok(weeks.every((w) => w.length === 7));
   assert.equal(weeks.flat().filter((d) => d.inMonth).length, 31);

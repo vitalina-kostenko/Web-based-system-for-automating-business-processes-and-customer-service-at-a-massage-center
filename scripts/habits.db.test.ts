@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq } from "drizzle-orm";
-import { db, habitCheckins, habitRewards, habits, walletTransactions } from "../src/shared/lib/db";
+import { db, habitCheckins, habitRewards, habits, walletTransactions } from "../src/shared/models";
 import { createHabit, dayKey, getHabitBoard, givenMilestones, shiftDay } from "../src/entities/habit";
 import { getBalance } from "../src/entities/wallet";
 

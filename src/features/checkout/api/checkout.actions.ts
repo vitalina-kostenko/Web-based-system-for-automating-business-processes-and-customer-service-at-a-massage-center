@@ -3,12 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getPayment } from "@/entities/payment";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { returnPathByPurpose, settlePayment } from "./settle.service";
 
 const schema = z.object({ paymentId: z.string().min(1), outcome: z.enum(["paid", "failed", "cancelled"]) });
 
-/** Кнопки сторінки-симуляції. Працює лише в тестовому режимі й лише для власника платежу. */
 export async function mockPayAction(input: z.infer<typeof schema>) {
   const user = await requireUser();
   const parsed = schema.safeParse(input);

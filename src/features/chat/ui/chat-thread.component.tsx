@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { Lock, SendHorizontal } from "lucide-react";
 import { MESSAGE_MAX } from "@/entities/chat/client";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import { sendMessageAction } from "../api/chat.actions";
 
 // interface

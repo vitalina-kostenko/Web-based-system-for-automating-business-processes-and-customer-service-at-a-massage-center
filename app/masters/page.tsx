@@ -1,4 +1,4 @@
-import { MastersDirectoryPage } from "@/views/masters-directory.page";
+import { MastersDirectoryPage } from "@/modules/masters-directory";
 
 export const metadata = { title: "Майстри" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ city?: string; focus?: string; page?: string }> }) {

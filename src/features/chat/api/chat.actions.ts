@@ -5,8 +5,8 @@ import { z } from "zod";
 import { addMessage, canAccessConversation, findOrCreateConversation, getConversation, normalizeMessage } from "@/entities/chat";
 import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
-import { requireUser } from "@/shared/lib/auth/session.service";
-import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
+import { requireUser } from "@/shared/services/auth/session.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { clientCanWrite, viewerFor } from "./chat.service";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
@@ -48,7 +48,6 @@ export async function sendMessageAction(input: z.infer<typeof sendSchema>): Prom
 
   await addMessage({ conversationId: conversation.id, senderId: user.id, senderRole: user.role, senderName: user.name, body });
 
-  // Сповіщення іншій стороні (без тексту: він може містити дані про здоров'я).
   if (user.role === "client" && conversation.kind === "master" && conversation.masterId) {
     const master = await getMasterById(conversation.masterId);
     if (master?.userId) await notify(master.userId, "Нове повідомлення", `${user.name} написав(-ла) у чат.`);

@@ -3,10 +3,10 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db, masterPhotos, masters } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
-import { sniffImage } from "@/shared/lib/avatar.util";
-import { painFocusOptions } from "@/shared/config/wellness.config";
+import { db, masterPhotos, masters } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
+import { sniffImage } from "@/shared/utils/avatar.util";
+import { painFocusOptions } from "@/shared/constants/wellness.constants";
 import { audit } from "@/entities/audit";
 
 const year = z.number().int().min(1970).max(new Date().getFullYear());
@@ -24,7 +24,6 @@ const schema = z.object({
 
 type Result = { ok: true } | { ok: false; error: string };
 
-/** Редагувати профіль може сам майстер (свій) або власник (будь-який). Місто змінює лише власник. */
 async function canEdit(masterId: string) {
   const user = await requireUser();
   const [master] = await db.select().from(masters).where(eq(masters.id, masterId));

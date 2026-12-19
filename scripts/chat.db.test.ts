@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { eq, like, sql } from "drizzle-orm";
-import { appointments, clientRatings, conversations, db, masters, messages, services, subscriptions, user } from "../src/shared/lib/db";
+import { appointments, clientRatings, conversations, db, masters, messages, services, subscriptions, user } from "../src/shared/models";
 import {
   addMessage,
   findOrCreateConversation,

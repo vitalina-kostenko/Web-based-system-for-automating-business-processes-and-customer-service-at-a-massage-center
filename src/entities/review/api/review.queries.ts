@@ -1,5 +1,5 @@
 import { avg, count, desc, eq, isNotNull } from "drizzle-orm";
-import { appointments, db, masters, reviews } from "@/shared/lib/db";
+import { appointments, db, masters, reviews } from "@/shared/models";
 
 export async function listReviewedAppointmentIds(userId: string) {
   const rows = await db.select({ id: reviews.appointmentId }).from(reviews).where(eq(reviews.userId, userId));
@@ -14,7 +14,6 @@ export async function getMasterRatings() {
   return new Map(rows.map((row) => [row.masterId, { average: Number(row.average), total: row.total }]));
 }
 
-/** Середня оцінка кожної послуги за відгуками клієнтів після візиту. */
 export async function getServiceRatings() {
   const rows = await db
     .select({ serviceId: appointments.serviceId, average: avg(reviews.rating), total: count() })
@@ -24,7 +23,6 @@ export async function getServiceRatings() {
   return new Map(rows.map((row) => [row.serviceId, { average: Number(row.average), total: row.total }]));
 }
 
-// Останні відгуки з коментарем — лише від клієнтів із завершеним візитом (відгук прив'язаний до запису).
 export async function listLatestReviews(limit = 3) {
   return db
     .select({

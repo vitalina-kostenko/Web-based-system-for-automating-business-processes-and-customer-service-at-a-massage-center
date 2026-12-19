@@ -1,12 +1,12 @@
+import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { buildPersonalExport } from "@/features/manage-account";
 import { audit } from "@/entities/audit";
-import { getSessionUser } from "@/shared/lib/auth/session.service";
-import { rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
+import { getSessionUser } from "@/shared/services/auth/session.service";
+import { rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 
 export const dynamic = "force-dynamic";
 
-// Завантаження всіх своїх персональних даних у JSON.
-export async function GET() {
+export const GET = withErrorHandling(async () => {
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
   const limit = await rateLimit(`export:${user.id}`, 5, 3600);
@@ -20,4 +20,4 @@ export async function GET() {
       "Cache-Control": "private, no-store",
     },
   });
-}
+});

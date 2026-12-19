@@ -1,3 +1,3 @@
-import { AdminClientsPage } from "@/views/admin-clients.page";
+import { AdminClientsPage } from "@/modules/admin-clients";
 
 export default AdminClientsPage;

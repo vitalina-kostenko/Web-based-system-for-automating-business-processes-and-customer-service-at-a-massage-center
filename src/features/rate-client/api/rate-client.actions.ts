@@ -3,8 +3,8 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db, masters } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { appointments, db, masters } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { clientRatingTags, saveClientRating } from "@/entities/client-rating";
 import { audit } from "@/entities/audit";
 
@@ -17,7 +17,6 @@ const schema = z.object({
   tags: z.array(z.enum(clientRatingTags)).max(5),
 });
 
-/** Майстер оцінює клієнта після завершеного візиту або неявки. Адміністратор може за будь-якого майстра. */
 export async function rateClientAction(input: z.infer<typeof schema>) {
   const user = await requireUser();
   const parsed = schema.safeParse(input);

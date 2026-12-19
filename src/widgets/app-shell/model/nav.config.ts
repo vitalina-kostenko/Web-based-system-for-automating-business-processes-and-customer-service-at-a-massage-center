@@ -21,7 +21,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import type { Role } from "@/shared/config/roles.config";
+import type { Role } from "@/shared/constants/roles.constants";
 
 // interface
 export type NavItem = {

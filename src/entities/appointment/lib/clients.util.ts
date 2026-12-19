@@ -13,7 +13,6 @@ export type ClientSummary = {
   reliability: Reliability;
 };
 
-// Клієнтська база з записів: скасовані не рахуються як візити, витрати — лише за завершені.
 export function summarizeClients(items: AppointmentView[], now = new Date()): ClientSummary[] {
   const clients = new Map<string, ClientSummary>();
   const history = new Map<string, AppointmentView[]>();
@@ -41,7 +40,6 @@ export function summarizeClients(items: AppointmentView[], now = new Date()): Cl
   return [...clients.values()].sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name, "uk"));
 }
 
-// Записи на сьогодні (без скасованих) у порядку часу.
 export function splitByDay(items: AppointmentView[], now = new Date()) {
   const today = items
     .filter((item) => item.status !== "cancelled" && item.startsAt.toDateString() === now.toDateString())

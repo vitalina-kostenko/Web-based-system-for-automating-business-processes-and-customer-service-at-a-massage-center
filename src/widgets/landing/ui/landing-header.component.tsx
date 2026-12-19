@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
-import { getSessionUser } from "@/shared/lib/auth/session.service";
+import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/features/toggle-theme";
 

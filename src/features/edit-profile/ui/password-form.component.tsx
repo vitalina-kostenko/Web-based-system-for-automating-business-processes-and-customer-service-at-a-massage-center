@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { authClient } from "@/shared/lib/auth/auth.client";
+import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
 
 // component

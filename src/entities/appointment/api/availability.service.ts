@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db, type DbExecutor } from "@/shared/lib/db";
+import { db, type DbExecutor } from "@/shared/models";
 import { getWorkWindow } from "@/entities/master";
 import { getFreeSlots } from "../lib/slots.util";
 import { listBusyIntervals } from "./appointment.queries";

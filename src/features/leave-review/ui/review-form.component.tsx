@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Star } from "lucide-react";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import { leaveReviewAction } from "../api/leave-review.actions";
 
 // interface

@@ -1,6 +1,6 @@
 import type { AppointmentView } from "@/entities/appointment";
-import { formatTime } from "@/shared/lib/format.util";
-import { cn } from "@/shared/lib/cn.util";
+import { formatTime } from "@/shared/utils/format.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type DayCalendarProps = {

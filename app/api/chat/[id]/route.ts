@@ -1,11 +1,11 @@
+import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { canAccessConversation, getConversation, listMessages, markRead } from "@/entities/chat";
 import { viewerFor } from "@/features/chat";
-import { getSessionUser } from "@/shared/lib/auth/session.service";
+import { getSessionUser } from "@/shared/services/auth/session.service";
 
 export const dynamic = "force-dynamic";
 
-// Нові повідомлення розмови (для оновлення чату кожні кілька секунд).
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withErrorHandling(async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await params;
@@ -21,4 +21,4 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     { messages: items.map(({ id: messageId, senderId, senderName, senderRole, body, createdAt }) => ({ id: messageId, senderId, senderName, senderRole, body, createdAt })) },
     { headers: { "Cache-Control": "no-store" } },
   );
-}
+});

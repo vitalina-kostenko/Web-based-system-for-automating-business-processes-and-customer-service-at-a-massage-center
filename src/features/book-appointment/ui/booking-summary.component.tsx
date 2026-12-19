@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { applyDiscount } from "@/entities/loyalty/client";
-import { formatDateTime, formatPrice } from "@/shared/lib/format.util";
+import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 
 // interface
 type BookingSummaryProps = {

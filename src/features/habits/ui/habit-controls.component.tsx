@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { habitTemplates } from "@/entities/habit/client";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import { addHabitAction, removeHabitAction, toggleCheckinAction } from "../api/habits.actions";
 
 export function CheckinButton({ habitId, done }: { habitId: string; done: boolean }) {

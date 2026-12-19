@@ -1,3 +1,3 @@
-import { AdminPromosPage } from "@/views/admin-promos.page";
+import { AdminPromosPage } from "@/modules/admin-promos";
 
 export default AdminPromosPage;

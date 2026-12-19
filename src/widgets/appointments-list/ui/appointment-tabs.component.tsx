@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 export type AppointmentTab = "upcoming" | "past" | "cancelled";

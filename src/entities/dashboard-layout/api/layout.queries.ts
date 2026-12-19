@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { dashboardLayouts, db } from "@/shared/lib/db";
+import { dashboardLayouts, db } from "@/shared/models";
 import type { Layout } from "../lib/layout.util";
 
 export async function getLayout(userId: string): Promise<Layout | null> {

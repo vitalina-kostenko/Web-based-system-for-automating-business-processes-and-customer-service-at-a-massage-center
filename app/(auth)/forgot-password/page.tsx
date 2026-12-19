@@ -1,3 +1,3 @@
-import { ForgotPasswordPage } from "@/views/account-recovery.page";
+import { ForgotPasswordPage } from "@/modules/account-recovery";
 
 export default ForgotPasswordPage;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { authClient } from "@/shared/lib/auth/auth.client";
+import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
 
 // component
@@ -17,7 +17,6 @@ export function ForgotPasswordForm() {
     const email = String(new FormData(event.currentTarget).get("email"));
     const result = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
     setPending(false);
-    // Відповідь однакова для існуючих і неіснуючих адрес: так не можна дізнатися, хто зареєстрований.
     if (result.error?.status === 429) return setError("Забагато спроб. Спробуйте за кілька хвилин.");
     setSent(true);
   }

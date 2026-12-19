@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { resetLayout, sanitizeLayout, saveLayout } from "@/entities/dashboard-layout";
 import { clientWidgetIds } from "../model/widgets.config";
 

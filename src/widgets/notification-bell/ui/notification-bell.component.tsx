@@ -1,7 +1,7 @@
 import { Bell } from "lucide-react";
 import { getNotifications } from "@/entities/notification";
 import { MarkReadButton } from "@/features/read-notifications";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // component
 export async function NotificationBell({ userId }: { userId: string }) {

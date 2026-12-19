@@ -5,8 +5,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/entities/audit";
 import { z } from "zod";
-import { db, masterServices, masters, services } from "@/shared/lib/db";
-import { requireAdmin } from "@/shared/lib/auth/session.service";
+import { db, masterServices, masters, services } from "@/shared/models";
+import { requireAdmin } from "@/shared/services/auth/session.service";
 
 const schema = z.object({
   name: z.string().min(2).max(80),

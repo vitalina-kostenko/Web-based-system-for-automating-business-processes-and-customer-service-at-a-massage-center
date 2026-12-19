@@ -1,4 +1,3 @@
-// Чиста логіка Telegram-бота й нагадувань: розбір команд, тексти, вибір, кому що надіслати.
 
 export type BotCommand =
   | { cmd: "start"; token?: string }
@@ -6,7 +5,6 @@ export type BotCommand =
   | { cmd: "auto"; action: "show" | "off" | "on" | "set"; everyDays?: number; time?: string }
   | { cmd: "unknown" };
 
-/** Токен для deep-link: лише символи, дозволені Telegram, до 64. */
 const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 
 export function parseCommand(text: string): BotCommand {
@@ -27,7 +25,6 @@ export function parseCommand(text: string): BotCommand {
   return { cmd: "unknown" };
 }
 
-/** Посилання «Додати в Google Календар» (шаблон події; час у UTC). */
 export function googleCalendarUrl(event: { title: string; startsAt: Date; endsAt: Date; details?: string; location?: string }) {
   const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const params = new URLSearchParams({
@@ -42,7 +39,6 @@ export function googleCalendarUrl(event: { title: string; startsAt: Date; endsAt
 
 type Visit = { id: string; startsAt: Date; status: string };
 
-/** Майбутні візити, про які ще не нагадували, у вікні найближчих годин. */
 export function visitsToRemind<T extends Visit>(visits: T[], now: Date, alreadySent: Set<string>, windowHours = 36) {
   const until = now.getTime() + windowHours * 3_600_000;
   return visits
@@ -52,10 +48,6 @@ export function visitsToRemind<T extends Visit>(visits: T[], now: Date, alreadyS
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }
 
-/**
- * Нагадування «пора записатись»: завчасно (за 2 дні до рекомендованої дати) і далі раз на тиждень,
- * поки клієнт не запишеться. Нічого не надсилаємо, якщо вже є запис або ввімкнено автозапис.
- */
 export function bookReminderKey(input: { userId: string; daysLeft: number; hasUpcoming: boolean; autoEnabled: boolean; dueKey: string }) {
   if (input.hasUpcoming || input.autoEnabled) return null;
   if (input.daysLeft > 2) return null;

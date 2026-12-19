@@ -1,4 +1,4 @@
-import { AdminAuditPage } from "@/views/admin-audit.page";
+import { AdminAuditPage } from "@/modules/admin-audit";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
   const { action } = await searchParams;

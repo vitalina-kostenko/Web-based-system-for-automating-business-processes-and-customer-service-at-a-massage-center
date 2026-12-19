@@ -11,7 +11,6 @@ type StatusActionsProps = {
   canManage: boolean;
   startsAt?: Date;
   arrivedLate?: boolean;
-  /** Візит уже почався (рахує сервер): тоді можна позначити неявку. */
   started?: boolean;
 };
 

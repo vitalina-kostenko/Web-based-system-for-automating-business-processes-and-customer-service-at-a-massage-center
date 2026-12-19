@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
-import { db, masterServices, services } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { db, masterServices, services } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { listAppointments } from "@/entities/appointment";
 import {
   deleteAutoBooking,
@@ -17,9 +17,9 @@ import {
   saveAutoBooking,
 } from "@/entities/auto-booking";
 import { createLinkToken, setLinkOptions, unlinkUser } from "@/entities/telegram";
-import { audit } from "@/shared/lib/audit/audit.service";
-import { botUsername, isTelegramConfigured } from "@/shared/lib/telegram/telegram.service";
-import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
+import { audit } from "@/shared/services/audit/audit.service";
+import { botUsername, isTelegramConfigured } from "@/shared/services/telegram/telegram.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 
 type Plain = { ok: true; message?: string; url?: string } | { ok: false; error: string };
 
@@ -87,7 +87,6 @@ export async function saveAutoBookingAction(input: z.infer<typeof autoSchema>): 
     timeOfDay: time,
     serviceId: service.id,
     masterId: parsed.data.masterId,
-    // Розклад не стрибає, якщо клієнт лише змінює час; перераховуємо при зміні періодичності.
     nextDate: existing && existing.everyDays === parsed.data.everyDays ? existing.nextDate : initialNextDate(last?.startsAt ?? null, parsed.data.everyDays),
   });
   await audit({ id: user.id }, "auto_booking.set", { type: "user", id: user.id }, { everyDays: parsed.data.everyDays, time, enabled: parsed.data.enabled });

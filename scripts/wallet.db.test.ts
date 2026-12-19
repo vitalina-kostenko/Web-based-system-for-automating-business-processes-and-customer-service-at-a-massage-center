@@ -16,7 +16,7 @@ import {
   services,
   subscriptions,
   walletTransactions,
-} from "../src/shared/lib/db";
+} from "../src/shared/models";
 import { bookAppointment, type BookingRequest, type BookingUser } from "../src/features/book-appointment/api/booking.service";
 import { applyStatusChange } from "../src/features/manage-appointment/api/status.service";
 import { settlePayment } from "../src/features/checkout/api/settle.service";

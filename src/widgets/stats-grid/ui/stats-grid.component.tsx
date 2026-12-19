@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type Stat = { label: string; value: string | number; icon: LucideIcon; hint?: string; accent?: boolean };

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Check, Sparkles } from "lucide-react";
 import { sessionsCount, type PackageView } from "@/entities/package";
 import { BuyButtons } from "@/features/purchase";
-import { cn } from "@/shared/lib/cn.util";
-import { formatPrice } from "@/shared/lib/format.util";
+import { cn } from "@/shared/utils/cn.util";
+import { formatPrice } from "@/shared/utils/format.util";
 
 // interface
 type PackageCardProps = { pkg: PackageView; walletBalance?: number; buyable?: boolean };

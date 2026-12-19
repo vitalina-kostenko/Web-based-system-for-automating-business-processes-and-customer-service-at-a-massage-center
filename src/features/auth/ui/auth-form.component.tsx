@@ -5,10 +5,10 @@ import { Building2, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Field } from "@/shared/ui";
-import { authClient } from "@/shared/lib/auth/auth.client";
-import { siteConfig } from "@/shared/config/site.config";
-import type { AccountType } from "@/shared/config/roles.config";
-import { cn } from "@/shared/lib/cn.util";
+import { authClient } from "@/shared/services/auth/auth.client";
+import { siteConfig } from "@/shared/constants/site.constants";
+import type { AccountType } from "@/shared/constants/roles.constants";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type AuthFormProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
@@ -56,14 +56,11 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       );
       return;
     }
-    // Увімкнена 2FA: клієнт уже переходить на сторінку коду.
     if (result.data && "twoFactorRedirect" in result.data && result.data.twoFactorRedirect) return;
-    // Пошта ще не підтверджена (коли підключено поштовий сервіс): сесії немає, просимо відкрити лист.
     if (isSignUp && result.data && "token" in result.data && !result.data.token) {
       setNotice("Майже готово! Ми надіслали лист для підтвердження пошти. Відкрийте його, щоб увійти.");
       return;
     }
-    // Новий клієнт одразу потрапляє на безкоштовний підбір масажу.
     router.push(isSignUp && !inviteToken && accountType === "personal" ? "/dashboard/onboarding" : "/dashboard");
     router.refresh();
   }

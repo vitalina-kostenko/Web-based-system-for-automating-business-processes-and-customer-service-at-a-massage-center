@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { AppShell } from "@/widgets/app-shell";
 
 export const dynamic = "force-dynamic";

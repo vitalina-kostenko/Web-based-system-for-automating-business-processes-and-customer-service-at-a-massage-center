@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { eq } from "drizzle-orm";
-import { db, habitRewards, orders, partners, products, walletTransactions } from "../src/shared/lib/db";
+import { db, habitRewards, orders, partners, products, walletTransactions } from "../src/shared/models";
 import { createPayment } from "../src/entities/payment";
 import { getBalance } from "../src/entities/wallet";
 import { advanceOrder, cancelOrder, claimGift, orderStatus, placeOrder, stockOf } from "../src/features/shop/api/shop.service";
@@ -103,7 +103,7 @@ test("картка: товар резервується, успішна опла
   assert.equal(await orderStatus(r.orderId, u), "awaiting_payment");
   const payId = await createPayment({ userId: u, purpose: "order", amount: 200, refId: r.orderId });
   await settlePayment(payId, "paid");
-  await settlePayment(payId, "paid"); // повтор нічого не змінює
+  await settlePayment(payId, "paid");
   assert.equal(await orderStatus(r.orderId, u), "paid");
   assert.equal(await getBalance(u), 0);
 
@@ -127,10 +127,10 @@ test("оплата карткою після скасування замовле
 
 test("подарунок: лише за заслужену віху, лише з подарункових товарів, один раз", async () => {
   const u = await newUser();
-  assert.equal((await claimGift(u, { milestone: 30, productId: pid("a") })).ok, false); // ще не заслужено
+  assert.equal((await claimGift(u, { milestone: 30, productId: pid("a") })).ok, false);
   await db.insert(habitRewards).values({ userId: u, milestone: 30, amount: 300 });
-  assert.equal((await claimGift(u, { milestone: 30, productId: pid("b") })).ok, false); // не подарунковий
-  assert.equal((await claimGift(u, { milestone: 100, productId: pid("a") })).ok, false); // інша віха
+  assert.equal((await claimGift(u, { milestone: 30, productId: pid("b") })).ok, false);
+  assert.equal((await claimGift(u, { milestone: 100, productId: pid("a") })).ok, false);
   const both = await Promise.all([claimGift(u, { milestone: 30, productId: pid("a") }), claimGift(u, { milestone: 30, productId: pid("a") })]);
   assert.equal(both.filter((r) => r.ok).length, 1);
   assert.equal((await claimGift(u, { milestone: 30, productId: pid("a") })).ok, false);

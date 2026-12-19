@@ -1,4 +1,4 @@
-import { ShopPage } from "@/views/shop.page";
+import { ShopPage } from "@/modules/shop";
 
 export const metadata = { title: "Магазин" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ category?: string }> }) {

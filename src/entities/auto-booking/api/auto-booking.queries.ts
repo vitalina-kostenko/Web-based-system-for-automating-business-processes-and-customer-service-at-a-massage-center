@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { autoBookings, db } from "@/shared/lib/db";
+import { autoBookings, db } from "@/shared/models";
 
 export type AutoBookingRow = typeof autoBookings.$inferSelect;
 

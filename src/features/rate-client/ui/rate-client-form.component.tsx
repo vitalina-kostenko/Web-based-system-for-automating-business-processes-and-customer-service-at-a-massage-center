@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Star } from "lucide-react";
 import { clientRatingTagLabels, clientRatingTags, type ClientRatingTag } from "@/entities/client-rating/client";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import { rateClientAction } from "../api/rate-client.actions";
 
 const criteria = [

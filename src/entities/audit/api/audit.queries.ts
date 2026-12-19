@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, type SQL } from "drizzle-orm";
-import { auditLog, db } from "@/shared/lib/db";
+import { auditLog, db } from "@/shared/models";
 
 export async function listAudit(filter: { action?: string; actorId?: string; sinceDays?: number; limit?: number } = {}) {
   const conditions: SQL[] = [];

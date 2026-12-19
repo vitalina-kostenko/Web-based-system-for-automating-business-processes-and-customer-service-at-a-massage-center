@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db, orders, products } from "@/shared/lib/db";
+import { db, orders, products } from "@/shared/models";
 import { createPayment } from "@/entities/payment";
 import { addEntry, chargeWallet, lockWallet } from "@/entities/wallet";
 import { givenMilestones } from "@/entities/habit";
@@ -17,16 +17,14 @@ import {
   reserveStock,
   type OrderStatus,
 } from "@/entities/shop";
-import { audit } from "@/shared/lib/audit/audit.service";
+import { audit } from "@/shared/services/audit/audit.service";
 
 export type ShopResult = { ok: true; orderId: string; redirect?: string } | { ok: false; error: string };
 
-/** Кидається всередині транзакції, щоб відкотити резерв товару разом із рештою змін. */
 class Abort extends Error {}
 
 const outOfStock = "Товар закінчився або недоступний";
 
-/** Покупка товару з гаманця (одразу) або карткою (через сторінку оплати, товар зарезервовано). */
 export async function placeOrder(
   userId: string,
   input: { productId: string; quantity: number; method: "wallet" | "card"; pickupLocationId?: string | null },
@@ -65,7 +63,6 @@ export async function placeOrder(
   }
 }
 
-/** Подарунок за серію звичок: один товар на кожну віху, лише з подарункового списку. */
 export async function claimGift(userId: string, input: { milestone: number; productId: string; pickupLocationId?: string | null }): Promise<ShopResult> {
   const product = await getProduct(input.productId);
   if (!product || !product.active || !product.giftable) return { ok: false, error: "Цей товар не входить у подарунки" };
@@ -88,7 +85,6 @@ export async function claimGift(userId: string, input: { milestone: number; prod
     return { ok: true, orderId: order.id };
   } catch (error) {
     if (error instanceof Abort) return { ok: false, error: error.message };
-    // Унікальний індекс (користувач, віха) не дає взяти подарунок двічі при одночасних запитах.
     if (String((error as { cause?: { code?: string } }).cause?.code ?? (error as { code?: string }).code) === "23505") {
       return { ok: false, error: "Подарунок за цю віху вже отримано" };
     }
@@ -96,7 +92,6 @@ export async function claimGift(userId: string, input: { milestone: number; prod
   }
 }
 
-/** Скасування клієнтом до видачі: товар повертається на склад, оплачене — на гаманець. */
 export async function cancelOrder(userId: string, orderId: string): Promise<ShopResult> {
   return db.transaction(async (tx) => {
     await lockWallet(tx, userId);
@@ -115,7 +110,6 @@ export async function cancelOrder(userId: string, orderId: string): Promise<Shop
   });
 }
 
-/** Адміністратор: оплачено → готово до видачі → видано. */
 export async function advanceOrder(actor: { id: string; name: string; role: string }, orderId: string, to: OrderStatus) {
   const order = await getOrder(orderId);
   if (!order || !canAdvance(order.status, to)) return null;
@@ -127,7 +121,6 @@ export async function advanceOrder(actor: { id: string; name: string; role: stri
   return moved;
 }
 
-/** Для тестів і перевірок складу. */
 export async function stockOf(productId: string) {
   const [row] = await db.select({ stock: products.stock }).from(products).where(eq(products.id, productId));
   return row?.stock ?? 0;

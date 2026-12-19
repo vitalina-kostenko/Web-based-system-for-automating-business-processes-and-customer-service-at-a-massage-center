@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/entities/audit";
 import { z } from "zod";
-import { db, masterSchedules, masters } from "@/shared/lib/db";
-import { requireAdmin } from "@/shared/lib/auth/session.service";
+import { db, masterSchedules, masters } from "@/shared/models";
+import { requireAdmin } from "@/shared/services/auth/session.service";
 
 const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 

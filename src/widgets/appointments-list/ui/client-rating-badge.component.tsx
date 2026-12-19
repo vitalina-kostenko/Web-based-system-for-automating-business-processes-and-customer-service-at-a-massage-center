@@ -1,8 +1,7 @@
 import { Star, TriangleAlert } from "lucide-react";
 import { clientRatingTagLabels, type ClientRatingSummary, type ClientRatingTag } from "@/entities/client-rating";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
-// Оцінка клієнта від майстрів центру: середня, кількість і найчастіші позначки.
 export function ClientRatingBadge({ summary }: { summary?: ClientRatingSummary }) {
   if (!summary) return <p className="text-xs text-muted">Оцінок від майстрів ще немає</p>;
   const tags = Object.entries(summary.tags)

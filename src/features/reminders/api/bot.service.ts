@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db, services } from "@/shared/lib/db";
+import { db, services } from "@/shared/models";
 import { listAppointments } from "@/entities/appointment";
 import {
   describeSchedule,
@@ -11,15 +11,14 @@ import {
   patchAutoBooking,
 } from "@/entities/auto-booking";
 import { botTexts, consumeLinkToken, getLinkByChat, parseCommand, unlinkUser } from "@/entities/telegram";
-import { audit } from "@/shared/lib/audit/audit.service";
-import { limitMessage, rateLimit } from "@/shared/lib/rate-limit/rate-limit.service";
-import type { Sender } from "@/shared/lib/telegram/telegram.service";
+import { audit } from "@/shared/services/audit/audit.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
+import type { Sender } from "@/shared/services/telegram/telegram.service";
 
 export type TelegramUpdate = {
   message?: { text?: string; chat?: { id?: number | string; type?: string }; from?: { username?: string } };
 };
 
-/** Обробляє одне оновлення від Telegram. Відповідає лише в особистих чатах. */
 export async function handleUpdate(update: TelegramUpdate, send: Sender, now = new Date()): Promise<string> {
   const message = update.message;
   if (!message?.text || message.chat?.id === undefined) return "ignored";
@@ -81,7 +80,6 @@ export async function handleUpdate(update: TelegramUpdate, send: Sender, now = n
     return "visits";
   }
 
-  // /auto
   if (command.cmd !== "auto") return "ignored";
   const auto = await getAutoBooking(link.userId);
   if (command.action === "show") {

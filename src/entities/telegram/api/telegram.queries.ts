@@ -1,5 +1,5 @@
 import { and, eq, gt, inArray, lt } from "drizzle-orm";
-import { db, reminderLog, telegramLinks, telegramLinkTokens, type DbExecutor } from "@/shared/lib/db";
+import { db, reminderLog, telegramLinks, telegramLinkTokens, type DbExecutor } from "@/shared/models";
 import { hashToken, LINK_TOKEN_TTL_MS, newLinkToken } from "../lib/token.util";
 
 export type TelegramLink = typeof telegramLinks.$inferSelect;
@@ -18,7 +18,6 @@ export async function listLinks() {
   return db.select().from(telegramLinks);
 }
 
-/** Створює одноразовий токен на 15 хвилин. Попередні токени цього користувача анулюються. */
 export async function createLinkToken(userId: string, now = new Date()) {
   const { token, hash } = newLinkToken();
   await db.transaction(async (tx) => {
@@ -29,7 +28,6 @@ export async function createLinkToken(userId: string, now = new Date()) {
   return token;
 }
 
-/** Атомарно «спалює» токен: другий виклик з тим самим токеном поверне null. Чат прив'язується до одного акаунта. */
 export async function consumeLinkToken(token: string, chat: { chatId: string; username: string }, now = new Date()) {
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -37,7 +35,6 @@ export async function consumeLinkToken(token: string, chat: { chatId: string; us
       .where(and(eq(telegramLinkTokens.tokenHash, hashToken(token)), gt(telegramLinkTokens.expiresAt, now)))
       .returning({ userId: telegramLinkTokens.userId });
     if (!row) return null;
-    // Цей чат міг бути прив'язаний до іншого акаунта, а акаунт до іншого чату: лишається одна пара.
     await tx.delete(telegramLinks).where(eq(telegramLinks.chatId, chat.chatId));
     await tx
       .insert(telegramLinks)
@@ -56,7 +53,6 @@ export async function setLinkOptions(userId: string, patch: Partial<Pick<Telegra
   await db.update(telegramLinks).set(patch).where(eq(telegramLinks.userId, userId));
 }
 
-/** true, якщо ключ вставлено вперше (нагадування можна надсилати). */
 export async function claimReminder(key: string, executor: DbExecutor = db) {
   const rows = await executor.insert(reminderLog).values({ key }).onConflictDoNothing().returning({ key: reminderLog.key });
   return rows.length > 0;

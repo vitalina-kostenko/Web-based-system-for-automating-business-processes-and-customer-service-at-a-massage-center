@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roleLabels, roles, toRole } from "../src/shared/config/roles.config";
+import { roleLabels, roles, toRole } from "../src/shared/constants/roles.constants";
 
 test("roles: client, staff (master), admin (owner) and support", () => {
   assert.deepEqual([...roles], ["client", "staff", "admin", "support"]);

@@ -1,5 +1,3 @@
-// Оцінка клієнта майстром: три критерії 1–5 і фіксовані позначки, без вільного тексту
-// (щоб не з'являлись образливі чи чутливі коментарі, які бачать інші майстри).
 
 export const clientRatingTags = ["late", "ignores_rules", "conflict", "polite", "follows_advice"] as const;
 export type ClientRatingTag = (typeof clientRatingTags)[number];
@@ -23,7 +21,6 @@ export type ClientRatingSummary = {
   politeness: number;
   followsAdvice: number;
   tags: Partial<Record<ClientRatingTag, number>>;
-  /** Позначка для майстрів: «складний» — середня < 3 або ≥ 2 негативні позначки. */
   attention: boolean;
 };
 

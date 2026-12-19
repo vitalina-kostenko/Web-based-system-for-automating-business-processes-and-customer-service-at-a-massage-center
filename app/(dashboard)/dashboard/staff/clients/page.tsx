@@ -1,3 +1,3 @@
-import { StaffClientsPage } from "@/views/staff-clients.page";
+import { StaffClientsPage } from "@/modules/staff-clients";
 
 export default StaffClientsPage;

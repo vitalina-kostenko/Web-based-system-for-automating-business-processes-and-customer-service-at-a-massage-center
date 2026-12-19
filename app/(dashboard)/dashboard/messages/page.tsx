@@ -1,3 +1,3 @@
-import { MessagesPage } from "@/views/messages.page";
+import { MessagesPage } from "@/modules/messages";
 
 export default MessagesPage;

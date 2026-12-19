@@ -1,4 +1,4 @@
-import { AppointmentsPage } from "@/views/appointments.page";
+import { AppointmentsPage } from "@/modules/appointments";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;

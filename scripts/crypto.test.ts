@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { decryptField, encryptField, isEncrypted } from "../src/shared/lib/crypto/field-crypto";
+import { decryptField, encryptField, isEncrypted } from "../src/shared/services/crypto/field-crypto.util";
 
-// Ключ читається під час кожного виклику, тож його можна задати тут.
 process.env.DATA_ENCRYPTION_KEY = "a".repeat(64);
 
 test("шифрування: туди й назад, щоразу новий шифротекст", () => {

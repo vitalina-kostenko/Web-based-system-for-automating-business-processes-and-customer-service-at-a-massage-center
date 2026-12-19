@@ -17,16 +17,13 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   cancelled: "Скасовано",
 };
 
-/** Подарунок від партнера за серію звичок: на цих віхах клієнт обирає один товар безкоштовно. */
 export const GIFT_MILESTONES = [30, 100] as const;
 export const MAX_ORDER_QTY = 5;
 
-/** Віхи, за які подарунок уже заслужено, але ще не обрано. */
 export function pendingGifts(reached: number[], claimed: number[]) {
   return GIFT_MILESTONES.filter((m) => reached.includes(m) && !claimed.includes(m));
 }
 
-/** Скасувати можна поки замовлення не видане; гроші повертаються, лише якщо оплату отримано. */
 export function cancelOutcome(status: OrderStatus, paidWith: "wallet" | "card" | "gift") {
   if (status === "completed" || status === "cancelled") return { allowed: false as const };
   const paid = status !== "awaiting_payment";
@@ -34,12 +31,10 @@ export function cancelOutcome(status: OrderStatus, paidWith: "wallet" | "card" |
 }
 
 const nextStatus: Partial<Record<OrderStatus, OrderStatus>> = { paid: "ready", ready: "completed" };
-/** Адміністратор просуває замовлення лише вперед: оплачено → готово → видано. */
 export function canAdvance(from: OrderStatus, to: OrderStatus) {
   return nextStatus[from] === to;
 }
 
-/** Партнерські посилання відкриваємо лише https (без javascript:, http тощо). */
 export function safePartnerUrl(url: string | null | undefined) {
   if (!url) return null;
   try {

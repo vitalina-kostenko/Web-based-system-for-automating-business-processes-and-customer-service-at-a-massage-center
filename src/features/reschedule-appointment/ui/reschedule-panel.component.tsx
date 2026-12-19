@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { CalendarClock } from "lucide-react";
-import { formatTime } from "@/shared/lib/format.util";
-import { cn } from "@/shared/lib/cn.util";
+import { formatTime } from "@/shared/utils/format.util";
+import { cn } from "@/shared/utils/cn.util";
 import { getRescheduleSlotsAction, rescheduleAppointmentAction } from "../api/reschedule-appointment.actions";
 
 // interface

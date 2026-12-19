@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { joinWaitlist } from "@/entities/waitlist";
 
 const schema = z.object({

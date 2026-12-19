@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { db, promoCodes } from "@/shared/lib/db";
+import { db, promoCodes } from "@/shared/models";
 
 export async function findPromoByCode(code: string) {
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.code, code.trim().toUpperCase()));

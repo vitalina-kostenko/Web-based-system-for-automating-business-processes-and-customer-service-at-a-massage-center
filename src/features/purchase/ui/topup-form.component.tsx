@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cn } from "@/shared/lib/cn.util";
-import { TOPUP_BONUS_FROM, TOPUP_BONUS_PERCENT, TOPUP_MAX, TOPUP_MIN } from "@/shared/config/wellness.config";
+import { cn } from "@/shared/utils/cn.util";
+import { TOPUP_BONUS_FROM, TOPUP_BONUS_PERCENT, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
 import { topUpAction } from "../api/purchase.actions";
 
 const presets = [500, 1000, 3000, 5000];

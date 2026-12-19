@@ -1,4 +1,4 @@
-import { FREE_SUPPORT_DAYS } from "@/shared/config/wellness.config";
+import { FREE_SUPPORT_DAYS } from "@/shared/constants/wellness.constants";
 
 const DAY = 86_400_000;
 
@@ -11,10 +11,6 @@ export type SupportAccess = {
 export type Viewer = { id: string; role: "client" | "staff" | "admin" | "support"; masterId?: string | null };
 export type ConversationRef = { clientId: string; kind: "master" | "support"; masterId: string | null };
 
-/**
- * Підтримка: перші 3 дні після реєстрації безкоштовно, далі за підпискою або поки діє пакет.
- * Повертає найпізнішу дату доступу з усіх джерел.
- */
 export function supportAccess(input: {
   userCreatedAt: Date;
   packageSupportUntil?: Date | null;
@@ -31,14 +27,12 @@ export function supportAccess(input: {
   return best.until > now ? { allowed: true, until: best.until, source: best.source } : { allowed: false, until: best.until, source: null };
 }
 
-/** Чат із майстром — платний: після завершеної консультації в нього або з активним пакетом, де він вас уже приймав. */
 export function masterChatAccess(input: { completedConsultation: boolean; activePackage: boolean; visitedMaster: boolean }) {
   if (input.completedConsultation) return { allowed: true as const, reason: "consultation" as const };
   if (input.activePackage && input.visitedMaster) return { allowed: true as const, reason: "package" as const };
   return { allowed: false as const, reason: input.visitedMaster ? ("needs_paid" as const) : ("never_visited" as const) };
 }
 
-/** Хто може читати й писати в розмову. */
 export function canAccessConversation(conversation: ConversationRef, viewer: Viewer) {
   if (viewer.role === "admin") return true;
   if (viewer.role === "client") return conversation.clientId === viewer.id;

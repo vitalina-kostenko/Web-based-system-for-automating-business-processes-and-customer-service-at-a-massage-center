@@ -5,8 +5,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/entities/audit";
 import { z } from "zod";
-import { db, promoCodes } from "@/shared/lib/db";
-import { requireAdmin } from "@/shared/lib/auth/session.service";
+import { db, promoCodes } from "@/shared/models";
+import { requireAdmin } from "@/shared/services/auth/session.service";
 
 const schema = z.object({
   code: z.string().min(3).max(20).regex(/^[A-Za-z0-9_-]+$/),

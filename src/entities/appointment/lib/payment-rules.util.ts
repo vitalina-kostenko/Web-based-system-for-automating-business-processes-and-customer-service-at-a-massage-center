@@ -6,7 +6,6 @@ export const FREE_FIRST_TAG = "free_first";
 // interface
 export type MethodOption = { method: PaymentMethod; available: boolean; reason?: string };
 
-/** Які способи оплати доступні для запису. */
 export function paymentOptions(input: {
   price: number;
   walletBalance: number;
@@ -34,15 +33,10 @@ export function paymentOptions(input: {
   ];
 }
 
-/** Перша консультація лікаря безкоштовна: послуга з тегом free_first, яку клієнт ще не відвідував. */
 export function isFreeFirstVisit(tags: string[], previousVisits: number) {
   return tags.includes(FREE_FIRST_TAG) && previousVisits === 0;
 }
 
-/**
- * Скасування. Клієнт попередив — гроші повертаються на гаманець, сеанс у пакет,
- * а скасування менш ніж за 24 год лише знижує рейтинг.
- */
 export function cancellationOutcome(input: {
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
@@ -62,7 +56,6 @@ export function cancellationOutcome(input: {
   };
 }
 
-/** Неявка без попередження: можна позначити лише після початку; неоплачений візит списується повністю. */
 export function noShowOutcome(input: { paymentStatus: PaymentStatus; price: number; startsAt: Date; now?: Date }) {
   const now = input.now ?? new Date();
   if (now < input.startsAt) return { allowed: false as const, penalty: 0 };

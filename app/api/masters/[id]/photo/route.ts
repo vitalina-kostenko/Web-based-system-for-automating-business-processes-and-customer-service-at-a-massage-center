@@ -1,8 +1,8 @@
+import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { getMasterPhoto, getMasterProfile } from "@/entities/master";
-import { avatarSvg } from "@/shared/lib/avatar.util";
+import { avatarSvg } from "@/shared/utils/avatar.util";
 
-// Фото майстра або нейтральний аватар з ініціалами.
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withErrorHandling(async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const photo = await getMasterPhoto(id);
   if (photo) {
@@ -14,4 +14,4 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return new Response(avatarSvg(master?.name ?? "?"), {
     headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" },
   });
-}
+});

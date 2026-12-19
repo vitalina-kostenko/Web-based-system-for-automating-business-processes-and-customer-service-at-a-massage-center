@@ -4,7 +4,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Plus, RotateCcw, Settings2, X } from "lucide-react";
 import { moveItem, toggleHidden, visibleOrder, type Layout } from "@/entities/dashboard-layout/client";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import { resetLayoutAction, saveLayoutAction } from "../api/layout.actions";
 
 // interface

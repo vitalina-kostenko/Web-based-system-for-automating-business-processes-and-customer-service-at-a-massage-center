@@ -2,12 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canAccessConversation, masterChatAccess, normalizeMessage, supportAccess } from "../src/entities/chat/lib/access.util";
 import { summarizeClientRatings } from "../src/entities/client-rating/lib/client-rating.util";
-import { decideSignUpRole } from "../src/shared/lib/auth/sign-up-role.util";
+import { decideSignUpRole } from "../src/shared/services/auth/sign-up-role.util";
 
 const now = new Date("2026-12-19T12:00:00Z");
 const days = (n: number) => new Date(now.getTime() + n * 86_400_000);
 
-// ---- підтримка: 3 дні безкоштовно, далі платно або в пакеті
 test("підтримка: перші 3 дні після реєстрації безкоштовно", () => {
   const a = supportAccess({ userCreatedAt: days(-1), now });
   assert.equal(a.allowed, true);
@@ -39,7 +38,6 @@ test("підтримка: прострочені пакет і підписка 
   assert.equal(supportAccess({ userCreatedAt: days(-30), packageSupportUntil: days(-1), subscriptionUntil: days(-2), now }).allowed, false);
 });
 
-// ---- чат з майстром: платний
 test("майстер: після завершеної консультації — відкрито", () => {
   assert.deepEqual(masterChatAccess({ completedConsultation: true, activePackage: false, visitedMaster: true }), { allowed: true, reason: "consultation" });
 });
@@ -53,7 +51,6 @@ test("майстер: звичайний візит без консультац�
   assert.deepEqual(masterChatAccess({ completedConsultation: false, activePackage: false, visitedMaster: true }), { allowed: false, reason: "needs_paid" });
 });
 
-// ---- хто бачить розмову
 const masterConv = { clientId: "c1", kind: "master" as const, masterId: "m1" };
 const supportConv = { clientId: "c1", kind: "support" as const, masterId: null };
 
@@ -82,7 +79,6 @@ test("повідомлення: обрізаються пробіли, зайв�
   assert.equal(normalizeMessage("а".repeat(2000))?.length, 2000);
 });
 
-// ---- оцінки клієнтів
 test("оцінка клієнта: середні по критеріях, позначки рахуються", () => {
   const s = summarizeClientRatings([
     { punctuality: 5, politeness: 5, followsAdvice: 4, tags: ["polite"] },
@@ -109,7 +105,6 @@ test("оцінка клієнта: невідомі позначки ігнор�
   assert.equal(summarizeClientRatings([]), null);
 });
 
-// ---- роль підтримки через запрошення
 test("реєстрація: запрошення в підтримку дає роль support", () => {
   const invite = { email: "s@x.ua", expiresAt: days(5), acceptedAt: null, role: "support" as const };
   assert.deepEqual(decideSignUpRole({ accountType: "personal", hasOwner: true, invite, email: "s@x.ua", now }), { ok: true, role: "support" });

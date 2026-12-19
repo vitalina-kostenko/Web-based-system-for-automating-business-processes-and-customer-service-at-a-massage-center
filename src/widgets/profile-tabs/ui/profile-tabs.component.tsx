@@ -15,7 +15,6 @@ const readHash = () => window.location.hash.slice(1);
 const serverHash = () => "";
 
 export function ProfileTabs({ tabs }: ProfileTabsProps) {
-  // активна вкладка живе в адресі (#security): можна ділитися посиланням
   const hash = useSyncExternalStore(subscribe, readHash, serverHash);
   const current = tabs.find((tab) => tab.id === hash) ?? tabs[0];
 

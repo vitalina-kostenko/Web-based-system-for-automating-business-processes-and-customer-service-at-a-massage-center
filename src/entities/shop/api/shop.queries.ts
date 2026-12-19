@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
-import { db, locations, orderItems, orders, partners, products, user, type DbExecutor } from "@/shared/lib/db";
+import { db, locations, orderItems, orders, partners, products, user, type DbExecutor } from "@/shared/models";
 import type { OrderStatus, ProductCategory } from "../lib/shop.util";
 
 export type ProductRow = typeof products.$inferSelect;
@@ -30,7 +30,6 @@ export async function getProduct(id: string, executor: DbExecutor = db) {
   return row ?? null;
 }
 
-/** Атомарно резервує товар: не дає продати більше, ніж є на складі, навіть при одночасних покупках. */
 export async function reserveStock(tx: DbExecutor, productId: string, quantity: number) {
   const rows = await tx
     .update(products)
@@ -78,7 +77,6 @@ export async function getOrder(id: string, executor: DbExecutor = db) {
   return row ?? null;
 }
 
-/** Зміна статусу лише з очікуваного (захист від гонок і повторів). */
 export async function moveOrder(tx: DbExecutor, id: string, from: OrderStatus[], to: OrderStatus) {
   const rows = await tx
     .update(orders)
