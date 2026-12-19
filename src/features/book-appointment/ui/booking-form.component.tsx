@@ -13,17 +13,19 @@ import { SlotGrid } from "./slot-grid.component";
 // interface
 type BookingFormProps = {
   discountPercent?: number;
+  initialServiceId?: string;
+  initialDate?: string;
   services: { id: string; name: string; durationMin: number; price: number }[];
   masters: Record<string, { id: string; name: string; specialty: string; rating?: string }[]>;
 };
 
 // component
-export function BookingForm({ services, masters, discountPercent = 0 }: BookingFormProps) {
+export function BookingForm({ services, masters, discountPercent = 0, initialServiceId, initialDate }: BookingFormProps) {
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
-  const [serviceId, setServiceId] = useState("");
+  const [serviceId, setServiceId] = useState(initialServiceId ?? "");
   const [masterId, setMasterId] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(initialDate ?? today);
   const [slots, setSlots] = useState<string[]>([]);
   const [slot, setSlot] = useState("");
   const [loadedKey, setLoadedKey] = useState("");

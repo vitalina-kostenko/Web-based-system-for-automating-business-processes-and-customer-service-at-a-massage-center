@@ -1,0 +1,193 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { cn } from "@/shared/lib/cn.util";
+import {
+  frequencyLabels,
+  goalLabels,
+  intensities,
+  intensityLabels,
+  MAX_GOALS,
+  timeOfDayLabels,
+  timesOfDay,
+  visitFrequencies,
+  wellnessGoals,
+  type Intensity,
+  type TimeOfDay,
+  type WellnessGoal,
+} from "@/shared/config/wellness.config";
+import { saveOnboardingAction, type OnboardingInput } from "../api/onboarding.actions";
+
+// interface
+type OnboardingFormProps = { initial?: OnboardingInput | null };
+type Option<T> = { value: T; label: string; hint?: string };
+
+const steps = [
+  { title: "Що ви чекаєте від масажу?", hint: `Оберіть до ${MAX_GOALS} варіантів` },
+  { title: "Яку інтенсивність любите?", hint: "Майстер завжди підлаштує тиск на місці" },
+  { title: "Як часто хочете приходити?", hint: "За цим графіком ми будемо нагадувати про запис" },
+  { title: "Коли вам зручніше?", hint: "Покажемо цей час першим під час запису" },
+  { title: "Нагадувати про наступний сеанс?", hint: "Нагадування з'являться в огляді та календарі" },
+] as const;
+
+const intensityHints: Record<Intensity, string> = {
+  soft: "Погладжування, розслаблення",
+  medium: "Класичне опрацювання м'язів",
+  strong: "Глибоке опрацювання, спорт",
+};
+
+// component
+export function OnboardingForm({ initial }: OnboardingFormProps) {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [goals, setGoals] = useState<WellnessGoal[]>(initial?.goals ?? []);
+  const [intensity, setIntensity] = useState<Intensity | undefined>(initial?.intensity);
+  const [frequencyDays, setFrequency] = useState<number | undefined>(initial?.frequencyDays);
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | undefined>(initial?.timeOfDay);
+  const [reminders, setReminders] = useState<boolean>(initial?.reminders ?? true);
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  const answered = [goals.length > 0, !!intensity, !!frequencyDays, !!timeOfDay, true][step];
+  const last = step === steps.length - 1;
+
+  function toggleGoal(goal: WellnessGoal) {
+    setGoals((current) =>
+      current.includes(goal)
+        ? current.filter((g) => g !== goal)
+        : current.length < MAX_GOALS
+          ? [...current, goal]
+          : current,
+    );
+  }
+
+  function submit() {
+    if (!intensity || !frequencyDays || !timeOfDay) return;
+    setError("");
+    startTransition(async () => {
+      const result = await saveOnboardingAction({ goals, intensity, frequencyDays, timeOfDay, reminders });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.push("/dashboard/onboarding");
+      router.refresh();
+    });
+  }
+
+  function choices<T extends string | number | boolean>(
+    options: Option<T>[],
+    isActive: (value: T) => boolean,
+    onPick: (value: T) => void,
+  ) {
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map((option) => {
+          const active = isActive(option.value);
+          return (
+            <button
+              key={String(option.value)}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onPick(option.value)}
+              className={cn(
+                "flex items-start gap-3 rounded-2xl border p-4 text-left transition",
+                active ? "border-brand bg-brand/10" : "border-border bg-surface hover:bg-soft",
+              )}
+            >
+              <span
+                className={cn(
+                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
+                  active ? "border-brand bg-brand text-white dark:text-bg" : "border-border",
+                )}
+              >
+                {active && <Check className="size-3" />}
+              </span>
+              <span>
+                <span className="block font-medium">{option.label}</span>
+                {option.hint && <span className="block text-sm text-muted">{option.hint}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // return
+  return (
+    <section className="card space-y-6">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-sm text-muted">
+          <span>
+            Крок {step + 1} з {steps.length}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Sparkles className="size-4" /> Безкоштовно
+          </span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-soft">
+          <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-xl font-semibold">{steps[step].title}</h2>
+        <p className="text-sm text-muted">{steps[step].hint}</p>
+      </div>
+
+      {step === 0 &&
+        choices(
+          wellnessGoals.map((value) => ({ value, label: goalLabels[value] })),
+          (value) => goals.includes(value),
+          toggleGoal,
+        )}
+      {step === 1 &&
+        choices(
+          intensities.map((value) => ({ value, label: intensityLabels[value], hint: intensityHints[value] })),
+          (value) => value === intensity,
+          setIntensity,
+        )}
+      {step === 2 &&
+        choices(
+          visitFrequencies.map((value) => ({ value, label: frequencyLabels[value] })),
+          (value) => value === frequencyDays,
+          setFrequency,
+        )}
+      {step === 3 &&
+        choices(
+          timesOfDay.map((value) => ({ value, label: timeOfDayLabels[value] })),
+          (value) => value === timeOfDay,
+          setTimeOfDay,
+        )}
+      {step === 4 &&
+        choices(
+          [
+            { value: true, label: "Так, нагадувати", hint: "Підкажемо, коли настане час наступного візиту" },
+            { value: false, label: "Ні, запишусь сам(а)", hint: "Залишимо лише нагадування про вже створені записи" },
+          ],
+          (value) => value === reminders,
+          setReminders,
+        )}
+
+      {error && <p className="text-sm text-danger">{error}</p>}
+
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" className="btn-ghost" onClick={() => setStep((s) => s - 1)} disabled={step === 0 || pending}>
+          <ArrowLeft className="size-4" /> Назад
+        </button>
+        {last ? (
+          <button type="button" className="btn-primary" onClick={submit} disabled={pending}>
+            {pending ? "Зберігаємо…" : "Показати рекомендації"}
+          </button>
+        ) : (
+          <button type="button" className="btn-primary" onClick={() => setStep((s) => s + 1)} disabled={!answered}>
+            Далі <ArrowRight className="size-4" />
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { auth } from "../src/shared/lib/auth/auth.config";
-import { appointments, db, masterSchedules, masterServices, masters, promoCodes, reviews, services, user } from "../src/shared/lib/db";
+import { appointments, clientPreferences, db, masterSchedules, masterServices, masters, promoCodes, reviews, services, user } from "../src/shared/lib/db";
 
 const serviceData = [
-  { name: "Класичний масаж спини", category: "Класичний", durationMin: 60, price: 800, description: "Глибоке розслаблення м'язів спини та шиї." },
-  { name: "Антицелюлітний масаж", category: "Корекція", durationMin: 60, price: 900, description: "Покращення тонусу шкіри та мікроциркуляції." },
-  { name: "Спортивний масаж", category: "Спорт", durationMin: 90, price: 1200, description: "Відновлення після навантажень." },
-  { name: "Релакс з ароматерапією", category: "Релаксація", durationMin: 90, price: 1300, description: "Повне розслаблення з ефірними оліями." },
-  { name: "Масаж обличчя", category: "Догляд", durationMin: 30, price: 500, description: "Лімфодренаж та підтяжка контуру." },
+  { name: "Класичний масаж спини", category: "Класичний", durationMin: 60, price: 800, description: "Глибоке розслаблення м'язів спини та шиї.", tags: ["pain", "stress", "medium"] },
+  { name: "Антицелюлітний масаж", category: "Корекція", durationMin: 60, price: 900, description: "Покращення тонусу шкіри та мікроциркуляції.", tags: ["skin", "strong"] },
+  { name: "Спортивний масаж", category: "Спорт", durationMin: 90, price: 1200, description: "Відновлення після навантажень.", tags: ["recovery", "pain", "strong"] },
+  { name: "Релакс з ароматерапією", category: "Релаксація", durationMin: 90, price: 1300, description: "Повне розслаблення з ефірними оліями.", tags: ["stress", "sleep", "soft"] },
+  { name: "Масаж обличчя", category: "Догляд", durationMin: 30, price: 500, description: "Лімфодренаж та підтяжка контуру.", tags: ["skin", "stress", "soft"] },
+  { name: "Консультація з майстром", category: "Консультація", durationMin: 30, price: 400, description: "Розбираємо цілі й самопочуття, після неї майстер складає індивідуальний план.", tags: ["consultation"] },
 ];
 const masterData = [
   { name: "Олена Коваль", specialty: "Класичний та лікувальний" },
@@ -18,6 +19,7 @@ const masterData = [
 
 async function main() {
   await db.delete(reviews);
+  await db.delete(clientPreferences);
   await db.delete(appointments);
   await db.delete(masterSchedules);
   await db.delete(masterServices);
@@ -87,6 +89,15 @@ async function main() {
       };
     }),
   );
+  // Демо-клієнт уже пройшов опитування: у календарі видно рекомендовану дату наступного сеансу.
+  await db.insert(clientPreferences).values({
+    userId: client.id,
+    goals: ["pain", "stress"],
+    intensity: "medium",
+    frequencyDays: 14,
+    timeOfDay: "evening",
+    reminders: true,
+  });
   await db
     .insert(promoCodes)
     .values({ id: randomUUID(), code: "WELCOME10", kind: "percent", value: 10, maxUses: 100 })

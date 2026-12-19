@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { BellRing, CalendarClock, Sparkles } from "lucide-react";
+import type { Reminder } from "@/entities/appointment";
+import { cn } from "@/shared/lib/cn.util";
+
+// interface
+type RemindersProps = { items: Reminder[] };
+
+const tones = {
+  accent: { box: "border-brand/30 bg-brand/10", icon: Sparkles, iconClass: "text-brand" },
+  info: { box: "border-border bg-surface", icon: CalendarClock, iconClass: "text-brand" },
+  warn: { box: "border-warn/30 bg-warn/10", icon: BellRing, iconClass: "text-warn" },
+};
+
+// component
+export function Reminders({ items }: RemindersProps) {
+  if (!items.length) return null;
+  // return
+  return (
+    <section aria-label="Нагадування" className="space-y-3">
+      {items.map((item) => {
+        const tone = tones[item.tone];
+        const Icon = tone.icon;
+        const external = item.href?.startsWith("/api/");
+        return (
+          <div key={item.id} className={cn("flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center", tone.box)}>
+            <Icon className={cn("size-5 shrink-0", tone.iconClass)} />
+            <div className="flex-1">
+              <p className="font-medium">{item.title}</p>
+              <p className="text-sm text-muted">{item.body}</p>
+            </div>
+            {item.href &&
+              (external ? (
+                <a href={item.href} className="btn-outline">
+                  {item.action}
+                </a>
+              ) : (
+                <Link href={item.href} className={item.tone === "info" ? "btn-outline" : "btn-primary"}>
+                  {item.action}
+                </Link>
+              ))}
+          </div>
+        );
+      })}
+    </section>
+  );
+}

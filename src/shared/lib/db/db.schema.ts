@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { boolean, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 const createdAt = () =>
@@ -62,6 +62,7 @@ export const services = pgTable("services", {
   durationMin: integer("duration_min").notNull(),
   price: integer("price").notNull(),
   active: boolean("active").notNull().default(true),
+  tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
 });
 
 export const masters = pgTable("masters", {
@@ -120,6 +121,18 @@ export const notifications = pgTable("notifications", {
   body: text("body").notNull().default(""),
   read: boolean("read").notNull().default(false),
   createdAt: createdAt(),
+});
+
+// Відповіді клієнта в онбордингу: з них будуються рекомендації та нагадування.
+export const clientPreferences = pgTable("client_preferences", {
+  // Без зовнішнього ключа: клієнти, що входять через Clerk, не мають рядка в таблиці user.
+  userId: text("user_id").primaryKey(),
+  goals: text("goals").array().notNull().default(sql`'{}'::text[]`),
+  intensity: text("intensity", { enum: ["soft", "medium", "strong"] }).notNull(),
+  frequencyDays: integer("frequency_days").notNull(),
+  timeOfDay: text("time_of_day", { enum: ["morning", "day", "evening"] }).notNull(),
+  reminders: boolean("reminders").notNull().default(true),
+  updatedAt: updatedAt(),
 });
 
 export const waitlist = pgTable("waitlist", {

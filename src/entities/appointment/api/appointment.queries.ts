@@ -56,3 +56,14 @@ export async function listBusyIntervals(
     );
   return rows;
 }
+
+/** Запис разом із власником і акаунтом майстра: для перевірки доступу до одного запису. */
+export async function getAppointmentWithAccess(id: string) {
+  const [row] = await db
+    .select({ ...selection, ownerId: appointments.userId, masterUserId: masters.userId })
+    .from(appointments)
+    .innerJoin(services, eq(appointments.serviceId, services.id))
+    .innerJoin(masters, eq(appointments.masterId, masters.id))
+    .where(eq(appointments.id, id));
+  return row ?? null;
+}

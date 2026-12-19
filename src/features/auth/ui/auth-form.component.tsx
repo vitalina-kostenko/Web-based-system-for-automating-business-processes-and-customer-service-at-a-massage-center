@@ -46,7 +46,8 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       setError(result.error.message ?? "Помилка авторизації");
       return;
     }
-    router.push("/dashboard");
+    // Новий клієнт одразу потрапляє на безкоштовний підбір масажу.
+    router.push(isSignUp && !inviteToken && accountType === "personal" ? "/dashboard/onboarding" : "/dashboard");
     router.refresh();
   }
 
