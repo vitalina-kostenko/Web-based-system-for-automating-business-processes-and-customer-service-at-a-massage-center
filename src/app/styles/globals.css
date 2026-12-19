@@ -3,14 +3,14 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --bg: #f7f2ea;
-  --surface: #fffdf9;
-  --fg: #2b2420;
-  --muted: #75695e;
-  --border: #e9dfd0;
+  --bg: #f2f6f5;
+  --surface: #ffffff;
+  --fg: #1f2a28;
+  --muted: #627370;
+  --border: #dce6e3;
   --brand: #2f6f5e;
   --brand-hover: #25594b;
-  --soft: #efe7da;
+  --soft: #e5eeec;
   --accent: #c8743e;
   --danger: #b8433b;
   --warn: #a8691a;
