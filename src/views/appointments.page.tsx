@@ -1,6 +1,7 @@
 import { listAppointments } from "@/entities/appointment";
 import { getMasterByUserId } from "@/entities/master";
 import { listReviewedAppointmentIds } from "@/entities/review";
+import { getClientRatingSummaries, listAllRatedAppointmentIds } from "@/entities/client-rating";
 import { requireUser } from "@/shared/lib/auth/session.service";
 import {
   AppointmentsList,
@@ -35,6 +36,12 @@ export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
           ? await listAppointments({ masterId: master.id })
           : []
         : await listAppointments({ userId: user.id });
+  const [clientRatings, ratedIds] = manage
+    ? await Promise.all([
+        getClientRatingSummaries(source.map((item) => item.clientId)),
+        listAllRatedAppointmentIds(source.map((item) => item.id)),
+      ])
+    : [undefined, []];
   const items = source.filter((item) => {
     if (active === "cancelled") return item.status === "cancelled";
     if (item.status === "cancelled") return false;
@@ -47,7 +54,7 @@ export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
       <h1 className="page-title">{titles[view]}</h1>
       <AppointmentTabs active={active} basePath={paths[view]} />
       {items.length ? (
-        <AppointmentsList items={items} manage={manage} reviewedIds={reviewedIds} />
+        <AppointmentsList items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />
       ) : (
         <EmptyAppointments showAction={view === "mine" && active === "upcoming"} />
       )}

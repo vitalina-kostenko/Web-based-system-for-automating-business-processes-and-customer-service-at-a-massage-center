@@ -2,6 +2,8 @@ import { desc, eq } from "drizzle-orm";
 import {
   appointments,
   clientPackages,
+  clientRatings,
+  conversations,
   clientPreferences,
   db,
   notifications,
@@ -31,7 +33,7 @@ export async function buildPersonalExport(userId: string) {
     })
     .from(userTable)
     .where(eq(userTable.id, userId));
-  const [visits, wallet, packs, prefs, inbox, myReviews, myPayments, subs] = await Promise.all([
+  const [visits, wallet, packs, prefs, inbox, myReviews, myPayments, subs, ratingsAboutMe, chats] = await Promise.all([
     db.select().from(appointments).where(eq(appointments.userId, userId)).orderBy(desc(appointments.startsAt)),
     db.select().from(walletTransactions).where(eq(walletTransactions.userId, userId)).orderBy(desc(walletTransactions.createdAt)),
     db.select().from(clientPackages).where(eq(clientPackages.userId, userId)),
@@ -40,6 +42,18 @@ export async function buildPersonalExport(userId: string) {
     db.select().from(reviews).where(eq(reviews.userId, userId)),
     db.select().from(payments).where(eq(payments.userId, userId)),
     db.select().from(subscriptions).where(eq(subscriptions.userId, userId)),
+    db
+      .select({
+        appointmentId: clientRatings.appointmentId,
+        punctuality: clientRatings.punctuality,
+        politeness: clientRatings.politeness,
+        followsAdvice: clientRatings.followsAdvice,
+        tags: clientRatings.tags,
+        createdAt: clientRatings.createdAt,
+      })
+      .from(clientRatings)
+      .where(eq(clientRatings.clientId, userId)),
+    db.select().from(conversations).where(eq(conversations.clientId, userId)),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -52,5 +66,8 @@ export async function buildPersonalExport(userId: string) {
     subscriptions: subs,
     notifications: inbox,
     reviews: myReviews,
+    // Оцінки, які вам поставили майстри (закон дає право їх бачити).
+    ratingsFromMasters: ratingsAboutMe,
+    conversations: chats,
   };
 }

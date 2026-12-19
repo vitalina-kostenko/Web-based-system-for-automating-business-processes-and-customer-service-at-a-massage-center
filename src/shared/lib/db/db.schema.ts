@@ -13,7 +13,7 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   phone: text("phone"),
-  role: text("role", { enum: ["client", "staff", "admin"] }).notNull().default("client"),
+  role: text("role", { enum: ["client", "staff", "admin", "support"] }).notNull().default("client"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -294,10 +294,53 @@ export const reviews = pgTable("reviews", {
 export const staffInvites = pgTable("staff_invites", {
   id: text("id").primaryKey(),
   email: text("email").notNull(),
-  masterId: text("master_id").notNull().references(() => masters.id, { onDelete: "cascade" }),
+  // Для запрошення в підтримку майстра немає.
+  masterId: text("master_id").references(() => masters.id, { onDelete: "cascade" }),
+  role: text("role", { enum: ["staff", "support"] }).notNull().default("staff"),
   tokenHash: text("token_hash").notNull().unique(),
   expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   acceptedAt: timestamp("accepted_at", { mode: "date" }),
+  createdAt: createdAt(),
+});
+
+// Чат: клієнт ↔ майстер (платний доступ) і клієнт ↔ підтримка (3 дні безкоштовно, далі платно або в пакеті).
+export const conversations = pgTable("conversations", {
+  id: text("id").primaryKey(),
+  clientId: text("client_id").notNull(),
+  kind: text("kind", { enum: ["master", "support"] }).notNull(),
+  masterId: text("master_id").references(() => masters.id, { onDelete: "cascade" }),
+  lastMessageAt: timestamp("last_message_at", { mode: "date" }),
+  createdAt: createdAt(),
+});
+
+export const messages = pgTable("messages", {
+  id: text("id").primaryKey(),
+  conversationId: text("conversation_id")
+    .notNull()
+    .references(() => conversations.id, { onDelete: "cascade" }),
+  senderId: text("sender_id").notNull(),
+  senderRole: text("sender_role").notNull(),
+  senderName: text("sender_name").notNull(),
+  // Текст зашифровано AES-256-GCM: у листуванні часто є дані про здоров'я.
+  body: text("body").notNull(),
+  readAt: timestamp("read_at", { mode: "date" }),
+  createdAt: createdAt(),
+});
+
+// Оцінка клієнта майстром після візиту: структуровані критерії без вільного тексту.
+export const clientRatings = pgTable("client_ratings", {
+  id: text("id").primaryKey(),
+  appointmentId: text("appointment_id")
+    .notNull()
+    .unique()
+    .references(() => appointments.id, { onDelete: "cascade" }),
+  clientId: text("client_id").notNull(),
+  masterId: text("master_id").notNull(),
+  raterId: text("rater_id").notNull(),
+  punctuality: integer("punctuality").notNull(),
+  politeness: integer("politeness").notNull(),
+  followsAdvice: integer("follows_advice").notNull(),
+  tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
   createdAt: createdAt(),
 });
 

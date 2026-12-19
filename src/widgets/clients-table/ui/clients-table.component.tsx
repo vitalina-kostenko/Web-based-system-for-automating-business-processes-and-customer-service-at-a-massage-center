@@ -1,13 +1,15 @@
 import { Users } from "lucide-react";
 import { reliabilityLabels, type ClientSummary } from "@/entities/appointment";
 import { Badge } from "@/shared/ui";
+import type { ClientRatingSummary } from "@/entities/client-rating";
+import { Star, TriangleAlert } from "lucide-react";
 import { formatDateTime, formatPrice, initials } from "@/shared/lib/format.util";
 
 // interface
-type ClientsTableProps = { clients: ClientSummary[] };
+type ClientsTableProps = { clients: ClientSummary[]; ratings?: Map<string, ClientRatingSummary> };
 
 // component
-export function ClientsTable({ clients }: ClientsTableProps) {
+export function ClientsTable({ clients, ratings }: ClientsTableProps) {
   if (clients.length === 0) {
     // return
     return (
@@ -25,6 +27,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
           <tr>
             <th className="px-4 py-3 font-medium">Клієнт</th>
             <th className="px-4 py-3 font-medium">Надійність</th>
+            <th className="px-4 py-3 font-medium">Оцінка майстрів</th>
             <th className="px-4 py-3 font-medium">Візити</th>
             <th className="px-4 py-3 font-medium">Останній</th>
             <th className="px-4 py-3 font-medium">Наступний</th>
@@ -53,6 +56,21 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                 >
                   {reliabilityLabels[client.reliability.tier].title} · {client.reliability.score}
                 </Badge>
+              </td>
+              <td className="px-4 py-3">
+                {(() => {
+                  const r = ratings?.get(client.clientId);
+                  if (!r) return <span className="text-xs text-muted">—</span>;
+                  return (
+                    <span
+                      className={r.attention ? "flex items-center gap-1 text-warn" : "flex items-center gap-1"}
+                      title={`Пунктуальність ${r.punctuality} · Ввічливість ${r.politeness} · Рекомендації ${r.followsAdvice}`}
+                    >
+                      {r.attention ? <TriangleAlert className="size-3.5" /> : <Star className="size-3.5 fill-warn text-warn" />}
+                      {r.average} <span className="text-xs text-muted">({r.count})</span>
+                    </span>
+                  );
+                })()}
               </td>
               <td className="px-4 py-3 tabular-nums">{client.visits}</td>
               <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit) : "—"}</td>

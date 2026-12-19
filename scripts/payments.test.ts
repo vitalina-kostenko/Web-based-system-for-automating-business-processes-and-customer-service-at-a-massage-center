@@ -193,7 +193,7 @@ test("бонус: до 3000 ₴ немає, від 3000 ₴ +5% з округл�
 // ---- база клієнтів
 test("клієнти: неявка не рахується як візит, рейтинг рахується", () => {
   const row = (status: AppointmentStatus): AppointmentView => ({
-    id: Math.random().toString(36), serviceId: "s", masterId: "m", clientName: "К", clientEmail: "k@x", serviceName: "М", masterName: "О",
+    id: Math.random().toString(36), clientId: "c", serviceId: "s", masterId: "m", clientName: "К", clientEmail: "k@x", serviceName: "М", masterName: "О",
     startsAt: daysAgo(3), endsAt: daysAgo(3), status, price: 800, paymentStatus: "paid", paymentMethod: "wallet", arrivedLate: false, lateCancel: false,
   });
   const [client] = summarizeClients([row("completed"), row("no_show")], now);

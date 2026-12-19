@@ -37,6 +37,16 @@ export async function getMasterById(masterId: string, executor: DbExecutor = db)
 }
 
 // Команда: майстри з підключеним акаунтом та активні запрошення.
+/** Співробітники підтримки та відкриті запрошення в підтримку. */
+export async function listSupportTeam() {
+  const [members, invites] = await Promise.all([
+    db.select({ id: user.id, name: user.name, email: user.email }).from(user).where(eq(user.role, "support")),
+    db.select().from(staffInvites).where(and(isNull(staffInvites.acceptedAt), eq(staffInvites.role, "support"))),
+  ]);
+  const now = new Date();
+  return { members, invites: invites.filter((invite) => invite.expiresAt > now) };
+}
+
 export async function listTeam() {
   const [rows, invites] = await Promise.all([
     db

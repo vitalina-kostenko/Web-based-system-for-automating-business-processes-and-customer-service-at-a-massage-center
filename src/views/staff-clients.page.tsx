@@ -1,3 +1,4 @@
+import { getClientRatingSummaries } from "@/entities/client-rating";
 import { listAppointments, summarizeClients } from "@/entities/appointment";
 import { getMasterByUserId } from "@/entities/master";
 import { requireStaff } from "@/shared/lib/auth/session.service";
@@ -15,7 +16,7 @@ export async function StaffClientsPage() {
         <h1 className="page-title">Мої клієнти</h1>
         <p className="text-sm text-muted">Клієнти, які записувались саме до вас: {clients.length}</p>
       </div>
-      <ClientsTable clients={clients} />
+      <ClientsTable clients={clients} ratings={await getClientRatingSummaries(clients.map((c) => c.clientId))} />
     </div>
   );
 }

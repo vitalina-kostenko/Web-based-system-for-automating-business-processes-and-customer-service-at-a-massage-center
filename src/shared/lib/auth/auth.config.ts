@@ -8,6 +8,8 @@ import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import {
   appointments,
   clientPreferences,
+  clientRatings,
+  conversations,
   db,
   masters,
   notifications,
@@ -49,6 +51,8 @@ async function erasePersonalData(userId: string) {
     await tx.delete(notifications).where(eq(notifications.userId, userId));
     await tx.delete(waitlist).where(eq(waitlist.userId, userId));
     await tx.delete(reviews).where(eq(reviews.userId, userId));
+    await tx.delete(clientRatings).where(eq(clientRatings.clientId, userId));
+    await tx.delete(conversations).where(eq(conversations.clientId, userId));
   });
 }
 
@@ -148,7 +152,8 @@ export const auth = betterAuth({
         },
         after: async (createdUser, context) => {
           const { inviteToken } = readBody(context);
-          if (!inviteToken || (createdUser as { role?: string }).role !== "staff") return;
+          const role = (createdUser as { role?: string }).role;
+          if (!inviteToken || (role !== "staff" && role !== "support")) return;
           const tokenHash = hashInviteToken(inviteToken);
           await db.transaction(async (tx) => {
             const [invite] = await tx
@@ -156,7 +161,9 @@ export const auth = betterAuth({
               .set({ acceptedAt: new Date() })
               .where(and(eq(staffInvites.tokenHash, tokenHash), isNull(staffInvites.acceptedAt)))
               .returning();
-            if (invite) await tx.update(masters).set({ userId: createdUser.id }).where(eq(masters.id, invite.masterId));
+            if (invite?.masterId && role === "staff") {
+              await tx.update(masters).set({ userId: createdUser.id }).where(eq(masters.id, invite.masterId));
+            }
           });
         },
       },

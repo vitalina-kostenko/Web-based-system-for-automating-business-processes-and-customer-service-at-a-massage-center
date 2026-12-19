@@ -5,6 +5,8 @@ import { randomUUID as uuid } from "node:crypto";
 import {
   clientPackageCredits,
   clientPackages,
+  clientRatings,
+  conversations,
   packageItems,
   packages,
   payments,
@@ -38,6 +40,8 @@ async function main() {
   await db.delete(payments);
   await db.delete(subscriptions);
   await db.delete(reviews);
+  await db.delete(conversations);
+  await db.delete(clientRatings);
   await db.delete(clientPreferences);
   await db.delete(appointments);
   await db.delete(masterSchedules);
@@ -73,11 +77,12 @@ async function main() {
     { name: "Адміністратор", email: "admin@calma.test", password: "Admin12345", role: "admin" as const },
     { name: "Марія Клієнт", email: "client@calma.test", password: "Client12345", role: "client" as const },
     { name: "Олена Коваль", email: "staff@calma.test", password: "Staff12345", role: "staff" as const },
+    { name: "Софія Підтримка", email: "support@calma.test", password: "Support12345", role: "support" as const },
   ];
   for (const account of accounts) {
     const existing = await db.select().from(user).where(eq(user.email, account.email));
     if (!existing.length) {
-      await auth.api.signUpEmail({ body: { name: account.name, email: account.email, password: account.password } });
+      await auth.api.signUpEmail({ body: { name: account.name, email: account.email, password: account.password, acceptTerms: true } as never });
     }
     await db.update(user).set({ role: account.role, name: account.name }).where(eq(user.email, account.email));
   }
@@ -148,6 +153,15 @@ async function main() {
       pkg.items.map(([service, quantity]) => ({ packageId: packageRows[index].id, serviceId: byName(service), quantity })),
     ),
   );
+  // Демо-клієнт пройшов оплачену консультацію в Олени: чат з майстром відкрито.
+  const consult = serviceRows.find((s) => s.name === "Консультація з майстром")!;
+  const consultAt = new Date(Date.now() - 5 * 86_400_000);
+  consultAt.setHours(15, 0, 0, 0);
+  await db.insert(appointments).values({
+    id: uuid(), userId: client.id, clientName: client.name, clientEmail: client.email, serviceId: consult.id, masterId: masterRows[0].id,
+    startsAt: consultAt, endsAt: new Date(consultAt.getTime() + consult.durationMin * 60_000), status: "completed", price: consult.price,
+    paymentStatus: "paid", paymentMethod: "card",
+  });
   // Демо-клієнт має гроші на гаманці.
   await db.insert(walletTransactions).values({ id: uuid(), userId: client.id, amount: 2000, kind: "topup", description: "Поповнення гаманця карткою" });
 

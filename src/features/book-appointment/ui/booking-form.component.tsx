@@ -29,7 +29,7 @@ type BookingFormProps = {
   packageCredits?: Record<string, number>;
   tier?: ReliabilityTier;
   freeFirstServiceIds?: string[];
-  services: { id: string; name: string; durationMin: number; price: number }[];
+  services: { id: string; name: string; durationMin: number; price: number; rating?: number }[];
   masters: Record<string, { id: string; name: string; specialty: string; rating?: string }[]>;
 };
 
@@ -125,7 +125,7 @@ export function BookingForm({
             options={services.map((s) => ({
               id: s.id,
               title: s.name,
-              hint: `${s.durationMin} хв · ${formatPrice(s.price)}`,
+              hint: `${s.durationMin} хв · ${formatPrice(s.price)}${s.rating ? ` · ★ ${s.rating.toFixed(1)}` : ""}`,
             }))}
           />
         </section>

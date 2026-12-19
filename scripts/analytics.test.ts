@@ -6,6 +6,7 @@ import type { AppointmentView } from "../src/entities/appointment/model/appointm
 const make = (serviceId: string, masterId: string, price: number, start: string, minutes = 60): AppointmentView => ({
   id: `${serviceId}${start}`,
   serviceId,
+  clientId: "c",
   masterId,
   clientName: "c",
   clientEmail: "c@c",

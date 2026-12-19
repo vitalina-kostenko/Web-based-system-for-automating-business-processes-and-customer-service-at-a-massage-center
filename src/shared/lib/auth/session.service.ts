@@ -43,6 +43,13 @@ export async function requireStaff() {
   return user;
 }
 
+/** Співробітник підтримки або власник (власник бачить усі звернення). */
+export async function requireSupport() {
+  const user = await requireUser();
+  if (user.role !== "support" && user.role !== "admin") redirect("/dashboard");
+  return user;
+}
+
 export async function requireAdmin() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/dashboard");

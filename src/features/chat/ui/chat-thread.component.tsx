@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { Lock, SendHorizontal } from "lucide-react";
+import { MESSAGE_MAX } from "@/entities/chat/client";
+import { cn } from "@/shared/lib/cn.util";
+import { sendMessageAction } from "../api/chat.actions";
+
+// interface
+export type ChatMessage = { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string };
+type ChatThreadProps = { conversationId: string; meId: string; initial: ChatMessage[]; lockedReason?: string; children?: React.ReactNode };
+
+const roleNames: Record<string, string> = { staff: "Майстер", support: "Підтримка", admin: "Адміністратор", client: "Клієнт" };
+
+function time(iso: string) {
+  return new Date(iso).toLocaleString("uk-UA", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+// component
+export function ChatThread({ conversationId, meId, initial, lockedReason, children }: ChatThreadProps) {
+  const [items, setItems] = useState(initial);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  const bottom = useRef<HTMLDivElement>(null);
+  const lastAt = useRef(initial.at(-1)?.createdAt);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "end" });
+  }, [items.length]);
+
+  useEffect(() => {
+    let stopped = false;
+    async function poll() {
+      if (stopped || document.visibilityState !== "visible") return;
+      const query = lastAt.current ? `?after=${encodeURIComponent(lastAt.current)}` : "";
+      const response = await fetch(`/api/chat/${conversationId}${query}`, { cache: "no-store" }).catch(() => null);
+      if (!response?.ok) return;
+      const data = (await response.json()) as { messages: ChatMessage[] };
+      if (data.messages.length) {
+        lastAt.current = data.messages.at(-1)!.createdAt;
+        setItems((current) => {
+          const known = new Set(current.map((m) => m.id));
+          return [...current, ...data.messages.filter((m) => !known.has(m.id))];
+        });
+      }
+    }
+    const timer = window.setInterval(poll, 3000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [conversationId]);
+
+  function send() {
+    const body = text.trim();
+    if (!body) return;
+    setError("");
+    startTransition(async () => {
+      const result = await sendMessageAction({ conversationId, body });
+      if (!result.ok) return setError(result.error);
+      setText("");
+      const response = await fetch(`/api/chat/${conversationId}${lastAt.current ? `?after=${encodeURIComponent(lastAt.current)}` : ""}`, { cache: "no-store" });
+      if (response.ok) {
+        const data = (await response.json()) as { messages: ChatMessage[] };
+        if (data.messages.length) {
+          lastAt.current = data.messages.at(-1)!.createdAt;
+          setItems((current) => {
+            const known = new Set(current.map((m) => m.id));
+            return [...current, ...data.messages.filter((m) => !known.has(m.id))];
+          });
+        }
+      }
+    });
+  }
+
+  function onKey(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      send();
+    }
+  }
+
+  // return
+  return (
+    <section className="card flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col gap-3 p-0">
+      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        {items.length === 0 && <p className="py-10 text-center text-sm text-muted">Напишіть перше повідомлення. Зазвичай відповідаємо протягом години.</p>}
+        {items.map((message) => {
+          const mine = message.senderId === meId;
+          return (
+            <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+              <div className={cn("max-w-[80%] space-y-1 rounded-2xl px-3.5 py-2", mine ? "rounded-br-md bg-brand text-white dark:text-bg" : "rounded-bl-md bg-soft")}>
+                {!mine && (
+                  <p className="text-xs font-medium opacity-80">
+                    {message.senderName} · {roleNames[message.senderRole] ?? ""}
+                  </p>
+                )}
+                <p className="whitespace-pre-wrap break-words text-sm">{message.body}</p>
+                <p className={cn("text-right text-[10px]", mine ? "opacity-80" : "text-muted")}>{time(message.createdAt)}</p>
+              </div>
+            </div>
+          );
+        })}
+        <div ref={bottom} />
+      </div>
+      {lockedReason ? (
+        <div className="space-y-3 border-t border-border p-4">
+          <p className="flex items-center gap-2 text-sm text-muted">
+            <Lock className="size-4" /> {lockedReason}
+          </p>
+          {children}
+        </div>
+      ) : (
+        <div className="space-y-1 border-t border-border p-3">
+          <div className="flex items-end gap-2">
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={onKey}
+              maxLength={MESSAGE_MAX}
+              rows={2}
+              placeholder="Повідомлення… (Enter — надіслати, Shift+Enter — новий рядок)"
+              className="input h-auto min-h-11 flex-1 resize-none py-2"
+            />
+            <button className="btn-primary h-11 px-3" disabled={pending || !text.trim()} onClick={send} aria-label="Надіслати">
+              <SendHorizontal className="size-4" />
+            </button>
+          </div>
+          {error && <p className="text-sm text-danger">{error}</p>}
+        </div>
+      )}
+    </section>
+  );
+}

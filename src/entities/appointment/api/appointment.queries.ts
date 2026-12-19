@@ -4,6 +4,7 @@ import type { AppointmentView } from "../model/appointment.types";
 
 const selection = {
   id: appointments.id,
+  clientId: appointments.userId,
   serviceId: appointments.serviceId,
   masterId: appointments.masterId,
   clientName: appointments.clientName,

@@ -36,6 +36,7 @@ function appt(partial: Partial<AppointmentView>): AppointmentView {
   return {
     id: Math.random().toString(36),
     serviceId: "s",
+    clientId: "c",
     masterId: "m",
     clientName: "Марія",
     clientEmail: "m@x.ua",

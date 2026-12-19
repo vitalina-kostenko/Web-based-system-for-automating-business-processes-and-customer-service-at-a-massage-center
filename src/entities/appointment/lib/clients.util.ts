@@ -3,6 +3,7 @@ import { computeReliability, type Reliability } from "./reliability.util";
 
 // interface
 export type ClientSummary = {
+  clientId: string;
   email: string;
   name: string;
   visits: number;
@@ -19,6 +20,7 @@ export function summarizeClients(items: AppointmentView[], now = new Date()): Cl
   for (const item of items) {
     history.set(item.clientEmail, [...(history.get(item.clientEmail) ?? []), item]);
     const entry = clients.get(item.clientEmail) ?? {
+      clientId: item.clientId,
       email: item.clientEmail,
       name: item.clientName,
       visits: 0,

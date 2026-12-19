@@ -1,8 +1,10 @@
-import { CalendarCheck, CalendarClock, CalendarDays, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarDays, MessagesSquare, CircleCheck, Clock4, Gem, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
 import { buildReminders, computeReliability, listAppointments, reliabilityLabels, splitByDay, summarizeClients, type AppointmentView } from "@/entities/appointment";
 import { getUserLoyalty } from "@/entities/loyalty";
 import { getMasterByUserId } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
+import { listConversations } from "@/entities/chat";
+import { getClientRatingSummaries } from "@/entities/client-rating";
 import { getBalance } from "@/entities/wallet";
 import { requireUser, type SessionUser } from "@/shared/lib/auth/session.service";
 import { db, user as userTable } from "@/shared/lib/db";
@@ -30,6 +32,29 @@ function revenueByDay(items: AppointmentView[], now: Date) {
 
 function sumCompleted(items: AppointmentView[]) {
   return items.filter((i) => i.status === "completed").reduce((sum, i) => sum + i.price, 0);
+}
+
+async function SupportOverview({ user }: { user: SessionUser }) {
+  const conversations = await listConversations({ id: user.id, role: "support" });
+  const waiting = conversations.filter((c) => c.unread > 0);
+  // return
+  return (
+    <>
+      <DashboardHeader
+        name={user.name}
+        subtitle="Допомагайте клієнтам обрати процедуру, майстра й пакет"
+        actions={[{ href: "/dashboard/messages", label: "Звернення", icon: MessagesSquare, primary: true }]}
+      />
+      <StatsGrid
+        stats={[
+          { label: "Чекають відповіді", value: waiting.length, icon: Hourglass, accent: waiting.length > 0 },
+          { label: "Усього звернень", value: conversations.length, icon: MessagesSquare },
+          { label: "Непрочитаних повідомлень", value: conversations.reduce((s, c) => s + c.unread, 0), icon: Clock4 },
+          { label: "Сьогодні нових", value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
+        ]}
+      />
+    </>
+  );
 }
 
 async function hasTwoFactor(userId: string) {
@@ -117,7 +142,7 @@ async function StaffOverview({ user }: { user: SessionUser }) {
         <TodaySchedule items={today} moreHref="/dashboard/staff/appointments" />
         <section className="space-y-3">
           <h2 className="font-semibold">{pending.length ? "Потребують підтвердження" : "Найближчі сеанси"}</h2>
-          <AppointmentsList items={(pending.length ? pending : upcoming).slice(0, 4)} manage />
+          <AppointmentsList items={(pending.length ? pending : upcoming).slice(0, 4)} manage clientRatings={await getClientRatingSummaries(items.map((i) => i.clientId))} />
         </section>
       </div>
     </>
@@ -186,6 +211,8 @@ export async function DashboardPage() {
         <AdminOverview user={user} />
       ) : user.role === "staff" ? (
         <StaffOverview user={user} />
+      ) : user.role === "support" ? (
+        <SupportOverview user={user} />
       ) : (
         <ClientOverview user={user} />
       )}

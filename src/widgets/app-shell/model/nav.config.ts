@@ -5,6 +5,7 @@ import {
   CalendarPlus,
   ChartColumn,
   LayoutDashboard,
+  MessagesSquare,
   ScrollText,
   Package,
   Wallet,
@@ -33,7 +34,7 @@ export const navGroupLabels: Record<NavItem["group"], string> = {
   manage: "Керування центром",
 };
 
-const everyone: Role[] = ["client", "staff", "admin"];
+const everyone: Role[] = ["client", "staff", "admin", "support"];
 
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "Огляд", icon: LayoutDashboard, roles: everyone, group: "main" },
@@ -54,6 +55,7 @@ export const navItems: NavItem[] = [
   { href: "/dashboard/admin/promos", label: "Промокоди", icon: Ticket, roles: ["admin"], group: "manage" },
   { href: "/dashboard/admin/analytics", label: "Аналітика", icon: ChartColumn, roles: ["admin"], group: "manage" },
   { href: "/dashboard/admin/audit", label: "Журнал дій", icon: ScrollText, roles: ["admin"], group: "manage" },
+  { href: "/dashboard/messages", label: "Повідомлення", icon: MessagesSquare, roles: everyone, group: "main" },
   { href: "/dashboard/profile", label: "Профіль", icon: UserRound, roles: everyone, group: "main" },
 ];
 

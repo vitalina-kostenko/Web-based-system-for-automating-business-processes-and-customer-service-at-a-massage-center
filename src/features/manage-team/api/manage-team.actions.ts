@@ -16,11 +16,12 @@ const INVITE_DAYS = 7;
 const inviteSchema = z
   .object({
     email: z.string().trim().email("Вкажіть коректний email"),
+    role: z.enum(["staff", "support"]).default("staff"),
     masterId: z.string().optional(),
     newName: z.string().trim().max(80).optional(),
     newSpecialty: z.string().trim().max(120).optional(),
   })
-  .refine((data) => data.masterId || (data.newName && data.newName.length >= 2), {
+  .refine((data) => data.role === "support" || data.masterId || (data.newName && data.newName.length >= 2), {
     message: "Оберіть майстра або вкажіть ім'я нового",
   });
 
@@ -38,7 +39,7 @@ type InviteResult = { ok: true; link: string } | { ok: false; error: string };
 
 const fail = (error: string): InviteResult => ({ ok: false, error });
 
-export async function inviteStaffAction(input: z.infer<typeof inviteSchema>): Promise<InviteResult> {
+export async function inviteStaffAction(input: z.input<typeof inviteSchema>): Promise<InviteResult> {
   const admin = await requireAdmin();
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Некоректні дані");
@@ -48,6 +49,19 @@ export async function inviteStaffAction(input: z.infer<typeof inviteSchema>): Pr
   if (existing) return fail("Акаунт з цією поштою вже існує. Запрошення потрібне для нової пошти");
 
   const { token, tokenHash } = createInviteToken();
+  if (parsed.data.role === "support") {
+    await db.delete(staffInvites).where(and(eq(staffInvites.email, email), isNull(staffInvites.acceptedAt)));
+    await db.insert(staffInvites).values({
+      id: randomUUID(),
+      email,
+      role: "support",
+      tokenHash,
+      expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000),
+    });
+    await audit(admin, "team.invite", { type: "invite" }, { email, role: "support" });
+    revalidatePath("/dashboard/admin/team");
+    return { ok: true, link: `${await baseUrl()}/sign-up?invite=${token}` };
+  }
   const result = await db.transaction(async (tx) => {
     let masterId = parsed.data.masterId;
     if (masterId) {

@@ -1,3 +1,4 @@
+import { getClientRatingSummaries } from "@/entities/client-rating";
 import { listAppointments, summarizeClients } from "@/entities/appointment";
 import { requireAdmin } from "@/shared/lib/auth/session.service";
 import { ClientsTable } from "@/widgets/clients-table";
@@ -13,7 +14,7 @@ export async function AdminClientsPage() {
         <h1 className="page-title">Клієнти</h1>
         <p className="text-sm text-muted">Уся клієнтська база центру: {clients.length}</p>
       </div>
-      <ClientsTable clients={clients} />
+      <ClientsTable clients={clients} ratings={await getClientRatingSummaries(clients.map((c) => c.clientId))} />
     </div>
   );
 }

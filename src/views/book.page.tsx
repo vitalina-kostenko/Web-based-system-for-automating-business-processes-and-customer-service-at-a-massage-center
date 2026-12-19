@@ -3,7 +3,7 @@ import { getUserLoyalty } from "@/entities/loyalty";
 import { packageCreditsByService } from "@/entities/package";
 import { getBalance } from "@/entities/wallet";
 import { requireUser } from "@/shared/lib/auth/session.service";
-import { getMasterRatings } from "@/entities/review";
+import { getMasterRatings, getServiceRatings } from "@/entities/review";
 import { listMastersWithServices, listServices } from "@/entities/service";
 import { BookingForm } from "@/features/book-appointment";
 
@@ -22,6 +22,7 @@ export async function BookPage({ serviceId, date }: BookPageProps = {}) {
     getBalance(user.id),
     packageCreditsByService(user.id),
   ]);
+  const serviceRatings = await getServiceRatings();
   const { tier } = computeReliability(history);
   const freeFirstServiceIds = services
     .filter((s) => isFreeFirstVisit(s.tags, history.filter((h) => h.serviceId === s.id && h.status !== "cancelled").length))
@@ -41,7 +42,7 @@ export async function BookPage({ serviceId, date }: BookPageProps = {}) {
     <div className="space-y-6">
       <h1 className="page-title">Запис на масаж</h1>
       <BookingForm
-        services={services}
+        services={services.map((s) => ({ ...s, rating: serviceRatings.get(s.id)?.average }))}
         masters={masters}
         discountPercent={loyalty.discountPercent}
         initialServiceId={initialService}
