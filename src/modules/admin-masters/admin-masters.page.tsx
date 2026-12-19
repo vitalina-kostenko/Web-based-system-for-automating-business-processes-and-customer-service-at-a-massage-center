@@ -3,9 +3,11 @@ import { listLocations } from "@/entities/location";
 import { listMastersWithSchedule } from "@/entities/master";
 import { ScheduleForm } from "@/features/manage-schedule";
 import { requireAdmin } from "@/shared/services/auth/session.service";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function AdminMastersPage({ city }: { city?: string } = {}) {
+  const t = await getT();
   await requireAdmin();
   const [all, locations] = await Promise.all([listMastersWithSchedule(), listLocations()]);
   const location = locations.find((l) => l.id === city) ?? locations[0];
@@ -13,7 +15,7 @@ export async function AdminMastersPage({ city }: { city?: string } = {}) {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">Майстри та графік роботи</h1>
+      <h1 className="page-title">{t("Майстри та графік роботи")}</h1>
       {locations.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {locations.map((l) => (
@@ -30,8 +32,7 @@ export async function AdminMastersPage({ city }: { city?: string } = {}) {
               <h2 className="font-semibold">{master.name}</h2>
               <p className="text-sm text-muted">{master.specialty}</p>
               <Link href={`/dashboard/admin/masters/${master.id}`} className="text-sm text-brand">
-                Профіль, фото, сертифікати →
-              </Link>
+                {t("Профіль, фото, сертифікати →")}</Link>
             </div>
             <ScheduleForm masterId={master.id} schedule={master.schedule} />
           </section>

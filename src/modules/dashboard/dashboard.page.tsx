@@ -24,6 +24,7 @@ import { SupportInbox } from "@/widgets/support-inbox";
 import { AutoRefresh } from "@/shared/ui";
 import { StatsGrid } from "@/widgets/stats-grid";
 import { TodaySchedule } from "@/widgets/today-schedule";
+import { getT } from "@/shared/i18n/get-t.server";
 
 function revenueByDay(items: AppointmentView[], now: Date) {
   return Array.from({ length: 7 }, (_, index) => {
@@ -41,6 +42,7 @@ function sumCompleted(items: AppointmentView[]) {
 }
 
 async function SupportOverview({ user }: { user: SessionUser }) {
+  const t = await getT();
   const conversations = await listConversations({ id: user.id, role: "support" });
   const waiting = conversations.filter((c) => c.unread > 0);
   const queue = [...conversations].sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0)).slice(0, 6);
@@ -56,7 +58,7 @@ async function SupportOverview({ user }: { user: SessionUser }) {
       <AutoRefresh seconds={20} />
       <DashboardHeader
         name={user.name}
-        subtitle="Допомагайте клієнтам обрати процедуру, майстра й пакет"
+        subtitle={t("Допомагайте клієнтам обрати процедуру, майстра й пакет")}
         actions={[{ href: "/dashboard/messages", label: "Звернення", icon: MessagesSquare, primary: true }]}
       />
       <StatsGrid
@@ -78,6 +80,7 @@ async function hasTwoFactor(userId: string) {
 }
 
 async function ClientOverview({ user }: { user: SessionUser }) {
+  const t = await getT();
   const [items, loyalty, preferences, balance] = await Promise.all([
     listAppointments({ userId: user.id }),
     getUserLoyalty(user.id),
@@ -152,7 +155,7 @@ async function ClientOverview({ user }: { user: SessionUser }) {
             size: "half",
             node: (
               <section className="space-y-3">
-                <h2 className="font-semibold">Найближчі записи</h2>
+                <h2 className="font-semibold">{t("Найближчі записи")}</h2>
                 <AppointmentsList items={upcoming.slice(0, 4)} />
               </section>
             ),
@@ -165,18 +168,17 @@ async function ClientOverview({ user }: { user: SessionUser }) {
             node: (
               <Link href="/dashboard/habits" className="card block space-y-2 hover:bg-soft">
                 <p className="flex items-center gap-2 font-semibold">
-                  <Flame className="size-4 text-brand" /> Звички
-                </p>
+                  <Flame className="size-4 text-brand" /> {t("Звички")}</p>
                 {habitsBoard.habits.length ? (
                   <>
-                    <p className="text-3xl font-semibold">{habitsBoard.streak} <span className="text-base font-normal text-muted">дн. поспіль</span></p>
+                    <p className="text-3xl font-semibold">{habitsBoard.streak} <span className="text-base font-normal text-muted">{t("дн. поспіль")}</span></p>
                     <p className="text-sm text-muted">
                       {habitsBoard.doneToday ? "Сьогодні все відмічено" : "Сьогодні ще є що відмітити"}
                       {habitsBoard.next ? ` · до нагороди ${habitsBoard.next.amount} ₴ лишилось ${habitsBoard.next.days - habitsBoard.streak} дн.` : ""}
                     </p>
                   </>
                 ) : (
-                  <p className="text-sm text-muted">Додайте звичку (йога, розтяжка, вода) і отримуйте нагороди за серію.</p>
+                  <p className="text-sm text-muted">{t("Додайте звичку (йога, розтяжка, вода) і отримуйте нагороди за серію.")}</p>
                 )}
               </Link>
             ),
@@ -188,10 +190,9 @@ async function ClientOverview({ user }: { user: SessionUser }) {
             node: (
               <Link href="/dashboard/wallet" className="card block space-y-2 hover:bg-soft">
                 <p className="flex items-center gap-2 font-semibold">
-                  <Wallet className="size-4 text-brand" /> Гаманець
-                </p>
+                  <Wallet className="size-4 text-brand" /> {t("Гаманець")}</p>
                 <p className="text-3xl font-semibold">{formatPrice(balance)}</p>
-                <p className="text-sm text-muted">Поповніть від 3000 ₴ і отримайте бонус 5%. Оплачуйте сеанси, пакети й покупки в магазині.</p>
+                <p className="text-sm text-muted">{t("Поповніть від 3000 ₴ і отримайте бонус 5%. Оплачуйте сеанси, пакети й покупки в магазині.")}</p>
               </Link>
             ),
           },
@@ -237,6 +238,7 @@ async function StaffOverview({ user }: { user: SessionUser }) {
 }
 
 async function AdminOverview({ user }: { user: SessionUser }) {
+  const t = await getT();
   const items = await listAppointments();
   const now = new Date();
   const { today } = splitByDay(items, now);
@@ -247,7 +249,7 @@ async function AdminOverview({ user }: { user: SessionUser }) {
     <>
       <DashboardHeader
         name={user.name}
-        subtitle="Стан центру на сьогодні"
+        subtitle={t("Стан центру на сьогодні")}
         actions={[
           { href: "/dashboard/admin/team", label: "Команда", icon: UserPlus },
           { href: "/dashboard/admin/calendar", label: "Календар", icon: CalendarClock, primary: true },
@@ -266,7 +268,7 @@ async function AdminOverview({ user }: { user: SessionUser }) {
         <TodaySchedule items={today} showMaster moreHref="/dashboard/admin/calendar" />
       </div>
       <section className="space-y-3">
-        <h2 className="font-semibold">Потребують підтвердження</h2>
+        <h2 className="font-semibold">{t("Потребують підтвердження")}</h2>
         <AppointmentsList items={pending.slice(0, 5)} manage />
       </section>
     </>

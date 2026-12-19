@@ -1,4 +1,5 @@
 import { CalendarCheck, Sparkles, UserRound } from "lucide-react";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 const steps = [
@@ -20,14 +21,14 @@ const steps = [
 ];
 
 // component
-export function LandingSteps() {
+export async function LandingSteps() {
+  const t = await getT();
   // return
   return (
     <section id="how" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 className="page-title mb-2">Як це працює</h2>
+      <h2 className="page-title mb-2">{t("Як це працює")}</h2>
       <p className="mb-8 text-sm text-muted">
-        Онлайн-запис без дзвінків: цілодобово й у реальному часі.
-      </p>
+        {t("Онлайн-запис без дзвінків: цілодобово й у реальному часі.")}</p>
       <ol className="grid gap-4 sm:grid-cols-3">
         {steps.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="card relative space-y-3">

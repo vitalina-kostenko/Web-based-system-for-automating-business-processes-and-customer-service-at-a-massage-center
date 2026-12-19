@@ -4,12 +4,14 @@ import { sessionsCount, type PackageView } from "@/entities/package";
 import { BuyButtons } from "@/features/purchase";
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type PackageCardProps = { pkg: PackageView; walletBalance?: number; buyable?: boolean };
 
 // component
-export function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageCardProps) {
+export async function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageCardProps) {
+  const t = await getT();
   const perks = [
     `${sessionsCount(pkg.items)} процедур на ${pkg.validDays} днів`,
     pkg.supportDays > 0 && `Підтримка в чаті ${pkg.supportDays} днів`,
@@ -21,8 +23,7 @@ export function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageC
     <article className={cn("card relative flex flex-col gap-4 transition hover:-translate-y-0.5 hover:shadow-md", pkg.highlight && "border-2 border-brand shadow-md")}>
       {pkg.highlight && (
         <span className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-xs font-medium text-white dark:text-bg">
-          <Sparkles className="size-3" /> Найпопулярніший
-        </span>
+          <Sparkles className="size-3" /> {t("Найпопулярніший")}</span>
       )}
       <div className="space-y-1">
         <h3 className="text-lg font-semibold">{pkg.name}</h3>
@@ -49,15 +50,14 @@ export function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageC
           <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-sm font-medium text-brand">−{pkg.savings.percent}%</span>
         </div>
         <p className="text-sm text-muted">
-          Окремо <s>{formatPrice(pkg.savings.regular)}</s>, ви економите{" "}
+          {t("Окремо")}{" "}<s>{formatPrice(pkg.savings.regular)}</s>{t(", ви економите")}{" "}
           <span className="font-medium text-brand">{formatPrice(pkg.savings.saved)}</span>
         </p>
-        <p className="text-xs text-muted">≈ {formatPrice(Math.round(pkg.price / sessionsCount(pkg.items)))} за процедуру</p>
+        <p className="text-xs text-muted">≈ {formatPrice(Math.round(pkg.price / sessionsCount(pkg.items)))} {t("за процедуру")}</p>
       </div>
       {!buyable && (
         <Link href="/dashboard/packages" className={pkg.highlight ? "btn-primary" : "btn-outline"}>
-          Обрати пакет
-        </Link>
+          {t("Обрати пакет")}</Link>
       )}
       {buyable && <BuyButtons target={{ kind: "package", packageId: pkg.id }} walletBalance={walletBalance} price={pkg.price} />}
     </article>

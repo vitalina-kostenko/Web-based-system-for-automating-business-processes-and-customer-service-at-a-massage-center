@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BellRing, CalendarClock, Sparkles } from "lucide-react";
 import type { Reminder } from "@/entities/appointment";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type RemindersProps = { items: Reminder[] };
@@ -13,11 +14,12 @@ const tones = {
 };
 
 // component
-export function Reminders({ items }: RemindersProps) {
+export async function Reminders({ items }: RemindersProps) {
+  const t = await getT();
   if (!items.length) return null;
   // return
   return (
-    <section aria-label="Нагадування" className="space-y-3">
+    <section aria-label={t("Нагадування")} className="space-y-3">
       {items.map((item) => {
         const tone = tones[item.tone];
         const Icon = tone.icon;

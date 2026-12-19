@@ -1,6 +1,7 @@
 import type { AppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type DayCalendarProps = {
@@ -28,21 +29,19 @@ function minutesOfDay(date: Date) {
 }
 
 // component
-export function DayCalendar({ date, masters, items }: DayCalendarProps) {
+export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
+  const t = await getT();
   const height = px(END_MIN);
   // return
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         <span className="flex items-center gap-2">
-          <span className="size-4 rounded border border-border bg-surface" /> Робочий час, можна записувати
-        </span>
+          <span className="size-4 rounded border border-border bg-surface" /> {t("Робочий час, можна записувати")}</span>
         <span className="flex items-center gap-2">
-          <span className="size-4 rounded bg-muted/20" /> Майстер не працює (поза зміною або вихідний)
-        </span>
+          <span className="size-4 rounded bg-muted/20" /> {t("Майстер не працює (поза зміною або вихідний)")}</span>
         <span className="flex items-center gap-2">
-          <span className="size-4 rounded border-l-4 border-brand bg-brand/10" /> Запис клієнта
-        </span>
+          <span className="size-4 rounded border-l-4 border-brand bg-brand/10" /> {t("Запис клієнта")}</span>
       </div>
       <div className="card overflow-x-auto p-0">
       <div className="flex" style={{ minWidth: 80 + masters.length * 180 }}>
@@ -78,8 +77,7 @@ export function DayCalendar({ date, masters, items }: DayCalendarProps) {
                 ))}
                 {!shift && (
                   <div className="absolute inset-0 flex items-center justify-center bg-muted/20 text-sm text-muted">
-                    Вихідний
-                  </div>
+                    {t("Вихідний")}</div>
                 )}
                 {shift && (
                   <>

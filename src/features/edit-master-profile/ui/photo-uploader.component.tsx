@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Camera, Loader2, Trash2 } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 type PhotoUploaderProps = {
@@ -16,6 +17,7 @@ type PhotoUploaderProps = {
 
 // component
 export function PhotoUploader({ src, name, hasPhoto, pending, onFile, onRemove }: PhotoUploaderProps) {
+  const t = useT();
   const [dragging, setDragging] = useState(false);
   // return
   return (
@@ -59,13 +61,12 @@ export function PhotoUploader({ src, name, hasPhoto, pending, onFile, onRemove }
         />
       </label>
       <div className="space-y-1 text-center">
-        <p className="text-sm text-muted">Натисніть на фото або перетягніть файл сюди</p>
-        <p className="text-xs text-muted">JPEG, PNG або WebP. Розмір зменшимо автоматично.</p>
+        <p className="text-sm text-muted">{t("Натисніть на фото або перетягніть файл сюди")}</p>
+        <p className="text-xs text-muted">{t("JPEG, PNG або WebP. Розмір зменшимо автоматично.")}</p>
       </div>
       {hasPhoto && (
         <button type="button" className="btn-ghost mx-auto h-9 px-3 text-sm text-danger hover:bg-danger/10" disabled={pending} onClick={onRemove}>
-          <Trash2 className="size-4" /> Прибрати фото
-        </button>
+          <Trash2 className="size-4" /> {t("Прибрати фото")}</button>
       )}
     </div>
   );

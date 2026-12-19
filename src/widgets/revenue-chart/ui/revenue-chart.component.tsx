@@ -1,4 +1,5 @@
 import { formatPrice } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type RevenueChartProps = {
@@ -6,13 +7,14 @@ type RevenueChartProps = {
 };
 
 // component
-export function RevenueChart({ data }: RevenueChartProps) {
+export async function RevenueChart({ data }: RevenueChartProps) {
+  const t = await getT();
   const max = Math.max(...data.map((d) => d.value), 1);
   // return
   return (
     <div className="card space-y-4">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-semibold">Дохід за 7 днів</h2>
+        <h2 className="font-semibold">{t("Дохід за 7 днів")}</h2>
         <span className="text-sm text-muted">{formatPrice(data.reduce((sum, d) => sum + d.value, 0))}</span>
       </div>
       <div className="flex h-40 items-end gap-2">

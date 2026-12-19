@@ -1,17 +1,18 @@
-// interface
+import { getT } from "@/shared/i18n/get-t.server";// interface
 type AnalyticsBarsProps = {
   title: string;
   rows: { label: string; value: number; caption: string }[];
 };
 
 // component
-export function AnalyticsBars({ title, rows }: AnalyticsBarsProps) {
+export async function AnalyticsBars({ title, rows }: AnalyticsBarsProps) {
+  const t = await getT();
   const max = Math.max(...rows.map((row) => row.value), 1);
   // return
   return (
     <section className="card space-y-4">
       <h2 className="font-semibold">{title}</h2>
-      {rows.length === 0 && <p className="text-sm text-muted">Недостатньо даних</p>}
+      {rows.length === 0 && <p className="text-sm text-muted">{t("Недостатньо даних")}</p>}
       <ul className="space-y-3">
         {rows.map((row) => (
           <li key={row.label} className="space-y-1.5">

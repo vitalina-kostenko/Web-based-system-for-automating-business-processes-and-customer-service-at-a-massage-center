@@ -1,5 +1,6 @@
 import { cn } from "@/shared/utils/cn.util";
 import { formatTime } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type SlotGridProps = {
@@ -9,9 +10,10 @@ type SlotGridProps = {
 };
 
 // component
-export function SlotGrid({ slots, value, onChange }: SlotGridProps) {
+export async function SlotGrid({ slots, value, onChange }: SlotGridProps) {
+  const t = await getT();
   if (slots.length === 0) {
-    return <p className="text-sm text-muted">Немає вільного часу на цю дату</p>;
+    return <p className="text-sm text-muted">{t("Немає вільного часу на цю дату")}</p>;
   }
   // return
   return (

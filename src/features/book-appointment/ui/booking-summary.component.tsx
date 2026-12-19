@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { applyDiscount } from "@/entities/loyalty/client";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type BookingSummaryProps = {
@@ -13,7 +14,8 @@ type BookingSummaryProps = {
 };
 
 // component
-export function BookingSummary({ service, masterName, slot, discountPercent = 0, finalPrice, children }: BookingSummaryProps) {
+export async function BookingSummary({ service, masterName, slot, discountPercent = 0, finalPrice, children }: BookingSummaryProps) {
+  const t = await getT();
   const rows = [
     ["Послуга", service?.name],
     ["Тривалість", service && `${service.durationMin} хв`],
@@ -24,7 +26,7 @@ export function BookingSummary({ service, masterName, slot, discountPercent = 0,
   // return
   return (
     <aside className="card space-y-4 lg:sticky lg:top-20">
-      <h2 className="font-semibold">Ваш запис</h2>
+      <h2 className="font-semibold">{t("Ваш запис")}</h2>
       <dl className="space-y-2 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-3">
@@ -34,7 +36,7 @@ export function BookingSummary({ service, masterName, slot, discountPercent = 0,
         ))}
       </dl>
       <div className="flex items-center justify-between border-t border-border pt-3">
-        <span className="text-muted">До сплати</span>
+        <span className="text-muted">{t("До сплати")}</span>
         <span className="text-xl font-semibold">{service ? formatPrice(finalPrice ?? applyDiscount(service.price, discountPercent)) : formatPrice(0)}</span>
       </div>
       {children}

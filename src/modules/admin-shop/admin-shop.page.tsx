@@ -2,9 +2,11 @@ import { categoryLabels, listAllOrders, listPartners, listProducts, orderStatusL
 import { AdvanceOrderButton, PartnerAdminForm, ProductAdminForm } from "@/features/shop";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function AdminShopPage() {
+  const t = await getT();
   await requireAdmin();
   const [orders, products, partners] = await Promise.all([listAllOrders(), listProducts({ includeInactive: true }), listPartners()]);
   const open = orders.filter((o) => o.status === "paid" || o.status === "ready");
@@ -12,14 +14,14 @@ export async function AdminShopPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Магазин і партнери</h1>
-        <p className="text-sm text-muted">Видача замовлень, залишки, посилання на партнера і хто показується на головній.</p>
+        <h1 className="page-title">{t("Магазин і партнери")}</h1>
+        <p className="text-sm text-muted">{t("Видача замовлень, залишки, посилання на партнера і хто показується на головній.")}</p>
       </div>
 
       <section className="card space-y-3">
-        <h2 className="font-medium">До видачі ({open.length})</h2>
+        <h2 className="font-medium">{t("До видачі (")}{open.length})</h2>
         {open.length === 0 ? (
-          <p className="text-sm text-muted">Відкритих замовлень немає.</p>
+          <p className="text-sm text-muted">{t("Відкритих замовлень немає.")}</p>
         ) : (
           <ul className="divide-y divide-border">
             {open.map((o) => (
@@ -33,9 +35,9 @@ export async function AdminShopPage() {
                   </p>
                 </div>
                 {o.status === "paid" ? (
-                  <AdvanceOrderButton orderId={o.id} to="ready" label="Зібрано" />
+                  <AdvanceOrderButton orderId={o.id} to="ready" label={t("Зібрано")} />
                 ) : (
-                  <AdvanceOrderButton orderId={o.id} to="completed" label="Видано" />
+                  <AdvanceOrderButton orderId={o.id} to="completed" label={t("Видано")} />
                 )}
               </li>
             ))}
@@ -44,7 +46,7 @@ export async function AdminShopPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-medium">Партнери</h2>
+        <h2 className="font-medium">{t("Партнери")}</h2>
         {partners.map((p) => (
           <div key={p.id} className="card">
             <PartnerAdminForm partner={{ id: p.id, name: p.name, website: p.website, description: p.description, isOfficial: p.isOfficial, demo: p.demo }} />
@@ -53,7 +55,7 @@ export async function AdminShopPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-medium">Товари</h2>
+        <h2 className="font-medium">{t("Товари")}</h2>
         {products.map(({ product }) => (
           <div key={product.id} className="card space-y-2">
             <p className="text-sm font-medium">

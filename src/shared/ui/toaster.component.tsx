@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 type ToastItem = { id: number; ok: boolean; text: string };
@@ -37,6 +38,7 @@ const empty: ToastItem[] = [];
 
 // component
 export function Toaster() {
+  const t = useT();
   const list = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
@@ -59,7 +61,7 @@ export function Toaster() {
         >
           {item.ok ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-brand" /> : <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger" />}
           <p className="flex-1 font-medium">{item.text}</p>
-          <button aria-label="Закрити" className="rounded-full p-0.5 text-muted hover:bg-soft" onClick={() => dismiss(item.id)}>
+          <button aria-label={t("Закрити")} className="rounded-full p-0.5 text-muted hover:bg-soft" onClick={() => dismiss(item.id)}>
             <X className="size-4" />
           </button>
         </div>

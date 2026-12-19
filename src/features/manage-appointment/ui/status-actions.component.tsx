@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { AppointmentStatus } from "@/entities/appointment/client";
 import { toggleLateArrivalAction, updateStatusAction } from "../api/manage-appointment.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type StatusActionsProps = {
@@ -16,6 +17,7 @@ type StatusActionsProps = {
 
 // component
 export function StatusActions({ id, status, canManage, startsAt, arrivedLate, started = false }: StatusActionsProps) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
@@ -42,8 +44,7 @@ export function StatusActions({ id, status, canManage, startsAt, arrivedLate, st
           disabled={pending}
           onChange={() => startTransition(async () => void (await toggleLateArrivalAction({ id })))}
         />
-        Запізнився
-      </label>
+        {t("Запізнився")}</label>
     );
   }
   if (status === "cancelled" || status === "no_show") return null;
@@ -53,22 +54,18 @@ export function StatusActions({ id, status, canManage, startsAt, arrivedLate, st
       <div className="flex flex-wrap justify-end gap-1">
         {canManage && status === "pending" && (
           <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("confirmed")}>
-            Підтвердити
-          </button>
+            {t("Підтвердити")}</button>
         )}
         {canManage && status === "confirmed" && (
           <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("completed")}>
-            Завершити
-          </button>
+            {t("Завершити")}</button>
         )}
         {canManage && status === "confirmed" && started && (
           <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("no_show")}>
-            Не прийшов
-          </button>
+            {t("Не прийшов")}</button>
         )}
         <button className="btn-danger h-8 px-3" disabled={pending} onClick={() => change("cancelled")}>
-          Скасувати
-        </button>
+          {t("Скасувати")}</button>
       </div>
       {error && <p className="text-xs text-danger">{error}</p>}
     </div>

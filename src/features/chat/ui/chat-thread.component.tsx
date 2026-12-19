@@ -5,6 +5,7 @@ import { Lock, SendHorizontal } from "lucide-react";
 import { MESSAGE_MAX } from "@/entities/chat/client";
 import { cn } from "@/shared/utils/cn.util";
 import { sendMessageAction } from "../api/chat.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 export type ChatMessage = { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string };
@@ -18,6 +19,7 @@ function time(iso: string) {
 
 // component
 export function ChatThread({ conversationId, meId, initial, lockedReason, children }: ChatThreadProps) {
+  const t = useT();
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -87,7 +89,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
   return (
     <section className="card flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col gap-3 p-0">
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {items.length === 0 && <p className="py-10 text-center text-sm text-muted">Напишіть перше повідомлення. Зазвичай відповідаємо протягом години.</p>}
+        {items.length === 0 && <p className="py-10 text-center text-sm text-muted">{t("Напишіть перше повідомлення. Зазвичай відповідаємо протягом години.")}</p>}
         {items.map((message) => {
           const mine = message.senderId === meId;
           return (
@@ -122,10 +124,10 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
               onKeyDown={onKey}
               maxLength={MESSAGE_MAX}
               rows={2}
-              placeholder="Повідомлення… (Enter — надіслати, Shift+Enter — новий рядок)"
+              placeholder={t("Повідомлення… (Enter — надіслати, Shift+Enter — новий рядок)")}
               className="input h-auto min-h-11 flex-1 resize-none py-2"
             />
-            <button className="btn-primary h-11 px-3" disabled={pending || !text.trim()} onClick={send} aria-label="Надіслати">
+            <button className="btn-primary h-11 px-3" disabled={pending || !text.trim()} onClick={send} aria-label={t("Надіслати")}>
               <SendHorizontal className="size-4" />
             </button>
           </div>

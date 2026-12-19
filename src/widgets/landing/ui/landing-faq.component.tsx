@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 const questions = [
@@ -21,11 +22,12 @@ const questions = [
 ];
 
 // component
-export function LandingFaq() {
+export async function LandingFaq() {
+  const t = await getT();
   // return
   return (
     <section id="faq" className="mx-auto max-w-3xl px-4 py-12">
-      <h2 className="page-title mb-6">Часті запитання</h2>
+      <h2 className="page-title mb-6">{t("Часті запитання")}</h2>
       <div className="space-y-3">
         {questions.map(({ q, a }) => (
           <details key={q} className="card group p-0">

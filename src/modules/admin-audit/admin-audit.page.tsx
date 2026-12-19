@@ -4,6 +4,7 @@ import { requireAdmin } from "@/shared/services/auth/session.service";
 import { roleLabels, toRole } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type AdminAuditPageProps = { action?: string };
@@ -26,6 +27,7 @@ function describe(details: Record<string, unknown>) {
 
 // component
 export async function AdminAuditPage({ action }: AdminAuditPageProps) {
+  const t = await getT();
   await requireAdmin();
   const prefix = groups.find((g) => g.prefix === action)?.prefix ?? "";
   const rows = (await listAudit({ sinceDays: 90, limit: 500 })).filter((row) => row.action.startsWith(prefix));
@@ -33,10 +35,9 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="page-title">Журнал дій</h1>
+        <h1 className="page-title">{t("Журнал дій")}</h1>
         <p className="text-sm text-muted">
-          Хто й коли змінював записи, гроші, команду, послуги та налаштування безпеки. Зберігається 90 днів, змінити записи не можна.
-        </p>
+          {t("Хто й коли змінював записи, гроші, команду, послуги та налаштування безпеки. Зберігається 90 днів, змінити записи не можна.")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {groups.map((group) => (
@@ -50,16 +51,16 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="card text-sm text-muted">Подій поки немає.</p>
+        <p className="card text-sm text-muted">{t("Подій поки немає.")}</p>
       ) : (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
               <tr>
-                <th className="px-4 py-3 font-medium">Коли</th>
-                <th className="px-4 py-3 font-medium">Хто</th>
-                <th className="px-4 py-3 font-medium">Дія</th>
-                <th className="px-4 py-3 font-medium">Подробиці</th>
+                <th className="px-4 py-3 font-medium">{t("Коли")}</th>
+                <th className="px-4 py-3 font-medium">{t("Хто")}</th>
+                <th className="px-4 py-3 font-medium">{t("Дія")}</th>
+                <th className="px-4 py-3 font-medium">{t("Подробиці")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

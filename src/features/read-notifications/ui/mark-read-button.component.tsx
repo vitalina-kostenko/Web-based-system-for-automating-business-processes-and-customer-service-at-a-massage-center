@@ -2,9 +2,11 @@
 
 import { useTransition } from "react";
 import { markAllReadAction } from "../api/read-notifications.actions";
+import { useT } from "@/shared/i18n";
 
 // component
 export function MarkReadButton() {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   // return
   return (
@@ -13,7 +15,6 @@ export function MarkReadButton() {
       disabled={pending}
       onClick={() => startTransition(() => markAllReadAction())}
     >
-      Позначити прочитаними
-    </button>
+      {t("Позначити прочитаними")}</button>
   );
 }

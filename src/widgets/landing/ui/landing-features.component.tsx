@@ -6,6 +6,7 @@ import {
   Star,
   UserRound,
 } from "lucide-react";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 const features = [
@@ -42,11 +43,12 @@ const features = [
 ];
 
 // component
-export function LandingFeatures() {
+export async function LandingFeatures() {
+  const t = await getT();
   // return
   return (
     <section id="features" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 className="page-title mb-8">Чому Calma</h2>
+      <h2 className="page-title mb-8">{t("Чому Calma")}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {features.map(({ icon: Icon, title, text }) => (
           <div key={title} className="card space-y-3">

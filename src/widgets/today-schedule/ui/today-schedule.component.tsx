@@ -3,6 +3,7 @@ import { CalendarX2 } from "lucide-react";
 import { StatusBadge, type AppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type TodayScheduleProps = {
@@ -13,7 +14,8 @@ type TodayScheduleProps = {
 };
 
 // component
-export function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+export async function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+  const t = await getT();
   const now = new Date();
   // return
   return (
@@ -22,15 +24,13 @@ export function TodaySchedule({ title = "Розклад на сьогодні", 
         <h2 className="font-semibold">{title}</h2>
         {moreHref && (
           <Link href={moreHref} className="text-sm font-medium text-brand">
-            Усі
-          </Link>
+            {t("Усі")}</Link>
         )}
       </div>
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted">
           <CalendarX2 className="size-8 text-border" />
-          Сьогодні записів немає
-        </div>
+          {t("Сьогодні записів немає")}</div>
       ) : (
         <ol className="relative space-y-3 before:absolute before:inset-y-2 before:left-[52px] before:w-px before:bg-border">
           {items.map((item) => {
@@ -53,7 +53,7 @@ export function TodaySchedule({ title = "Розклад на сьогодні", 
                     <StatusBadge status={item.status} />
                   </div>
                   <p className="truncate text-xs text-muted">
-                    {item.serviceName} · до {formatTime(item.endsAt)}
+                    {item.serviceName} {t("· до")}{" "}{formatTime(item.endsAt)}
                     {showMaster && ` · ${item.masterName}`}
                   </p>
                 </div>

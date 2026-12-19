@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreditCard, Wallet } from "lucide-react";
 import { buyPackageAction, buySupportAction } from "../api/purchase.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type BuyButtonsProps = { target: { kind: "package"; packageId: string } | { kind: "support" }; walletBalance: number; price: number };
 
 // component
 export function BuyButtons({ target, walletBalance, price }: BuyButtonsProps) {
+  const t = useT();
   const walletEnough = walletBalance >= price;
   const router = useRouter();
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
@@ -36,22 +38,18 @@ export function BuyButtons({ target, walletBalance, price }: BuyButtonsProps) {
       {walletEnough ? (
         <div className="grid grid-cols-2 gap-2">
           <button className="btn-primary" disabled={pending} onClick={() => buy("wallet")}>
-            <Wallet className="size-4" /> З гаманця
-          </button>
+            <Wallet className="size-4" /> {t("З гаманця")}</button>
           <button className="btn-outline" disabled={pending} onClick={() => buy("card")}>
-            <CreditCard className="size-4" /> Карткою
-          </button>
+            <CreditCard className="size-4" /> {t("Карткою")}</button>
         </div>
       ) : (
         <>
           <button className="btn-primary w-full" disabled={pending} onClick={() => buy("card")}>
-            <CreditCard className="size-4" /> Оплатити карткою
-          </button>
+            <CreditCard className="size-4" /> {t("Оплатити карткою")}</button>
           <p className="text-center text-xs text-muted">
-            У гаманці бракує {price - walletBalance} ₴.{" "}
+            {t("У гаманці бракує")}{" "}{price - walletBalance} ₴.{" "}
             <Link href="/dashboard/wallet" className="font-medium text-brand">
-              Поповнити
-            </Link>
+              {t("Поповнити")}</Link>
           </p>
         </>
       )}

@@ -1,4 +1,4 @@
-// interface
+import { getT } from "@/shared/i18n/get-t.server";// interface
 type PromoInputProps = {
   code: string;
   onCode: (value: string) => void;
@@ -9,7 +9,8 @@ type PromoInputProps = {
 };
 
 // component
-export function PromoInput({ code, onCode, onApply, applied, error, disabled }: PromoInputProps) {
+export async function PromoInput({ code, onCode, onApply, applied, error, disabled }: PromoInputProps) {
+  const t = await getT();
   // return
   return (
     <div className="space-y-2">
@@ -17,14 +18,13 @@ export function PromoInput({ code, onCode, onApply, applied, error, disabled }: 
         <input
           value={code}
           onChange={(e) => onCode(e.target.value.toUpperCase())}
-          placeholder="Промокод"
+          placeholder={t("Промокод")}
           className="input font-mono"
         />
         <button type="button" className="btn-outline" disabled={disabled || !code} onClick={onApply}>
-          Застосувати
-        </button>
+          {t("Застосувати")}</button>
       </div>
-      {applied && <p className="text-sm text-brand">Промокод застосовано</p>}
+      {applied && <p className="text-sm text-brand">{t("Промокод застосовано")}</p>}
       {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );

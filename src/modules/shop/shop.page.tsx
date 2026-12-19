@@ -18,11 +18,15 @@ import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
 import { ProductVisual } from "@/widgets/product-visual";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 const categories = Object.keys(categoryLabels) as ProductCategory[];
 
 // component
 export async function ShopPage({ category }: { category?: string }) {
+  const t = await getT();
+  const locale = await getLocale();
   const user = await requireUser();
   const active = categories.includes(category as ProductCategory) ? (category as ProductCategory) : undefined;
   const [locations, preferred] = await Promise.all([listLocations(), getPreferredLocationId(user.id)]);
@@ -43,12 +47,11 @@ export async function ShopPage({ category }: { category?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="page-title">Магазин партнерів</h1>
-          <p className="text-sm text-muted">Те саме, що наші майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.</p>
+          <h1 className="page-title">{t("Магазин партнерів")}</h1>
+          <p className="text-sm text-muted">{t("Те саме, що наші майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.")}</p>
         </div>
         <Link href="/partners" className="btn-outline text-sm">
-          <Leaf className="size-4" /> Що ми використовуємо на сеансах
-        </Link>
+          <Leaf className="size-4" /> {t("Що ми використовуємо на сеансах")}</Link>
       </div>
 
       {locations.length > 0 && <PickupSelect value={pickupId} locations={locations.map((l) => ({ id: l.id, city: l.city, address: l.address }))} />}
@@ -56,8 +59,7 @@ export async function ShopPage({ category }: { category?: string }) {
       {gifts.length > 0 && (
         <section className="card space-y-4 border-brand/40 bg-brand/5">
           <p className="flex items-center gap-2 font-medium">
-            <Gift className="size-5 text-brand" /> Вам подарунок за {gifts[0]} днів звичок поспіль! Оберіть одне:
-          </p>
+            <Gift className="size-5 text-brand" /> {t("Вам подарунок за")}{" "}{gifts[0]} {t("днів звичок поспіль! Оберіть одне:")}</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {giftable.map(({ product }) => (
               <div key={product.id} className="space-y-2 rounded-xl border border-border bg-surface p-3">
@@ -72,8 +74,7 @@ export async function ShopPage({ category }: { category?: string }) {
 
       <nav className="flex flex-wrap gap-2">
         <Link href="/dashboard/shop" className={cn("chip-link", !active && "chip-active")}>
-          Усе
-        </Link>
+          {t("Усе")}</Link>
         {categories.map((c) => (
           <Link key={c} href={`/dashboard/shop?category=${c}`} className={cn("chip-link", active === c && "chip-active")}>
             {categoryLabels[c]}
@@ -89,7 +90,7 @@ export async function ShopPage({ category }: { category?: string }) {
               <div className="relative">
                 <ProductVisual category={product.category} className="h-28" />
                 {product.usedInSessions && (
-                  <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-medium text-brand">На наших сеансах</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-medium text-brand">{t("На наших сеансах")}</span>
                 )}
               </div>
               <div className="flex-1 space-y-1">
@@ -100,7 +101,7 @@ export async function ShopPage({ category }: { category?: string }) {
                 <p className="text-sm text-muted">{product.description}</p>
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
-                    На сайті партнера <ExternalLink className="size-3" />
+                    {t("На сайті партнера")}{" "}<ExternalLink className="size-3" />
                   </a>
                 )}
               </div>
@@ -113,10 +114,9 @@ export async function ShopPage({ category }: { category?: string }) {
 
       <section className="card space-y-3">
         <h2 className="flex items-center gap-2 font-medium">
-          <ShoppingBag className="size-4 text-brand" /> Мої замовлення
-        </h2>
+          <ShoppingBag className="size-4 text-brand" /> {t("Мої замовлення")}</h2>
         {orders.length === 0 ? (
-          <p className="text-sm text-muted">Поки що немає. Тут з’являться покупки й подарунки.</p>
+          <p className="text-sm text-muted">{t("Поки що немає. Тут з’являться покупки й подарунки.")}</p>
         ) : (
           <ul className="divide-y divide-border">
             {orders.slice(0, 12).map((o) => (
@@ -124,7 +124,7 @@ export async function ShopPage({ category }: { category?: string }) {
                 <div>
                   <p className="font-medium">{o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}</p>
                   <p className="text-xs text-muted">
-                    {o.createdAt.toLocaleDateString("uk-UA")} · {o.paidWith === "gift" ? "Подарунок" : formatPrice(o.total)}
+                    {o.createdAt.toLocaleDateString(localeTags[locale])} · {o.paidWith === "gift" ? "Подарунок" : formatPrice(o.total)}
                     {o.city && (
                       <>
                         {" "}

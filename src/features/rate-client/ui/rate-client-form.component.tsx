@@ -5,6 +5,7 @@ import { Star } from "lucide-react";
 import { clientRatingTagLabels, clientRatingTags, type ClientRatingTag } from "@/entities/client-rating/client";
 import { cn } from "@/shared/utils/cn.util";
 import { rateClientAction } from "../api/rate-client.actions";
+import { useT } from "@/shared/i18n";
 
 const criteria = [
   { key: "punctuality", label: "Пунктуальність" },
@@ -14,6 +15,7 @@ const criteria = [
 
 // component
 export function RateClientForm({ appointmentId }: { appointmentId: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [scores, setScores] = useState({ punctuality: 0, politeness: 0, followsAdvice: 0 });
   const [tags, setTags] = useState<ClientRatingTag[]>([]);
@@ -21,20 +23,19 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  if (done) return <p className="text-xs text-brand">Оцінку клієнта збережено</p>;
+  if (done) return <p className="text-xs text-brand">{t("Оцінку клієнта збережено")}</p>;
   if (!open) {
     // return
     return (
       <button className="btn-ghost h-8 px-3 text-xs" onClick={() => setOpen(true)}>
-        Оцінити клієнта
-      </button>
+        {t("Оцінити клієнта")}</button>
     );
   }
   const complete = Object.values(scores).every((v) => v > 0);
   // return
   return (
     <div className="w-full space-y-3 rounded-xl border border-border p-3">
-      <p className="text-xs text-muted">Оцінку бачать лише майстри й адміністратор. Вільного тексту немає, щоб оцінки лишались коректними.</p>
+      <p className="text-xs text-muted">{t("Оцінку бачать лише майстри й адміністратор. Вільного тексту немає, щоб оцінки лишались коректними.")}</p>
       {criteria.map(({ key, label }) => (
         <div key={key} className="flex items-center justify-between gap-3 text-sm">
           <span>{label}</span>
@@ -74,8 +75,7 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
           })
         }
       >
-        Зберегти оцінку
-      </button>
+        {t("Зберегти оцінку")}</button>
     </div>
   );
 }

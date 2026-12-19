@@ -2,20 +2,21 @@ import Link from "next/link";
 import { CalendarPlus, Clock } from "lucide-react";
 import { StatusBadge, type AppointmentView } from "@/entities/appointment";
 import { formatDateTime } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type NextVisitProps = { appointment?: AppointmentView };
 
 // component
-export function NextVisit({ appointment }: NextVisitProps) {
+export async function NextVisit({ appointment }: NextVisitProps) {
+  const t = await getT();
   // return
   return (
     <section className="card flex flex-col gap-4 bg-soft sm:flex-row sm:items-center sm:justify-between">
       {appointment ? (
         <div className="space-y-1">
           <p className="flex items-center gap-2 text-sm text-muted">
-            <Clock className="size-4" /> Найближчий візит
-          </p>
+            <Clock className="size-4" /> {t("Найближчий візит")}</p>
           <p className="text-xl font-semibold">{appointment.serviceName}</p>
           <p className="flex items-center gap-2 text-sm">
             {formatDateTime(appointment.startsAt)} · {appointment.masterName}
@@ -24,13 +25,12 @@ export function NextVisit({ appointment }: NextVisitProps) {
         </div>
       ) : (
         <div className="space-y-1">
-          <p className="text-xl font-semibold">Запланованих візитів немає</p>
-          <p className="text-sm text-muted">Оберіть послугу та зручний час для відпочинку.</p>
+          <p className="text-xl font-semibold">{t("Запланованих візитів немає")}</p>
+          <p className="text-sm text-muted">{t("Оберіть послугу та зручний час для відпочинку.")}</p>
         </div>
       )}
       <Link href="/dashboard/book" className="btn-primary">
-        <CalendarPlus className="size-4" /> Записатись
-      </Link>
+        <CalendarPlus className="size-4" /> {t("Записатись")}</Link>
     </section>
   );
 }

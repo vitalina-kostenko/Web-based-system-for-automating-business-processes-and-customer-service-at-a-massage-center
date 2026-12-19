@@ -3,9 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 // component
 export function ForgotPasswordForm() {
+  const t = useT();
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -25,8 +27,7 @@ export function ForgotPasswordForm() {
     // return
     return (
       <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand">
-        Якщо акаунт із такою поштою існує, ми надіслали посилання для нового пароля. Воно діє 30 хвилин.
-      </p>
+        {t("Якщо акаунт із такою поштою існує, ми надіслали посилання для нового пароля. Воно діє 30 хвилин.")}</p>
     );
   }
   // return
@@ -35,8 +36,7 @@ export function ForgotPasswordForm() {
       <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
       {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full" disabled={pending}>
-        Надіслати посилання
-      </button>
+        {t("Надіслати посилання")}</button>
     </form>
   );
 }

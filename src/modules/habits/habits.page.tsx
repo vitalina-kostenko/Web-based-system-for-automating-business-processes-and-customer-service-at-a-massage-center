@@ -3,6 +3,7 @@ import { getHabitBoard, milestones } from "@/entities/habit";
 import { AddHabitForm, CheckinButton, RemoveHabitButton } from "@/features/habits";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 function daysWord(n: number) {
   const last = n % 10;
@@ -12,6 +13,7 @@ function daysWord(n: number) {
 
 // component
 export async function HabitsPage() {
+  const t = await getT();
   const user = await requireUser();
   const board = await getHabitBoard(user.id);
   const progress = board.next ? Math.round((board.streak / board.next.days) * 100) : 100;
@@ -19,8 +21,8 @@ export async function HabitsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Мої звички</h1>
-        <p className="text-sm text-muted">Відмічайте щодня: результат масажу тримається довше, а за серію днів ви отримуєте бонуси на гаманець.</p>
+        <h1 className="page-title">{t("Мої звички")}</h1>
+        <p className="text-sm text-muted">{t("Відмічайте щодня: результат масажу тримається довше, а за серію днів ви отримуєте бонуси на гаманець.")}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -28,7 +30,7 @@ export async function HabitsPage() {
           <Flame className={cn("size-10", board.streak > 0 ? "text-warn" : "text-muted")} />
           <div>
             <p className="text-3xl font-semibold">
-              {board.streak} <span className="text-base font-normal text-muted">{daysWord(board.streak)} поспіль</span>
+              {board.streak} <span className="text-base font-normal text-muted">{daysWord(board.streak)} {t("поспіль")}</span>
             </p>
             <p className="text-sm text-muted">{board.doneToday ? "Сьогодні вже відмічено" : board.streak ? "Відмітьте сьогодні, щоб не втратити серію" : "Почніть серію сьогодні"}</p>
           </div>
@@ -44,26 +46,25 @@ export async function HabitsPage() {
         </section>
         <section className="card space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
-            <Trophy className="size-4 text-brand" /> Нагороди
-          </p>
+            <Trophy className="size-4 text-brand" /> {t("Нагороди")}</p>
           <ul className="flex flex-wrap gap-2">
             {milestones.map((m) => {
               const got = board.rewards.includes(m.days);
               return (
                 <li key={m.days} className={cn("rounded-full border px-2.5 py-1 text-xs", got ? "border-brand bg-brand/10 text-brand" : "border-border text-muted")} title={m.title}>
-                  {m.days} дн. · {m.amount} ₴ {got ? "✓" : ""}
+                  {m.days} {t("дн. ·")}{" "}{m.amount} ₴ {got ? "✓" : ""}
                 </li>
               );
             })}
           </ul>
-          <p className="text-xs text-muted">Рекорд: {board.best} {daysWord(board.best)}</p>
+          <p className="text-xs text-muted">{t("Рекорд:")}{" "}{board.best} {daysWord(board.best)}</p>
         </section>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="space-y-3">
-          <h2 className="font-semibold">Сьогодні</h2>
-          {board.habits.length === 0 && <p className="card text-sm text-muted">Додайте першу звичку праворуч, наприклад «Розтяжка шиї й плечей».</p>}
+          <h2 className="font-semibold">{t("Сьогодні")}</h2>
+          {board.habits.length === 0 && <p className="card text-sm text-muted">{t("Додайте першу звичку праворуч, наприклад «Розтяжка шиї й плечей».")}</p>}
           {board.habits.map((habit) => (
             <article key={habit.id} className="card flex items-center gap-4">
               <div className="min-w-0 flex-1 space-y-2">
@@ -75,12 +76,12 @@ export async function HabitsPage() {
                     </span>
                   )}
                 </div>
-                <div className="flex gap-1" aria-label="Останні 14 днів">
+                <div className="flex gap-1" aria-label={t("Останні 14 днів")}>
                   {habit.strip.map((day) => (
                     <span key={day.date} title={day.date} className={cn("h-2 flex-1 rounded-full", day.done ? "bg-brand" : "bg-soft")} />
                   ))}
                 </div>
-                {habit.endDate && <p className="text-xs text-muted">Тимчасова, до {habit.endDate.split("-").reverse().join(".")}</p>}
+                {habit.endDate && <p className="text-xs text-muted">{t("Тимчасова, до")}{" "}{habit.endDate.split("-").reverse().join(".")}</p>}
               </div>
               <RemoveHabitButton habitId={habit.id} />
               <CheckinButton habitId={habit.id} done={habit.doneToday} />

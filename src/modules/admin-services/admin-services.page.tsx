@@ -3,15 +3,17 @@ import { ServiceForm, ServiceToggle } from "@/features/manage-service";
 import { Badge } from "@/shared/ui";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function AdminServicesPage() {
+  const t = await getT();
   await requireAdmin();
   const services = await listServices(false);
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">Послуги</h1>
+      <h1 className="page-title">{t("Послуги")}</h1>
       <ServiceForm />
       <ul className="grid gap-3 md:grid-cols-2">
         {services.map((service) => (
@@ -19,7 +21,7 @@ export async function AdminServicesPage() {
             <div>
               <p className="font-medium">{service.name}</p>
               <p className="text-sm text-muted">
-                {service.durationMin} хв · {formatPrice(service.price)}
+                {service.durationMin} {t("хв ·")}{" "}{formatPrice(service.price)}
               </p>
             </div>
             <div className="flex items-center gap-3">

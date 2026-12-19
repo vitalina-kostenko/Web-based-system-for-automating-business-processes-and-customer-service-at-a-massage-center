@@ -9,6 +9,7 @@ import { authClient } from "@/shared/services/auth/auth.client";
 import { siteConfig } from "@/shared/constants/site.constants";
 import type { AccountType } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 type AuthFormProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
@@ -20,6 +21,7 @@ const accountOptions: { value: AccountType; title: string; text: string; icon: t
 
 // component
 export function AuthForm({ mode, inviteToken }: AuthFormProps) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -70,12 +72,11 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
     <form onSubmit={onSubmit} className="space-y-4">
       {isSignUp && inviteToken && (
         <p className="flex items-center gap-2 rounded-xl bg-soft p-3 text-sm">
-          <UsersRound className="size-4 shrink-0 text-brand" /> Вас запросили в команду центру як майстра.
-        </p>
+          <UsersRound className="size-4 shrink-0 text-brand" /> {t("Вас запросили в команду центру як майстра.")}</p>
       )}
       {isSignUp && !inviteToken && (
         <fieldset className="grid grid-cols-2 gap-2">
-          <legend className="mb-1.5 text-sm font-medium">Тип акаунта</legend>
+          <legend className="mb-1.5 text-sm font-medium">{t("Тип акаунта")}</legend>
           {accountOptions.map(({ value, title, text, icon: Icon }) => (
             <label
               key={value}
@@ -99,10 +100,10 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
           ))}
         </fieldset>
       )}
-      {isSignUp && <Field label="Ім'я" placeholder="Як до вас звертатись" name="name" required minLength={2} autoComplete="name" />}
+      {isSignUp && <Field label={t("Ім'я")} placeholder={t("Як до вас звертатись")} name="name" required minLength={2} autoComplete="name" />}
       <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
       <Field
-        label="Пароль"
+        label={t("Пароль")}
         placeholder={isSignUp ? "Мінімум 10 символів" : "Ваш пароль"}
         name="password"
         type="password"
@@ -114,18 +115,16 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
         <label className="flex items-start gap-2 text-sm text-muted">
           <input type="checkbox" name="acceptTerms" required className="mt-0.5 size-4" />
           <span>
-            Погоджуюсь на обробку персональних даних згідно з{" "}
+            {t("Погоджуюсь на обробку персональних даних згідно з")}{" "}
             <Link href="/privacy" target="_blank" className="font-medium text-brand">
-              політикою конфіденційності
-            </Link>
+              {t("політикою конфіденційності")}</Link>
           </span>
         </label>
       )}
       {!isSignUp && (
         <p className="-mt-2 text-right text-sm">
           <Link href="/forgot-password" className="text-brand">
-            Забули пароль?
-          </Link>
+            {t("Забули пароль?")}</Link>
         </p>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
@@ -135,8 +134,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       </button>
       {siteConfig.isClerkEnabled && !inviteToken && accountType === "personal" && (
         <Link href="/clerk" className="btn-outline w-full">
-          Продовжити через Clerk
-        </Link>
+          {t("Продовжити через Clerk")}</Link>
       )}
       <p className="text-center text-sm text-muted">
         {isSignUp ? "Вже є акаунт? " : "Немає акаунта? "}

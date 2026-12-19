@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { Check, Copy, UserPlus } from "lucide-react";
 import { inviteStaffAction } from "../api/manage-team.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type InviteStaffFormProps = {
@@ -13,6 +14,7 @@ const NEW = "__new";
 
 // component
 export function InviteStaffForm({ masters }: InviteStaffFormProps) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [masterId, setMasterId] = useState(masters[0]?.id ?? NEW);
   const [role, setRole] = useState<"staff" | "support">("staff");
@@ -48,42 +50,41 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
   return (
     <form onSubmit={onSubmit} className="card space-y-4">
       <div className="flex items-center gap-2 font-semibold">
-        <UserPlus className="size-5 text-brand" /> Запросити працівника
-      </div>
+        <UserPlus className="size-5 text-brand" /> {t("Запросити працівника")}</div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1.5 text-sm">
-          <span className="font-medium">Пошта працівника</span>
+          <span className="font-medium">{t("Пошта працівника")}</span>
           <input name="email" type="email" required className="input" placeholder="name@example.com" />
         </label>
         <label className="space-y-1.5 text-sm">
-          <span className="font-medium">Роль</span>
+          <span className="font-medium">{t("Роль")}</span>
           <select className="input" value={role} onChange={(event) => setRole(event.target.value as "staff" | "support")}>
-            <option value="staff">Майстер: свої сеанси й клієнти</option>
-            <option value="support">Підтримка: допомагає обрати процедуру й майстра</option>
+            <option value="staff">{t("Майстер: свої сеанси й клієнти")}</option>
+            <option value="support">{t("Підтримка: допомагає обрати процедуру й майстра")}</option>
           </select>
         </label>
         {role === "staff" && (
         <label className="space-y-1.5 text-sm">
-          <span className="font-medium">Майстер</span>
+          <span className="font-medium">{t("Майстер")}</span>
           <select className="input" value={masterId} onChange={(event) => setMasterId(event.target.value)}>
             {masters.map((master) => (
               <option key={master.id} value={master.id}>
                 {master.name}
               </option>
             ))}
-            <option value={NEW}>+ Новий майстер</option>
+            <option value={NEW}>{t("+ Новий майстер")}</option>
           </select>
         </label>
         )}
         {role === "staff" && masterId === NEW && (
           <>
             <label className="space-y-1.5 text-sm">
-              <span className="font-medium">Ім&apos;я та прізвище</span>
-              <input name="newName" required minLength={2} className="input" placeholder="Ім'я та прізвище майстра" />
+              <span className="font-medium">{t("Ім'я та прізвище")}</span>
+              <input name="newName" required minLength={2} className="input" placeholder={t("Ім'я та прізвище майстра")} />
             </label>
             <label className="space-y-1.5 text-sm">
-              <span className="font-medium">Спеціалізація</span>
-              <input name="newSpecialty" className="input" placeholder="Масажист" />
+              <span className="font-medium">{t("Спеціалізація")}</span>
+              <input name="newSpecialty" className="input" placeholder={t("Масажист")} />
             </label>
           </>
         )}
@@ -91,7 +92,7 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
       {error && <p className="text-sm text-danger">{error}</p>}
       {link && (
         <div className="space-y-2 rounded-xl bg-soft p-3 text-sm">
-          <p>Надішліть це посилання працівнику. Воно діє 7 днів і спрацює лише для вказаної пошти.</p>
+          <p>{t("Надішліть це посилання працівнику. Воно діє 7 днів і спрацює лише для вказаної пошти.")}</p>
           <div className="flex gap-2">
             <input readOnly value={link} className="input font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
             <button type="button" className="btn-outline shrink-0" onClick={copy}>

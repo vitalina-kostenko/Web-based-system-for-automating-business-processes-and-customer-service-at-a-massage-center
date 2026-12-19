@@ -4,9 +4,11 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 // component
 export function TwoFactorForm() {
+  const t = useT();
   const router = useRouter();
   const [backup, setBackup] = useState(false);
   const [pending, setPending] = useState(false);
@@ -42,12 +44,10 @@ export function TwoFactorForm() {
         placeholder={backup ? "XXXXX-XXXXX" : "123456"}
       />
       <label className="flex items-center gap-2 text-sm text-muted">
-        <input type="checkbox" name="trust" /> Довіряти цьому пристрою 30 днів
-      </label>
+        <input type="checkbox" name="trust" /> {t("Довіряти цьому пристрою 30 днів")}</label>
       {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full" disabled={pending}>
-        Підтвердити
-      </button>
+        {t("Підтвердити")}</button>
       <button type="button" className="btn-ghost w-full" onClick={() => setBackup((v) => !v)}>
         {backup ? "Ввести код із застосунку" : "Немає доступу до телефону? Резервний код"}
       </button>

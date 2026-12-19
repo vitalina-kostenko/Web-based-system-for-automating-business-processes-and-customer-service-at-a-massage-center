@@ -7,6 +7,7 @@ import type { ClientRatingSummary } from "@/entities/client-rating";
 import { ClientRatingBadge } from "./client-rating-badge.component";
 import { ReschedulePanel } from "@/features/reschedule-appointment";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type AppointmentsListProps = {
@@ -18,10 +19,11 @@ type AppointmentsListProps = {
 };
 
 // component
-export function AppointmentsList({ items, manage = false, reviewedIds = [], clientRatings, ratedIds = [] }: AppointmentsListProps) {
+export async function AppointmentsList({ items, manage = false, reviewedIds = [], clientRatings, ratedIds = [] }: AppointmentsListProps) {
+  const t = await getT();
   const now = new Date();
   if (items.length === 0) {
-    return <p className="card text-center text-sm text-muted">Записів поки немає</p>;
+    return <p className="card text-center text-sm text-muted">{t("Записів поки немає")}</p>;
   }
   // return
   return (
@@ -63,10 +65,9 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-ghost h-8 px-3 text-sm"
-                  title="Додати в Google Календар"
+                  title={t("Додати в Google Календар")}
                 >
-                  Google Календар
-                </a>
+                  {t("Google Календар")}</a>
               )}
               <div className="ml-auto">
                 <StatusActions

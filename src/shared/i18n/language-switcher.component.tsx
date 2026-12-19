@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Languages } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
-import { localeCookie, localeNames, locales, type Locale } from "./locales.constants";
+import { setLocale } from "./set-locale.action";
+import { localeNames, locales, type Locale } from "./locales.constants";
 import { useLocale, useT } from "./i18n.context";
 
 // component
@@ -16,8 +17,10 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
 
   function choose(next: Locale) {
     if (next === locale) return;
-    document.cookie = `${localeCookie}=${next}; path=/; max-age=31536000; samesite=lax`;
-    startTransition(() => router.refresh());
+    startTransition(async () => {
+      await setLocale(next);
+      router.refresh();
+    });
   }
 
   // return

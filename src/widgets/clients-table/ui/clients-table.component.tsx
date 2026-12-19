@@ -4,19 +4,20 @@ import { Badge } from "@/shared/ui";
 import type { ClientRatingSummary } from "@/entities/client-rating";
 import { Star, TriangleAlert } from "lucide-react";
 import { formatDateTime, formatPrice, initials } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type ClientsTableProps = { clients: ClientSummary[]; ratings?: Map<string, ClientRatingSummary> };
 
 // component
-export function ClientsTable({ clients, ratings }: ClientsTableProps) {
+export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
+  const t = await getT();
   if (clients.length === 0) {
     // return
     return (
       <div className="card flex flex-col items-center gap-2 py-10 text-center text-sm text-muted">
         <Users className="size-8 text-border" />
-        Клієнтів поки немає. Вони з&apos;являться після першого запису.
-      </div>
+        {t("Клієнтів поки немає. Вони з'являться після першого запису.")}</div>
     );
   }
   // return
@@ -25,13 +26,13 @@ export function ClientsTable({ clients, ratings }: ClientsTableProps) {
       <table className="w-full min-w-[560px] text-sm">
         <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
           <tr>
-            <th className="px-4 py-3 font-medium">Клієнт</th>
-            <th className="px-4 py-3 font-medium">Надійність</th>
-            <th className="px-4 py-3 font-medium">Оцінка майстрів</th>
-            <th className="px-4 py-3 font-medium">Візити</th>
-            <th className="px-4 py-3 font-medium">Останній</th>
-            <th className="px-4 py-3 font-medium">Наступний</th>
-            <th className="px-4 py-3 text-right font-medium">Сума</th>
+            <th className="px-4 py-3 font-medium">{t("Клієнт")}</th>
+            <th className="px-4 py-3 font-medium">{t("Надійність")}</th>
+            <th className="px-4 py-3 font-medium">{t("Оцінка майстрів")}</th>
+            <th className="px-4 py-3 font-medium">{t("Візити")}</th>
+            <th className="px-4 py-3 font-medium">{t("Останній")}</th>
+            <th className="px-4 py-3 font-medium">{t("Наступний")}</th>
+            <th className="px-4 py-3 text-right font-medium">{t("Сума")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">

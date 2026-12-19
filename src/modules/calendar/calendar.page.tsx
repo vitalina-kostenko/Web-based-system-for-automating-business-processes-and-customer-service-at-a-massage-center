@@ -3,6 +3,7 @@ import { getPreferences } from "@/entities/preference";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { frequencyLabels, type VisitFrequency } from "@/shared/constants/wellness.constants";
 import { VisitCalendar } from "@/widgets/visit-calendar";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type CalendarPageProps = { month?: string };
@@ -17,6 +18,7 @@ function parseMonth(value?: string) {
 
 // component
 export async function CalendarPage({ month }: CalendarPageProps) {
+  const t = await getT();
   const user = await requireUser();
   const [items, preferences] = await Promise.all([listAppointments({ userId: user.id }), getPreferences(user.id)]);
   const { year, month: monthIndex } = parseMonth(month);
@@ -25,7 +27,7 @@ export async function CalendarPage({ month }: CalendarPageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Мій календар</h1>
+        <h1 className="page-title">{t("Мій календар")}</h1>
         <p className="text-sm text-muted">
           {preferences
             ? `Ваш графік: ${(frequencyLabels[preferences.frequencyDays as VisitFrequency] ?? `кожні ${preferences.frequencyDays} дн.`).toLowerCase()}. Пунктиром позначено, коли варто прийти знову.`

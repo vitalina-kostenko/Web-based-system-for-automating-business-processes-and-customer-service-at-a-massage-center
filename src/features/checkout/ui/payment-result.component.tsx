@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { formatPrice } from "@/shared/utils/format.util";
+import { useT } from "@/shared/i18n";
 
 const paidText: Record<string, string> = {
   topup: "Гаманець поповнено. Гроші вже на балансі.",
@@ -15,6 +16,7 @@ const paidText: Record<string, string> = {
 
 // component
 export function PaymentResult() {
+  const t = useT();
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -41,7 +43,7 @@ export function PaymentResult() {
         <p>{paid ? (paidText[purpose] ?? "Платіж зараховано.") : "Гроші не списано. Можна спробувати ще раз."}</p>
       </div>
       <button
-        aria-label="Закрити"
+        aria-label={t("Закрити")}
         className="rounded-full p-1 hover:bg-black/5"
         onClick={() => {
           setClosedKey(key);

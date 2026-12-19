@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/shared/constants/site.constants";
 import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
+import { getT } from "@/shared/i18n/get-t.server";
 
 export const PRIVACY_UPDATED = "19 грудня 2026";
 
@@ -114,6 +115,7 @@ const sections: Section[] = [
 
 // component
 export async function PrivacyPage() {
+  const t = await getT();
   const user = await getSessionUser();
   // return
   return (
@@ -122,14 +124,13 @@ export async function PrivacyPage() {
         <Logo />
       </Link>
       <div className="space-y-2">
-        <h1 className="page-title">Політика конфіденційності</h1>
-        <p className="text-sm text-muted">Редакція від {PRIVACY_UPDATED}. Обробка персональних даних відповідно до Закону України «Про захист персональних даних».</p>
+        <h1 className="page-title">{t("Політика конфіденційності")}</h1>
+        <p className="text-sm text-muted">{t("Редакція від")}{" "}{PRIVACY_UPDATED}{t(". Обробка персональних даних відповідно до Закону України «Про захист персональних даних».")}</p>
         <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted">
-          Це базова політика навчального проєкту. Перед реальним запуском її має перевірити юрист і вказати реквізити володільця (юридична особа або ФОП, адреса).
-        </p>
+          {t("Це базова політика навчального проєкту. Перед реальним запуском її має перевірити юрист і вказати реквізити володільця (юридична особа або ФОП, адреса).")}</p>
       </div>
-      <nav aria-label="Зміст" className="card space-y-1 text-sm">
-        <p className="font-medium">Зміст</p>
+      <nav aria-label={t("Зміст")} className="card space-y-1 text-sm">
+        <p className="font-medium">{t("Зміст")}</p>
         <ol className="grid gap-1 sm:grid-cols-2">
           {sections.map((s) => (
             <li key={s.id}>

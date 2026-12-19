@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CircleCheck, Gem, MessageCircleQuestion, UserRound } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 export type InboxItem = { id: string; clientName: string; unread: number; preview: string; at: Date | null };
@@ -27,22 +28,23 @@ function ago(date: Date | null) {
 }
 
 // component
-export function SupportInbox({ items }: { items: InboxItem[] }) {
+export async function SupportInbox({ items }: { items: InboxItem[] }) {
+  const t = await getT();
   // return
   return (
     <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
       <section className="card p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold">Черга звернень</h2>
+          <h2 className="font-display text-lg font-semibold">{t("Черга звернень")}</h2>
           <Link href="/dashboard/messages" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-            Усі <ArrowRight className="size-4" />
+            {t("Усі")}{" "}<ArrowRight className="size-4" />
           </Link>
         </div>
         {items.length === 0 ? (
           <div className="mt-6 flex flex-col items-center gap-2 rounded-2xl bg-soft px-4 py-10 text-center">
             <CircleCheck className="size-8 text-brand" />
-            <p className="font-medium">Усі звернення опрацьовано</p>
-            <p className="max-w-xs text-sm text-muted">Нові повідомлення клієнтів з&apos;являться тут автоматично — сторінка оновлюється сама.</p>
+            <p className="font-medium">{t("Усі звернення опрацьовано")}</p>
+            <p className="max-w-xs text-sm text-muted">{t("Нові повідомлення клієнтів з'являться тут автоматично — сторінка оновлюється сама.")}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-border">
@@ -67,7 +69,7 @@ export function SupportInbox({ items }: { items: InboxItem[] }) {
 
       <div className="flex flex-col gap-4">
         <section className="card p-5">
-          <h2 className="font-display text-lg font-semibold">Під рукою</h2>
+          <h2 className="font-display text-lg font-semibold">{t("Під рукою")}</h2>
           <ul className="mt-3 flex flex-col gap-1">
             {helpLinks.map(({ href, label, hint, icon: Icon }) => (
               <li key={href}>
@@ -86,8 +88,7 @@ export function SupportInbox({ items }: { items: InboxItem[] }) {
         </section>
         <section className="card bg-soft p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-            <MessageCircleQuestion className="size-5 text-brand" /> Як відповідати
-          </h2>
+            <MessageCircleQuestion className="size-5 text-brand" /> {t("Як відповідати")}</h2>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-muted">
             {tips.map((tip) => (
               <li key={tip}>{tip}</li>

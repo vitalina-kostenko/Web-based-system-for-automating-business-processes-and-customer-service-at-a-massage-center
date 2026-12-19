@@ -13,6 +13,7 @@ import { PromoInput } from "./promo-input.component";
 import { BookingSummary } from "./booking-summary.component";
 import { OptionList } from "./option-list.component";
 import { SlotGrid } from "./slot-grid.component";
+import { useT, useLocale, localeTags } from "@/shared/i18n";
 
 const methodTitles: Record<PaymentMethod, string> = {
   package: "Сеанс із пакета",
@@ -52,6 +53,8 @@ export function BookingForm({
   initialCity = null,
   initialMasterId,
 }: BookingFormProps) {
+  const t = useT();
+  const locale = useLocale();
   const [city, setCity] = useState(initialCity ?? "");
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
@@ -145,7 +148,7 @@ export function BookingForm({
         <section className="card space-y-3">
           {cities.length > 1 && (
             <label className="flex items-center gap-2 text-sm">
-              <span className="text-muted">Місто:</span>
+              <span className="text-muted">{t("Місто:")}</span>
               <select
                 className="input h-9 w-auto"
                 value={city}
@@ -165,7 +168,7 @@ export function BookingForm({
               </select>
             </label>
           )}
-          <h2 className="font-semibold">1. Послуга</h2>
+          <h2 className="font-semibold">{t("1. Послуга")}</h2>
           <OptionList
             value={serviceId}
             onChange={(id) => {
@@ -184,7 +187,7 @@ export function BookingForm({
         </section>
         {serviceId && (
           <section className="card space-y-3">
-            <h2 className="font-semibold">2. Майстер</h2>
+            <h2 className="font-semibold">{t("2. Майстер")}</h2>
             <OptionList
               value={masterId}
               onChange={(id) => {
@@ -198,7 +201,7 @@ export function BookingForm({
         )}
         {masterId && (
           <section className="card space-y-3">
-            <h2 className="font-semibold">3. Дата і час</h2>
+            <h2 className="font-semibold">{t("3. Дата і час")}</h2>
             {daysKey === `${serviceId}|${masterId}` ? (
               days.some((d) => d.free > 0) ? (
                 <div className="flex gap-2 overflow-x-auto pb-1">
@@ -220,18 +223,18 @@ export function BookingForm({
                           d.free === 0 && "cursor-not-allowed opacity-40 hover:bg-transparent",
                         )}
                       >
-                        <span className="block text-xs capitalize">{day.toLocaleDateString("uk-UA", { weekday: "short" })}</span>
-                        <span className="block font-medium">{day.toLocaleDateString("uk-UA", { day: "numeric", month: "short" })}</span>
+                        <span className="block text-xs capitalize">{day.toLocaleDateString(localeTags[locale], { weekday: "short" })}</span>
+                        <span className="block font-medium">{day.toLocaleDateString(localeTags[locale], { day: "numeric", month: "short" })}</span>
                         <span className="block text-xs">{d.free ? `${d.free} віл.` : "зайнято"}</span>
                       </button>
                     );
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-muted">На найближчі 3 тижні вільних днів немає. Оберіть іншого майстра або залиште заявку в листі очікування.</p>
+                <p className="text-sm text-muted">{t("На найближчі 3 тижні вільних днів немає. Оберіть іншого майстра або залиште заявку в листі очікування.")}</p>
               )
             ) : (
-              <p className="text-sm text-muted">Шукаємо вільні дні…</p>
+              <p className="text-sm text-muted">{t("Шукаємо вільні дні…")}</p>
             )}
             <SlotGrid slots={slots} value={slot} onChange={setSlot} />
             {loadedKey === `${serviceId}|${masterId}|${date}` && slots.length === 0 && (
@@ -241,7 +244,7 @@ export function BookingForm({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               maxLength={300}
-              placeholder="Побажання (необов'язково)"
+              placeholder={t("Побажання (необов'язково)")}
               className="input h-24 py-2"
             />
           </section>
@@ -263,8 +266,8 @@ export function BookingForm({
         )}
         {serviceId && (
           <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-medium">Оплата</legend>
-            {freeFirst && <p className="rounded-xl bg-brand/10 p-2 text-sm text-brand">Перша консультація безкоштовна</p>}
+            <legend className="mb-1 text-sm font-medium">{t("Оплата")}</legend>
+            {freeFirst && <p className="rounded-xl bg-brand/10 p-2 text-sm text-brand">{t("Перша консультація безкоштовна")}</p>}
             {options
               .filter((o) => !(price === 0 && o.method === "card"))
               .map((option) => (
@@ -291,9 +294,7 @@ export function BookingForm({
                 </label>
               ))}
             <p className="text-xs text-muted">
-              Скасувати можна будь-коли, оплата повернеться на гаманець. Скасування менш ніж за 24 год знижує рейтинг. Якщо
-              не прийти й не попередити, вартість візиту списується повністю.
-            </p>
+              {t("Скасувати можна будь-коли, оплата повернеться на гаманець. Скасування менш ніж за 24 год знижує рейтинг. Якщо не прийти й не попередити, вартість візиту списується повністю.")}</p>
           </fieldset>
         )}
         {error && <p className="text-sm text-danger">{error}</p>}

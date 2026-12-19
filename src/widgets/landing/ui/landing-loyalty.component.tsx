@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Coins, Gift, Sparkles } from "lucide-react";
 import { tiers } from "@/entities/loyalty";
 import { CountUp } from "@/shared/ui";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // constant
 const looks = [
@@ -26,7 +27,8 @@ const looks = [
 ];
 
 // component
-export function LandingLoyalty() {
+export async function LandingLoyalty() {
+  const t = await getT();
   // return
   return (
     <section id="loyalty" className="mx-auto max-w-6xl px-4 py-14">
@@ -36,27 +38,19 @@ export function LandingLoyalty() {
             <Gift className="size-5" />
           </span>
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Чим частіше ви з нами — тим вигідніше
-          </h2>
+            {t("Чим частіше ви з нами — тим вигідніше")}</h2>
           <p className="text-muted">
-            За кожні 10 ₴ у чеку нараховується 1 бал. Бали накопичуються
-            автоматично, а з ними росте постійна знижка, яка діє на кожен
-            наступний запис.
-          </p>
+            {t("За кожні 10 ₴ у чеку нараховується 1 бал. Бали накопичуються автоматично, а з ними росте постійна знижка, яка діє на кожен наступний запис.")}</p>
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-3">
-              <Coins className="size-5 text-brand" /> Масаж за 800 ₴ приносить
-              80 балів
-            </li>
+              <Coins className="size-5 text-brand" /> {t("Масаж за 800 ₴ приносить 80 балів")}</li>
             <li className="flex items-center gap-3">
-              <Sparkles className="size-5 text-brand" /> Рівень і прогрес видно
-              в особистому кабінеті
-            </li>
+              <Sparkles className="size-5 text-brand" /> {t("Рівень і прогрес видно в особистому кабінеті")}</li>
           </ul>
           <div className="rounded-2xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-muted">
-              <span>Приклад прогресу до Silver</span>
-              <span>240 / 300 балів</span>
+              <span>{t("Приклад прогресу до Silver")}</span>
+              <span>{t("240 / 300 балів")}</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-soft">
               <div
@@ -66,8 +60,7 @@ export function LandingLoyalty() {
             </div>
           </div>
           <Link href="/sign-up" className="btn-primary h-12 px-6">
-            Приєднатись
-          </Link>
+            {t("Приєднатись")}</Link>
         </div>
         <ol className="grid items-end gap-4 sm:grid-cols-3">
           {tiers.map((tier, i) => {
@@ -83,13 +76,13 @@ export function LandingLoyalty() {
                   >
                     {tier.name}
                   </span>
-                  <span className="text-xs opacity-70">рівень {i + 1}</span>
+                  <span className="text-xs opacity-70">{t("рівень")}{" "}{i + 1}</span>
                 </div>
                 <div>
                   <p className="font-display text-6xl font-semibold leading-none">
                     <CountUp to={tier.discount} suffix="%" />
                   </p>
-                  <p className="mt-1 text-sm font-medium">знижка</p>
+                  <p className="mt-1 text-sm font-medium">{t("знижка")}</p>
                   <p className="mt-3 text-xs opacity-75">
                     {tier.min === 0
                       ? "Одразу після реєстрації"

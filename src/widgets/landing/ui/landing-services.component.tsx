@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ServiceCard } from "@/entities/service/client";
 import { ServiceDetailsPanel } from "./service-details-panel.component";
 import { cn } from "@/shared/utils/cn.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 type LandingServicesProps = {
@@ -22,6 +23,7 @@ const ALL = "Усі";
 
 // component
 export function LandingServices({ services }: LandingServicesProps) {
+  const t = useT();
   const [category, setCategory] = useState(ALL);
   const [openId, setOpenId] = useState<string | null>(null);
   const open = services.find((s) => s.id === openId) ?? null;
@@ -36,12 +38,12 @@ export function LandingServices({ services }: LandingServicesProps) {
   // return
   return (
     <section id="services" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 className="page-title mb-4">Наші послуги</h2>
+      <h2 className="page-title mb-4">{t("Наші послуги")}</h2>
       {categories.length > 2 && (
         <div
           className="mb-6 flex flex-wrap gap-2"
           role="tablist"
-          aria-label="Категорії послуг"
+          aria-label={t("Категорії послуг")}
         >
           {categories.map((item) => (
             <button
@@ -63,7 +65,7 @@ export function LandingServices({ services }: LandingServicesProps) {
         </div>
       )}
       {visible.length === 0 ? (
-        <p className="text-sm text-muted">Послуги скоро з&apos;являться.</p>
+        <p className="text-sm text-muted">{t("Послуги скоро з'являться.")}</p>
       ) : (
         <div
           className={cn(

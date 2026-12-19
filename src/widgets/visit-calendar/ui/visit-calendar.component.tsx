@@ -4,6 +4,8 @@ import { monthWeeks, StatusBadge, toDateKey, type AppointmentView } from "@/enti
 import { googleCalendarUrl } from "@/entities/telegram/client";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatTime } from "@/shared/utils/format.util";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type VisitCalendarProps = {
@@ -38,7 +40,9 @@ function monthParam(year: number, month: number) {
 }
 
 // component
-export function VisitCalendar({ year, month, appointments, dueDate, basePath }: VisitCalendarProps) {
+export async function VisitCalendar({ year, month, appointments, dueDate, basePath }: VisitCalendarProps) {
+  const t = await getT();
+  const locale = await getLocale();
   const weeks = monthWeeks(year, month);
   const todayKey = toDateKey(new Date());
   const dueKey = dueDate ? toDateKey(dueDate) : undefined;
@@ -50,7 +54,7 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
   const inMonth = appointments
     .filter((item) => item.startsAt.getFullYear() === year && item.startsAt.getMonth() === month)
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-  const title = new Date(year, month, 1).toLocaleDateString("uk-UA", { month: "long", year: "numeric" });
+  const title = new Date(year, month, 1).toLocaleDateString(localeTags[locale], { month: "long", year: "numeric" });
 
   // return
   return (
@@ -59,13 +63,12 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold capitalize">{title}</h2>
           <div className="flex gap-1">
-            <Link href={`${basePath}?month=${monthParam(year, month - 1)}`} className="btn-ghost px-2" aria-label="Попередній місяць">
+            <Link href={`${basePath}?month=${monthParam(year, month - 1)}`} className="btn-ghost px-2" aria-label={t("Попередній місяць")}>
               <ChevronLeft className="size-4" />
             </Link>
             <Link href={basePath} className="btn-ghost">
-              Сьогодні
-            </Link>
-            <Link href={`${basePath}?month=${monthParam(year, month + 1)}`} className="btn-ghost px-2" aria-label="Наступний місяць">
+              {t("Сьогодні")}</Link>
+            <Link href={`${basePath}?month=${monthParam(year, month + 1)}`} className="btn-ghost px-2" aria-label={t("Наступний місяць")}>
               <ChevronRight className="size-4" />
             </Link>
           </div>
@@ -103,7 +106,7 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
                     ))}
                     {items.length > 2 && <span className="px-1 text-xs text-muted">+{items.length - 2}</span>}
                   </span>
-                  {isDue && <span className="text-xs font-medium text-brand">радимо</span>}
+                  {isDue && <span className="text-xs font-medium text-brand">{t("радимо")}</span>}
                 </>
               );
               const className = cn(
@@ -114,7 +117,7 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
                 isDue && "bg-brand/10",
               );
               return isDue ? (
-                <Link key={key} href={`/dashboard/book?date=${key}`} className={cn(className, "hover:bg-brand/20")} title="Рекомендована дата: записатись">
+                <Link key={key} href={`/dashboard/book?date=${key}`} className={cn(className, "hover:bg-brand/20")} title={t("Рекомендована дата: записатись")}>
                   {cell}
                 </Link>
               ) : (
@@ -126,27 +129,27 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
           </div>
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-muted">
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-brand" /> Підтверджено</span>
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-warn" /> Очікує</span>
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-muted" /> Завершено</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-brand/20" /> Рекомендовано записатись</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-brand" /> {t("Підтверджено")}</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-warn" /> {t("Очікує")}</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-muted" /> {t("Завершено")}</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-brand/20" /> {t("Рекомендовано записатись")}</span>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">Візити цього місяця</h2>
+        <h2 className="text-base font-semibold">{t("Візити цього місяця")}</h2>
         {dueDate && dueKey && dueKey.startsWith(monthParam(year, month)) && (
           <Link href={`/dashboard/book?date=${dueKey}`} className="card flex items-center gap-3 border-dashed border-brand hover:bg-soft">
             <CalendarPlus className="size-5 text-brand" />
             <span className="flex-1">
-              <span className="block font-medium">Наступний сеанс за вашим графіком</span>
+              <span className="block font-medium">{t("Наступний сеанс за вашим графіком")}</span>
               <span className="block text-sm text-muted">
-                {dueDate.toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" })}
+                {dueDate.toLocaleDateString(localeTags[locale], { weekday: "long", day: "numeric", month: "long" })}
               </span>
             </span>
           </Link>
         )}
-        {inMonth.length === 0 && <p className="card text-sm text-muted">Цього місяця записів немає.</p>}
+        {inMonth.length === 0 && <p className="card text-sm text-muted">{t("Цього місяця записів немає.")}</p>}
         {inMonth.map((item) => (
           <div key={item.id} className="card space-y-3">
             <div className="flex items-start justify-between gap-2">
@@ -164,9 +167,8 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
                   rel="noopener noreferrer"
                   className="btn-outline h-8 px-3 text-sm"
                 >
-                  Google Календар
-                </a>
-                <a href={`/api/appointments/${item.id}/ics`} className="btn-outline h-8 px-3 text-sm" title="Файл для Apple/Outlook (.ics)">
+                  {t("Google Календар")}</a>
+                <a href={`/api/appointments/${item.id}/ics`} className="btn-outline h-8 px-3 text-sm" title={t("Файл для Apple/Outlook (.ics)")}>
                   <Download className="size-4" /> .ics
                 </a>
               </div>

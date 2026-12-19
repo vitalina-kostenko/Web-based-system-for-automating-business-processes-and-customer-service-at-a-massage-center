@@ -1,24 +1,26 @@
 import { Field } from "@/shared/ui";
 import { createPromoAction } from "../api/manage-promo.actions";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export function PromoForm() {
+export async function PromoForm() {
+  const t = await getT();
   // return
   return (
     <form action={createPromoAction} className="card grid gap-4 sm:grid-cols-2">
-      <Field label="Код" name="code" required minLength={3} maxLength={20} placeholder="SPRING10" />
+      <Field label={t("Код")} name="code" required minLength={3} maxLength={20} placeholder="SPRING10" />
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium">Тип знижки</span>
+        <span className="text-sm font-medium">{t("Тип знижки")}</span>
         <select name="kind" className="input">
-          <option value="percent">Відсоток (%)</option>
-          <option value="fixed">Сума (₴)</option>
+          <option value="percent">{t("Відсоток (%)")}</option>
+          <option value="fixed">{t("Сума (₴)")}</option>
         </select>
       </label>
-      <Field label="Значення" placeholder="Наприклад, 10" name="value" type="number" min={1} required defaultValue={10} />
-      <Field label="Ліміт використань" name="maxUses" type="number" min={1} placeholder="Без ліміту" />
-      <Field label="Діє до" name="expiresAt" type="date" />
+      <Field label={t("Значення")} placeholder={t("Наприклад, 10")} name="value" type="number" min={1} required defaultValue={10} />
+      <Field label={t("Ліміт використань")} name="maxUses" type="number" min={1} placeholder={t("Без ліміту")} />
+      <Field label={t("Діє до")} name="expiresAt" type="date" />
       <div className="flex items-end">
-        <button className="btn-primary">Створити промокод</button>
+        <button className="btn-primary">{t("Створити промокод")}</button>
       </div>
     </form>
   );

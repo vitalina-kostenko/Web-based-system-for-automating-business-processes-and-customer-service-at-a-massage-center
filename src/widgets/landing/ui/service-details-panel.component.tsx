@@ -22,6 +22,7 @@ import {
   servicePhoto,
 } from "@/entities/service/client";
 import { formatPrice } from "@/shared/utils/format.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 export type PanelService = {
@@ -86,6 +87,7 @@ export function ServiceDetailsPanel({
   service: PanelService;
   onClose: () => void;
 }) {
+  const t = useT();
   const details = serviceDetails[service.name] ?? genericDetails;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -125,7 +127,7 @@ export function ServiceDetailsPanel({
           </span>
           <button
             type="button"
-            aria-label="Закрити деталі"
+            aria-label={t("Закрити деталі")}
             onClick={onClose}
             className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-fg transition hover:bg-white"
           >
@@ -135,8 +137,7 @@ export function ServiceDetailsPanel({
         <div className="relative z-10 -mt-12 flex items-end justify-between gap-3 px-5">
           <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface px-5 py-4 shadow-[0_12px_28px_-14px_rgb(20_50_44/0.35)]">
             <p className="text-xs font-medium uppercase tracking-wider text-brand">
-              Процедура Calma
-            </p>
+              {t("Процедура Calma")}</p>
             <h3 className="mt-1 font-display text-3xl font-semibold leading-tight">
               {service.name}
             </h3>
@@ -146,8 +147,7 @@ export function ServiceDetailsPanel({
               {formatPrice(service.price)}
             </span>
             <span className="mt-1 text-[11px] text-white/70">
-              {service.durationMin} хв
-            </span>
+              {service.durationMin} {t("хв")}</span>
           </div>
         </div>
       </div>
@@ -165,21 +165,21 @@ export function ServiceDetailsPanel({
         </dl>
         <p className="text-base leading-relaxed">{details.goal}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <Section icon={Users} title="Кому підійде" items={details.forWhom} />
+          <Section icon={Users} title={t("Кому підійде")} items={details.forWhom} />
           <Section
             icon={Sparkles}
-            title="Що ви отримаєте"
+            title={t("Що ви отримаєте")}
             items={details.effects}
           />
           <Section
             icon={Ban}
-            title="Протипоказання"
+            title={t("Протипоказання")}
             items={details.contraindications}
             tone="warn"
           />
           <Section
             icon={ListChecks}
-            title="Як підготуватися"
+            title={t("Як підготуватися")}
             items={details.preparation}
           />
         </div>
@@ -190,7 +190,7 @@ export function ServiceDetailsPanel({
           href={`/dashboard/book?service=${service.id}`}
           className="btn-primary h-12 justify-center text-base"
         >
-          <CalendarCheck className="size-5" /> Записатися на цю процедуру{" "}
+          <CalendarCheck className="size-5" /> {t("Записатися на цю процедуру")}{" "}
           <ArrowRight className="size-4" />
         </Link>
       </div>

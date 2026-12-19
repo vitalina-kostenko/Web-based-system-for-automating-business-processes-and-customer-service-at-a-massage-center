@@ -2,6 +2,7 @@ import { Clock, Star } from "lucide-react";
 import { formatPrice } from "@/shared/utils/format.util";
 import { Badge } from "@/shared/ui";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type ServiceCardProps = {
@@ -16,7 +17,8 @@ type ServiceCardProps = {
 };
 
 // component
-export function ServiceCard({ name, description, category, durationMin, price, rating, selected, onSelect }: ServiceCardProps) {
+export async function ServiceCard({ name, description, category, durationMin, price, rating, selected, onSelect }: ServiceCardProps) {
+  const t = await getT();
   const body = (
     <>
       <span className="flex items-center justify-between">
@@ -32,8 +34,7 @@ export function ServiceCard({ name, description, category, durationMin, price, r
       <p className="flex-1 text-sm text-muted">{description}</p>
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-1.5 text-muted">
-          <Clock className="size-4" /> {durationMin} хв
-        </span>
+          <Clock className="size-4" /> {durationMin} {t("хв")}</span>
         <span className="font-semibold">{formatPrice(price)}</span>
       </div>
       {onSelect && <span className="text-sm font-medium text-brand">{selected ? "Відкрито справа →" : "Деталі та протипоказання →"}</span>}

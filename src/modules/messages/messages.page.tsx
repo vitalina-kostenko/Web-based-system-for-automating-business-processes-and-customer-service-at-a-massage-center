@@ -19,11 +19,15 @@ import { FREE_SUPPORT_DAYS, SUPPORT_DAYS, SUPPORT_PRICE } from "@/shared/constan
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime } from "@/shared/utils/format.util";
 import { Badge } from "@/shared/ui";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 const sourceLabels = { trial: "безкоштовний період", package: "входить у пакет", subscription: "підписка" } as const;
 
 // component
 export async function MessagesPage() {
+  const t = await getT();
+  const locale = await getLocale();
   const user = await requireUser();
   const viewer = await viewerFor(user);
   const conversations = await listConversations(viewer);
@@ -31,7 +35,7 @@ export async function MessagesPage() {
   const inbox = (
     <section className="space-y-3">
       <h2 className="font-semibold">{user.role === "client" ? "Мої розмови" : "Звернення клієнтів"}</h2>
-      {conversations.length === 0 && <p className="card text-sm text-muted">Розмов поки немає.</p>}
+      {conversations.length === 0 && <p className="card text-sm text-muted">{t("Розмов поки немає.")}</p>}
       <ul className="space-y-2">
         {conversations.map((c) => (
           <li key={c.id}>
@@ -58,7 +62,7 @@ export async function MessagesPage() {
     // return
     return (
       <div className="space-y-6">
-        <h1 className="page-title">Повідомлення</h1>
+        <h1 className="page-title">{t("Повідомлення")}</h1>
         {inbox}
       </div>
     );
@@ -69,8 +73,8 @@ export async function MessagesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Повідомлення</h1>
-        <p className="text-sm text-muted">Підтримка допоможе обрати процедуру й майстра, а ваш майстер дасть індивідуальні поради між сеансами.</p>
+        <h1 className="page-title">{t("Повідомлення")}</h1>
+        <p className="text-sm text-muted">{t("Підтримка допоможе обрати процедуру й майстра, а ваш майстер дасть індивідуальні поради між сеансами.")}</p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
@@ -78,29 +82,28 @@ export async function MessagesPage() {
             <div className="flex items-start gap-3">
               <Headset className="size-6 text-brand" />
               <div className="flex-1">
-                <h2 className="font-semibold">Підтримка Calma</h2>
+                <h2 className="font-semibold">{t("Підтримка Calma")}</h2>
                 <p className="text-sm text-muted">
                   {support.allowed && support.source
-                    ? `Доступна до ${support.until!.toLocaleDateString("uk-UA")} (${sourceLabels[support.source]}).`
+                    ? `Доступна до ${support.until!.toLocaleDateString(localeTags[locale])} (${sourceLabels[support.source]}).`
                     : `Перші ${FREE_SUPPORT_DAYS} дні після реєстрації безкоштовно, далі ${SUPPORT_PRICE} ₴ за ${SUPPORT_DAYS} днів або в будь-якому пакеті.`}
                 </p>
               </div>
-              {support.allowed ? <Badge tone="success">Відкрито</Badge> : <Badge>Закрито</Badge>}
+              {support.allowed ? <Badge tone="success">{t("Відкрито")}</Badge> : <Badge>{t("Закрито")}</Badge>}
             </div>
             {support.allowed ? (
-              <OpenChatButton target={{ kind: "support" }} label="Написати в підтримку" />
+              <OpenChatButton target={{ kind: "support" }} label={t("Написати в підтримку")} />
             ) : (
               <BuyButtons target={{ kind: "support" }} walletBalance={balance} price={SUPPORT_PRICE} />
             )}
           </section>
           <section className="space-y-3">
-            <h2 className="font-semibold">Мої майстри</h2>
+            <h2 className="font-semibold">{t("Мої майстри")}</h2>
             {masters.length === 0 && (
               <p className="card text-sm text-muted">
-                Чат з майстром з&apos;явиться після першого візиту. Почніть із{" "}
+                {t("Чат з майстром з'явиться після першого візиту. Почніть із")}{" "}
                 <Link href="/dashboard/onboarding" className="text-brand">
-                  підбору масажу
-                </Link>
+                  {t("підбору масажу")}</Link>
                 .
               </p>
             )}
@@ -121,8 +124,7 @@ export async function MessagesPage() {
                   <OpenChatButton target={{ kind: "master", masterId: m.masterId }} />
                 ) : (
                   <Link href="/dashboard/packages" className="btn-outline">
-                    <Lock className="size-4" /> Відкрити доступ
-                  </Link>
+                    <Lock className="size-4" /> {t("Відкрити доступ")}</Link>
                 )}
               </div>
             ))}
@@ -131,13 +133,13 @@ export async function MessagesPage() {
         {inbox}
       </div>
       <p className="flex items-center gap-2 text-xs text-muted">
-        <Sparkles className="size-3.5" /> Листування шифрується в базі. Не надсилайте дані карток і паролі.
-      </p>
+        <Sparkles className="size-3.5" /> {t("Листування шифрується в базі. Не надсилайте дані карток і паролі.")}</p>
     </div>
   );
 }
 
 export async function ConversationPage({ id }: { id: string }) {
+  const t = await getT();
   const user = await requireUser();
   const viewer = await viewerFor(user);
   const conversation = await getConversation(id);
@@ -151,7 +153,7 @@ export async function ConversationPage({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <Link href="/dashboard/messages" className="btn-ghost px-2" aria-label="До списку">
+        <Link href="/dashboard/messages" className="btn-ghost px-2" aria-label={t("До списку")}>
           ←
         </Link>
         <MessageCircle className="size-5 text-brand" />
@@ -166,8 +168,7 @@ export async function ConversationPage({ id }: { id: string }) {
         {!check.ok && conversation.kind === "support" && <BuyButtons target={{ kind: "support" }} walletBalance={balance} price={SUPPORT_PRICE} />}
         {!check.ok && conversation.kind === "master" && (
           <Link href="/dashboard/packages" className="btn-primary">
-            Обрати пакет
-          </Link>
+            {t("Обрати пакет")}</Link>
         )}
       </ChatThread>
     </div>

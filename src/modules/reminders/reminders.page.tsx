@@ -8,9 +8,11 @@ import { AutoBookingForm, TelegramCard } from "@/features/reminders";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { botUsername, isTelegramConfigured } from "@/shared/services/telegram/telegram.service";
 import { getPreferences } from "@/entities/preference";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function RemindersPage() {
+  const t = await getT();
   const user = await requireUser();
   const [link, auto, services, prefs, links] = await Promise.all([
     getLink(user.id),
@@ -29,8 +31,8 @@ export async function RemindersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Нагадування й автозапис</h1>
-        <p className="text-sm text-muted">Telegram, Google Календар і автоматичний запис, щоб масаж не випадав із життя{prefs ? "" : ". Спершу пройдіть підбір масажу, тоді підказки стануть точнішими"}.</p>
+        <h1 className="page-title">{t("Нагадування й автозапис")}</h1>
+        <p className="text-sm text-muted">{t("Telegram, Google Календар і автоматичний запис, щоб масаж не випадав із життя")}{prefs ? "" : ". Спершу пройдіть підбір масажу, тоді підказки стануть точнішими"}.</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card space-y-3">
@@ -47,16 +49,14 @@ export async function RemindersPage() {
         </section>
         <section className="card space-y-3">
           <h2 className="flex items-center gap-2 font-medium">
-            <CalendarSync className="size-4 text-brand" /> Google Календар
-          </h2>
+            <CalendarSync className="size-4 text-brand" /> {t("Google Календар")}</h2>
           <p className="text-sm text-muted">
-            У розділах «Календар» і «Мої записи» біля кожного майбутнього візиту є кнопка «Google Календар». Вона відкриває готову подію, лишається натиснути «Зберегти». Для Apple та Outlook є файл .ics з нагадуваннями за добу й за 2 години.
-          </p>
+            {t("У розділах «Календар» і «Мої записи» біля кожного майбутнього візиту є кнопка «Google Календар». Вона відкриває готову подію, лишається натиснути «Зберегти». Для Apple та Outlook є файл .ics з нагадуваннями за добу й за 2 години.")}</p>
         </section>
       </div>
       <section className="card space-y-3">
-        <h2 className="font-medium">Автозапис</h2>
-        <p className="text-sm text-muted">Оберіть послугу, як часто й о котрій. Ми самі знайдемо вільне вікно й запишемо вас, а ви отримаєте сповіщення (і в Telegram, якщо підключено).</p>
+        <h2 className="font-medium">{t("Автозапис")}</h2>
+        <p className="text-sm text-muted">{t("Оберіть послугу, як часто й о котрій. Ми самі знайдемо вільне вікно й запишемо вас, а ви отримаєте сповіщення (і в Telegram, якщо підключено).")}</p>
         {bookable.length ? (
           <AutoBookingForm
             services={bookable.map((s) => ({ id: s.id, name: s.name }))}
@@ -69,7 +69,7 @@ export async function RemindersPage() {
             }
           />
         ) : (
-          <p className="text-sm text-muted">Послуг для автозапису ще немає.</p>
+          <p className="text-sm text-muted">{t("Послуг для автозапису ще немає.")}</p>
         )}
       </section>
     </div>

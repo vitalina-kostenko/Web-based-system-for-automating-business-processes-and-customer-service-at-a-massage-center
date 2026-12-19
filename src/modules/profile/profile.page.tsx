@@ -8,12 +8,14 @@ import { requireUser } from "@/shared/services/auth/session.service";
 import { decryptField } from "@/shared/services/crypto/field-crypto.util";
 import { db, user as userTable } from "@/shared/models";
 import { initials } from "@/shared/utils/format.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function ProfilePage() {
+  const t = await getT();
   const user = await requireUser();
   const [row] = await db.select().from(userTable).where(eq(userTable.id, user.id));
-  if (!row) return <p className="card text-sm text-muted">Профіль керується через Clerk.</p>;
+  if (!row) return <p className="card text-sm text-muted">{t("Профіль керується через Clerk.")}</p>;
 
   const phone = decryptField(row.phone) ?? "";
   const twoFactor = Boolean(row.twoFactorEnabled);
@@ -40,7 +42,7 @@ export async function ProfilePage() {
                 {twoFactor ? <ShieldCheck className="size-3.5" /> : <ShieldOff className="size-3.5" />}
                 {twoFactor ? "Акаунт захищено 2FA" : "2FA вимкнено"}
               </span>
-              {!phone && <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted ring-1 ring-border">Додайте телефон</span>}
+              {!phone && <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted ring-1 ring-border">{t("Додайте телефон")}</span>}
             </div>
           </div>
         </div>
@@ -81,12 +83,11 @@ export async function ProfilePage() {
               <div className="space-y-5">
                 <section className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="font-semibold">Мої дані</h2>
-                    <p className="text-sm text-muted">Завантажте все, що ми зберігаємо про вас, одним файлом JSON.</p>
+                    <h2 className="font-semibold">{t("Мої дані")}</h2>
+                    <p className="text-sm text-muted">{t("Завантажте все, що ми зберігаємо про вас, одним файлом JSON.")}</p>
                   </div>
                   <a href="/api/me/export" className="btn-outline shrink-0">
-                    <Download className="size-4" /> Завантажити
-                  </a>
+                    <Download className="size-4" /> {t("Завантажити")}</a>
                 </section>
                 <DeleteAccountForm
                   disabledReason={

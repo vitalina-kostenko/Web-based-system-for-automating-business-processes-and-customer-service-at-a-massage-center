@@ -6,9 +6,13 @@ import { TopUpForm } from "@/features/purchase";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function WalletPage() {
+  const t = await getT();
+  const locale = await getLocale();
   const user = await requireUser();
   const [balance, transactions, packs] = await Promise.all([
     getBalance(user.id),
@@ -18,15 +22,15 @@ export async function WalletPage() {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">Гаманець і пакети</h1>
+      <h1 className="page-title">{t("Гаманець і пакети")}</h1>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-6">
           <section className={cn("card flex items-center gap-4", balance < 0 ? "border-danger/40" : "bg-soft")}>
             <Wallet className="size-8 text-brand" />
             <div>
-              <p className="text-sm text-muted">Баланс</p>
+              <p className="text-sm text-muted">{t("Баланс")}</p>
               <p className={cn("text-3xl font-semibold", balance < 0 && "text-danger")}>{formatPrice(balance)}</p>
-              {balance < 0 && <p className="text-sm text-danger">Заборгованість за неявку. Поповніть гаманець.</p>}
+              {balance < 0 && <p className="text-sm text-danger">{t("Заборгованість за неявку. Поповніть гаманець.")}</p>}
             </div>
           </section>
           <TopUpForm />
@@ -34,24 +38,23 @@ export async function WalletPage() {
         <div className="space-y-6">
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Мої пакети</h2>
+              <h2 className="font-semibold">{t("Мої пакети")}</h2>
               <Link href="/dashboard/packages" className="text-sm font-medium text-brand">
-                Обрати пакет
-              </Link>
+                {t("Обрати пакет")}</Link>
             </div>
-            {packs.length === 0 && <p className="card text-sm text-muted">Активних пакетів немає.</p>}
+            {packs.length === 0 && <p className="card text-sm text-muted">{t("Активних пакетів немає.")}</p>}
             {packs.map((pack) => (
               <div key={pack.id} className="card space-y-2">
                 <p className="flex items-center gap-2 font-medium">
                   <Package className="size-4 text-brand" /> {pack.name}
                 </p>
-                <p className="text-xs text-muted">Діє до {pack.expiresAt.toLocaleDateString("uk-UA")}</p>
+                <p className="text-xs text-muted">{t("Діє до")}{" "}{pack.expiresAt.toLocaleDateString(localeTags[locale])}</p>
                 {pack.credits.map((credit) => (
                   <div key={credit.serviceId} className="space-y-1">
                     <div className="flex justify-between text-sm">
                       <span>{credit.serviceName}</span>
                       <span className="text-muted">
-                        {credit.total - credit.used} з {credit.total}
+                        {credit.total - credit.used} {t("з")}{" "}{credit.total}
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-soft">
@@ -63,8 +66,8 @@ export async function WalletPage() {
             ))}
           </section>
           <section className="space-y-3">
-            <h2 className="font-semibold">Історія операцій</h2>
-            {transactions.length === 0 && <p className="card text-sm text-muted">Операцій ще не було.</p>}
+            <h2 className="font-semibold">{t("Історія операцій")}</h2>
+            {transactions.length === 0 && <p className="card text-sm text-muted">{t("Операцій ще не було.")}</p>}
             {transactions.length > 0 && (
               <ul className="card divide-y divide-border p-0">
                 {transactions.map((t) => (
