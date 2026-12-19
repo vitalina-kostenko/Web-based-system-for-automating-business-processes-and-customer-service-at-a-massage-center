@@ -4,6 +4,7 @@ export type PaymentMethod = "onsite" | "wallet" | "card" | "package";
 
 export type AppointmentView = {
   id: string;
+  clientId: string;
   serviceId: string;
   masterId: string;
   clientName: string;

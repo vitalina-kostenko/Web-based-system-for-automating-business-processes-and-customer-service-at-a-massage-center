@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { monthWeeks, StatusBadge, toDateKey, type AppointmentView } from "@/entities/appointment";
-import { cn } from "@/shared/lib/cn.util";
-import { formatDateTime } from "@/shared/lib/format.util";
+import { googleCalendarUrl } from "@/entities/telegram/client";
+import { cn } from "@/shared/utils/cn.util";
+import { formatDateTime } from "@/shared/utils/format.util";
 
 // interface
 type VisitCalendarProps = {
@@ -130,9 +131,20 @@ export function VisitCalendar({ year, month, appointments, dueDate, basePath }: 
               </p>
             </div>
             {item.startsAt > new Date() && item.status !== "cancelled" && (
-              <a href={`/api/appointments/${item.id}/ics`} className="btn-ghost px-2" title="Додати в календар телефону">
-                <Download className="size-4" />
-              </a>
+              <>
+                <a
+                  href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost px-2 text-xs"
+                  title="Додати в Google Календар"
+                >
+                  Google Календар
+                </a>
+                <a href={`/api/appointments/${item.id}/ics`} className="btn-ghost px-2" title="Файл для Apple/Outlook (.ics)">
+                  <Download className="size-4" />
+                </a>
+              </>
             )}
           </div>
         ))}

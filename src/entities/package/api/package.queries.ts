@@ -8,7 +8,7 @@ import {
   packages,
   services,
   type DbExecutor,
-} from "@/shared/lib/db";
+} from "@/shared/models";
 import { packageSavings, type PackageItemView } from "../lib/package.util";
 
 const DAY = 86_400_000;
@@ -39,7 +39,6 @@ export async function getPackage(id: string) {
   return (await listPackages(false)).find((p) => p.id === id) ?? null;
 }
 
-/** Видає клієнту куплений пакет: кредити на кожну процедуру. */
 export async function grantPackage(tx: DbExecutor, userId: string, packageId: string) {
   const [pkg] = await tx.select().from(packages).where(eq(packages.id, packageId));
   if (!pkg) throw new Error("Package not found");
@@ -52,7 +51,6 @@ export async function grantPackage(tx: DbExecutor, userId: string, packageId: st
   return id;
 }
 
-/** Активні пакети клієнта із залишком сеансів. */
 export async function listClientPackages(userId: string) {
   const rows = await db
     .select({
@@ -82,7 +80,6 @@ export async function listClientPackages(userId: string) {
   return [...map.values()];
 }
 
-/** Скільки сеансів послуги клієнт може оплатити пакетом (для форми запису). */
 export async function packageCreditsByService(userId: string) {
   const result: Record<string, number> = {};
   for (const pkg of await listClientPackages(userId)) {
@@ -91,7 +88,6 @@ export async function packageCreditsByService(userId: string) {
   return result;
 }
 
-/** Списує один сеанс із пакета, що закінчується найраніше. Повертає id пакета або null. */
 export async function useCredit(tx: DbExecutor, userId: string, serviceId: string) {
   const [credit] = await tx
     .select({ clientPackageId: clientPackageCredits.clientPackageId })
@@ -116,7 +112,6 @@ export async function useCredit(tx: DbExecutor, userId: string, serviceId: strin
   return credit.clientPackageId;
 }
 
-/** Повертає сеанс у пакет (скасування запису). */
 export async function returnCredit(tx: DbExecutor, clientPackageId: string, serviceId: string) {
   await tx
     .update(clientPackageCredits)
@@ -124,7 +119,6 @@ export async function returnCredit(tx: DbExecutor, clientPackageId: string, serv
     .where(and(eq(clientPackageCredits.clientPackageId, clientPackageId), eq(clientPackageCredits.serviceId, serviceId)));
 }
 
-/** До якої дати клієнту доступна підтримка за пакетами. */
 export async function packageSupportUntil(userId: string) {
   const [row] = await db
     .select({ until: sql<Date | null>`max(${clientPackages.purchasedAt} + make_interval(days => ${packages.supportDays}))` })

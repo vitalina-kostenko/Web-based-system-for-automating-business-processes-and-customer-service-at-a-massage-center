@@ -8,7 +8,7 @@ app/                 маршрути Next.js (page, layout, route handlers)
 proxy.ts             Clerk-проксі (активний лише з ключами)
 src/
   app/               провайдери (теми, Clerk), глобальні стилі
-  views/             сторінки (*.page.tsx) — аналог FSD "pages"
+  modules/             сторінки (*.page.tsx) — аналог FSD "pages"
   widgets/           app-shell, landing, appointments-list, next-visit, loyalty-card,
                      notification-bell, day-calendar, stats-grid, revenue-chart, analytics-bars
   features/          auth, edit-profile, toggle-theme, book-appointment, reschedule-appointment,
@@ -30,7 +30,7 @@ src/
 - **Better Auth** — email/пароль, сесії в БД, ролі (`client`/`admin`).
 - **Clerk** — додатковий вхід (вмикається ключами в `.env.local`).
 - `getSessionUser()` об'єднує обидва джерела; `requireUser/requireAdmin` захищають сторінки та server actions.
-- Два актори — `client` і `admin` (`shared/config/roles.config.ts`); весь розділ `/dashboard/admin` закрито `requireAdmin()` у спільному layout.
+- Два актори — `client` і `admin` (`shared/constants/roles.constants.ts`); весь розділ `/dashboard/admin` закрито `requireAdmin()` у спільному layout.
 
 ## Безпека
 Хешування паролів і rate limit — Better Auth; zod-валідація всіх server actions; повторна серверна перевірка слота в транзакції з `pg_advisory_xact_lock` на майстра (немає подвійного бронювання); машина станів запису (`status.util.ts`); перевірка ролі та власника запису; ізоляція даних за `user_id`.

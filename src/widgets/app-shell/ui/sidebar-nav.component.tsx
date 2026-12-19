@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Role } from "@/shared/config/roles.config";
-import { cn } from "@/shared/lib/cn.util";
+import type { Role } from "@/shared/constants/roles.constants";
+import { cn } from "@/shared/utils/cn.util";
 import { navFor, navGroupLabels, type NavItem } from "../model/nav.config";
 
 // interface

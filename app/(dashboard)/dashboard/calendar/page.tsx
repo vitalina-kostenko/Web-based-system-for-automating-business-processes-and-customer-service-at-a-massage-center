@@ -1,4 +1,4 @@
-import { CalendarPage } from "@/views/calendar.page";
+import { CalendarPage } from "@/modules/calendar";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const { month } = await searchParams;

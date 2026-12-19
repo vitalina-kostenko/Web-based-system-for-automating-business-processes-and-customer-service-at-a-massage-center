@@ -1,19 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import { appointments, db } from "@/shared/lib/db";
+import { appointments, db } from "@/shared/models";
 import { cancellationOutcome, noShowOutcome, type AppointmentStatus } from "@/entities/appointment";
 import { returnCredit } from "@/entities/package";
 import { addEntry, chargeWallet, lockWallet } from "@/entities/wallet";
-import { formatPrice } from "@/shared/lib/format.util";
+import { formatPrice } from "@/shared/utils/format.util";
 
 // interface
 type AppointmentRow = typeof appointments.$inferSelect;
 export type StatusChangeResult = { ok: true; note: string } | { ok: false; error: string };
 
-/**
- * Зміна статусу з грошовими наслідками в одній транзакції:
- * скасування повертає оплату на гаманець або сеанс у пакет, неявка списує неоплачений візит.
- * Права перевіряє виклик (серверна дія).
- */
 export async function applyStatusChange(
   appointment: AppointmentRow,
   status: AppointmentStatus,
@@ -66,10 +61,8 @@ export async function applyStatusChange(
         }
       }
 
-      // Оплату на місці вважаємо отриманою, коли майстер завершує візит.
       if (status === "completed" && appointment.paymentStatus === "unpaid") patch.paymentStatus = "paid";
 
-      // Умова на попередній статус: дві одночасні зміни не застосуються обидві (і не повернуть гроші двічі).
       const [updated] = await tx
         .update(appointments)
         .set(patch)

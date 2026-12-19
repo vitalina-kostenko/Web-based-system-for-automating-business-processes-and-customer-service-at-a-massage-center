@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
-import { appointments, db, masters, masterSchedules, masterServices, promoCodes, services, user } from "../src/shared/lib/db";
+import { appointments, db, masters, masterSchedules, masterServices, promoCodes, services, user } from "../src/shared/models";
 import { bookAppointment, type BookingRequest, type BookingUser } from "../src/features/book-appointment/api/booking.service";
 import { rescheduleAppointment } from "../src/features/reschedule-appointment/api/reschedule.service";
 
@@ -18,7 +18,6 @@ const request = (hour: number, extra: Partial<BookingRequest> = {}): BookingRequ
   startsAt: at(hour),
   ...extra,
 });
-// Окремий клієнт на тест: діє ліміт активних записів на одного клієнта.
 const clientNo = (n: number): BookingUser => ({ ...client, id: `${ids.user}-${n}` });
 const booked = () => db.select().from(appointments).where(eq(appointments.masterId, ids.master));
 

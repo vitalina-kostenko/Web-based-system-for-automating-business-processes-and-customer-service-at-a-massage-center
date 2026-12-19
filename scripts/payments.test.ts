@@ -16,7 +16,6 @@ const visit = (status: AppointmentStatus, extra: { lateCancel?: boolean; arrived
   arrivedLate: extra.arrivedLate ?? false,
 });
 
-// ---- рейтинг надійності
 test("рейтинг: новий клієнт без історії — надійний, 100 балів", () => {
   const r = computeReliability([], now);
   assert.equal(r.score, 100);
@@ -70,7 +69,6 @@ test("пізнє скасування: межа 24 години", () => {
   assert.equal(isLateCancel(new Date(now.getTime() + 24 * 3_600_000), now), false);
 });
 
-// ---- способи оплати
 const opts = (o: Partial<Parameters<typeof paymentOptions>[0]>) =>
   Object.fromEntries(
     paymentOptions({ price: 800, walletBalance: 0, packageCredits: 0, tier: "reliable", ...o }).map((x) => [x.method, x.available]),
@@ -107,7 +105,6 @@ test("перша консультація лікаря безкоштовна л
   assert.equal(isFreeFirstVisit(["consultation"], 0), false);
 });
 
-// ---- скасування
 const base = { price: 800, startsAt: new Date(now.getTime() + 48 * 3_600_000), byOwner: true, now };
 
 test("скасування: оплачене з гаманця — повне повернення", () => {
@@ -151,7 +148,6 @@ test("скасування майстром менш ніж за добу не �
   );
 });
 
-// ---- неявка
 test("неявка: не можна до початку візиту", () => {
   assert.deepEqual(noShowOutcome({ paymentStatus: "unpaid", price: 800, startsAt: new Date(now.getTime() + 60_000), now }), { allowed: false, penalty: 0 });
 });
@@ -164,7 +160,6 @@ test("неявка: оплачений наперед — додаткового
   assert.equal(noShowOutcome({ paymentStatus: "paid", price: 800, startsAt: daysAgo(1), now }).penalty, 0);
 });
 
-// ---- пакети
 const items = [
   { serviceId: "a", serviceName: "A", quantity: 6, unitPrice: 800 },
   { serviceId: "b", serviceName: "B", quantity: 1, unitPrice: 600 },
@@ -183,17 +178,15 @@ test("пакет: порожній — без ділення на нуль", () 
   assert.deepEqual(packageSavings([], 100), { regular: 0, saved: 0, percent: 0 });
 });
 
-// ---- бонус за поповнення
 test("бонус: до 3000 ₴ немає, від 3000 ₴ +5% з округленням", () => {
   assert.equal(topupBonus(2999), 0);
   assert.equal(topupBonus(3000), 150);
   assert.equal(topupBonus(4321), 216);
 });
 
-// ---- база клієнтів
 test("клієнти: неявка не рахується як візит, рейтинг рахується", () => {
   const row = (status: AppointmentStatus): AppointmentView => ({
-    id: Math.random().toString(36), serviceId: "s", masterId: "m", clientName: "К", clientEmail: "k@x", serviceName: "М", masterName: "О",
+    id: Math.random().toString(36), clientId: "c", serviceId: "s", masterId: "m", clientName: "К", clientEmail: "k@x", serviceName: "М", masterName: "О",
     startsAt: daysAgo(3), endsAt: daysAgo(3), status, price: 800, paymentStatus: "paid", paymentMethod: "wallet", arrivedLate: false, lateCancel: false,
   });
   const [client] = summarizeClients([row("completed"), row("no_show")], now);

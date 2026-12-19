@@ -8,12 +8,6 @@ type LiveSyncProps = { intervalMs?: number };
 
 const CHANNEL = "calma-sync";
 
-/**
- * Синхронізація між пристроями й вкладками.
- * Поки сторінка відкрита, кожні 15 с і при поверненні у вкладку питаємо сервер про відбиток даних;
- * якщо він змінився, оновлюємо сторінку без перезавантаження. Інші вкладки цього браузера
- * дізнаються про зміну одразу через BroadcastChannel.
- */
 export function LiveSync({ intervalMs = 15_000 }: LiveSyncProps) {
   const router = useRouter();
   const version = useRef<string | null>(null);

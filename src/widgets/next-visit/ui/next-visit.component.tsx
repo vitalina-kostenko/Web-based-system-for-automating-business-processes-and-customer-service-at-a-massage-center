@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarPlus, Clock } from "lucide-react";
 import { StatusBadge, type AppointmentView } from "@/entities/appointment";
-import { formatDateTime } from "@/shared/lib/format.util";
+import { formatDateTime } from "@/shared/utils/format.util";
 
 // interface
 type NextVisitProps = { appointment?: AppointmentView };

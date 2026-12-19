@@ -1,4 +1,4 @@
-import { CONSULTATION_TAG, type Intensity, type WellnessGoal } from "@/shared/config/wellness.config";
+import { CONSULTATION_TAG, type Intensity, type WellnessGoal } from "@/shared/constants/wellness.constants";
 
 // interface
 export type RecommendableService = { id: string; name: string; category: string; tags: string[] };
@@ -9,7 +9,6 @@ export type Recommendation<T extends RecommendableService> = {
   intensityMatch: boolean;
 };
 
-// Послуги, створені адміністратором без тегів, отримують теги за категорією.
 const categoryTags: Record<string, string[]> = {
   Класичний: ["pain", "stress", "medium"],
   Спорт: ["recovery", "pain", "strong"],
@@ -26,10 +25,6 @@ export function isConsultation(service: RecommendableService) {
   return service.tags.includes(CONSULTATION_TAG);
 }
 
-/**
- * Простий прозорий підбір: +2 за кожну ціль клієнта, яку закриває послуга,
- * +1 за збіг інтенсивності. Консультація не рекомендується, вона окрема платна послуга.
- */
 export function recommendServices<T extends RecommendableService>(
   services: T[],
   answers: { goals: WellnessGoal[]; intensity: Intensity },

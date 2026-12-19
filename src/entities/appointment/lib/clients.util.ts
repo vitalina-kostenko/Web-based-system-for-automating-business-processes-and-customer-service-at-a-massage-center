@@ -3,6 +3,7 @@ import { computeReliability, type Reliability } from "./reliability.util";
 
 // interface
 export type ClientSummary = {
+  clientId: string;
   email: string;
   name: string;
   visits: number;
@@ -12,13 +13,13 @@ export type ClientSummary = {
   reliability: Reliability;
 };
 
-// Клієнтська база з записів: скасовані не рахуються як візити, витрати — лише за завершені.
 export function summarizeClients(items: AppointmentView[], now = new Date()): ClientSummary[] {
   const clients = new Map<string, ClientSummary>();
   const history = new Map<string, AppointmentView[]>();
   for (const item of items) {
     history.set(item.clientEmail, [...(history.get(item.clientEmail) ?? []), item]);
     const entry = clients.get(item.clientEmail) ?? {
+      clientId: item.clientId,
       email: item.clientEmail,
       name: item.clientName,
       visits: 0,
@@ -39,7 +40,6 @@ export function summarizeClients(items: AppointmentView[], now = new Date()): Cl
   return [...clients.values()].sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name, "uk"));
 }
 
-// Записи на сьогодні (без скасованих) у порядку часу.
 export function splitByDay(items: AppointmentView[], now = new Date()) {
   const today = items
     .filter((item) => item.status !== "cancelled" && item.startsAt.toDateString() === now.toDateString())

@@ -1,11 +1,12 @@
 "use server";
 
+import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db, masters } from "@/shared/lib/db";
-import { fail } from "@/shared/lib/action-result.types";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { appointments, db, masters } from "@/shared/models";
+import { fail } from "@/shared/interfaces/action-result.types";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { isEditable } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
@@ -41,6 +42,8 @@ export async function getRescheduleSlotsAction(input: z.infer<typeof slotsSchema
 }
 
 export async function rescheduleAppointmentAction(input: z.infer<typeof rescheduleSchema>) {
+  const limited = await actionLimit("rescheduleAppointmentAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const parsed = rescheduleSchema.safeParse(input);
   if (!parsed.success) return fail("Некоректні дані");
   const appointment = await loadEditable(parsed.data.id);

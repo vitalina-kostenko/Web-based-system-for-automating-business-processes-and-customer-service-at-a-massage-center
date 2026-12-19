@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
-import { getSessionUser } from "@/shared/lib/auth/session.service";
+import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/features/toggle-theme";
 
 const navLinks = [
   { href: "#services", label: "Послуги" },
-  { href: "#masters", label: "Майстри" },
+  { href: "/masters", label: "Майстри" },
+  { href: "/partners", label: "Партнери" },
   { href: "#loyalty", label: "Лояльність" },
   { href: "#faq", label: "Питання" },
 ];

@@ -2,13 +2,10 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-// Feature-Sliced Design: a layer may import only from layers below it,
-// and other slices only through their public API: index.ts, or client.ts
-// for code that is safe to bundle into client components (no database access).
-const layers = ["app", "views", "widgets", "features", "entities", "shared"];
+const layers = ["app", "modules", "widgets", "features", "entities", "shared"];
 
 const publicApiOnly = {
-  group: ["@/entities/*/*", "@/features/*/*", "@/widgets/*/*", "!@/*/*/client"],
+  group: ["@/entities/*/*", "@/features/*/*", "@/widgets/*/*", "@/modules/*/*", "!@/*/*/client"],
   message: "Імпортуйте слайс лише через його публічний API (index.ts або client.ts).",
 };
 
@@ -35,6 +32,7 @@ const eslintConfig = defineConfig([
     rules: { "no-restricted-imports": ["error", { patterns: [publicApiOnly] }] },
   },
   ...layerRules,
+  { rules: { "@next/next/no-img-element": "off", "@next/next/no-location-assign-relative-destination": "off" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 

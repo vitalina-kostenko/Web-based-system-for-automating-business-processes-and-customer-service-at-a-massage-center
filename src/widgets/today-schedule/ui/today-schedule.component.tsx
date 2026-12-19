@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CalendarX2 } from "lucide-react";
 import { StatusBadge, type AppointmentView } from "@/entities/appointment";
-import { formatTime } from "@/shared/lib/format.util";
-import { cn } from "@/shared/lib/cn.util";
+import { formatTime } from "@/shared/utils/format.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type TodayScheduleProps = {

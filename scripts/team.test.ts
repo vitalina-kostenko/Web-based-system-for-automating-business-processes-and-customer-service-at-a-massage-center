@@ -3,7 +3,7 @@ import test from "node:test";
 import { canChangeStatus } from "../src/entities/appointment/lib/status.util";
 import { summarizeClients } from "../src/entities/appointment/lib/clients.util";
 import type { AppointmentView } from "../src/entities/appointment/model/appointment.types";
-import { decideSignUpRole } from "../src/shared/lib/auth/sign-up-role.util";
+import { decideSignUpRole } from "../src/shared/services/auth/sign-up-role.util";
 
 const now = new Date("2026-12-19T10:00:00Z");
 const base = { hasOwner: false, invite: null, email: "a@b.c", now };
@@ -36,6 +36,7 @@ function appt(partial: Partial<AppointmentView>): AppointmentView {
   return {
     id: Math.random().toString(36),
     serviceId: "s",
+    clientId: "c",
     masterId: "m",
     clientName: "Марія",
     clientEmail: "m@x.ua",

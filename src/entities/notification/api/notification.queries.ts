@@ -1,6 +1,6 @@
 import { desc, eq, and, count } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { db, notifications } from "@/shared/lib/db";
+import { db, notifications } from "@/shared/models";
 
 export async function notify(userId: string, title: string, body = "") {
   await db.insert(notifications).values({ id: randomUUID(), userId, title, body });

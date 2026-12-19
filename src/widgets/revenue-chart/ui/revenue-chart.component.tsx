@@ -1,4 +1,4 @@
-import { formatPrice } from "@/shared/lib/format.util";
+import { formatPrice } from "@/shared/utils/format.util";
 
 // interface
 type RevenueChartProps = {

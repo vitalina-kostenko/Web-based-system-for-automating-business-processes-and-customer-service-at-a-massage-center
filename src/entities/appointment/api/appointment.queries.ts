@@ -1,9 +1,10 @@
 import { and, desc, eq, gte, lt, ne } from "drizzle-orm";
-import { appointments, db, masters, services, type DbExecutor } from "@/shared/lib/db";
+import { appointments, db, masters, services, type DbExecutor } from "@/shared/models";
 import type { AppointmentView } from "../model/appointment.types";
 
 const selection = {
   id: appointments.id,
+  clientId: appointments.userId,
   serviceId: appointments.serviceId,
   masterId: appointments.masterId,
   clientName: appointments.clientName,
@@ -23,7 +24,6 @@ const selection = {
 // interface
 export type AppointmentFilter = { userId?: string; masterId?: string };
 
-// Без фільтра — усі записи центру (лише для власника); userId — записи клієнта; masterId — сеанси майстра.
 export async function listAppointments(filter: AppointmentFilter = {}): Promise<AppointmentView[]> {
   return db
     .select(selection)
@@ -61,7 +61,6 @@ export async function listBusyIntervals(
   return rows;
 }
 
-/** Запис разом із власником і акаунтом майстра: для перевірки доступу до одного запису. */
 export async function getAppointmentWithAccess(id: string) {
   const [row] = await db
     .select({ ...selection, ownerId: appointments.userId, masterUserId: masters.userId })

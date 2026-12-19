@@ -3,9 +3,10 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { audit } from "@/entities/audit";
 import { z } from "zod";
-import { db, promoCodes } from "@/shared/lib/db";
-import { requireAdmin } from "@/shared/lib/auth/session.service";
+import { db, promoCodes } from "@/shared/models";
+import { requireAdmin } from "@/shared/services/auth/session.service";
 
 const schema = z.object({
   code: z.string().min(3).max(20).regex(/^[A-Za-z0-9_-]+$/),
@@ -18,7 +19,7 @@ const schema = z.object({
 const toggleSchema = z.object({ id: z.string().min(1), active: z.boolean() });
 
 export async function createPromoAction(formData: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const raw = Object.fromEntries([...formData].filter(([, value]) => value !== ""));
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return;
@@ -34,13 +35,15 @@ export async function createPromoAction(formData: FormData) {
       expiresAt: expiresAt ? new Date(`${expiresAt}T23:59:59`) : null,
     })
     .onConflictDoNothing();
+  await audit(admin, "promo.create", { type: "promo" }, { code: code.toUpperCase(), kind, value });
   revalidatePath("/dashboard", "layout");
 }
 
 export async function togglePromoAction(id: string, active: boolean) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = toggleSchema.safeParse({ id, active });
   if (!parsed.success) return;
   await db.update(promoCodes).set({ active: parsed.data.active }).where(eq(promoCodes.id, parsed.data.id));
+  await audit(admin, "promo.toggle", { type: "promo", id: parsed.data.id }, { active: parsed.data.active });
   revalidatePath("/dashboard", "layout");
 }

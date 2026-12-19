@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, count, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
-import { appointments, db, masters, masterServices, promoCodes, services, type DbExecutor } from "@/shared/lib/db";
-import { encryptField } from "@/shared/lib/crypto/field-crypto";
+import { appointments, db, masters, masterServices, promoCodes, services, type DbExecutor } from "@/shared/models";
+import { encryptField } from "@/shared/services/crypto/field-crypto.util";
 import {
   computeReliability,
   findFreeSlots,
@@ -17,7 +17,6 @@ import { packageCreditsByService, useCredit } from "@/entities/package";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 
-/** Захист від спаму записами: стільки майбутніх активних записів може мати один клієнт. */
 export const MAX_ACTIVE_BOOKINGS = 3;
 
 async function countActiveUpcoming(userId: string) {
@@ -92,7 +91,6 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
   const method: PaymentMethod = request.paymentMethod ?? "onsite";
   const history = await listAppointments({ userId: user.id });
   const reliability = computeReliability(history);
-  // Поза транзакцією: усередині не можна брати друге з'єднання з пулу (дедлок під навантаженням).
   const credits = await packageCreditsByService(user.id);
   const active = await countActiveUpcoming(user.id);
   if (active >= MAX_ACTIVE_BOOKINGS) {

@@ -1,4 +1,4 @@
-import { siteConfig } from "@/shared/config/site.config";
+import { siteConfig } from "@/shared/constants/site.constants";
 import type { WorkWindow } from "@/entities/master";
 
 // interface

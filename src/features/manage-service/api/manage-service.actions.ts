@@ -3,9 +3,10 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { audit } from "@/entities/audit";
 import { z } from "zod";
-import { db, masterServices, masters, services } from "@/shared/lib/db";
-import { requireAdmin } from "@/shared/lib/auth/session.service";
+import { db, masterServices, masters, services } from "@/shared/models";
+import { requireAdmin } from "@/shared/services/auth/session.service";
 
 const schema = z.object({
   name: z.string().min(2).max(80),
@@ -16,7 +17,7 @@ const schema = z.object({
 });
 
 export async function createServiceAction(formData: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return;
   const id = randomUUID();
@@ -27,15 +28,17 @@ export async function createServiceAction(formData: FormData) {
       await tx.insert(masterServices).values(activeMasters.map((m) => ({ masterId: m.id, serviceId: id })));
     }
   });
+  await audit(admin, "service.create", { type: "service", id }, { name: parsed.data.name, price: parsed.data.price });
   revalidatePath("/dashboard", "layout");
 }
 
 const toggleSchema = z.object({ id: z.string().min(1), active: z.boolean() });
 
 export async function toggleServiceAction(id: string, active: boolean) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = toggleSchema.safeParse({ id, active });
   if (!parsed.success) return;
   await db.update(services).set({ active: parsed.data.active }).where(eq(services.id, parsed.data.id));
+  await audit(admin, "service.toggle", { type: "service", id: parsed.data.id }, { active: parsed.data.active });
   revalidatePath("/dashboard", "layout");
 }

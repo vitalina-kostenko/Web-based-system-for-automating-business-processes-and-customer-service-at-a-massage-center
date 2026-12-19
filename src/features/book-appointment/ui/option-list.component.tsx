@@ -1,4 +1,4 @@
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type Option = { id: string; title: string; hint?: string };

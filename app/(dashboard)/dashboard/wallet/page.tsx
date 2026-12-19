@@ -1,4 +1,4 @@
-import { WalletPage } from "@/views/wallet.page";
+import { WalletPage } from "@/modules/wallet";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ paid?: string; payment?: string }> }) {
   const { paid, payment } = await searchParams;

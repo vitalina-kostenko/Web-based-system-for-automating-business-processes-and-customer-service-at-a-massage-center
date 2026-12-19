@@ -3,11 +3,8 @@ import type { AppointmentStatus } from "../model/appointment.types";
 // interface
 type PlannedVisit = { id: string; startsAt: Date; status: AppointmentStatus; serviceName: string };
 export type VisitPlan = {
-  /** Дата, коли варто прийти наступного разу (початок дня). */
   dueDate: Date;
-  /** Скільки днів лишилось до неї; від'ємне число означає, що дату пропущено. */
   daysLeft: number;
-  /** Найближчий уже створений запис, якщо він є. */
   upcoming?: PlannedVisit;
 };
 export type Reminder = {
@@ -40,11 +37,6 @@ function daysBetween(from: Date, to: Date) {
   return Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY);
 }
 
-/**
- * Рекомендована дата наступного сеансу за частотою, яку клієнт обрав в онбордингу.
- * Є майбутній запис: рахуємо від нього (плануємо візит після нього).
- * Немає: рахуємо від останнього візиту, а якщо візитів ще не було, радимо записатися вже сьогодні.
- */
 export function planNextVisit(visits: PlannedVisit[], frequencyDays: number, now = new Date()): VisitPlan {
   const active = visits.filter((visit) => visit.status !== "cancelled");
   const upcoming = active
@@ -66,7 +58,6 @@ function formatClock(date: Date) {
   return date.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 }
 
-/** Нагадування для огляду клієнта. Рахуються під час показу, тож завжди актуальні. */
 export function buildReminders(input: {
   visits: PlannedVisit[];
   preferences?: { frequencyDays: number; reminders: boolean } | null;
@@ -124,7 +115,6 @@ export function buildReminders(input: {
   return reminders;
 }
 
-/** Тижні місяця для календаря, тиждень починається з понеділка. */
 export function monthWeeks(year: number, month: number) {
   const first = new Date(year, month, 1);
   const shift = (first.getDay() + 6) % 7;

@@ -1,9 +1,9 @@
+import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { buildIcs, getAppointmentWithAccess } from "@/entities/appointment";
-import { getSessionUser } from "@/shared/lib/auth/session.service";
-import { siteConfig } from "@/shared/config/site.config";
+import { getSessionUser } from "@/shared/services/auth/session.service";
+import { siteConfig } from "@/shared/constants/site.constants";
 
-// Файл .ics для календаря телефону з нагадуваннями за добу та за 2 години до візиту.
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withErrorHandling(async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
   const { id } = await params;
@@ -26,4 +26,4 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       "Cache-Control": "private, no-store",
     },
   });
-}
+});

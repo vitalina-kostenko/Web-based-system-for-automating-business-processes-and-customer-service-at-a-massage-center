@@ -21,11 +21,6 @@ export const reliabilityLabels: Record<ReliabilityTier, { title: string; hint: s
 
 const YEAR = 365 * 86_400_000;
 
-/**
- * Рейтинг надійності за останні 12 місяців: 100 балів мінус 25 за неявку,
- * 10 за скасування менш ніж за 24 год і 5 за запізнення.
- * «Топ-клієнт»: щонайменше 3 візити й жодного порушення.
- */
 export function computeReliability(visits: VisitRecord[], now = new Date()): Reliability {
   const recent = visits.filter((visit) => now.getTime() - visit.startsAt.getTime() < YEAR);
   const completed = recent.filter((v) => v.status === "completed").length;

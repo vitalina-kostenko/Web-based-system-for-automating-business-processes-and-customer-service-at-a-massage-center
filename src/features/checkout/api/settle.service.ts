@@ -1,21 +1,29 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { appointments, db, subscriptions } from "@/shared/lib/db";
+import { appointments, db, subscriptions } from "@/shared/models";
 import { finishPayment, type PaymentRow } from "@/entities/payment";
 import { grantPackage } from "@/entities/package";
+import { moveOrder, releaseStock } from "@/entities/shop";
 import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
-import { SUPPORT_DAYS } from "@/shared/config/wellness.config";
+import { SUPPORT_DAYS } from "@/shared/constants/wellness.constants";
+import { audit } from "@/shared/services/audit/audit.service";
 
 const DAY = 86_400_000;
 
-/**
- * Завершення платежу. Викликається симуляцією зараз і вебхуком провайдера потім.
- * Ідемпотентно: повторний виклик для того самого платежу нічого не змінює.
- */
 export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
   return db.transaction(async (tx) => {
     const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
-    if (!payment || outcome !== "paid") return payment;
+    if (!payment) return payment;
+    await audit({ id: payment.userId }, "payment.settled", { type: "payment", id: payment.id }, {
+      purpose: payment.purpose,
+      amount: payment.amount,
+      outcome,
+    }, tx);
+    if (payment.purpose === "order" && payment.refId && outcome !== "paid") {
+      const cancelled = await moveOrder(tx, payment.refId, ["awaiting_payment"], "cancelled");
+      if (cancelled) await releaseStock(tx, payment.refId);
+    }
+    if (outcome !== "paid") return payment;
     await lockWallet(tx, payment.userId);
 
     if (payment.purpose === "topup") {
@@ -30,7 +38,6 @@ export async function settlePayment(paymentId: string, outcome: "paid" | "failed
         .set({ paymentStatus: "paid", paymentMethod: "card" })
         .where(and(eq(appointments.id, payment.refId), eq(appointments.paymentStatus, "unpaid")))
         .returning({ status: appointments.status });
-      // Запис скасували, поки йшла оплата, — гроші повертаються на гаманець.
       if (!updated || updated.status === "cancelled") {
         await addEntry(tx, {
           userId: payment.userId,
@@ -39,6 +46,13 @@ export async function settlePayment(paymentId: string, outcome: "paid" | "failed
           description: "Повернення: запис скасовано до завершення оплати",
           appointmentId: payment.refId,
         });
+      }
+    }
+
+    if (payment.purpose === "order" && payment.refId) {
+      const paid = await moveOrder(tx, payment.refId, ["awaiting_payment"], "paid");
+      if (!paid) {
+        await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "refund", description: "Повернення: замовлення скасовано до завершення оплати" });
       }
     }
 
@@ -58,4 +72,5 @@ export const returnPathByPurpose: Record<PaymentRow["purpose"], string> = {
   appointment: "/dashboard/appointments",
   package: "/dashboard/wallet",
   support: "/dashboard/messages",
+  order: "/dashboard/shop",
 };

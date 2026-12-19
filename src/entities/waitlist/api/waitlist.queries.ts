@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
-import { db, waitlist } from "@/shared/lib/db";
+import { db, waitlist } from "@/shared/models";
 import { notify } from "@/entities/notification";
 
 export async function joinWaitlist(input: { userId: string; serviceId: string; masterId: string; date: string }) {

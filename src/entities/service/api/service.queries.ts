@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { db, masterServices, masters, services } from "@/shared/lib/db";
+import { db, masterServices, masters, services } from "@/shared/models";
 
 export async function listServices(onlyActive = true) {
   const query = db.select().from(services).orderBy(asc(services.category), asc(services.name));

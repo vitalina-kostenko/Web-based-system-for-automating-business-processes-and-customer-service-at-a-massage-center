@@ -29,7 +29,7 @@ export function DeleteAccountForm({ disabledReason }: { disabledReason?: string 
 
   // return
   return (
-    <form onSubmit={onSubmit} className="card space-y-4 border-danger/40">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-danger/40 bg-danger/5 p-5">
       <div>
         <h2 className="flex items-center gap-2 font-semibold text-danger">
           <TriangleAlert className="size-4" /> Видалення акаунта

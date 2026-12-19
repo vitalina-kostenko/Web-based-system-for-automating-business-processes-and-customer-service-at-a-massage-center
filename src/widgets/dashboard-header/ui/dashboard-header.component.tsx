@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { formatLongDate } from "@/shared/lib/format.util";
+import { formatLongDate } from "@/shared/utils/format.util";
 
 // interface
 type DashboardHeaderProps = {

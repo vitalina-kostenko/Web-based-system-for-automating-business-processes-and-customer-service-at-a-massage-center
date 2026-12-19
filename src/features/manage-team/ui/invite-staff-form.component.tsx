@@ -15,6 +15,7 @@ const NEW = "__new";
 export function InviteStaffForm({ masters }: InviteStaffFormProps) {
   const [pending, startTransition] = useTransition();
   const [masterId, setMasterId] = useState(masters[0]?.id ?? NEW);
+  const [role, setRole] = useState<"staff" | "support">("staff");
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -28,7 +29,8 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
     startTransition(async () => {
       const result = await inviteStaffAction({
         email: String(form.get("email") ?? ""),
-        masterId: masterId === NEW ? undefined : masterId,
+        role,
+        masterId: role === "support" || masterId === NEW ? undefined : masterId,
         newName: masterId === NEW ? String(form.get("newName") ?? "") : undefined,
         newSpecialty: masterId === NEW ? String(form.get("newSpecialty") ?? "") : undefined,
       });
@@ -54,6 +56,14 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
           <input name="email" type="email" required className="input" placeholder="name@example.com" />
         </label>
         <label className="space-y-1.5 text-sm">
+          <span className="font-medium">Роль</span>
+          <select className="input" value={role} onChange={(event) => setRole(event.target.value as "staff" | "support")}>
+            <option value="staff">Майстер: свої сеанси й клієнти</option>
+            <option value="support">Підтримка: допомагає обрати процедуру й майстра</option>
+          </select>
+        </label>
+        {role === "staff" && (
+        <label className="space-y-1.5 text-sm">
           <span className="font-medium">Майстер</span>
           <select className="input" value={masterId} onChange={(event) => setMasterId(event.target.value)}>
             {masters.map((master) => (
@@ -64,7 +74,8 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
             <option value={NEW}>+ Новий майстер</option>
           </select>
         </label>
-        {masterId === NEW && (
+        )}
+        {role === "staff" && masterId === NEW && (
           <>
             <label className="space-y-1.5 text-sm">
               <span className="font-medium">Ім&apos;я та прізвище</span>

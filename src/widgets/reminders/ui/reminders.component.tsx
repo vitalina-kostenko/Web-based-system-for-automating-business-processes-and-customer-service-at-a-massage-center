@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BellRing, CalendarClock, Sparkles } from "lucide-react";
 import type { Reminder } from "@/entities/appointment";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type RemindersProps = { items: Reminder[] };

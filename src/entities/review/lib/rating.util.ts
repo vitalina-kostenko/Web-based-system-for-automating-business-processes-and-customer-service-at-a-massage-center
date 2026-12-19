@@ -1,7 +1,6 @@
 // interface
 export type MasterRating = { average: number; total: number };
 
-// Зважений середній рейтинг по всіх майстрах (за кількістю відгуків).
 export function summarizeRatings(ratings: Iterable<MasterRating>) {
   let sum = 0;
   let total = 0;

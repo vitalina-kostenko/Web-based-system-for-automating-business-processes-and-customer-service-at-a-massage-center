@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { ServiceCard } from "@/entities/service/client";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type LandingServicesProps = {
-  services: { id: string; name: string; description: string; category: string; durationMin: number; price: number }[];
+  services: { id: string; name: string; description: string; category: string; durationMin: number; price: number; rating?: { average: number; total: number } }[];
 };
 
 const ALL = "Усі";

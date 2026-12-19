@@ -1,14 +1,16 @@
 "use server";
 
+import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { appointments, db, masters } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { appointments, db, masters } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { canChangeStatus } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { applyStatusChange } from "./status.service";
+import { audit } from "@/entities/audit";
 
 const schema = z.object({
   id: z.string().min(1),
@@ -37,6 +39,8 @@ async function loadWithAccess(id: string, userId: string, role: string) {
 }
 
 export async function updateStatusAction(input: z.infer<typeof schema>): Promise<Result> {
+  const limited = await actionLimit("updateStatusAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Некоректний статус" };
@@ -50,6 +54,12 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   const result = await applyStatusChange(appointment, status, { byOwner: isOwner });
   if (!result.ok) return result;
   const note = result.note;
+  await audit(user, status === "no_show" ? "appointment.no_show" : "appointment.status", { type: "appointment", id }, {
+    from: appointment.status,
+    to: status,
+    byOwner: isOwner,
+    note: note.trim(),
+  });
 
   if ((user.role === "admin" || isMaster) && !isOwner) {
     const [title, body] = messages[status];
@@ -62,14 +72,16 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   return { ok: true };
 }
 
-/** Майстер позначає, що клієнт запізнився (впливає на рейтинг надійності). */
 export async function toggleLateArrivalAction(input: { id: string }): Promise<Result> {
+  const limited = await actionLimit("toggleLateArrivalAction", 20, 60);
+  if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const access = await loadWithAccess(input.id, user.id, user.role);
   if (!access) return { ok: false, error: "Запис не знайдено" };
   if (!(user.role === "admin" || access.isMaster)) return { ok: false, error: "Недостатньо прав" };
   if (access.appointment.status !== "completed") return { ok: false, error: "Лише для завершених візитів" };
   await db.update(appointments).set({ arrivedLate: !access.appointment.arrivedLate }).where(eq(appointments.id, input.id));
+  await audit(user, "appointment.late_arrival", { type: "appointment", id: input.id }, { arrivedLate: !access.appointment.arrivedLate });
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }

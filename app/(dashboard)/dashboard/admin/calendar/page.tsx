@@ -1,4 +1,4 @@
-import { AdminCalendarPage } from "@/views/admin-calendar.page";
+import { AdminCalendarPage } from "@/modules/admin-calendar";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { date } = await searchParams;

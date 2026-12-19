@@ -1,15 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { db, payments, type DbExecutor } from "@/shared/lib/db";
+import { db, payments, type DbExecutor } from "@/shared/models";
 
 // interface
 export type PaymentPurpose = (typeof payments.$inferInsert)["purpose"];
 export type PaymentRow = typeof payments.$inferSelect;
 
-/**
- * Провайдер оплати. Зараз PAYMENT_PROVIDER=mock: сторінка-симуляція без введення картки.
- * Для справжніх платежів тут з'явиться monobank (створення інвойсу + підписаний вебхук).
- */
 export const paymentProvider = process.env.PAYMENT_PROVIDER ?? "mock";
 
 export async function createPayment(input: { userId: string; purpose: PaymentPurpose; amount: number; refId?: string }) {
@@ -23,7 +19,6 @@ export async function getPayment(id: string) {
   return row ?? null;
 }
 
-/** Переводить платіж із pending у фінальний стан рівно один раз (ідемпотентно). */
 export async function finishPayment(tx: DbExecutor, id: string, status: "paid" | "failed" | "cancelled") {
   const [row] = await tx
     .update(payments)

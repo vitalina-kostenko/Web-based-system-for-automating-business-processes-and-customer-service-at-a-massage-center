@@ -3,21 +3,23 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db, subscriptions } from "@/shared/lib/db";
-import { requireUser } from "@/shared/lib/auth/session.service";
+import { db, subscriptions } from "@/shared/models";
+import { requireUser } from "@/shared/services/auth/session.service";
 import { getPackage, grantPackage } from "@/entities/package";
 import { createPayment } from "@/entities/payment";
 import { chargeWallet } from "@/entities/wallet";
-import { SUPPORT_DAYS, SUPPORT_PRICE, TOPUP_MAX, TOPUP_MIN } from "@/shared/config/wellness.config";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
+import { SUPPORT_DAYS, SUPPORT_PRICE, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
 
 type Result = { ok: true; redirect?: string; message?: string } | { ok: false; error: string };
 const DAY = 86_400_000;
 
 const topupSchema = z.object({ amount: z.number().int().min(TOPUP_MIN).max(TOPUP_MAX) });
 
-/** Поповнення гаманця: створюємо платіж і ведемо на сторінку оплати. */
 export async function topUpAction(input: z.infer<typeof topupSchema>): Promise<Result> {
   const user = await requireUser();
+  const limit = await rateLimit(`pay:${user.id}`, 10, 60);
+  if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = topupSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: `Сума від ${TOPUP_MIN} до ${TOPUP_MAX} ₴` };
   const id = await createPayment({ userId: user.id, purpose: "topup", amount: parsed.data.amount });
@@ -28,6 +30,8 @@ const buySchema = z.object({ packageId: z.string().min(1), method: z.enum(["wall
 
 export async function buyPackageAction(input: z.infer<typeof buySchema>): Promise<Result> {
   const user = await requireUser();
+  const limit = await rateLimit(`pay:${user.id}`, 10, 60);
+  if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = buySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Оберіть пакет і спосіб оплати" };
   const pkg = await getPackage(parsed.data.packageId);
@@ -55,9 +59,10 @@ export async function buyPackageAction(input: z.infer<typeof buySchema>): Promis
 
 const supportSchema = z.object({ method: z.enum(["wallet", "card"]) });
 
-/** Платна підтримка на 30 днів (після безкоштовних 3 днів). */
 export async function buySupportAction(input: z.infer<typeof supportSchema>): Promise<Result> {
   const user = await requireUser();
+  const limit = await rateLimit(`pay:${user.id}`, 10, 60);
+  if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = supportSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Оберіть спосіб оплати" };
   if (parsed.data.method === "card") {

@@ -5,10 +5,10 @@ import { Building2, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Field } from "@/shared/ui";
-import { authClient } from "@/shared/lib/auth/auth.client";
-import { siteConfig } from "@/shared/config/site.config";
-import type { AccountType } from "@/shared/config/roles.config";
-import { cn } from "@/shared/lib/cn.util";
+import { authClient } from "@/shared/services/auth/auth.client";
+import { siteConfig } from "@/shared/constants/site.constants";
+import type { AccountType } from "@/shared/constants/roles.constants";
+import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type AuthFormProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
@@ -25,6 +25,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
   const [pending, setPending] = useState(false);
   const isSignUp = mode === "sign-up";
   const [accountType, setAccountType] = useState<AccountType>("personal");
+  const [notice, setNotice] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,10 +45,22 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
       : await authClient.signIn.email({ email, password });
     setPending(false);
     if (result.error) {
-      setError(result.error.message ?? "Помилка авторизації");
+      setError(
+        result.error.status === 403
+          ? "Підтвердіть пошту: ми надіслали лист із посиланням. Не прийшов? Спробуйте увійти ще раз через кілька хвилин."
+          : result.error.status === 429
+            ? "Забагато спроб. Зачекайте хвилину."
+            : result.error.status === 401
+              ? "Неправильна пошта або пароль"
+              : (result.error.message ?? "Помилка авторизації"),
+      );
       return;
     }
-    // Новий клієнт одразу потрапляє на безкоштовний підбір масажу.
+    if (result.data && "twoFactorRedirect" in result.data && result.data.twoFactorRedirect) return;
+    if (isSignUp && result.data && "token" in result.data && !result.data.token) {
+      setNotice("Майже готово! Ми надіслали лист для підтвердження пошти. Відкрийте його, щоб увійти.");
+      return;
+    }
     router.push(isSignUp && !inviteToken && accountType === "personal" ? "/dashboard/onboarding" : "/dashboard");
     router.refresh();
   }
@@ -93,7 +106,7 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
         name="password"
         type="password"
         required
-        minLength={8}
+        minLength={10}
         autoComplete={isSignUp ? "new-password" : "current-password"}
       />
       {isSignUp && (
@@ -107,7 +120,15 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
           </span>
         </label>
       )}
+      {!isSignUp && (
+        <p className="-mt-2 text-right text-sm">
+          <Link href="/forgot-password" className="text-brand">
+            Забули пароль?
+          </Link>
+        </p>
+      )}
       {error && <p className="text-sm text-danger">{error}</p>}
+      {notice && <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand">{notice}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         {!isSignUp ? "Увійти" : inviteToken ? "Приєднатись до команди" : accountType === "business" ? "Створити бізнес-акаунт" : "Створити акаунт"}
       </button>

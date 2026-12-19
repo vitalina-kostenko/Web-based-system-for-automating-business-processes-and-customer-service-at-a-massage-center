@@ -1,0 +1,104 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAdmin, requireUser } from "@/shared/services/auth/session.service";
+import { notify } from "@/entities/notification";
+import { getPreferredLocationId } from "@/entities/location";
+import { getOrder, MAX_ORDER_QTY, updatePartner, updateProduct } from "@/entities/shop";
+import { audit } from "@/shared/services/audit/audit.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
+import { advanceOrder, cancelOrder, claimGift, placeOrder, type ShopResult } from "./shop.service";
+
+type Plain = { ok: true; message?: string } | { ok: false; error: string };
+
+const buySchema = z.object({
+  productId: z.string().min(1),
+  quantity: z.number().int().min(1).max(MAX_ORDER_QTY),
+  method: z.enum(["wallet", "card"]),
+});
+
+async function limited(userId: string) {
+  const limit = await rateLimit(`shop:${userId}`, 15, 60);
+  return limit.allowed ? null : limitMessage(limit);
+}
+
+export async function buyProductAction(input: z.infer<typeof buySchema>): Promise<ShopResult> {
+  const user = await requireUser();
+  const blocked = await limited(user.id);
+  if (blocked) return { ok: false, error: blocked };
+  const parsed = buySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: `Кількість від 1 до ${MAX_ORDER_QTY}` };
+  const result = await placeOrder(user.id, { ...parsed.data, pickupLocationId: await getPreferredLocationId(user.id) });
+  revalidatePath("/dashboard", "layout");
+  return result;
+}
+
+export async function claimGiftAction(input: { milestone: number; productId: string }): Promise<ShopResult> {
+  const user = await requireUser();
+  const blocked = await limited(user.id);
+  if (blocked) return { ok: false, error: blocked };
+  const result = await claimGift(user.id, { ...input, pickupLocationId: await getPreferredLocationId(user.id) });
+  if (result.ok) await notify(user.id, "Подарунок оформлено", "Заберіть його в центрі під час наступного візиту.");
+  revalidatePath("/dashboard", "layout");
+  return result;
+}
+
+export async function cancelOrderAction(input: { orderId: string }): Promise<ShopResult> {
+  const user = await requireUser();
+  const result = await cancelOrder(user.id, input.orderId);
+  revalidatePath("/dashboard", "layout");
+  return result;
+}
+
+export async function advanceOrderAction(input: { orderId: string; to: "ready" | "completed" }): Promise<Plain> {
+  const admin = await requireAdmin();
+  const moved = await advanceOrder({ id: admin.id, name: admin.name, role: admin.role }, input.orderId, input.to);
+  if (!moved) return { ok: false, error: "Статус уже змінено" };
+  if (input.to === "ready") {
+    const order = await getOrder(input.orderId);
+    if (order) await notify(order.userId, "Замовлення готове до видачі", "Заберіть його на рецепції центру.");
+  }
+  revalidatePath("/dashboard/admin/shop");
+  return { ok: true };
+}
+
+const productSchema = z.object({
+  id: z.string().min(1),
+  price: z.number().int().min(0).max(100_000),
+  stock: z.number().int().min(0).max(10_000),
+  partnerUrl: z.union([z.literal(""), z.string().url().startsWith("https://")]),
+  active: z.boolean(),
+  giftable: z.boolean(),
+  usedInSessions: z.boolean(),
+});
+
+export async function updateProductAction(input: z.infer<typeof productSchema>): Promise<Plain> {
+  const admin = await requireAdmin();
+  const parsed = productSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Перевірте ціну, залишок і посилання (лише https://)" };
+  const { id, ...patch } = parsed.data;
+  await updateProduct(id, patch);
+  await audit({ id: admin.id, name: admin.name, role: admin.role }, "shop.product", { type: "product", id }, patch);
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Збережено" };
+}
+
+const partnerSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(2).max(80),
+  website: z.union([z.literal(""), z.string().url().startsWith("https://")]),
+  description: z.string().trim().max(400),
+  isOfficial: z.boolean(),
+});
+
+export async function updatePartnerAction(input: z.infer<typeof partnerSchema>): Promise<Plain> {
+  const admin = await requireAdmin();
+  const parsed = partnerSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Назва 2–80 символів, сайт лише https://" };
+  const { id, ...patch } = parsed.data;
+  await updatePartner(id, patch);
+  await audit({ id: admin.id, name: admin.name, role: admin.role }, "shop.partner", { type: "partner", id }, { isOfficial: patch.isOfficial });
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Збережено" };
+}

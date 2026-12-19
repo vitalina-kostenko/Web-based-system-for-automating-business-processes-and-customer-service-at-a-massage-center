@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
-import { cn } from "@/shared/lib/cn.util";
+import { cn } from "@/shared/utils/cn.util";
 import {
   frequencyLabels,
   goalLabels,
@@ -17,14 +17,15 @@ import {
   type Intensity,
   type TimeOfDay,
   type WellnessGoal,
-} from "@/shared/config/wellness.config";
+} from "@/shared/constants/wellness.constants";
 import { saveOnboardingAction, type OnboardingInput } from "../api/onboarding.actions";
 
 // interface
-type OnboardingFormProps = { initial?: OnboardingInput | null };
+type OnboardingFormProps = { initial?: OnboardingInput | null; cities?: { id: string; city: string }[]; initialCity?: string | null };
 type Option<T> = { value: T; label: string; hint?: string };
 
 const steps = [
+  { title: "У якому місті вам зручно?", hint: "Покажемо майстрів і вільний час саме там" },
   { title: "Що ви чекаєте від масажу?", hint: `Оберіть до ${MAX_GOALS} варіантів` },
   { title: "Яку інтенсивність любите?", hint: "Майстер завжди підлаштує тиск на місці" },
   { title: "Як часто хочете приходити?", hint: "За цим графіком ми будемо нагадувати про запис" },
@@ -39,9 +40,10 @@ const intensityHints: Record<Intensity, string> = {
 };
 
 // component
-export function OnboardingForm({ initial }: OnboardingFormProps) {
+export function OnboardingForm({ initial, cities = [], initialCity = null }: OnboardingFormProps) {
   const router = useRouter();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(cities.length ? 0 : 1);
+  const [city, setCity] = useState(initialCity ?? "");
   const [goals, setGoals] = useState<WellnessGoal[]>(initial?.goals ?? []);
   const [intensity, setIntensity] = useState<Intensity | undefined>(initial?.intensity);
   const [frequencyDays, setFrequency] = useState<number | undefined>(initial?.frequencyDays);
@@ -50,7 +52,7 @@ export function OnboardingForm({ initial }: OnboardingFormProps) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  const answered = [goals.length > 0, !!intensity, !!frequencyDays, !!timeOfDay, true][step];
+  const answered = [!!city, goals.length > 0, !!intensity, !!frequencyDays, !!timeOfDay, true][step];
   const last = step === steps.length - 1;
 
   function toggleGoal(goal: WellnessGoal) {
@@ -67,7 +69,7 @@ export function OnboardingForm({ initial }: OnboardingFormProps) {
     if (!intensity || !frequencyDays || !timeOfDay) return;
     setError("");
     startTransition(async () => {
-      const result = await saveOnboardingAction({ goals, intensity, frequencyDays, timeOfDay, reminders });
+      const result = await saveOnboardingAction({ goals, intensity, frequencyDays, timeOfDay, reminders, locationId: city || undefined });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -140,29 +142,35 @@ export function OnboardingForm({ initial }: OnboardingFormProps) {
 
       {step === 0 &&
         choices(
+          cities.map((c) => ({ value: c.id, label: c.city })),
+          (value) => value === city,
+          setCity,
+        )}
+      {step === 1 &&
+        choices(
           wellnessGoals.map((value) => ({ value, label: goalLabels[value] })),
           (value) => goals.includes(value),
           toggleGoal,
         )}
-      {step === 1 &&
+      {step === 2 &&
         choices(
           intensities.map((value) => ({ value, label: intensityLabels[value], hint: intensityHints[value] })),
           (value) => value === intensity,
           setIntensity,
         )}
-      {step === 2 &&
+      {step === 3 &&
         choices(
           visitFrequencies.map((value) => ({ value, label: frequencyLabels[value] })),
           (value) => value === frequencyDays,
           setFrequency,
         )}
-      {step === 3 &&
+      {step === 4 &&
         choices(
           timesOfDay.map((value) => ({ value, label: timeOfDayLabels[value] })),
           (value) => value === timeOfDay,
           setTimeOfDay,
         )}
-      {step === 4 &&
+      {step === 5 &&
         choices(
           [
             { value: true, label: "Так, нагадувати", hint: "Підкажемо, коли настане час наступного візиту" },
@@ -175,7 +183,7 @@ export function OnboardingForm({ initial }: OnboardingFormProps) {
       {error && <p className="text-sm text-danger">{error}</p>}
 
       <div className="flex items-center justify-between gap-3">
-        <button type="button" className="btn-ghost" onClick={() => setStep((s) => s - 1)} disabled={step === 0 || pending}>
+        <button type="button" className="btn-ghost" onClick={() => setStep((s) => s - 1)} disabled={step === (cities.length ? 0 : 1) || pending}>
           <ArrowLeft className="size-4" /> Назад
         </button>
         {last ? (

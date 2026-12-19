@@ -1,4 +1,4 @@
-import { AuthPage } from "@/views/auth.page";
+import { AuthPage } from "@/modules/auth";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
   const { invite } = await searchParams;
