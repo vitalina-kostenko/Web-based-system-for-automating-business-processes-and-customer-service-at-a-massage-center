@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { BadgeCheck, ExternalLink } from "lucide-react";
 import { categoryLabels, listPartners, listProducts, safePartnerUrl } from "@/entities/shop";
 import { formatPrice } from "@/shared/utils/format.util";
+import { buildProductDetails, ProductBrowser, ProductDetailsButton } from "@/features/shop";
 import { LandingFooter, LandingHeader } from "@/widgets/landing";
 import { ProductVisual } from "@/widgets/product-visual";
 import { getT } from "@/shared/i18n/get-t.server";
@@ -21,11 +21,14 @@ export async function PartnersPage() {
             {t("Відкритий список: кожне масло, свічка й приладдя, яких торкається ваша шкіра. Склад і призначення без секретів, а все це можна купити для дому в нашому центрі.")}</p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {used.map(({ product, partnerName }) => {
+        <ProductBrowser
+          listClassName="md:grid-cols-2"
+          items={used.map(({ product, partnerName }) => {
             const url = safePartnerUrl(product.partnerUrl);
-            return (
-              <article key={product.id} id={product.id} className="card flex gap-4">
+            return {
+              data: buildProductDetails(product, partnerName, formatPrice(product.price), t, `/dashboard/shop?category=${product.category}`),
+              node: (
+              <article id={product.id} className="card flex h-full gap-4">
                 <ProductVisual category={product.category} productId={product.id} className="size-24 shrink-0" />
                 <div className="space-y-1">
                   <p className="text-xs text-muted">
@@ -36,8 +39,7 @@ export async function PartnersPage() {
                   <p className="text-sm text-muted">{t(product.description)}</p>
                   <p className="flex flex-wrap items-center gap-3 pt-1 text-sm">
                     <span className="font-semibold">{formatPrice(product.price)}</span>
-                    <Link href="/dashboard/shop" className="text-brand">
-                      {t("Купити в центрі")}</Link>
+                    <ProductDetailsButton productId={product.id} label={t("Докладніше про товар")} className="text-brand hover:underline" />
                     {url && (
                       <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-brand">
                         {t("Сайт партнера")}{" "}<ExternalLink className="size-3" />
@@ -46,9 +48,10 @@ export async function PartnersPage() {
                   </p>
                 </div>
               </article>
-            );
+              ),
+            };
           })}
-        </div>
+        />
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">{t("Наші партнери")}</h2>

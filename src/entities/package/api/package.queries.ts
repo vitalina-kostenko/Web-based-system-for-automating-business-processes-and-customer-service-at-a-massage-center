@@ -9,7 +9,7 @@ import {
   services,
   type DbExecutor,
 } from "@/shared/models";
-import { packageSavings, type PackageItemView } from "../lib/package.util";
+import { packageRefund, packageSavings, type PackageItemView } from "../lib/package.util";
 
 const DAY = 86_400_000;
 
@@ -60,6 +60,8 @@ export async function listClientPackages(userId: string) {
       expiresAt: clientPackages.expiresAt,
       supportDays: packages.supportDays,
       includesPlan: packages.includesPlan,
+      price: packages.price,
+      unitPrice: services.price,
       serviceId: clientPackageCredits.serviceId,
       serviceName: services.name,
       total: clientPackageCredits.total,
@@ -71,13 +73,15 @@ export async function listClientPackages(userId: string) {
     .innerJoin(services, eq(clientPackageCredits.serviceId, services.id))
     .where(and(eq(clientPackages.userId, userId), gt(clientPackages.expiresAt, new Date())))
     .orderBy(asc(clientPackages.expiresAt));
-  const map = new Map<string, { id: string; name: string; purchasedAt: Date; expiresAt: Date; supportDays: number; includesPlan: boolean; credits: { serviceId: string; serviceName: string; total: number; used: number }[] }>();
+  const map = new Map<string, { id: string; name: string; purchasedAt: Date; expiresAt: Date; supportDays: number; includesPlan: boolean; price: number; refund: number; credits: { serviceId: string; serviceName: string; total: number; used: number; unitPrice: number }[] }>();
   for (const row of rows) {
-    const entry = map.get(row.id) ?? { ...row, credits: [] };
-    entry.credits.push({ serviceId: row.serviceId, serviceName: row.serviceName, total: row.total, used: row.used });
+    const entry = map.get(row.id) ?? { ...row, refund: 0, credits: [] };
+    entry.credits.push({ serviceId: row.serviceId, serviceName: row.serviceName, total: row.total, used: row.used, unitPrice: row.unitPrice });
     map.set(row.id, entry);
   }
-  return [...map.values()];
+  const result = [...map.values()];
+  for (const pack of result) pack.refund = packageRefund(pack.price, pack.credits);
+  return result;
 }
 
 export async function packageCreditsByService(userId: string) {
@@ -126,4 +130,24 @@ export async function packageSupportUntil(userId: string) {
     .innerJoin(packages, eq(clientPackages.packageId, packages.id))
     .where(eq(clientPackages.userId, userId));
   return row?.until ? new Date(row.until) : null;
+}
+
+// Cancels an active package: the unused sessions are removed and their share of the price goes back to the wallet.
+export async function cancelClientPackage(tx: DbExecutor, userId: string, clientPackageId: string) {
+  const [owned] = await tx
+    .select({ id: clientPackages.id, name: packages.name, price: packages.price })
+    .from(clientPackages)
+    .innerJoin(packages, eq(clientPackages.packageId, packages.id))
+    .where(and(eq(clientPackages.id, clientPackageId), eq(clientPackages.userId, userId), gt(clientPackages.expiresAt, new Date())))
+    .for("update", { of: clientPackages });
+  if (!owned) return null;
+  const credits = await tx
+    .select({ serviceId: clientPackageCredits.serviceId, total: clientPackageCredits.total, used: clientPackageCredits.used, unitPrice: services.price })
+    .from(clientPackageCredits)
+    .innerJoin(services, eq(clientPackageCredits.serviceId, services.id))
+    .where(eq(clientPackageCredits.clientPackageId, clientPackageId));
+  const refund = packageRefund(owned.price, credits);
+  await tx.update(clientPackageCredits).set({ total: clientPackageCredits.used }).where(eq(clientPackageCredits.clientPackageId, clientPackageId));
+  await tx.update(clientPackages).set({ expiresAt: new Date() }).where(eq(clientPackages.id, clientPackageId));
+  return { name: owned.name, refund, usedSessions: credits.reduce((s, c) => s + c.used, 0), totalSessions: credits.reduce((s, c) => s + c.total, 0) };
 }

@@ -1,4 +1,5 @@
 export {
+  cancelClientPackage,
   getPackage,
   grantPackage,
   listClientPackages,
@@ -9,4 +10,4 @@ export {
   useCredit,
   type PackageView,
 } from "./api/package.queries";
-export { packageSavings, sessionsCount, type PackageItemView } from "./lib/package.util";
+export { packageRefund, packageSavings, sessionsCount, type PackageItemView } from "./lib/package.util";

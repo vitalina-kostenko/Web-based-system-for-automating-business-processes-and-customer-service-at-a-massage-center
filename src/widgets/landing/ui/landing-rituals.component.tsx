@@ -33,7 +33,7 @@ export async function LandingRituals() {
         <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           {t("Місце, куди хочеться повертатися")}</h2>
         <p className="text-muted">
-          {t("Кожен візит — це невеликий ритуал: світло, аромат, тепло рук і час лише для вас.")}</p>
+          {t("Кожен візит - це невеликий ритуал: світло, аромат, тепло рук і час лише для вас.")}</p>
       </div>
       <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => (

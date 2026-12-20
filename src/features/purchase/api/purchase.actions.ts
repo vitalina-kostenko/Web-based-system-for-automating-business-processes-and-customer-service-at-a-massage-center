@@ -6,6 +6,8 @@ import { z } from "zod";
 import { db, subscriptions } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getPackage, grantPackage } from "@/entities/package";
+import { cancelPackageWithRefund } from "./cancel-package.service";
+import { notify } from "@/entities/notification";
 import { createPayment } from "@/entities/payment";
 import { chargeWallet } from "@/entities/wallet";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
@@ -53,6 +55,15 @@ export async function buyPackageAction(input: z.infer<typeof buySchema>): Promis
     return { ok: true as const };
   });
   if (!result.ok) return result;
+  await notify(user.id, `Пакет «${pkg.name}» активовано`, "Дякуємо за покупку! Сеанси вже доступні для запису.", {
+    link: "/dashboard/wallet",
+    linkLabel: "Мої пакети",
+    rows: [
+      { label: "Пакет", value: pkg.name },
+      { label: "Сплачено з гаманця", value: `${pkg.price} ₴` },
+      { label: "Діє днів", value: String(pkg.validDays) },
+    ],
+  });
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: `Пакет «${pkg.name}» активовано` };
 }
@@ -83,6 +94,35 @@ export async function buySupportAction(input: z.infer<typeof supportSchema>): Pr
     return { ok: true as const };
   });
   if (!result.ok) return result;
+  await notify(user.id, "Підтримку подовжено", `Чат із підтримкою працює ще ${SUPPORT_DAYS} днів.`, {
+    link: "/dashboard/messages",
+    linkLabel: "Відкрити чат",
+    rows: [{ label: "Сплачено з гаманця", value: `${SUPPORT_PRICE} ₴` }],
+  });
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: "Підтримку подовжено" };
+}
+
+const cancelSchema = z.object({ clientPackageId: z.string().min(1) });
+
+export async function cancelPackageAction(input: z.infer<typeof cancelSchema>): Promise<Result> {
+  const user = await requireUser();
+  const limit = await rateLimit(`pay:${user.id}`, 10, 60);
+  if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
+  const parsed = cancelSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Оберіть пакет" };
+  const cancelled = await cancelPackageWithRefund(user.id, parsed.data.clientPackageId);
+  if (!cancelled) return { ok: false, error: "Пакет уже скасовано або завершився" };
+  const summary = `Використано ${cancelled.usedSessions} із ${cancelled.totalSessions} сеансів. На гаманець повернено ${cancelled.refund} ₴. Умови повернення описані в політиці конфіденційності, розділ 11.`;
+  await notify(user.id, `Пакет «${cancelled.name}» скасовано`, summary, {
+    link: "/privacy#refunds",
+    linkLabel: "Умови повернення коштів",
+    rows: [
+      { label: "Пакет", value: cancelled.name },
+      { label: "Використано сеансів", value: `${cancelled.usedSessions} із ${cancelled.totalSessions}` },
+      { label: "Повернено на гаманець", value: `${cancelled.refund} ₴` },
+    ],
+  });
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, message: `Пакет скасовано, повернено ${cancelled.refund} ₴` };
 }

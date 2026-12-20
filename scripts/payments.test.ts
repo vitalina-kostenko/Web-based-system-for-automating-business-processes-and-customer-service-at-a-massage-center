@@ -16,17 +16,17 @@ const visit = (status: AppointmentStatus, extra: { lateCancel?: boolean; arrived
   arrivedLate: extra.arrivedLate ?? false,
 });
 
-test("рейтинг: новий клієнт без історії — надійний, 100 балів", () => {
+test("рейтинг: новий клієнт без історії - надійний, 100 балів", () => {
   const r = computeReliability([], now);
   assert.equal(r.score, 100);
   assert.equal(r.tier, "reliable");
 });
 
-test("рейтинг: 3 вчасні візити без порушень — Топ-клієнт", () => {
+test("рейтинг: 3 вчасні візити без порушень - Топ-клієнт", () => {
   assert.equal(computeReliability([visit("completed"), visit("completed"), visit("completed")], now).tier, "top");
 });
 
-test("рейтинг: 2 візити — ще не топ", () => {
+test("рейтинг: 2 візити - ще не топ", () => {
   assert.equal(computeReliability([visit("completed"), visit("completed")], now).tier, "reliable");
 });
 
@@ -92,7 +92,7 @@ test("оплата: клієнт із неявками не може плати�
   assert.equal(opts({ tier: "prepay" }).card, true);
 });
 
-test("оплата: безкоштовний візит — без картки, на місці навіть при передоплаті", () => {
+test("оплата: безкоштовний візит - без картки, на місці навіть при передоплаті", () => {
   const o = opts({ price: 0, tier: "prepay" });
   assert.equal(o.card, false);
   assert.equal(o.onsite, true);
@@ -107,7 +107,7 @@ test("перша консультація лікаря безкоштовна л
 
 const base = { price: 800, startsAt: new Date(now.getTime() + 48 * 3_600_000), byOwner: true, now };
 
-test("скасування: оплачене з гаманця — повне повернення", () => {
+test("скасування: оплачене з гаманця - повне повернення", () => {
   assert.deepEqual(cancellationOutcome({ ...base, paymentStatus: "paid", paymentMethod: "wallet" }), {
     lateCancel: false,
     refundToWallet: 800,
@@ -115,17 +115,17 @@ test("скасування: оплачене з гаманця — повне п
   });
 });
 
-test("скасування: оплачене карткою — гроші на гаманець", () => {
+test("скасування: оплачене карткою - гроші на гаманець", () => {
   assert.equal(cancellationOutcome({ ...base, paymentStatus: "paid", paymentMethod: "card" }).refundToWallet, 800);
 });
 
-test("скасування: пакет — сеанс повертається, грошей немає", () => {
+test("скасування: пакет - сеанс повертається, грошей немає", () => {
   const r = cancellationOutcome({ ...base, paymentStatus: "paid", paymentMethod: "package" });
   assert.equal(r.returnCredit, true);
   assert.equal(r.refundToWallet, 0);
 });
 
-test("скасування: неоплачений — нічого не повертаємо", () => {
+test("скасування: неоплачений - нічого не повертаємо", () => {
   const r = cancellationOutcome({ ...base, paymentStatus: "unpaid", paymentMethod: "onsite" });
   assert.equal(r.refundToWallet, 0);
   assert.equal(r.returnCredit, false);
@@ -135,7 +135,7 @@ test("скасування: вже повернений платіж не пов
   assert.equal(cancellationOutcome({ ...base, paymentStatus: "refunded", paymentMethod: "wallet" }).refundToWallet, 0);
 });
 
-test("скасування клієнтом менш ніж за добу — пізнє, але гроші повертаються", () => {
+test("скасування клієнтом менш ніж за добу - пізнє, але гроші повертаються", () => {
   const r = cancellationOutcome({ ...base, startsAt: new Date(now.getTime() + 3_600_000), paymentStatus: "paid", paymentMethod: "wallet" });
   assert.equal(r.lateCancel, true);
   assert.equal(r.refundToWallet, 800);
@@ -156,7 +156,7 @@ test("неявка: неоплачений візит списується по�
   assert.deepEqual(noShowOutcome({ paymentStatus: "unpaid", price: 800, startsAt: daysAgo(0), now }), { allowed: true, penalty: 800 });
 });
 
-test("неявка: оплачений наперед — додаткового списання немає", () => {
+test("неявка: оплачений наперед - додаткового списання немає", () => {
   assert.equal(noShowOutcome({ paymentStatus: "paid", price: 800, startsAt: daysAgo(1), now }).penalty, 0);
 });
 
@@ -170,11 +170,11 @@ test("пакет: економія від суми окремих цін", () =>
   assert.equal(sessionsCount(items), 7);
 });
 
-test("пакет: дорожчий за окремі процедури — економія 0, не від'ємна", () => {
+test("пакет: дорожчий за окремі процедури - економія 0, не від'ємна", () => {
   assert.deepEqual(packageSavings(items, 6000), { regular: 5400, saved: 0, percent: 0 });
 });
 
-test("пакет: порожній — без ділення на нуль", () => {
+test("пакет: порожній - без ділення на нуль", () => {
   assert.deepEqual(packageSavings([], 100), { regular: 0, saved: 0, percent: 0 });
 });
 

@@ -38,7 +38,7 @@ export async function LandingLoyalty() {
             <Gift className="size-5" />
           </span>
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t("Чим частіше ви з нами — тим вигідніше")}</h2>
+            {t("Чим частіше ви з нами - тим вигідніше")}</h2>
           <p className="text-muted">
             {t("За кожні 10 ₴ у чеку нараховується 1 бал. Бали накопичуються автоматично, а з ними росте постійна знижка, яка діє на кожен наступний запис.")}</p>
           <ul className="space-y-3 text-sm">

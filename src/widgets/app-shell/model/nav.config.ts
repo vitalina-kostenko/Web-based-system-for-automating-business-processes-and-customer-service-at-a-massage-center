@@ -64,6 +64,13 @@ export const navItems: NavItem[] = [
     group: "main",
   },
   {
+    href: "/dashboard/masters",
+    label: "Усі майстри",
+    icon: UsersRound,
+    roles: ["client"],
+    group: "main",
+  },
+  {
     href: "/dashboard/appointments",
     label: "Мої записи",
     icon: CalendarCheck,

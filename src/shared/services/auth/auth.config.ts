@@ -15,6 +15,8 @@ import {
   notifications,
   reviews,
   staffInvites,
+  telegramLinks,
+  telegramLinkTokens,
   user as userTable,
   waitlist,
 } from "@/shared/models";
@@ -49,6 +51,8 @@ async function erasePersonalData(userId: string) {
     await tx.delete(reviews).where(eq(reviews.userId, userId));
     await tx.delete(clientRatings).where(eq(clientRatings.clientId, userId));
     await tx.delete(conversations).where(eq(conversations.clientId, userId));
+    await tx.delete(telegramLinks).where(eq(telegramLinks.userId, userId));
+    await tx.delete(telegramLinkTokens).where(eq(telegramLinkTokens.userId, userId));
   });
 }
 
@@ -61,6 +65,7 @@ async function findInvite(token: string | null) {
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   appName: "Calma",
+  advanced: { useSecureCookies: process.env.NODE_ENV === "production", defaultCookieAttributes: { httpOnly: true, sameSite: "lax" } },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,

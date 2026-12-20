@@ -12,6 +12,7 @@ import {
   masterServices,
   packageItems,
   packages,
+  notifications,
   payments,
   services,
   subscriptions,
@@ -61,6 +62,7 @@ after(async () => {
   await db.delete(appointments).where(eq(appointments.masterId, ids.master));
   await db.delete(walletTransactions).where(inArray(walletTransactions.userId, userIds));
   await db.delete(payments).where(inArray(payments.userId, userIds));
+  await db.delete(notifications).where(inArray(notifications.userId, userIds));
   await db.delete(subscriptions).where(inArray(subscriptions.userId, userIds));
   const owned = await db.select({ id: clientPackages.id }).from(clientPackages).where(inArray(clientPackages.userId, userIds));
   if (owned.length) {
@@ -72,7 +74,7 @@ after(async () => {
   await db.delete(services).where(like(services.id, `%-${tag}`));
 });
 
-test("гаманець: 10 паралельних списань по 300 з 1000 — проходять рівно 3", async () => {
+test("гаманець: 10 паралельних списань по 300 з 1000 - проходять рівно 3", async () => {
   const user = newUser();
   await fund(user.id, 1000);
   const results = await Promise.all(
@@ -82,7 +84,7 @@ test("гаманець: 10 паралельних списань по 300 з 100
   assert.equal(await getBalance(user.id), 100);
 });
 
-test("гаманець: штраф може зробити баланс від'ємним, звичайне списання — ні", async () => {
+test("гаманець: штраф може зробити баланс від'ємним, звичайне списання - ні", async () => {
   const user = newUser();
   const plain = await db.transaction((tx) => chargeWallet(tx, { userId: user.id, amount: 500, kind: "payment", description: "t" }));
   assert.equal(plain.ok, false);
@@ -107,7 +109,7 @@ test("платіж: відхилений або скасований нічог�
   assert.equal(await getBalance(user.id), 0);
 });
 
-test("запис з гаманця: недостатньо коштів — запису немає; достатньо — оплачено і списано", async () => {
+test("запис з гаманця: недостатньо коштів - запису немає; достатньо - оплачено і списано", async () => {
   const user = newUser();
   const fail = await bookAppointment(user, nextRequest({ paymentMethod: "wallet" }));
   assert.equal(fail.ok, false);
@@ -148,7 +150,7 @@ test("пакет: сеанси списуються, скасування пов
   assert.ok((await bookAppointment(user, nextRequest({ paymentMethod: "package" }))).ok);
 });
 
-test("пакет: дві паралельні оплати останнім сеансом — проходить одна", async () => {
+test("пакет: дві паралельні оплати останнім сеансом - проходить одна", async () => {
   const user = newUser();
   await db.transaction((tx) => grantPackage(tx, user.id, ids.pkg));
   await bookAppointment(user, nextRequest({ paymentMethod: "package" }));
@@ -159,7 +161,7 @@ test("пакет: дві паралельні оплати останнім се
   assert.equal(results.filter((r) => r.ok).length, 1);
 });
 
-test("лікар: перша консультація безкоштовна, друга — за повною ціною", async () => {
+test("лікар: перша консультація безкоштовна, друга - за повною ціною", async () => {
   const user = newUser();
   const first = await bookAppointment(user, nextRequest({ serviceId: ids.doctor }));
   assert.ok(first.ok);
@@ -200,7 +202,7 @@ test("клієнт із неявками не може записатись з �
   assert.ok(card.ok);
 });
 
-test("картка: оплата запису позначає його оплаченим; якщо запис скасовано — гроші на гаманець", async () => {
+test("картка: оплата запису позначає його оплаченим; якщо запис скасовано - гроші на гаманець", async () => {
   const user = newUser();
   const booked = await bookAppointment(user, nextRequest({ paymentMethod: "card" }));
   assert.ok(booked.ok);

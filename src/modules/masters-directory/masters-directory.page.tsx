@@ -14,7 +14,7 @@ import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import type { TFunction } from "@/shared/i18n";
 
 // interface
-type DirectoryProps = { city?: string; focus?: string; page?: string };
+type DirectoryProps = { city?: string; focus?: string; page?: string; embedded?: boolean };
 
 const PAGE = 12;
 
@@ -25,7 +25,8 @@ function years(n: number, t: TFunction) {
 }
 
 // component
-export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps) {
+export async function MastersDirectoryPage({ city, focus, page, embedded }: DirectoryProps) {
+  const base = embedded ? "/dashboard/masters" : "/masters";
   const t = await getT();
   const locations = await listLocations();
   const location = locations.find((l) => l.id === city);
@@ -43,17 +44,17 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
     if (f) params.set("focus", f);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const q = params.toString();
-    return q ? `/masters?${q}` : "/masters";
+    return q ? `${base}?${q}` : base;
   };
   // return
   return (
     <>
-      <LandingHeader />
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-10">
+      {!embedded && <LandingHeader />}
+      <main className={embedded ? "w-full space-y-6" : "mx-auto max-w-6xl space-y-6 px-4 py-10"}>
         <div className="space-y-2">
-          <h1 className="page-title">{t("Наші майстри")}</h1>
+          <h1 className="page-title">{embedded ? t("Усі майстри") : t("Наші майстри")}</h1>
           <p className="text-muted">
-            {all.length} {t("майстрів у")}{" "}{location ? location.city : t("{length} містах", { length: locations.length })}{t(". Оберіть свій біль — покажемо тих, хто з ним працює.")}</p>
+            {all.length} {t("майстрів у")}{" "}{location ? location.city : t("{length} містах", { length: locations.length })}{t(". Оберіть свій біль - покажемо тих, хто з ним працює.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={link({ city: undefined, page: 1 })} className={cn("chip-link", !location && "chip-active")}>
@@ -123,7 +124,7 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
           </nav>
         )}
       </main>
-      <LandingFooter />
+      {!embedded && <LandingFooter />}
     </>
   );
 }
@@ -135,7 +136,7 @@ function dayChip(date: string, tag: string) {
 
 const firstVisit = [
   { title: "Коротка розмова", text: "Майстер розпитає, що турбує, чи були травми й що ви хочете отримати від сеансу." },
-  { title: "Процедура у вашому темпі", text: "Силу тиску й інтенсивність можна змінювати в будь-який момент — просто скажіть про це." },
+  { title: "Процедура у вашому темпі", text: "Силу тиску й інтенсивність можна змінювати в будь-який момент - просто скажіть про це." },
   { title: "Поради після сеансу", text: "Майстер підкаже, як закріпити результат: вправи, режим пиття, коли повторити візит." },
 ];
 
@@ -149,7 +150,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
   const days = mainService ? (await listAvailableDays({ masterId: id, serviceId: mainService.id })).filter((d) => d.free > 0).slice(0, 7) : [];
   const firstName = master.name.split(" ")[0];
   const stats = [
-    { icon: BadgeCheck, value: master.experienceYears > 0 ? years(master.experienceYears, t) : "—", label: t("досвіду") },
+    { icon: BadgeCheck, value: master.experienceYears > 0 ? years(master.experienceYears, t) : "-", label: t("досвіду") },
     { icon: Star, value: rating ? rating.average.toFixed(1) : t("нові"), label: rating ? t("{total} відгуків", { total: rating.total }) : t("відгуків ще немає") },
     { icon: Users, value: String(master.services.length), label: t("процедур") },
     { icon: Award, value: String(master.certificates.length), label: t("сертифікатів") },
@@ -213,7 +214,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
             <section className="rounded-3xl border border-border bg-surface p-5">
               <h2 className="font-semibold">{t("Найближчі вільні дні")}{mainService ? ` · ${t(mainService.name)}` : ""}</h2>
               {days.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">{t("Найближчим часом вільних місць немає — перегляньте інших майстрів або зазирніть пізніше.")}</p>
+                <p className="mt-2 text-sm text-muted">{t("Найближчим часом вільних місць немає - перегляньте інших майстрів або зазирніть пізніше.")}</p>
               ) : (
                 <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
                   {days.map(({ date, free }) => {
