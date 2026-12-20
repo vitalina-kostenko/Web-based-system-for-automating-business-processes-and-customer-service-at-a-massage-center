@@ -4,6 +4,8 @@ import { listAppointments } from "@/entities/appointment";
 import { listMastersWithSchedule } from "@/entities/master";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { DayCalendar } from "@/widgets/day-calendar";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type AdminCalendarPageProps = { date?: string };
@@ -13,6 +15,8 @@ const toIso = (date: Date) =>
 
 // component
 export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
+  const t = await getT();
+  const locale = await getLocale();
   await requireAdmin();
   const day = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00`) : new Date();
   day.setHours(0, 0, 0, 0);
@@ -25,22 +29,21 @@ export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="page-title">Календар</h1>
-          <p className="page-lead">Розклад усіх майстрів на обраний день. Кожен стовпець — один майстер, години йдуть згори вниз.</p>
+          <h1 className="page-title">{t("Календар")}</h1>
+          <p className="page-lead">{t("Розклад усіх майстрів на обраний день. Кожен стовпець — один майстер, години йдуть згори вниз.")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`?date=${toIso(prev)}`} className="btn-outline size-10 px-0" aria-label="Попередній день">
+          <Link href={`?date=${toIso(prev)}`} className="btn-outline size-10 px-0" aria-label={t("Попередній день")}>
             <ChevronLeft className="size-4" />
           </Link>
           <span className="min-w-40 text-center text-sm font-medium">
-            {day.toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" })}
+            {day.toLocaleDateString(localeTags[locale], { weekday: "long", day: "numeric", month: "long" })}
           </span>
-          <Link href={`?date=${toIso(next)}`} className="btn-outline size-10 px-0" aria-label="Наступний день">
+          <Link href={`?date=${toIso(next)}`} className="btn-outline size-10 px-0" aria-label={t("Наступний день")}>
             <ChevronRight className="size-4" />
           </Link>
           <Link href="?" className="btn-outline">
-            Сьогодні
-          </Link>
+            {t("Сьогодні")}</Link>
         </div>
       </div>
       <DayCalendar date={day} masters={masters.filter((m) => m.active)} items={items} />

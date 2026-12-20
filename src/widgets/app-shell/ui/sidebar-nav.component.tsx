@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { navFor, navGroupLabels, type NavItem } from "../model/nav.config";
+import { useT } from "@/shared/i18n";
 
 // interface
 type SidebarNavProps = {
@@ -20,6 +21,7 @@ function isActive(pathname: string, href: string) {
 
 // component
 export function SidebarNav({ role, variant }: SidebarNavProps) {
+  const t = useT();
   const pathname = usePathname();
   const items = navFor(role);
 
@@ -39,7 +41,7 @@ export function SidebarNav({ role, variant }: SidebarNavProps) {
             )}
           >
             <Icon className="size-5" />
-            {label}
+            {t(label)}
           </Link>
         ))}
       </nav>
@@ -60,10 +62,10 @@ export function SidebarNav({ role, variant }: SidebarNavProps) {
         <div key={group}>
           {groups.length > 1 && (
             <p className="mb-2 pl-7 text-[11px] font-medium uppercase tracking-wider text-muted">
-              {navGroupLabels[group]}
+              {t(navGroupLabels[group])}
             </p>
           )}
-          <ol className="relative ml-[11px] border-l-[1.5px] border-border">
+          <ol className="relative ml-[11px] space-y-1 border-l-[1.5px] border-border">
             {groupItems.map(({ href, label, icon: Icon }) => {
               const active = isActive(pathname, href);
               return (
@@ -88,7 +90,7 @@ export function SidebarNav({ role, variant }: SidebarNavProps) {
                     )}
                   >
                     <Icon className="size-[17px]" />
-                    {label}
+                    {t(label)}
                   </Link>
                 </li>
               );

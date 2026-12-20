@@ -2,12 +2,14 @@
 
 import { useTransition } from "react";
 import { toggleServiceAction } from "../api/manage-service.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type ServiceToggleProps = { id: string; active: boolean };
 
 // component
 export function ServiceToggle({ id, active }: ServiceToggleProps) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   // return
   return (
@@ -16,7 +18,7 @@ export function ServiceToggle({ id, active }: ServiceToggleProps) {
       disabled={pending}
       onClick={() => startTransition(() => toggleServiceAction(id, !active))}
     >
-      {active ? "Вимкнути" : "Увімкнути"}
+      {active ? t("Вимкнути") : t("Увімкнути")}
     </button>
   );
 }

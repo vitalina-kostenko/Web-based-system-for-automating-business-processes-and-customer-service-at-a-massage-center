@@ -8,6 +8,7 @@ import { cn } from "@/shared/utils/cn.util";
 import { toast } from "@/shared/ui";
 import { PhotoUploader } from "./photo-uploader.component";
 import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "../api/master-profile.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type Certificate = { title: string; issuer: string; year: number };
@@ -42,6 +43,7 @@ async function shrink(file: File): Promise<Blob> {
 
 // component
 export function MasterProfileForm({ master, locations }: MasterProfileFormProps) {
+  const t = useT();
   const router = useRouter();
   const [specialty, setSpecialty] = useState(master.specialty);
   const [bio, setBio] = useState(master.bio);
@@ -68,7 +70,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         certificates: certificates.filter((c) => c.title.trim()),
         ...(locations ? { locationId: locationId || null } : {}),
       });
-      if (result.ok) toast.success("Профіль збережено");
+      if (result.ok) toast.success(t("Профіль збережено"));
       else toast.error(result.error);
       if (result.ok) router.refresh();
     });
@@ -82,7 +84,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
       form.set("masterId", master.id);
       form.set("photo", new File([blob], "photo.jpg", { type: "image/jpeg" }));
       const result = await uploadMasterPhotoAction(form);
-      if (result.ok) toast.success("Фото оновлено");
+      if (result.ok) toast.success(t("Фото оновлено"));
       else toast.error(result.error);
       setPhotoKey((k) => k + 1);
       router.refresh();
@@ -108,27 +110,27 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
           }
         />
         <p className="text-lg font-semibold">{master.name}</p>
-        <p className="text-sm text-muted">Справжнє фото підвищує довіру клієнтів.</p>
+        <p className="text-sm text-muted">{t("Справжнє фото підвищує довіру клієнтів.")}</p>
       </section>
 
       <section className="card space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm">
-            <span className="font-medium">Спеціалізація</span>
-            <input className="input" placeholder="Наприклад, класичний та лікувальний масаж" value={specialty} onChange={(e) => setSpecialty(e.target.value)} maxLength={120} />
+            <span className="font-medium">{t("Спеціалізація")}</span>
+            <input className="input" placeholder={t("Наприклад, класичний та лікувальний масаж")} value={specialty} onChange={(e) => setSpecialty(e.target.value)} maxLength={120} />
           </label>
           <label className="space-y-1.5 text-sm">
-            <span className="font-medium">Досвід, років</span>
+            <span className="font-medium">{t("Досвід, років")}</span>
             <input type="number" min={0} max={60} className="input" value={experience} onChange={(e) => setExperience(Number(e.target.value))} />
           </label>
           {locations && (
             <label className="space-y-1.5 text-sm sm:col-span-2">
-              <span className="font-medium">Місто (філія)</span>
+              <span className="font-medium">{t("Місто (філія)")}</span>
               <select className="input" value={locationId} onChange={(e) => setLocationId(e.target.value)}>
-                <option value="">Не вказано</option>
+                <option value="">{t("Не вказано")}</option>
                 {locations.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.city}
+                    {t(l.city)}
                   </option>
                 ))}
               </select>
@@ -137,12 +139,12 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         </div>
 
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">Про себе</span>
-          <textarea className="input h-28 py-2" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={1200} placeholder="Як працюєте, з ким найчастіше, що важливо клієнтам знати" />
+          <span className="font-medium">{t("Про себе")}</span>
+          <textarea className="input h-28 py-2" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={1200} placeholder={t("Як працюєте, з ким найчастіше, що важливо клієнтам знати")} />
         </label>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">З якими болями й станами працюєте (до 6)</p>
+          <p className="text-sm font-medium">{t("З якими болями й станами працюєте (до 6)")}</p>
           <div className="flex flex-wrap gap-2">
             {painFocusOptions.map((option) => {
               const active = focus.includes(option);
@@ -153,7 +155,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
                   onClick={() => setFocus((f) => (active ? f.filter((x) => x !== option) : f.length < 6 ? [...f, option] : f))}
                   className={cn("rounded-full border px-3 py-1 text-sm", active ? "border-brand bg-brand/10 text-brand" : "border-border hover:bg-soft")}
                 >
-                  {painFocusLabels[option]}
+                  {t(painFocusLabels[option])}
                 </button>
               );
             })}
@@ -161,44 +163,42 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         </div>
 
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">Освіта</span>
-          <input className="input" value={education} onChange={(e) => setEducation(e.target.value)} maxLength={300} placeholder="Заклад, спеціальність" />
+          <span className="font-medium">{t("Освіта")}</span>
+          <input className="input" value={education} onChange={(e) => setEducation(e.target.value)} maxLength={300} placeholder={t("Заклад, спеціальність")} />
         </label>
 
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={hasDiploma} onChange={(e) => setHasDiploma(e.target.checked)} /> Диплом
-          </label>
+            <input type="checkbox" checked={hasDiploma} onChange={(e) => setHasDiploma(e.target.checked)} /> {t("Диплом")}</label>
           {hasDiploma && (
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_100px]">
-              <input className="input" placeholder="Кваліфікація" value={diploma.title} onChange={(e) => setDiploma({ ...diploma, title: e.target.value })} />
-              <input className="input" placeholder="Заклад" value={diploma.institution} onChange={(e) => setDiploma({ ...diploma, institution: e.target.value })} />
+              <input className="input" placeholder={t("Кваліфікація")} value={diploma.title} onChange={(e) => setDiploma({ ...diploma, title: e.target.value })} />
+              <input className="input" placeholder={t("Заклад")} value={diploma.institution} onChange={(e) => setDiploma({ ...diploma, institution: e.target.value })} />
               <input type="number" className="input" value={diploma.year} onChange={(e) => setDiploma({ ...diploma, year: Number(e.target.value) })} />
             </div>
           )}
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">Сертифікати (до 12)</p>
+          <p className="text-sm font-medium">{t("Сертифікати (до 12)")}</p>
           {certificates.map((certificate, index) => (
             <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_100px_auto]">
-              <input className="input" placeholder="Курс / сертифікат" value={certificate.title} onChange={(e) => setCertificates((list) => list.map((c, i) => (i === index ? { ...c, title: e.target.value } : c)))} />
-              <input className="input" placeholder="Хто видав" value={certificate.issuer} onChange={(e) => setCertificates((list) => list.map((c, i) => (i === index ? { ...c, issuer: e.target.value } : c)))} />
+              <input className="input" placeholder={t("Курс / сертифікат")} value={certificate.title} onChange={(e) => setCertificates((list) => list.map((c, i) => (i === index ? { ...c, title: e.target.value } : c)))} />
+              <input className="input" placeholder={t("Хто видав")} value={certificate.issuer} onChange={(e) => setCertificates((list) => list.map((c, i) => (i === index ? { ...c, issuer: e.target.value } : c)))} />
               <input type="number" className="input" value={certificate.year} onChange={(e) => setCertificates((list) => list.map((c, i) => (i === index ? { ...c, year: Number(e.target.value) } : c)))} />
-              <button type="button" className="btn-ghost px-2" aria-label="Прибрати" onClick={() => setCertificates((list) => list.filter((_, i) => i !== index))}>
+              <button type="button" className="btn-ghost px-2" aria-label={t("Прибрати")} onClick={() => setCertificates((list) => list.filter((_, i) => i !== index))}>
                 <Trash2 className="size-4" />
               </button>
             </div>
           ))}
           {certificates.length < 12 && (
             <button type="button" className="btn-outline" onClick={() => setCertificates((list) => [...list, { title: "", issuer: "", year: thisYear }])}>
-              <Plus className="size-4" /> Додати сертифікат
-            </button>
+              <Plus className="size-4" /> {t("Додати сертифікат")}</button>
           )}
         </div>
 
         <button className="btn-primary" disabled={pending} onClick={save}>
-          {pending ? "Зберігаємо…" : "Зберегти профіль"}
+          {pending ? t("Зберігаємо…") : t("Зберегти профіль")}
         </button>
       </section>
     </div>

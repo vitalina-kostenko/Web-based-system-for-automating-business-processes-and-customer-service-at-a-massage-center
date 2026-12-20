@@ -3,6 +3,8 @@ import { CalendarX2 } from "lucide-react";
 import { StatusBadge, type AppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type TodayScheduleProps = {
@@ -13,24 +15,24 @@ type TodayScheduleProps = {
 };
 
 // component
-export function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+export async function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+  const locale = await getLocale();
+  const t = await getT();
   const now = new Date();
   // return
   return (
     <section className="card space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-semibold">{t(title)}</h2>
         {moreHref && (
           <Link href={moreHref} className="text-sm font-medium text-brand">
-            Усі
-          </Link>
+            {t("Усі")}</Link>
         )}
       </div>
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted">
           <CalendarX2 className="size-8 text-border" />
-          Сьогодні записів немає
-        </div>
+          {t("Сьогодні записів немає")}</div>
       ) : (
         <ol className="relative space-y-3 before:absolute before:inset-y-2 before:left-[52px] before:w-px before:bg-border">
           {items.map((item) => {
@@ -39,7 +41,7 @@ export function TodaySchedule({ title = "Розклад на сьогодні", 
             return (
               <li key={item.id} className="relative flex items-start gap-4">
                 <span className={cn("w-11 shrink-0 pt-0.5 text-right text-sm font-medium tabular-nums", isDone && "text-muted")}>
-                  {formatTime(item.startsAt)}
+                  {formatTime(item.startsAt, localeTags[locale])}
                 </span>
                 <span
                   className={cn(
@@ -49,11 +51,11 @@ export function TodaySchedule({ title = "Розклад на сьогодні", 
                 />
                 <div className={cn("min-w-0 flex-1 rounded-xl border border-border px-3 py-2", isNow && "border-brand/40 bg-soft")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{item.clientName}</span>
+                    <span className="truncate text-sm font-medium">{t(item.clientName)}</span>
                     <StatusBadge status={item.status} />
                   </div>
                   <p className="truncate text-xs text-muted">
-                    {item.serviceName} · до {formatTime(item.endsAt)}
+                    {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt, localeTags[locale])}
                     {showMaster && ` · ${item.masterName}`}
                   </p>
                 </div>

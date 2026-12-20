@@ -4,9 +4,11 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/shared/ui";
 import { changeEmailAction } from "../api/manage-account.actions";
+import { useT } from "@/shared/i18n";
 
 // component
 export function ChangeEmailForm({ email }: { email: string }) {
+  const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
   const [pending, startTransition] = useTransition();
@@ -21,7 +23,7 @@ export function ChangeEmailForm({ email }: { email: string }) {
         password: String(form.get("password")),
       });
       if (!result.ok) return setMessage({ ok: false, text: result.error });
-      setMessage({ ok: true, text: "Адресу змінено" });
+      setMessage({ ok: true, text: t("Адресу змінено") });
       formElement.reset();
       router.refresh();
     });
@@ -31,16 +33,16 @@ export function ChangeEmailForm({ email }: { email: string }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
-        <h2 className="font-semibold">Зміна email</h2>
-        <p className="text-sm text-muted">Зараз: {email}. Для зміни підтвердіть поточний пароль.</p>
+        <h2 className="font-semibold">{t("Зміна email")}</h2>
+        <p className="text-sm text-muted">{t("Зараз:")}{" "}{t(email)}{t(". Для зміни підтвердіть поточний пароль.")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Нова адреса" placeholder="new@example.com" name="newEmail" type="email" required autoComplete="email" />
-        <Field label="Поточний пароль" placeholder="Ваш поточний пароль" name="password" type="password" required autoComplete="current-password" />
+        <Field label={t("Нова адреса")} placeholder="new@example.com" name="newEmail" type="email" required autoComplete="email" />
+        <Field label={t("Поточний пароль")} placeholder={t("Ваш поточний пароль")} name="password" type="password" required autoComplete="current-password" />
       </div>
-      {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{message.text}</p>}
+      {message && <p className={message.ok ? "text-sm text-brand" : "text-sm text-danger"}>{t(message.text)}</p>}
       <button className="btn-primary" disabled={pending}>
-        {pending ? "Зберігаємо…" : "Змінити email"}
+        {pending ? t("Зберігаємо…") : t("Змінити email")}
       </button>
     </form>
   );

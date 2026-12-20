@@ -7,6 +7,8 @@ import type { ClientRatingSummary } from "@/entities/client-rating";
 import { ClientRatingBadge } from "./client-rating-badge.component";
 import { ReschedulePanel } from "@/features/reschedule-appointment";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type AppointmentsListProps = {
@@ -18,10 +20,12 @@ type AppointmentsListProps = {
 };
 
 // component
-export function AppointmentsList({ items, manage = false, reviewedIds = [], clientRatings, ratedIds = [] }: AppointmentsListProps) {
+export async function AppointmentsList({ items, manage = false, reviewedIds = [], clientRatings, ratedIds = [] }: AppointmentsListProps) {
+  const locale = await getLocale();
+  const t = await getT();
   const now = new Date();
   if (items.length === 0) {
-    return <p className="card text-center text-sm text-muted">Записів поки немає</p>;
+    return <p className="card text-center text-sm text-muted">{t("Записів поки немає")}</p>;
   }
   // return
   return (
@@ -33,25 +37,25 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-semibold">{item.serviceName}</span>
+                  <span className="text-base font-semibold">{t(item.serviceName)}</span>
                   <StatusBadge status={item.status} />
                 </div>
                 <p className="text-sm text-muted">
-                  {formatDateTime(item.startsAt)} · {item.masterName}
+                  {formatDateTime(item.startsAt, localeTags[locale])} · {t(item.masterName)}
                   {manage && ` · ${item.clientName}`}
                 </p>
                 {manage && <ClientRatingBadge summary={clientRatings?.get(item.clientId)} />}
               </div>
               <span className="shrink-0 text-right">
                 <span className="block whitespace-nowrap text-base font-semibold">
-                  {item.paymentMethod === "package" ? "Пакет" : formatPrice(item.price)}
+                  {item.paymentMethod === "package" ? t("Пакет") : formatPrice(item.price)}
                 </span>
                 <span className="block text-sm text-muted">
                   {item.paymentStatus === "refunded"
-                    ? "Повернено"
+                    ? t("Повернено")
                     : item.paymentStatus === "paid"
-                      ? item.paymentMethod === "onsite" ? "Оплачено" : paymentLabels[item.paymentMethod]
-                      : item.paymentMethod === "card" ? "Очікує оплати" : "Оплата на місці"}
+                      ? item.paymentMethod === "onsite" ? t("Оплачено") : paymentLabels[item.paymentMethod]
+                      : item.paymentMethod === "card" ? t("Очікує оплати") : t("Оплата на місці")}
                 </span>
               </span>
             </div>
@@ -63,10 +67,9 @@ export function AppointmentsList({ items, manage = false, reviewedIds = [], clie
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-ghost h-8 px-3 text-sm"
-                  title="Додати в Google Календар"
+                  title={t("Додати в Google Календар")}
                 >
-                  Google Календар
-                </a>
+                  {t("Google Календар")}</a>
               )}
               <div className="ml-auto">
                 <StatusActions

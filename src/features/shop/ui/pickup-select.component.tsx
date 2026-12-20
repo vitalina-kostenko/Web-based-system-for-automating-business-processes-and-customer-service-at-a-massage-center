@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { setCityAction } from "@/features/select-city";
+import { useT } from "@/shared/i18n";
 
 // interface
 type PickupSelectProps = {
@@ -13,6 +14,7 @@ type PickupSelectProps = {
 
 // component
 export function PickupSelect({ value, locations }: PickupSelectProps) {
+  const t = useT();
   const router = useRouter();
   const [current, setCurrent] = useState(value);
   const [pending, startTransition] = useTransition();
@@ -22,14 +24,14 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
     <section className="card flex flex-wrap items-center gap-3">
       <MapPin className="size-5 text-brand" />
       <div className="min-w-0 flex-1">
-        <p className="text-base font-medium">Де забрати замовлення</p>
-        <p className="text-sm text-muted">{place ? `${place.city}, ${place.address}` : "Оберіть центр"}</p>
+        <p className="text-base font-medium">{t("Де забрати замовлення")}</p>
+        <p className="text-sm text-muted">{place ? `${t(place.city)}, ${t(place.address)}` : t("Оберіть центр")}</p>
       </div>
       <select
         className="input h-10 w-auto"
         value={current}
         disabled={pending}
-        aria-label="Центр для отримання замовлення"
+        aria-label={t("Центр для отримання замовлення")}
         onChange={(e) => {
           setCurrent(e.target.value);
           startTransition(async () => {
@@ -40,7 +42,7 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
       >
         {locations.map((l) => (
           <option key={l.id} value={l.id}>
-            {l.city}
+            {t(l.city)}
           </option>
         ))}
       </select>

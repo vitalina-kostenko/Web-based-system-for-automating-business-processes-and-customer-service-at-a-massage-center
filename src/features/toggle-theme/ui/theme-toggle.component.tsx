@@ -2,15 +2,17 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useT } from "@/shared/i18n";
 
 // component
 export function ThemeToggle() {
+  const t = useT();
   const { resolvedTheme, setTheme } = useTheme();
   // return
   return (
     <button
       type="button"
-      aria-label="Змінити тему"
+      aria-label={t("Змінити тему")}
       className="btn-ghost size-10 px-0"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >

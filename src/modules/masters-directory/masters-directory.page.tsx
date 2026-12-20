@@ -9,20 +9,24 @@ import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/cons
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
 import { LandingFooter, LandingHeader } from "@/widgets/landing";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import type { TFunction } from "@/shared/i18n";
 
 // interface
 type DirectoryProps = { city?: string; focus?: string; page?: string };
 
 const PAGE = 12;
 
-function years(n: number) {
+function years(n: number, t: TFunction) {
   const last = n % 10;
   const teen = n % 100 >= 11 && n % 100 <= 14;
-  return `${n} ${teen ? "років" : last === 1 ? "рік" : last >= 2 && last <= 4 ? "роки" : "років"}`;
+  return `${n} ${t(teen ? "років" : last === 1 ? "рік" : last >= 2 && last <= 4 ? "роки" : "років")}`;
 }
 
 // component
 export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps) {
+  const t = await getT();
   const locations = await listLocations();
   const location = locations.find((l) => l.id === city);
   const focusKey = painFocusOptions.includes(focus as PainFocus) ? (focus as PainFocus) : undefined;
@@ -47,34 +51,30 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
       <LandingHeader />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-10">
         <div className="space-y-2">
-          <h1 className="page-title">Наші майстри</h1>
+          <h1 className="page-title">{t("Наші майстри")}</h1>
           <p className="text-muted">
-            {all.length} майстрів у {location ? location.city : `${locations.length} містах`}. Оберіть свій біль — покажемо тих, хто
-            з ним працює.
-          </p>
+            {all.length} {t("майстрів у")}{" "}{location ? location.city : t("{length} містах", { length: locations.length })}{t(". Оберіть свій біль — покажемо тих, хто з ним працює.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={link({ city: undefined, page: 1 })} className={cn("chip-link", !location && "chip-active")}>
-            Усі міста
-          </Link>
+            {t("Усі міста")}</Link>
           {locations.map((l) => (
             <Link key={l.id} href={link({ city: l.id, page: 1 })} className={cn("chip-link", location?.id === l.id && "chip-active")}>
-              {l.city}
+              {t(l.city)}
             </Link>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={link({ focus: undefined, page: 1 })} className={cn("chip-link text-xs", !focusKey && "chip-active")}>
-            Будь-який запит
-          </Link>
+            {t("Будь-який запит")}</Link>
           {painFocusOptions.map((f) => (
             <Link key={f} href={link({ focus: f, page: 1 })} className={cn("chip-link text-xs", focusKey === f && "chip-active")}>
-              {painFocusLabels[f]}
+              {t(painFocusLabels[f])}
             </Link>
           ))}
         </div>
         {visible.length === 0 ? (
-          <p className="card text-center text-sm text-muted">За цими фільтрами майстрів немає. Спробуйте інше місто.</p>
+          <p className="card text-center text-sm text-muted">{t("За цими фільтрами майстрів немає. Спробуйте інше місто.")}</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((m) => {
@@ -84,15 +84,15 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
                   <Link href={`/masters/${m.id}`} className="card flex h-full gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
                     <img src={`/api/masters/${m.id}/photo`} alt="" className="size-20 shrink-0 rounded-2xl object-cover" loading="lazy" />
                     <span className="min-w-0 space-y-1">
-                      <span className="block font-semibold">{m.name}</span>
-                      <span className="block text-sm text-muted">{m.specialty}</span>
+                      <span className="block font-semibold">{t(m.name)}</span>
+                      <span className="block text-sm text-muted">{t(m.specialty)}</span>
                       <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
                         {m.city && (
                           <span className="flex items-center gap-1">
-                            <MapPin className="size-3" /> {m.city}
+                            <MapPin className="size-3" /> {t(m.city)}
                           </span>
                         )}
-                        {m.experienceYears > 0 && <span>{years(m.experienceYears)} досвіду</span>}
+                        {m.experienceYears > 0 && <span>{years(m.experienceYears, t)} {t("досвіду")}</span>}
                         {rating && (
                           <span className="flex items-center gap-1 text-fg">
                             <Star className="size-3 fill-warn text-warn" /> {rating.average.toFixed(1)}
@@ -102,7 +102,7 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
                       <span className="flex flex-wrap gap-1 pt-1">
                         {m.painFocus.slice(0, 3).map((f) => (
                           <span key={f} className="rounded-full bg-soft px-2 py-0.5 text-[11px]">
-                            {painFocusLabels[f as PainFocus] ?? f}
+                            {t(painFocusLabels[f as PainFocus] ?? f)}
                           </span>
                         ))}
                       </span>
@@ -114,7 +114,7 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
           </ul>
         )}
         {pages > 1 && (
-          <nav className="flex justify-center gap-1" aria-label="Сторінки">
+          <nav className="flex justify-center gap-1" aria-label={t("Сторінки")}>
             {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
               <Link key={n} href={link({ page: n })} className={cn("chip-link min-w-9 justify-center", n === pageNo && "chip-active")}>
                 {n}
@@ -128,9 +128,9 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
   );
 }
 
-function dayChip(date: string) {
+function dayChip(date: string, tag: string) {
   const d = new Date(`${date}T12:00:00`);
-  return { weekday: d.toLocaleDateString("uk-UA", { weekday: "short" }), day: d.getDate(), month: d.toLocaleDateString("uk-UA", { month: "short" }) };
+  return { weekday: d.toLocaleDateString(tag, { weekday: "short" }), day: d.getDate(), month: d.toLocaleDateString(tag, { month: "short" }) };
 }
 
 const firstVisit = [
@@ -140,6 +140,8 @@ const firstVisit = [
 ];
 
 export async function MasterPublicPage({ id }: { id: string }) {
+  const t = await getT();
+  const locale = await getLocale();
   const [master, ratings, reviewList] = await Promise.all([getMasterProfile(id), getMasterRatings(), listMasterReviews(id)]);
   if (!master || !master.active) notFound();
   const rating = ratings.get(id);
@@ -147,10 +149,10 @@ export async function MasterPublicPage({ id }: { id: string }) {
   const days = mainService ? (await listAvailableDays({ masterId: id, serviceId: mainService.id })).filter((d) => d.free > 0).slice(0, 7) : [];
   const firstName = master.name.split(" ")[0];
   const stats = [
-    { icon: BadgeCheck, value: master.experienceYears > 0 ? years(master.experienceYears) : "—", label: "досвіду" },
-    { icon: Star, value: rating ? rating.average.toFixed(1) : "нові", label: rating ? `${rating.total} відгуків` : "відгуків ще немає" },
-    { icon: Users, value: String(master.services.length), label: "процедур" },
-    { icon: Award, value: String(master.certificates.length), label: "сертифікатів" },
+    { icon: BadgeCheck, value: master.experienceYears > 0 ? years(master.experienceYears, t) : "—", label: t("досвіду") },
+    { icon: Star, value: rating ? rating.average.toFixed(1) : t("нові"), label: rating ? t("{total} відгуків", { total: rating.total }) : t("відгуків ще немає") },
+    { icon: Users, value: String(master.services.length), label: t("процедур") },
+    { icon: Award, value: String(master.certificates.length), label: t("сертифікатів") },
   ];
   const timeline = [
     ...(master.diploma ? [{ year: master.diploma.year, title: master.diploma.title, note: master.diploma.institution, kind: "Диплом" }] : []),
@@ -162,73 +164,70 @@ export async function MasterPublicPage({ id }: { id: string }) {
       <LandingHeader />
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-10">
         <Link href="/masters" className="text-sm text-brand">
-          ← Усі майстри
-        </Link>
+          {t("← Усі майстри")}</Link>
         <section className="grid gap-8 lg:grid-cols-[360px_1fr]">
           <div className="space-y-4">
             <img src={`/api/masters/${id}/photo`} alt={master.name} className="aspect-[4/5] w-full rounded-3xl object-cover shadow-sm" />
             <Link href={`/dashboard/book?master=${id}`} className="btn-primary h-12 w-full justify-center">
-              <CalendarPlus className="size-4" /> Записатися до майстра
-            </Link>
+              <CalendarPlus className="size-4" /> {t("Записатися до майстра")}</Link>
             {master.city && (
               <p className="flex items-start gap-2 rounded-2xl bg-soft p-3 text-sm">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brand" /> {master.city}, {master.address}
+                <MapPin className="mt-0.5 size-4 shrink-0 text-brand" /> {t(master.city)}, {t(master.address)}
               </p>
             )}
           </div>
           <div className="space-y-6">
             <div>
-              <p className="text-sm font-medium text-brand">{master.specialty}</p>
+              <p className="text-sm font-medium text-brand">{t(master.specialty)}</p>
               <h1 className="font-display text-4xl font-semibold tracking-tight">{master.name}</h1>
             </div>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {stats.map(({ icon: Icon, value, label }) => (
                 <div key={label} className="rounded-2xl border border-border bg-surface p-4">
                   <Icon className="size-4 text-brand" />
-                  <dt className="mt-2 text-xl font-semibold">{value}</dt>
-                  <dd className="text-xs text-muted">{label}</dd>
+                  <dt className="mt-2 text-xl font-semibold">{t(value)}</dt>
+                  <dd className="text-xs text-muted">{t(label)}</dd>
                 </div>
               ))}
             </dl>
             {master.bio && (
               <blockquote className="relative rounded-3xl bg-soft p-6">
                 <Quote className="absolute right-5 top-5 size-8 text-brand/20" aria-hidden />
-                <p className="text-sm font-medium text-brand">Кілька слів від майстра</p>
+                <p className="text-sm font-medium text-brand">{t("Кілька слів від майстра")}</p>
                 <p className="mt-2 leading-relaxed">{master.bio}</p>
               </blockquote>
             )}
             {master.painFocus.length > 0 && (
               <div>
                 <h2 className="mb-2 flex items-center gap-2 font-semibold">
-                  <HeartHandshake className="size-5 text-brand" /> З чим {firstName} допомагає найчастіше
-                </h2>
+                  <HeartHandshake className="size-5 text-brand" /> {t("З чим")}{" "}{t(firstName)} {t("допомагає найчастіше")}</h2>
                 <div className="flex flex-wrap gap-2">
                   {master.painFocus.map((f) => (
                     <span key={f} className="rounded-full border border-brand/30 bg-brand/10 px-3.5 py-1.5 text-sm text-brand">
-                      {painFocusLabels[f as PainFocus] ?? f}
+                      {t(painFocusLabels[f as PainFocus] ?? f)}
                     </span>
                   ))}
                 </div>
               </div>
             )}
             <section className="rounded-3xl border border-border bg-surface p-5">
-              <h2 className="font-semibold">Найближчі вільні дні{mainService ? ` · ${mainService.name}` : ""}</h2>
+              <h2 className="font-semibold">{t("Найближчі вільні дні")}{mainService ? ` · ${mainService.name}` : ""}</h2>
               {days.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">Найближчим часом вільних місць немає — перегляньте інших майстрів або зазирніть пізніше.</p>
+                <p className="mt-2 text-sm text-muted">{t("Найближчим часом вільних місць немає — перегляньте інших майстрів або зазирніть пізніше.")}</p>
               ) : (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {days.map(({ date, free }) => {
-                    const chip = dayChip(date);
+                    const chip = dayChip(date, localeTags[locale]);
                     return (
                       <Link
                         key={date}
                         href={`/dashboard/book?master=${id}&service=${mainService!.id}&date=${date}`}
                         className="flex w-20 flex-col items-center rounded-2xl border border-border px-2 py-2.5 text-center transition hover:border-brand hover:bg-soft"
                       >
-                        <span className="text-xs uppercase text-muted">{chip.weekday}</span>
+                        <span className="text-xs uppercase text-muted">{t(chip.weekday)}</span>
                         <span className="text-lg font-semibold leading-tight">{chip.day}</span>
-                        <span className="text-xs text-muted">{chip.month}</span>
-                        <span className="mt-1 text-[11px] font-medium text-brand">{free} вільно</span>
+                        <span className="text-xs text-muted">{t(chip.month)}</span>
+                        <span className="mt-1 text-[11px] font-medium text-brand">{free} {t("вільно")}</span>
                       </Link>
                     );
                   })}
@@ -241,15 +240,14 @@ export async function MasterPublicPage({ id }: { id: string }) {
         <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="card space-y-4">
             <h2 className="flex items-center gap-2 font-semibold">
-              <Sparkles className="size-5 text-brand" /> Як пройде ваш перший візит
-            </h2>
+              <Sparkles className="size-5 text-brand" /> {t("Як пройде ваш перший візит")}</h2>
             <ol className="space-y-4">
               {firstVisit.map((step, index) => (
                 <li key={step.title} className="flex gap-4">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white dark:text-bg">{index + 1}</span>
                   <span>
-                    <span className="block font-medium">{step.title}</span>
-                    <span className="block text-sm text-muted">{step.text}</span>
+                    <span className="block font-medium">{t(step.title)}</span>
+                    <span className="block text-sm text-muted">{t(step.text)}</span>
                   </span>
                 </li>
               ))}
@@ -257,18 +255,17 @@ export async function MasterPublicPage({ id }: { id: string }) {
           </div>
           <div className="card space-y-3">
             <h2 className="flex items-center gap-2 font-semibold">
-              <GraduationCap className="size-5 text-brand" /> Освіта та кваліфікація
-            </h2>
-            {master.education && <p className="text-sm">{master.education}</p>}
-            {timeline.length === 0 && !master.education && <p className="text-sm text-muted">Майстер ще не додав освіту.</p>}
+              <GraduationCap className="size-5 text-brand" /> {t("Освіта та кваліфікація")}</h2>
+            {master.education && <p className="text-sm">{t(master.education)}</p>}
+            {timeline.length === 0 && !master.education && <p className="text-sm text-muted">{t("Майстер ще не додав освіту.")}</p>}
             <ul className="relative space-y-4 border-l border-border pl-5">
               {timeline.map((item, i) => (
                 <li key={i} className="relative">
                   <span className="absolute -left-[26px] top-1.5 size-2.5 rounded-full bg-brand" />
                   <p className="text-xs text-muted">
-                    {item.year} · {item.kind}
+                    {item.year} · {t(item.kind)}
                   </p>
-                  <p className="text-sm font-medium">{item.title}</p>
+                  <p className="text-sm font-medium">{t(item.title)}</p>
                   <p className="text-xs text-muted">{item.note}</p>
                 </li>
               ))}
@@ -277,14 +274,14 @@ export async function MasterPublicPage({ id }: { id: string }) {
         </section>
 
         <section className="card space-y-3">
-          <h2 className="font-semibold">Процедури майстра</h2>
+          <h2 className="font-semibold">{t("Процедури майстра")}</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {master.services.map((s) => (
               <li key={s.id}>
                 <Link href={`/dashboard/book?master=${id}&service=${s.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-soft px-4 py-3 text-sm transition hover:ring-2 hover:ring-brand/30">
-                  <span className="font-medium">{s.name}</span>
+                  <span className="font-medium">{t(s.name)}</span>
                   <span className="shrink-0 text-muted">
-                    {s.durationMin} хв · {formatPrice(s.price)}
+                    {s.durationMin} {t("хв ·")}{" "}{formatPrice(s.price)}
                   </span>
                 </Link>
               </li>
@@ -294,23 +291,23 @@ export async function MasterPublicPage({ id }: { id: string }) {
 
         <section className="space-y-4">
           <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <MessageCircle className="size-5 text-brand" /> Відгуки про {firstName}
+            <MessageCircle className="size-5 text-brand" /> {t("Відгуки про")}{" "}{t(firstName)}
           </h2>
           {reviewList.filter((r) => r.comment).length === 0 ? (
-            <p className="text-sm text-muted">Відгуків із коментарями поки немає. Залишити відгук можна після завершеного візиту.</p>
+            <p className="text-sm text-muted">{t("Відгуків із коментарями поки немає. Залишити відгук можна після завершеного візиту.")}</p>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {reviewList
                 .filter((r) => r.comment)
                 .map((r) => (
                   <figure key={r.id} className="card space-y-3">
-                    <div className="flex gap-0.5" aria-label={`Оцінка ${r.rating} з 5`}>
+                    <div className="flex gap-0.5" aria-label={t("Оцінка {rating} з 5", { rating: r.rating })}>
                       {Array.from({ length: 5 }, (_, i) => (
                         <Star key={i} className={i < r.rating ? "size-4 fill-warn text-warn" : "size-4 text-border"} />
                       ))}
                     </div>
                     <blockquote className="text-sm leading-relaxed">{r.comment}</blockquote>
-                    <figcaption className="text-xs text-muted">{r.createdAt.toLocaleDateString("uk-UA", { month: "long", year: "numeric" })}</figcaption>
+                    <figcaption className="text-xs text-muted">{r.createdAt.toLocaleDateString(localeTags[locale], { month: "long", year: "numeric" })}</figcaption>
                   </figure>
                 ))}
             </div>

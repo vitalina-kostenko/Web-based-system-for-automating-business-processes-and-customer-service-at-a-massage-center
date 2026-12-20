@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 import { Star } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { leaveReviewAction } from "../api/leave-review.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type ReviewFormProps = { appointmentId: string };
 
 // component
 export function ReviewForm({ appointmentId }: ReviewFormProps) {
+  const t = useT();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
@@ -19,14 +21,14 @@ export function ReviewForm({ appointmentId }: ReviewFormProps) {
     setError("");
     startTransition(async () => {
       const result = await leaveReviewAction({ appointmentId, rating, comment });
-      if (!result.ok) setError(result.error ?? "Помилка");
+      if (!result.ok) setError(result.error ?? t("Помилка"));
     });
   }
 
   // return
   return (
     <div className="space-y-3 rounded-xl border border-border p-3">
-      <p className="text-sm font-medium">Оцініть візит</p>
+      <p className="text-sm font-medium">{t("Оцініть візит")}</p>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((value) => (
           <button key={value} type="button" aria-label={`${value}`} onClick={() => setRating(value)}>
@@ -38,13 +40,12 @@ export function ReviewForm({ appointmentId }: ReviewFormProps) {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         maxLength={500}
-        placeholder="Коментар (необов'язково)"
+        placeholder={t("Коментар (необов'язково)")}
         className="input"
       />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       <button className="btn-primary h-9" disabled={!rating || pending} onClick={submit}>
-        Надіслати відгук
-      </button>
+        {t("Надіслати відгук")}</button>
     </div>
   );
 }

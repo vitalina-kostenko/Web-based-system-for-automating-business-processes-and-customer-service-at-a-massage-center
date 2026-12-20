@@ -5,12 +5,15 @@ import { CalendarClock } from "lucide-react";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getRescheduleSlotsAction, rescheduleAppointmentAction } from "../api/reschedule-appointment.actions";
+import { useT, useLocale, localeTags } from "@/shared/i18n";
 
 // interface
 type ReschedulePanelProps = { id: string };
 
 // component
 export function ReschedulePanel({ id }: ReschedulePanelProps) {
+  const t = useT();
+  const locale = useLocale();
   const today = new Date().toISOString().slice(0, 10);
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(today);
@@ -35,10 +38,10 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
     startTransition(async () => {
       const result = await rescheduleAppointmentAction({ id, date, startsAt: selected });
       if (result.ok) {
-        setDone(`Запис перенесено на ${new Date(date).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}, ${formatTime(new Date(selected))}`);
+        setDone(t("Запис перенесено на {v1}, {v2}", { v1: new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }), v2: formatTime(new Date(selected), localeTags[locale]) }));
         setSelected("");
         setOpen(false);
-      } else setError(result.error ?? "Помилка");
+      } else setError(result.error ?? t("Помилка"));
     });
   }
 
@@ -52,9 +55,8 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
           setOpen((value) => !value);
         }}
       >
-        <CalendarClock className="size-4" /> Перенести
-      </button>
-      {done && <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">{done}. Новий час очікує підтвердження.</p>}
+        <CalendarClock className="size-4" /> {t("Перенести")}</button>
+      {done && <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">{t(done)}{t(". Новий час очікує підтвердження.")}</p>}
       {open && (
         <div className="mt-3 space-y-3 rounded-xl border border-border p-3 text-sm">
           <input
@@ -67,7 +69,7 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
             }}
             className="input max-w-44"
           />
-          {slots.length === 0 && <p className="text-muted">Немає вільного часу на цю дату</p>}
+          {slots.length === 0 && <p className="text-muted">{t("Немає вільного часу на цю дату")}</p>}
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
             {slots.map((iso) => (
               <button
@@ -79,21 +81,21 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
                   selected === iso ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
                 )}
               >
-                {formatTime(new Date(iso))}
+                {formatTime(new Date(iso), localeTags[locale])}
               </button>
             ))}
           </div>
           {selected && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-soft p-2.5">
               <span>
-                Нова дата: <b>{new Date(date).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}, {formatTime(new Date(selected))}</b>
+                {t("Нова дата:")}{" "}<b>{new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" })}, {formatTime(new Date(selected), localeTags[locale])}</b>
               </span>
               <button className="btn-primary h-9 px-4 text-sm" disabled={pending} onClick={confirm}>
-                {pending ? "Переносимо…" : "Підтвердити перенесення"}
+                {pending ? t("Переносимо…") : t("Підтвердити перенесення")}
               </button>
             </div>
           )}
-          {error && <p className="text-danger">{error}</p>}
+          {error && <p className="text-danger">{t(error)}</p>}
         </div>
       )}
     </div>

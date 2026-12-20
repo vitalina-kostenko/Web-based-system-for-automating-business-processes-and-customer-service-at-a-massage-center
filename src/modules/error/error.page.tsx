@@ -3,12 +3,14 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
+import { useT } from "@/shared/i18n";
 
 // interface
 type ErrorPageProps = { error: Error & { digest?: string }; reset: () => void; scope?: "site" | "dashboard" };
 
 // component
 export function ErrorPage({ error, reset, scope = "site" }: ErrorPageProps) {
+  const t = useT();
   // hook
   useEffect(() => {
     console.error(error);
@@ -21,18 +23,16 @@ export function ErrorPage({ error, reset, scope = "site" }: ErrorPageProps) {
         <AlertTriangle className="size-8" />
       </span>
       <div className="max-w-md space-y-2">
-        <h1 className="page-title">Щось пішло не так</h1>
+        <h1 className="page-title">{t("Щось пішло не так")}</h1>
         <p className="text-sm text-muted">
-          Сторінка не змогла завантажитись. Ваші дані в безпеці. Спробуйте ще раз, а якщо помилка повторюється, поверніться на головну.
-        </p>
-        {error.digest && <p className="text-xs text-muted">Код помилки для підтримки: {error.digest}</p>}
+          {t("Сторінка не змогла завантажитись. Ваші дані в безпеці. Спробуйте ще раз, а якщо помилка повторюється, поверніться на головну.")}</p>
+        {error.digest && <p className="text-xs text-muted">{t("Код помилки для підтримки:")}{" "}{t(error.digest)}</p>}
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" onClick={reset} className="btn-primary">
-          <RotateCcw className="size-4" /> Спробувати ще раз
-        </button>
+          <RotateCcw className="size-4" /> {t("Спробувати ще раз")}</button>
         <Link href={scope === "dashboard" ? "/dashboard" : "/"} className="btn-outline">
-          <Home className="size-4" /> {scope === "dashboard" ? "До кабінету" : "На головну"}
+          <Home className="size-4" /> {scope === "dashboard" ? t("До кабінету") : t("На головну")}
         </Link>
       </div>
     </div>

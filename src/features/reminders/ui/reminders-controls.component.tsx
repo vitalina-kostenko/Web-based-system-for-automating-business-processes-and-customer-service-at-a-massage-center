@@ -11,12 +11,14 @@ import {
   saveTelegramOptionsAction,
   unlinkTelegramAction,
 } from "../api/reminders.actions";
+import { useT } from "@/shared/i18n";
 
 type Msg = { ok: boolean; text: string } | undefined;
 const note = (m: Msg) => m && <p className={m.ok ? "text-sm text-brand" : "text-sm text-danger"}>{m.text}</p>;
 
 // component
 export function TelegramCard({ linked, username, configured, remindVisits, remindToBook }: { linked: boolean; username: string; configured: boolean; remindVisits: boolean; remindToBook: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<Msg>();
@@ -35,14 +37,11 @@ export function TelegramCard({ linked, username, configured, remindVisits, remin
       {linked ? (
         <>
           <p className="text-sm">
-            Підключено{username ? <> як <b>@{username}</b></> : ""}. Бот надсилає нагадування і приймає команди: /visits, /auto, /stop.
-          </p>
+            {t("Підключено")}{username ? <> {t("як")}{" "}<b>@{t(username)}</b></> : ""}{t(". Бот надсилає нагадування і приймає команди: /visits, /auto, /stop.")}</p>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={options.remindVisits} onChange={(e) => save({ ...options, remindVisits: e.target.checked })} /> Нагадувати про візити (за добу, з посиланням у Google Календар)
-          </label>
+            <input type="checkbox" checked={options.remindVisits} onChange={(e) => save({ ...options, remindVisits: e.target.checked })} /> {t("Нагадувати про візити (за добу, з посиланням у Google Календар)")}</label>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={options.remindToBook} onChange={(e) => save({ ...options, remindToBook: e.target.checked })} /> Підказувати, коли час записатись
-          </label>
+            <input type="checkbox" checked={options.remindToBook} onChange={(e) => save({ ...options, remindToBook: e.target.checked })} /> {t("Підказувати, коли час записатись")}</label>
           <button
             className="btn-outline text-sm"
             disabled={pending}
@@ -53,13 +52,12 @@ export function TelegramCard({ linked, username, configured, remindVisits, remin
               })
             }
           >
-            Відключити Telegram
-          </button>
+            {t("Відключити Telegram")}</button>
         </>
       ) : (
         <>
-          <p className="text-sm text-muted">Нагадування про візити й підказки «час записатись» прийдуть у Telegram. Керувати автозаписом можна командами прямо в чаті.</p>
-          {!configured && <p className="text-sm text-warn">Бот ще не підключено: власник центру має додати TELEGRAM_BOT_TOKEN (див. docs/telegram.md).</p>}
+          <p className="text-sm text-muted">{t("Нагадування про візити й підказки «час записатись» прийдуть у Telegram. Керувати автозаписом можна командами прямо в чаті.")}</p>
+          {!configured && <p className="text-sm text-warn">{t("Бот ще не підключено: власник центру має додати TELEGRAM_BOT_TOKEN (див. docs/telegram.md).")}</p>}
           <button
             className="btn-primary"
             disabled={pending || !configured}
@@ -72,11 +70,10 @@ export function TelegramCard({ linked, username, configured, remindVisits, remin
               })
             }
           >
-            <Send className="size-4" /> Підключити Telegram
-          </button>
+            <Send className="size-4" /> {t("Підключити Telegram")}</button>
           {url && (
             <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand">
-              Відкрити бота й натиснути «Старт» <ExternalLink className="size-3.5" />
+              {t("Відкрити бота й натиснути «Старт»")}{" "}<ExternalLink className="size-3.5" />
             </a>
           )}
         </>
@@ -94,6 +91,7 @@ type AutoProps = {
 };
 
 export function AutoBookingForm({ services, masters, initial, defaultServiceId }: AutoProps) {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<Msg>();
@@ -113,57 +111,51 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
         e.preventDefault();
         startTransition(async () => {
           const result = await saveAutoBookingAction({ ...form, masterId: form.masterId || null });
-          setMessage(result.ok ? { ok: true, text: result.message ?? "Збережено" } : { ok: false, text: result.error });
+          setMessage(result.ok ? { ok: true, text: result.message ?? t("Збережено") } : { ok: false, text: result.error });
           router.refresh();
         });
       }}
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
-          Послуга
-          <select className="input mt-1" value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value, masterId: "" })}>
+          {t("Послуга")}<select className="input mt-1" value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value, masterId: "" })}>
             {services.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {t(s.name)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-sm">
-          Майстер
-          <select className="input mt-1" value={form.masterId} onChange={(e) => setForm({ ...form, masterId: e.target.value })}>
-            <option value="">Будь-який вільний у моєму місті</option>
+          {t("Майстер")}<select className="input mt-1" value={form.masterId} onChange={(e) => setForm({ ...form, masterId: e.target.value })}>
+            <option value="">{t("Будь-який вільний у моєму місті")}</option>
             {available.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {t(m.name)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-sm">
-          Кожні N днів (1–{MAX_EVERY_DAYS})
+          {t("Кожні N днів (1–")}{MAX_EVERY_DAYS})
           <input className="input mt-1" type="number" min={1} max={MAX_EVERY_DAYS} value={form.everyDays} onChange={(e) => setForm({ ...form, everyDays: Number(e.target.value) })} />
         </label>
         <label className="text-sm">
-          Бажаний час
-          <input className="input mt-1" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+          {t("Бажаний час")}<input className="input mt-1" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
         </label>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Автозапис увімкнено
-      </label>
+        <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> {t("Автозапис увімкнено")}</label>
       <p className="text-xs text-muted">
-        Запис створюється, лише якщо є вільне вікно не далі ніж за годину від бажаного часу. Оплата: спершу з пакета, далі з гаманця, інакше на місці. Скасувати запис можна безкоштовно за правилами центру.
-      </p>
+        {t("Запис створюється, лише якщо є вільне вікно не далі ніж за годину від бажаного часу. Оплата: спершу з пакета, далі з гаманця, інакше на місці. Скасувати запис можна безкоштовно за правилами центру.")}</p>
       {initial && (
         <p className="text-sm text-muted">
-          Зараз: {describeSchedule(initial.everyDays, initial.time)}. Наступний візит планується на {initial.nextDate}.{initial.lastResult ? ` Останній результат: ${initial.lastResult}.` : ""}
+          {t("Зараз:")}{" "}{t(describeSchedule(initial.everyDays, initial.time))}{t(". Наступний візит планується на")}{" "}{t(initial.nextDate)}.{initial.lastResult ? t(" Останній результат: {lastResult}.", { lastResult: initial.lastResult }) : ""}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn-primary" disabled={pending}>
-          Зберегти
-        </button>
+          {t("Зберегти")}</button>
         {initial && (
           <button
             type="button"
@@ -176,8 +168,7 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
               })
             }
           >
-            Видалити автозапис
-          </button>
+            {t("Видалити автозапис")}</button>
         )}
         {note(message)}
       </div>

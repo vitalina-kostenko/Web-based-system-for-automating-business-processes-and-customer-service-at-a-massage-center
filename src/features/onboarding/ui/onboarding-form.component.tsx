@@ -19,6 +19,7 @@ import {
   type WellnessGoal,
 } from "@/shared/constants/wellness.constants";
 import { saveOnboardingAction, type OnboardingInput } from "../api/onboarding.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type OnboardingFormProps = { initial?: OnboardingInput | null; cities?: { id: string; city: string }[]; initialCity?: string | null };
@@ -41,6 +42,7 @@ const intensityHints: Record<Intensity, string> = {
 
 // component
 export function OnboardingForm({ initial, cities = [], initialCity = null }: OnboardingFormProps) {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState(cities.length ? 0 : 1);
   const [city, setCity] = useState(initialCity ?? "");
@@ -108,8 +110,8 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
                 {active && <Check className="size-3" />}
               </span>
               <span>
-                <span className="block font-medium">{option.label}</span>
-                {option.hint && <span className="block text-sm text-muted">{option.hint}</span>}
+                <span className="block font-medium">{t(option.label)}</span>
+                {option.hint && <span className="block text-sm text-muted">{t(option.hint)}</span>}
               </span>
             </button>
           );
@@ -124,11 +126,10 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm text-muted">
           <span>
-            Крок {step + 1} з {steps.length}
+            {t("Крок")}{" "}{step + 1} {t("з")}{" "}{steps.length}
           </span>
           <span className="flex items-center gap-1.5">
-            <Sparkles className="size-4" /> Безкоштовно
-          </span>
+            <Sparkles className="size-4" /> {t("Безкоштовно")}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-soft">
           <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
@@ -136,8 +137,8 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
       </div>
 
       <div>
-        <h2 className="text-xl font-semibold">{steps[step].title}</h2>
-        <p className="text-sm text-muted">{steps[step].hint}</p>
+        <h2 className="text-xl font-semibold">{t(steps[step].title)}</h2>
+        <p className="text-sm text-muted">{t(steps[step].hint)}</p>
       </div>
 
       {step === 0 &&
@@ -173,26 +174,25 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
       {step === 5 &&
         choices(
           [
-            { value: true, label: "Так, нагадувати", hint: "Підкажемо, коли настане час наступного візиту" },
-            { value: false, label: "Ні, запишусь сам(а)", hint: "Залишимо лише нагадування про вже створені записи" },
+            { value: true, label: t("Так, нагадувати"), hint: t("Підкажемо, коли настане час наступного візиту") },
+            { value: false, label: t("Ні, запишусь сам(а)"), hint: t("Залишимо лише нагадування про вже створені записи") },
           ],
           (value) => value === reminders,
           setReminders,
         )}
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
 
       <div className="flex items-center justify-between gap-3">
         <button type="button" className="btn-ghost" onClick={() => setStep((s) => s - 1)} disabled={step === (cities.length ? 0 : 1) || pending}>
-          <ArrowLeft className="size-4" /> Назад
-        </button>
+          <ArrowLeft className="size-4" /> {t("Назад")}</button>
         {last ? (
           <button type="button" className="btn-primary" onClick={submit} disabled={pending}>
-            {pending ? "Зберігаємо…" : "Показати рекомендації"}
+            {pending ? t("Зберігаємо…") : t("Показати рекомендації")}
           </button>
         ) : (
           <button type="button" className="btn-primary" onClick={() => setStep((s) => s + 1)} disabled={!answered}>
-            Далі <ArrowRight className="size-4" />
+            {t("Далі")}{" "}<ArrowRight className="size-4" />
           </button>
         )}
       </div>

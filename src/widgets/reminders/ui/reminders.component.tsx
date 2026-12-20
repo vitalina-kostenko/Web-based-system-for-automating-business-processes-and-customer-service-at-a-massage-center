@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BellRing, CalendarClock, Sparkles } from "lucide-react";
 import type { Reminder } from "@/entities/appointment";
 import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type RemindersProps = { items: Reminder[] };
@@ -13,11 +14,12 @@ const tones = {
 };
 
 // component
-export function Reminders({ items }: RemindersProps) {
+export async function Reminders({ items }: RemindersProps) {
+  const t = await getT();
   if (!items.length) return null;
   // return
   return (
-    <section aria-label="Нагадування" className="space-y-3">
+    <section aria-label={t("Нагадування")} className="space-y-3">
       {items.map((item) => {
         const tone = tones[item.tone];
         const Icon = tone.icon;
@@ -26,17 +28,17 @@ export function Reminders({ items }: RemindersProps) {
           <div key={item.id} className={cn("flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center", tone.box)}>
             <Icon className={cn("size-5 shrink-0", tone.iconClass)} />
             <div className="flex-1">
-              <p className="font-medium">{item.title}</p>
-              <p className="text-sm text-muted">{item.body}</p>
+              <p className="font-medium">{t(item.title)}</p>
+              <p className="text-sm text-muted">{t(item.body)}</p>
             </div>
             {item.href &&
               (external ? (
                 <a href={item.href} className="btn-outline">
-                  {item.action}
+                  {t(item.action)}
                 </a>
               ) : (
                 <Link href={item.href} className={item.tone === "info" ? "btn-outline" : "btn-primary"}>
-                  {item.action}
+                  {t(item.action)}
                 </Link>
               ))}
           </div>

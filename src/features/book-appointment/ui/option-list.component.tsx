@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/shared/utils/cn.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 type Option = { id: string; title: string; hint?: string };
@@ -11,6 +14,7 @@ type OptionListProps = {
 
 // component
 export function OptionList({ options, value, onChange }: OptionListProps) {
+  const t = useT();
   // return
   return (
     <div className="grid gap-2 sm:grid-cols-2">
@@ -24,8 +28,8 @@ export function OptionList({ options, value, onChange }: OptionListProps) {
             value === option.id ? "border-brand bg-soft" : "border-border hover:bg-soft",
           )}
         >
-          <span className="block text-sm font-medium">{option.title}</span>
-          {option.hint && <span className="text-xs text-muted">{option.hint}</span>}
+          <span className="block text-sm font-medium">{t(option.title)}</span>
+          {option.hint && <span className="text-xs text-muted">{t(option.hint)}</span>}
         </button>
       ))}
     </div>

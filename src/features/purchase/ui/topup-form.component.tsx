@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/shared/utils/cn.util";
 import { TOPUP_BONUS_FROM, TOPUP_BONUS_PERCENT, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
 import { topUpAction } from "../api/purchase.actions";
+import { useT } from "@/shared/i18n";
 
 const presets = [500, 1000, 3000, 5000];
 
 // component
 export function TopUpForm() {
+  const t = useT();
   const router = useRouter();
   const [amount, setAmount] = useState(1000);
   const [error, setError] = useState("");
@@ -29,10 +31,9 @@ export function TopUpForm() {
   return (
     <section className="card space-y-4">
       <div>
-        <h2 className="font-semibold">Поповнити гаманець</h2>
+        <h2 className="font-semibold">{t("Поповнити гаманець")}</h2>
         <p className="text-sm text-muted">
-          Від {TOPUP_BONUS_FROM} ₴ нараховуємо +{TOPUP_BONUS_PERCENT}% бонусом. Гаманцем можна оплачувати процедури й пакети.
-        </p>
+          {t("Від")}{" "}{TOPUP_BONUS_FROM} {t("₴ нараховуємо +")}{TOPUP_BONUS_PERCENT}{t("% бонусом. Гаманцем можна оплачувати процедури й пакети.")}</p>
       </div>
       <div className="grid grid-cols-4 gap-2">
         {presets.map((value) => (
@@ -47,22 +48,22 @@ export function TopUpForm() {
         ))}
       </div>
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Сума, ₴</span>
+        <span className="font-medium">{t("Сума, ₴")}</span>
         <input
           type="number"
           min={TOPUP_MIN}
           max={TOPUP_MAX}
           step={50}
-          placeholder="Наприклад, 1000"
+          placeholder={t("Наприклад, 1000")}
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
           className="input"
         />
       </label>
-      {bonus > 0 && <p className="text-sm text-brand">+{bonus} ₴ бонусом</p>}
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {bonus > 0 && <p className="text-sm text-brand">+{bonus} {t("₴ бонусом")}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
       <button className="btn-primary w-full" disabled={pending || amount < TOPUP_MIN || amount > TOPUP_MAX} onClick={submit}>
-        Поповнити на {amount} ₴
+        {t("Поповнити на")}{" "}{amount} ₴
       </button>
     </section>
   );
