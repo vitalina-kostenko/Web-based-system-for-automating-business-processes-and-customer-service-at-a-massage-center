@@ -1,27 +1,28 @@
-# Calma - вебсистема масажного центру
+# Calma - massage center web system
 
-Кваліфікаційна робота: автоматизація бізнес-процесів та обслуговування клієнтів масажного центру.
+Qualification work: automation of business processes and customer service at a massage center.
 
-**Сайт:** https://web-based-system-for-automating-bus.vercel.app
+**Live site:** https://web-based-system-for-automating-bus.vercel.app
 
-Calma веде весь шлях клієнта: від вибору масажу й майстра до оплати, нагадувань у Telegram і відгуку після візиту.
-Власник центру керує календарем, командою, послугами, промокодами, магазином і бачить аналітику та журнал дій.
+Calma covers the whole client journey: choosing a massage and a master, payment, Telegram reminders and a review after the visit.
+The center owner manages the calendar, team, services, promo codes and shop, and sees analytics and an activity log.
 
-## Зміст
+## Contents
 
-| Сторінка | Про що |
+| Page | About |
 |---|---|
-| [Можливості системи](Можливості-системи) | що вміє Calma для клієнта, майстра, підтримки й власника |
-| [Ролі та доступ](Ролі-та-доступ) | чотири ролі, запрошення в команду, перевірки на сервері |
-| [Архітектура](Архітектура) | стек, шари FSD, структура папок, правила коду |
-| [База даних](База-даних) | таблиці, зв'язки, правила цілісності |
-| [Безпека](Безпека) | загрози і захист, де це в коді, що варто посилити |
-| [Telegram-бот](Telegram-бот) | команди, перенесення запису, мови, налаштування |
-| [Сповіщення і пошта](Сповіщення-і-пошта) | сповіщення на сайті, листи, Telegram |
-| [Мови інтерфейсу](Мови-інтерфейсу) | EN / UA / RU, як додати переклад |
-| [Запуск і розгортання](Запуск-і-розгортання) | локальний запуск, змінні середовища, Vercel і Neon |
-| [Тестування і якість](Тестування-і-якість) | unit і інтеграційні тести, CI, лінтер |
-| [Резервні копії](Резервні-копії) | щоденна копія бази і відновлення |
+| [Features](Features) | what Calma does for clients, masters, support and the owner |
+| [Roles and Access](Roles-and-Access) | four roles, team invitations, server-side checks |
+| [Architecture](Architecture) | stack, FSD layers, folder structure, code rules |
+| [Database](Database) | tables, relations, integrity rules |
+| [Security](Security) | threats and protections, where they live in code, known limits |
+| [Encryption](Encryption) | field encryption scheme, keys and rotation |
+| [Telegram Bot](Telegram-Bot) | commands, rescheduling, languages, setup |
+| [Notifications and Email](Notifications-and-Email) | in-app notifications, email, Telegram |
+| [Languages](Languages) | EN / UA / RU, how to add a translation |
+| [Setup and Deployment](Setup-and-Deployment) | local run, environment variables, Vercel and Neon |
+| [Testing and Quality](Testing-and-Quality) | unit and integration tests, CI, linting |
+| [Backups](Backups) | daily database backup and restore |
 
-## Стек коротко
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Drizzle ORM · Neon Postgres · Better Auth · Resend · Telegram Bot API · Vercel.
+## Stack in short
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Drizzle ORM · Neon Postgres · Better Auth · Resend / SMTP · Telegram Bot API · Vercel.

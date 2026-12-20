@@ -13,6 +13,7 @@
     "db:demo": "tsx --env-file=.env.local scripts/seed-demo.script.ts",
     "test:db": "tsx --env-file=.env.local --test --test-concurrency=1 scripts/booking.db.test.ts scripts/wallet.db.test.ts scripts/security.db.test.ts scripts/chat.db.test.ts scripts/habits.db.test.ts scripts/shop.db.test.ts scripts/reminders.db.test.ts scripts/package-cancel.db.test.ts",
     "db:backup": "bash scripts/backup.sh",
+    "db:reencrypt": "tsx --env-file=.env.local scripts/reencrypt.script.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test"
   },

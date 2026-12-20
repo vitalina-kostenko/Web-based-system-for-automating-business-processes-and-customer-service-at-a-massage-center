@@ -3,6 +3,8 @@
 Кваліфікаційна робота: автоматизація бізнес-процесів та обслуговування клієнтів масажного центру.
 Next.js · TypeScript · Tailwind · Drizzle + Neon Postgres · Better Auth · Clerk · FSD.
 
+📖 **Документація (Wiki, англійською):** https://github.com/vitalina-kostenko/Web-based-system-for-automating-business-processes-and-customer-service-at-a-massage-center/wiki
+
 ## Про систему
 Calma автоматизує запис до масажного центру та роботу адміністратора. Клієнт сам обирає послугу, майстра та вільний
 час, керує записами й накопичує бали лояльності; адміністратор веде календар, послуги, графіки майстрів, промокоди
@@ -123,12 +125,30 @@ FAQ і заклик до дії на всю ширину. Секції плав�
 - паролі хешуються scrypt; є ліміти спроб входу, реєстрації та відновлення (лічильники в Postgres);
 - **2FA** (TOTP, Google Authenticator) з резервними кодами; персонал бачить нагадування, поки 2FA вимкнено;
 - підтвердження пошти й відновлення пароля листом (Resend; без ключа листи пишуться в журнал сервера);
-- телефон і побажання до запису шифруються AES-256-GCM (`DATA_ENCRYPTION_KEY`);
+- телефон, побажання до запису й повідомлення чату шифруються на рівні застосунку (AES-256-GCM + HKDF, див. розділ нижче);
 - заголовки CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy;
 - зміна email і видалення акаунта лише з паролем, з листом-сповіщенням; експорт усіх своїх даних у JSON;
 - **журнал дій** для власника: статуси записів, неявки, повернення, платежі, команда, послуги, промокоди, події безпеки;
 - ліміти дій: ≤ 3 активні записи, запис і оплата 10/хв, дії з акаунтом 5/5 хв;
 - щоденна зашифрована копія бази ([docs/backup.md](docs/backup.md)), Dependabot і `npm audit` у CI.
+
+## Шифрування даних
+Персональні поля шифруються в коді до запису в базу, тож дамп бази чи резервна копія показують лише шифротекст.
+
+| Що | Як |
+|---|---|
+| Поля | `user.phone`, `appointments.notes`, `messages.body` |
+| Шифр | **AES-256-GCM** (автентифіковане шифрування: будь-яка зміна шифротексту виявляється) |
+| Ключі | **HKDF-SHA256**: з майстер-ключа `DATA_ENCRYPTION_KEY` виводиться окремий 256-бітний ключ для кожного поля |
+| Прив'язка | **AAD** `calma\|v2\|<id ключа>\|<поле>`: шифротекст телефону не можна підставити в нотатку чи чат |
+| Nonce | випадковий 96-бітний для кожного значення |
+| Довжина | доповнення до 32 байтів (ISO/IEC 7816-4), довжина телефону чи тексту не видається |
+| Ротація | кілька ключів (`DATA_ENCRYPTION_KEYS`), id ключа в кожному значенні, перешифрування `npm run db:reencrypt` без простою |
+| Сумісність | старий формат `enc:v1` читається й переводиться на `enc:v2` тим самим скриптом |
+
+Формат значення: `enc:v2:<id ключа>:<nonce>:<tag>:<шифротекст>`. Код: `src/shared/services/crypto/field-crypto.util.ts`, тести: `scripts/crypto.test.ts`.
+Паролі зберігаються як хеш scrypt, секрет 2FA зашифрований, токени запрошень як SHA-256, резервні копії бази шифруються AES-256.
+Детально: [Encryption у вікі](https://github.com/vitalina-kostenko/Web-based-system-for-automating-business-processes-and-customer-service-at-a-massage-center/wiki/Encryption).
 
 ## Запуск
 ```bash
@@ -155,11 +175,11 @@ npm run dev
 Clerk необов'язковий: додайте `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` і `CLERK_SECRET_KEY`.
 
 ## Скрипти
-`dev`, `build`, `lint`, `typecheck`, `test` (unit), `test:db` (інтеграційні, потрібна БД), `check` (typecheck + lint + test), `db:push`, `db:seed`, `db:demo`.
+`dev`, `build`, `lint`, `typecheck`, `test` (unit), `test:db` (інтеграційні, потрібна БД), `check` (typecheck + lint + test), `db:push`, `db:seed`, `db:demo`, `db:reencrypt` (перешифрування полів, без `--apply` лише перевірка).
 CI (GitHub Actions) запускає typecheck, lint і unit-тести для кожного pull request.
 
 ## Документація
-Вікі проєкту: вкладка **Wiki** на GitHub (джерело сторінок: `docs/wiki/`, публікує workflow `wiki.yml`).
+Вікі проєкту (англійською): [https://github.com/vitalina-kostenko/Web-based-system-for-automating-business-processes-and-customer-service-at-a-massage-center/wiki](https://github.com/vitalina-kostenko/Web-based-system-for-automating-business-processes-and-customer-service-at-a-massage-center/wiki). Джерело сторінок: `docs/wiki/`, публікує workflow `wiki.yml` після кожного push.
 `docs/sprint-1/README.md` (групи вимог, діаграма пакетів), `docs/REPORT_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SCREENSHOTS.md`.
 
 ## Git-процес

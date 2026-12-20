@@ -48,7 +48,7 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
         senderId: "system",
         senderRole: "bot",
         senderName: "Calma",
-        body: encryptField(SUPPORT_GREETING)!,
+        body: encryptField(SUPPORT_GREETING, "message.body")!,
         readAt: now,
         createdAt: now,
       });
@@ -102,13 +102,13 @@ export async function listMessages(conversationId: string, after?: Date) {
     .where(and(eq(messages.conversationId, conversationId), after ? gt(messages.createdAt, after) : undefined))
     .orderBy(asc(messages.createdAt))
     .limit(200);
-  return rows.map((row) => ({ ...row, body: decryptField(row.body) ?? "" }));
+  return rows.map((row) => ({ ...row, body: decryptField(row.body, "message.body") ?? "" }));
 }
 
 export async function addMessage(input: { conversationId: string; senderId: string; senderRole: string; senderName: string; body: string }) {
   const now = new Date();
   await db.transaction(async (tx) => {
-    await tx.insert(messages).values({ id: randomUUID(), ...input, body: encryptField(input.body)!, createdAt: now });
+    await tx.insert(messages).values({ id: randomUUID(), ...input, body: encryptField(input.body, "message.body")!, createdAt: now });
     await tx.update(conversations).set({ lastMessageAt: now }).where(eq(conversations.id, input.conversationId));
   });
 }
