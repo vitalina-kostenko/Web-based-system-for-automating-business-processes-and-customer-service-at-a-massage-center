@@ -12,7 +12,7 @@ import {
   type ProductCategory,
 } from "@/entities/shop";
 import { getBalance } from "@/entities/wallet";
-import { BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect } from "@/features/shop";
+import { buildProductDetails, BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect, ProductDetailsButton } from "@/features/shop";
 import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
@@ -109,6 +109,7 @@ export async function ShopPage({ category }: { category?: string }) {
                     </span>
                   </p>
                 )}
+                <ProductDetailsButton data={buildProductDetails(product, partnerName, formatPrice(product.price), t)} label={t("Докладніше про товар")} className="block text-sm font-medium text-brand hover:underline" />
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
                     {t("На сайті партнера")}{" "}<ExternalLink className="size-3" />

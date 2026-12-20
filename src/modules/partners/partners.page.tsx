@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { BadgeCheck, ExternalLink } from "lucide-react";
 import { categoryLabels, listPartners, listProducts, safePartnerUrl } from "@/entities/shop";
 import { formatPrice } from "@/shared/utils/format.util";
+import { buildProductDetails, ProductDetailsButton } from "@/features/shop";
 import { LandingFooter, LandingHeader } from "@/widgets/landing";
 import { ProductVisual } from "@/widgets/product-visual";
 import { getT } from "@/shared/i18n/get-t.server";
@@ -36,8 +36,12 @@ export async function PartnersPage() {
                   <p className="text-sm text-muted">{t(product.description)}</p>
                   <p className="flex flex-wrap items-center gap-3 pt-1 text-sm">
                     <span className="font-semibold">{formatPrice(product.price)}</span>
-                    <Link href="/dashboard/shop" className="text-brand">
-                      {t("Купити в центрі")}</Link>
+                    <ProductDetailsButton
+                      data={buildProductDetails(product, partnerName, formatPrice(product.price), t)}
+                      label={t("Купити в центрі")}
+                      className="text-brand hover:underline"
+                      buyHref={`/dashboard/shop?category=${product.category}`}
+                    />
                     {url && (
                       <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-brand">
                         {t("Сайт партнера")}{" "}<ExternalLink className="size-3" />

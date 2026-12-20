@@ -14,7 +14,7 @@ import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import type { TFunction } from "@/shared/i18n";
 
 // interface
-type DirectoryProps = { city?: string; focus?: string; page?: string };
+type DirectoryProps = { city?: string; focus?: string; page?: string; embedded?: boolean };
 
 const PAGE = 12;
 
@@ -25,7 +25,8 @@ function years(n: number, t: TFunction) {
 }
 
 // component
-export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps) {
+export async function MastersDirectoryPage({ city, focus, page, embedded }: DirectoryProps) {
+  const base = embedded ? "/dashboard/masters" : "/masters";
   const t = await getT();
   const locations = await listLocations();
   const location = locations.find((l) => l.id === city);
@@ -43,15 +44,15 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
     if (f) params.set("focus", f);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const q = params.toString();
-    return q ? `/masters?${q}` : "/masters";
+    return q ? `${base}?${q}` : base;
   };
   // return
   return (
     <>
-      <LandingHeader />
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-10">
+      {!embedded && <LandingHeader />}
+      <main className={embedded ? "w-full space-y-6" : "mx-auto max-w-6xl space-y-6 px-4 py-10"}>
         <div className="space-y-2">
-          <h1 className="page-title">{t("Наші майстри")}</h1>
+          <h1 className="page-title">{embedded ? t("Усі майстри") : t("Наші майстри")}</h1>
           <p className="text-muted">
             {all.length} {t("майстрів у")}{" "}{location ? location.city : t("{length} містах", { length: locations.length })}{t(". Оберіть свій біль — покажемо тих, хто з ним працює.")}</p>
         </div>
@@ -123,7 +124,7 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
           </nav>
         )}
       </main>
-      <LandingFooter />
+      {!embedded && <LandingFooter />}
     </>
   );
 }
