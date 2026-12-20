@@ -30,7 +30,16 @@ const serviceData = [
   { name: "Консультація фізичного терапевта", category: "Лікар", durationMin: 40, price: 600, description: "Огляд спини, шиї, суглобів і постави. Перша консультація безкоштовна.", tags: ["consultation", "free_first"] },
   { name: "Детальне обстеження опорно-рухового апарату", category: "Лікар", durationMin: 60, price: 1200, description: "Тести рухливості, оцінка постави, письмові рекомендації щодо масажу та вправ.", tags: ["consultation"] },
   { name: "Консультація з майстром", category: "Консультація", durationMin: 30, price: 400, description: "Розбираємо цілі й самопочуття, після неї майстер складає індивідуальний план.", tags: ["consultation"] },
+  { name: "Лімфодренажний масаж", category: "Корекція", durationMin: 60, price: 950, description: "М’який масаж по ходу лімфатичних шляхів: зменшує набряки й відчуття важкості.", tags: ["skin", "recovery", "soft"] },
+  { name: "Масаж шийно-комірцевої зони", category: "Класичний", durationMin: 30, price: 500, description: "Розслаблює шию, плечі й верх спини після годин за комп’ютером.", tags: ["pain", "stress", "medium"] },
+  { name: "Масаж гарячим камінням", category: "Релаксація", durationMin: 80, price: 1500, description: "Тепло базальтових каменів глибоко розслаблює м’язи й заспокоює.", tags: ["stress", "sleep", "soft"] },
+  { name: "Медовий масаж", category: "Догляд", durationMin: 45, price: 700, description: "Натуральний мед очищає шкіру та активізує кровообіг у ділянці спини.", tags: ["skin", "pain", "strong"] },
+  { name: "Баночний масаж", category: "Корекція", durationMin: 45, price: 750, description: "Вакуумні банки розігрівають м’язи спини й знімають застій.", tags: ["pain", "recovery", "strong"] },
+  { name: "Масаж стоп", category: "Релаксація", durationMin: 40, price: 600, description: "Робота з біологічно активними зонами стоп: легкість у ногах і краще самопочуття.", tags: ["stress", "recovery", "soft"] },
+  { name: "Тайський масаж", category: "Релаксація", durationMin: 90, price: 1400, description: "Розтяжка й акупресура на мату: гнучкість і бадьорість. Без олії, в одязі.", tags: ["recovery", "stress", "medium"] },
+  { name: "Масаж голови", category: "Догляд", durationMin: 30, price: 450, description: "Розслаблює шкіру голови й обличчя, знімає головний біль напруги.", tags: ["stress", "sleep", "soft"] },
 ];
+const newServiceNames = ["Лімфодренажний масаж", "Масаж шийно-комірцевої зони", "Масаж гарячим камінням", "Медовий масаж", "Баночний масаж", "Масаж стоп", "Тайський масаж", "Масаж голови"];
 const masterData = [
   { name: "Олена Коваль", profile: "classic", years: 9 },
   { name: "Андрій Мельник", profile: "sport", years: 7 },
@@ -86,7 +95,11 @@ async function main() {
   }));
   await db.insert(masters).values(masterRows);
   await db.insert(masterServices).values(
-    masterRows.flatMap((m, i) => allMasters[i].profile.services.map((name) => ({ masterId: m.id, serviceId: serviceId(name) }))),
+    masterRows.flatMap((m, i) => [
+      ...allMasters[i].profile.services,
+      // each newer service is offered by about a quarter of the masters
+      ...newServiceNames.filter((_, j) => (i + j) % 4 === 0),
+    ].map((name) => ({ masterId: m.id, serviceId: serviceId(name) }))),
   );
 
   const shifts = [

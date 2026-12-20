@@ -1,3 +1,5 @@
+import { extraServiceDetails } from "./service-care.constants";
+
 // constant
 export type ServiceDetails = {
   goal: string;
@@ -5,6 +7,7 @@ export type ServiceDetails = {
   effects: string[];
   contraindications: string[];
   preparation: string[];
+  aftercare?: string[];
 };
 
 export const serviceDetails: Record<string, ServiceDetails> = {
@@ -210,5 +213,8 @@ export const genericDetails: ServiceDetails = {
   contraindications: ["Підвищена температура, гострі інфекційні та запальні хвороби","Відкриті рани та шкірні ураження в зоні масажу","Тромбоз, онкологічні захворювання та вагітність — лише після консультації лікаря"],
   preparation: ["Повідомте майстра про травми, алергії та самопочуття"],
 };
+
+// Services added later keep their details in service-care.constants (merged here so lookups stay in one place).
+Object.assign(serviceDetails, extraServiceDetails);
 
 export const MEDICAL_NOTE = "Інформація довідкова й не замінює консультацію лікаря. Якщо сумніваєтесь, чи підходить вам процедура, спершу порадьтесь із лікарем або майстром.";
