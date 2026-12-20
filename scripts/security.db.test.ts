@@ -56,3 +56,33 @@ test("експорт: телефон і побажання розшифрова�
   assert.ok(!text.includes("enc:v1:"));
   assert.ok(!/password|secret|backupCodes|token/i.test(Object.keys(data.profile ?? {}).join(",")));
 });
+
+test("auth: зміна пошти й видалення акаунта напряму через /api/auth заборонені (лише з профілю з паролем)", async () => {
+  const { auth } = await import("../src/shared/services/auth/auth.config");
+  const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  const email = `guard-${tag}@test.local`;
+  const signUp = await auth.handler(
+    new Request(`${base}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: base },
+      body: JSON.stringify({ name: "Guard", email, password: "Guard123456", acceptTerms: true, accountType: "client" }),
+    }),
+  );
+  const cookie = (signUp.headers.get("set-cookie") ?? "").split(";")[0];
+  try {
+    for (const path of ["change-email", "delete-user"]) {
+      const response = await auth.handler(
+        new Request(`${base}/api/auth/${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: base, cookie },
+          body: JSON.stringify({ newEmail: `x${email}` }),
+        }),
+      );
+      assert.equal(response.status, 403, path);
+    }
+    const [row] = await db.select({ email: user.email }).from(user).where(eq(user.email, email));
+    assert.ok(row, "акаунт не видалено й пошту не змінено");
+  } finally {
+    await db.delete(user).where(like(user.email, `%guard-${tag}@test.local`));
+  }
+});
