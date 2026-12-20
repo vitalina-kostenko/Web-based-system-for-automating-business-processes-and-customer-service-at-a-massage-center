@@ -1,6 +1,6 @@
 // constant
-const FEMALE_COUNT = 5;
-const MALE_COUNT = 5;
+const FEMALE_COUNT = 13;
+const MALE_COUNT = 12;
 const MALE_NAMES_ENDING_IN_A = new Set(["ілля", "микита", "лука", "хома", "мирон"]);
 
 // utils

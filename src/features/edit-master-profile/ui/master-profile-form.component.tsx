@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/constants/wellness.constants";
 import { cn } from "@/shared/utils/cn.util";
-import { toast } from "@/shared/ui";
+import { Select, toast } from "@/shared/ui";
 import { PhotoUploader } from "./photo-uploader.component";
 import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "../api/master-profile.actions";
 import { useT } from "@/shared/i18n";
@@ -109,7 +109,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
             })
           }
         />
-        <p className="text-lg font-semibold">{master.name}</p>
+        <p className="text-lg font-semibold">{t(master.name)}</p>
         <p className="text-sm text-muted">{t("Справжнє фото підвищує довіру клієнтів.")}</p>
       </section>
 
@@ -126,14 +126,14 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
           {locations && (
             <label className="space-y-1.5 text-sm sm:col-span-2">
               <span className="font-medium">{t("Місто (філія)")}</span>
-              <select className="input" value={locationId} onChange={(e) => setLocationId(e.target.value)}>
+              <Select value={locationId} onValueChange={setLocationId}>
                 <option value="">{t("Не вказано")}</option>
                 {locations.map((l) => (
                   <option key={l.id} value={l.id}>
                     {t(l.city)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
         </div>

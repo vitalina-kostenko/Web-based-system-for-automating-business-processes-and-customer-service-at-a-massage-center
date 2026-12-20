@@ -41,7 +41,7 @@ export async function LandingPage() {
     listServices(),
     listActiveMasters(),
     getMasterRatings(),
-    listLatestReviews(3),
+    listLatestReviews(8),
     listPackages(),
     getServiceRatings(),
     listPartners({ officialOnly: true }),

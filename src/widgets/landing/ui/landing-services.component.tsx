@@ -17,15 +17,18 @@ type LandingServicesProps = {
     price: number;
     rating?: { average: number; total: number };
   }[];
+  // Inside the dashboard: no section anchor/heading padding, optionally opens one service straight away.
+  embedded?: boolean;
+  initialOpenId?: string;
 };
 
 const ALL = "Усі";
 
 // component
-export function LandingServices({ services }: LandingServicesProps) {
+export function LandingServices({ services, embedded = false, initialOpenId }: LandingServicesProps) {
   const t = useT();
   const [category, setCategory] = useState(ALL);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null);
   const open = services.find((s) => s.id === openId) ?? null;
   const categories = useMemo(
     () => [ALL, ...Array.from(new Set(services.map((s) => s.category)))],
@@ -37,8 +40,8 @@ export function LandingServices({ services }: LandingServicesProps) {
       : services.filter((s) => s.category === category);
   // return
   return (
-    <section id="services" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 className="page-title mb-4">{t("Наші послуги")}</h2>
+    <section id={embedded ? undefined : "services"} className={embedded ? "" : "mx-auto max-w-6xl px-4 py-12"}>
+      {!embedded && <h2 className="page-title mb-4">{t("Наші послуги")}</h2>}
       {categories.length > 2 && (
         <div
           className="mb-6 flex flex-wrap gap-2"

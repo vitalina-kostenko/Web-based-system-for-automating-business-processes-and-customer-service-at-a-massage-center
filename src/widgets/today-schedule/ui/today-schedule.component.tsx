@@ -56,7 +56,7 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
                   </div>
                   <p className="truncate text-xs text-muted">
                     {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt, localeTags[locale])}
-                    {showMaster && ` · ${item.masterName}`}
+                    {showMaster && ` · ${t(item.masterName)}`}
                   </p>
                 </div>
               </li>
