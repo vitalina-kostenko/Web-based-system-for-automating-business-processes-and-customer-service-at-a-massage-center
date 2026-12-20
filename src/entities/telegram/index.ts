@@ -7,6 +7,7 @@ export {
   listLinks,
   releaseReminder,
   sentKeys,
+  setLinkLocale,
   setLinkOptions,
   unlinkUser,
   type TelegramLink,

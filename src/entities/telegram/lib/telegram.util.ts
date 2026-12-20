@@ -1,7 +1,9 @@
 
+import { localeTags, type Locale, type TFunction } from "@/shared/i18n";
+
 export type BotCommand =
   | { cmd: "start"; token?: string }
-  | { cmd: "help" | "visits" | "stop" | "status" | "move" }
+  | { cmd: "help" | "visits" | "stop" | "status" | "move" | "language" }
   | { cmd: "auto"; action: "show" | "off" | "on" | "set"; everyDays?: number; time?: string }
   | { cmd: "unknown" };
 
@@ -12,7 +14,8 @@ export function parseCommand(text: string): BotCommand {
   const name = head.replace(/^\//, "").split("@")[0].toLowerCase();
   if (!head.startsWith("/")) return { cmd: "unknown" };
   if (name === "start") return { cmd: "start", token: rest[0] && TOKEN.test(rest[0]) ? rest[0] : undefined };
-  if (name === "help" || name === "visits" || name === "stop" || name === "status" || name === "move") return { cmd: name };
+  if (name === "help" || name === "visits" || name === "stop" || name === "status" || name === "move" || name === "language") return { cmd: name };
+  if (name === "lang") return { cmd: "language" };
   if (name === "reschedule") return { cmd: "move" };
   if (name === "auto") {
     const arg = rest[0]?.toLowerCase();
@@ -59,68 +62,65 @@ export function bookReminderKey(input: { userId: string; daysLeft: number; hasUp
 
 export const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function formatWhen(date: Date, withWeekday = true) {
-  return date.toLocaleString("uk-UA", { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+export function formatWhen(date: Date, withWeekday = true, locale: Locale = "uk") {
+  return date.toLocaleString(localeTags[locale], { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Telegram HTML for the reminder about a visit; every dynamic value is escaped. */
-export function visitText(visit: { serviceName: string; startsAt: Date; master?: string }) {
+export function visitText(visit: { serviceName: string; startsAt: Date; master?: string }, t: TFunction, locale: Locale = "uk") {
   return [
-    "🔔 <b>Нагадування про візит</b>",
+    `🔔 <b>${t("Нагадування про візит")}</b>`,
     "",
-    `🌿 <b>${escapeText(visit.serviceName)}</b>`,
-    `🗓 ${escapeText(formatWhen(visit.startsAt))}`,
-    visit.master ? `👤 Майстер: ${escapeText(visit.master)}` : "",
+    `🌿 <b>${escapeText(t(visit.serviceName))}</b>`,
+    `🗓 ${escapeText(formatWhen(visit.startsAt, true, locale))}`,
+    visit.master ? `👤 ${t("Майстер")}: ${escapeText(t(visit.master))}` : "",
     "",
-    "Не виходить прийти? Перенесіть запис однією кнопкою нижче.",
+    t("Не виходить прийти? Перенесіть запис однією кнопкою нижче."),
   ]
     .filter((line, index, all) => line !== "" || all[index - 1] !== "")
     .join("\n");
 }
 
-const commands = [
-  "<b>Команди</b>",
-  "📅 /visits - найближчі візити",
-  "🔁 /move - перенести запис",
-  "🤖 /auto - автозапис і його розклад",
-  "❓ /help - ця підказка",
-  "🛑 /stop - відключити Telegram",
-].join("\n");
+const commands = (t: TFunction) =>
+  [
+    `<b>${t("Команди")}</b>`,
+    `📅 /visits - ${t("найближчі візити")}`,
+    `🔁 /move - ${t("перенести запис")}`,
+    `🤖 /auto - ${t("автозапис і його розклад")}`,
+    `🌐 /language - ${t("мова бота")}`,
+    `❓ /help - ${t("ця підказка")}`,
+    `🛑 /stop - ${t("відключити Telegram")}`,
+  ].join("\n");
 
-export const botTexts = {
+export const botTexts = (t: TFunction) => ({
   welcome: [
-    "🌿 <b>Вітаю в Calma!</b>",
+    `🌿 <b>${t("Вітаю в Calma!")}</b>`,
     "",
-    "Я нагадую про візити, підказую, коли час записатись, і допомагаю керувати записами просто в чаті.",
+    t("Я нагадую про візити, підказую, коли час записатись, і допомагаю керувати записами просто в чаті."),
     "",
-    "<b>Як почати</b>",
-    "1️⃣ Відкрийте кабінет і сторінку «Нагадування»",
-    "2️⃣ Натисніть «Підключити Telegram»",
-    "3️⃣ Поверніться сюди й натисніть «Старт»",
+    `<b>${t("Як почати")}</b>`,
+    `1️⃣ ${t("Відкрийте кабінет і сторінку «Нагадування»")}`,
+    `2️⃣ ${t("Натисніть «Підключити Telegram»")}`,
+    `3️⃣ ${t("Поверніться сюди й натисніть «Старт»")}`,
+    "",
+    `🌐 ${t("Мова бота: /language")}`,
   ].join("\n"),
-  linked: [
-    "✅ <b>Готово, акаунт підключено!</b>",
-    "",
-    "Тепер я:",
-    "🔔 нагадаю про візит за добу",
-    "💡 підкажу, коли час записатись",
-    "🔁 допоможу перенести запис",
-    "",
-    commands,
-  ].join("\n"),
-  badToken: "⚠️ <b>Посилання недійсне або застаріло.</b>\nСтворіть нове на сторінці «Нагадування» в кабінеті.",
-  stopped: "👋 Нагадування вимкнено, акаунт відключено. Підключити знову можна в кабінеті.",
-  notLinked: "🔒 Акаунт ще не підключено. Відкрийте в кабінеті «Нагадування» і натисніть «Підключити Telegram».",
+  linked: [`✅ <b>${t("Готово, акаунт підключено!")}</b>`, "", t("Тепер я:"), `🔔 ${t("нагадаю про візит за добу")}`, `💡 ${t("підкажу, коли час записатись")}`, `🔁 ${t("допоможу перенести запис")}`, "", commands(t)].join("\n"),
+  badToken: `⚠️ <b>${t("Посилання недійсне або застаріло.")}</b>\n${t("Створіть нове на сторінці «Нагадування» в кабінеті.")}`,
+  stopped: `👋 ${t("Нагадування вимкнено, акаунт відключено. Підключити знову можна в кабінеті.")}`,
+  notLinked: `🔒 ${t("Акаунт ще не підключено. Відкрийте в кабінеті «Нагадування» і натисніть «Підключити Telegram».")}`,
   help: [
-    commands,
+    commands(t),
     "",
-    "<b>Автозапис</b>",
-    "<code>/auto 20 18:00</code> - кожні 20 днів о 18:00",
-    "<code>/auto off</code> - вимкнути",
-    "<code>/auto on</code> - увімкнути",
+    `<b>${t("Автозапис")}</b>`,
+    `<code>/auto 20 18:00</code> - ${t("кожні 20 днів о 18:00")}`,
+    `<code>/auto off</code> - ${t("вимкнути")}`,
+    `<code>/auto on</code> - ${t("увімкнути")}`,
   ].join("\n"),
-  noVisits: "📭 Майбутніх візитів немає.",
-  nothingToMove: "📭 Немає записів, які можна перенести.",
-  unknown: "🤔 Не зрозуміла команду. Напишіть /help.",
-  noAutoSetup: "🤖 Автозапис ще не налаштовано. Оберіть послугу в кабінеті на сторінці «Нагадування», далі можна міняти розклад тут.",
-};
+  noVisits: `📭 ${t("Майбутніх візитів немає.")}`,
+  nothingToMove: `📭 ${t("Немає записів, які можна перенести.")}`,
+  unknown: `🤔 ${t("Не зрозуміла команду. Напишіть /help.")}`,
+  noAutoSetup: `🤖 ${t("Автозапис ще не налаштовано. Оберіть послугу в кабінеті на сторінці «Нагадування», далі можна міняти розклад тут.")}`,
+  language: `🌐 <b>${t("Оберіть мову бота")}</b>`,
+  languageSet: `✅ ${t("Мову змінено.")}`,
+});
