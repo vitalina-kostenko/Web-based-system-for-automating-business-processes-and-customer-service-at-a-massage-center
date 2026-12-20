@@ -2,10 +2,13 @@
 
 import { useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { removeHabitAction } from "../api/habits.actions";
+import { removeHabitAction } from "@/features/habits/api/habits.actions";
 import { useT } from "@/shared/i18n";
+// interface
+interface IProps { habitId: string }
 
-export function RemoveHabitButton({ habitId }: { habitId: string }) {
+// component
+function RemoveHabitButtonComponent({ habitId }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   // return
@@ -22,3 +25,5 @@ export function RemoveHabitButton({ habitId }: { habitId: string }) {
     </button>
   );
 }
+
+export default RemoveHabitButtonComponent;

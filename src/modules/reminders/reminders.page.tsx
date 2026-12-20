@@ -2,7 +2,7 @@ import { CalendarSync, Send } from "lucide-react";
 import { getAutoBooking } from "@/entities/auto-booking";
 import { listServices } from "@/entities/service";
 import { getLink } from "@/entities/telegram";
-import { AutoBookingForm, TelegramCard } from "@/features/reminders";
+import { AutoBookingFormComponent, TelegramCardComponent } from "@/features/reminders";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { botUsername, isTelegramConfigured } from "@/shared/services/telegram/telegram.service";
 import { getPreferences } from "@/entities/preference";
@@ -11,7 +11,7 @@ import { listActiveMastersWithServices } from "@/entities/master";
 import { Card, PageTitle } from "@/shared/ui";
 
 // component
-export async function RemindersPage() {
+async function RemindersPageComponent() {
   const t = await getT();
   const user = await requireUser();
   const [link, auto, services, prefs, mastersView] = await Promise.all([
@@ -34,7 +34,7 @@ export async function RemindersPage() {
           <h2 className="flex items-center gap-2 font-medium">
             <Send className="size-4 text-brand" /> Telegram
           </h2>
-          <TelegramCard
+          <TelegramCardComponent
             linked={Boolean(link)}
             username={link?.username ?? ""}
             configured={isTelegramConfigured() && Boolean(botUsername())}
@@ -53,7 +53,7 @@ export async function RemindersPage() {
         <h2 className="font-medium">{t("Автозапис")}</h2>
         <p className="text-sm text-muted">{t("Оберіть послугу, як часто й о котрій. Ми самі знайдемо вільне вікно й запишемо вас, а ви отримаєте сповіщення (і в Telegram, якщо підключено).")}</p>
         {bookable.length ? (
-          <AutoBookingForm
+          <AutoBookingFormComponent
             services={bookable.map((s) => ({ id: s.id, name: s.name }))}
             masters={mastersView}
             defaultServiceId={bookable[0].id}
@@ -70,3 +70,5 @@ export async function RemindersPage() {
     </div>
   );
 }
+
+export default RemindersPageComponent;

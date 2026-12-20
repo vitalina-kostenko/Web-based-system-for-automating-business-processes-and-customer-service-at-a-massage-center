@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { isDisabledDay, monthGrid, parseIso, shiftMonth, todayIso } from "@/shared/utils/calendar-grid.util";
-import { localeTags, useLocale, useT } from "@/shared/i18n";
+import { LOCALE_TAGS, useLocale, useT } from "@/shared/i18n";
 
 // interface
 type DatePickerProps = {
@@ -24,7 +24,7 @@ type DatePickerProps = {
 export function DatePicker({ value, defaultValue, onValueChange, name, min, max, placeholder, disabled, className, "aria-label": ariaLabel }: DatePickerProps) {
   const t = useT();
   const locale = useLocale();
-  const tag = localeTags[locale];
+  const tag = LOCALE_TAGS[locale];
   const [inner, setInner] = useState(defaultValue ?? "");
   const current = value ?? inner;
   const parsed = parseIso(current);

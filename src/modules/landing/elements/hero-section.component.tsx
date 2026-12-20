@@ -1,23 +1,23 @@
-import { PhotoTile } from "./photo-tile.component";
+import PhotoTileComponent, { } from "@/modules/landing/elements/photo-tile.component";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Leaf, Star } from "lucide-react";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-type LandingHeroProps = {
+interface IProps {
   rating: number | null;
   reviewsTotal: number;
   mastersTotal: number;
   servicesTotal: number;
-};
+}
 
 // component
-export async function HeroSection({
+async function HeroSectionComponent({
   rating,
   reviewsTotal,
   mastersTotal,
   servicesTotal,
-}: LandingHeroProps) {
+}: IProps) {
   const t = await getT();
   const stats = [
     mastersTotal > 0 && {
@@ -81,19 +81,19 @@ export async function HeroSection({
           className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4 pb-6"
           aria-label={t("Процедури в центрі")}
         >
-          <PhotoTile
+          <PhotoTileComponent
             name="hero-1.jpg"
             alt={t("Масаж спини")}
             priority
             className="row-span-2 min-h-[26rem] !rounded-b-3xl !rounded-t-[999px]"
           />
-          <PhotoTile
+          <PhotoTileComponent
             name="hero-2.jpg"
             alt={t("Масаж плечей")}
             priority
             className="mt-10 min-h-[11rem] !rounded-3xl"
           />
-          <PhotoTile
+          <PhotoTileComponent
             name="hero-3.jpg"
             alt={t("Масажна олія")}
             priority
@@ -119,3 +119,5 @@ export async function HeroSection({
     </section>
   );
 }
+
+export default HeroSectionComponent;

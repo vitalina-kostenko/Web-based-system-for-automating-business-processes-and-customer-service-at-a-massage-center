@@ -1,1 +1,1 @@
-export { WaitlistButton } from "./ui/waitlist-button.component";
+export { default as WaitlistButtonComponent } from "@/features/join-waitlist/ui/waitlist-button.component";

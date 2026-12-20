@@ -1,12 +1,12 @@
-import type { ReviewView } from "@/shared/interfaces";
+import type { IReviewView } from "@/shared/interfaces";
 import { getT } from "@/shared/i18n/get-t.server";
-import { ReviewCard } from "./review-card.component";
+import ReviewCardComponent, { } from "@/modules/landing/elements/review-card.component";
 
 // interface
-type ReviewsSectionProps = { reviews: ReviewView[] };
+interface IProps { reviews: IReviewView[] }
 
 // component
-export async function ReviewsSection({ reviews }: ReviewsSectionProps) {
+async function ReviewsSectionComponent({ reviews }: IProps) {
   const t = await getT();
   const withText = reviews.filter((r) => r.comment);
   if (withText.length === 0) return null;
@@ -31,7 +31,7 @@ export async function ReviewsSection({ reviews }: ReviewsSectionProps) {
               aria-hidden={copy === 1 || undefined}
             >
               {half.map((review, index) => (
-                <ReviewCard key={`${review.id}-${index}`} review={review} />
+                <ReviewCardComponent key={`${review.id}-${index}`} review={review} />
               ))}
             </div>
           ))}
@@ -40,3 +40,5 @@ export async function ReviewsSection({ reviews }: ReviewsSectionProps) {
     </section>
   );
 }
+
+export default ReviewsSectionComponent;

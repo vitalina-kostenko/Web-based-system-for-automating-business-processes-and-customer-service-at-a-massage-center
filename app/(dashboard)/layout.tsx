@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
-import { AppLayout } from "@/modules/layout";
+import { AppLayoutComponent } from "@/modules/layout";
 import { requireUser } from "@/shared/services/auth/session.service";
 
 export const dynamic = "force-dynamic";
 
-export default async function Layout({ children }: { children: ReactNode }) {
+// interface
+interface IProps {
+  children: ReactNode;
+}
+
+// page
+export default async function Layout({ children }: IProps) {
   const user = await requireUser();
   return (
-    <AppLayout variant="dashboard" user={user}>
+    <AppLayoutComponent variant="dashboard" user={user}>
       {children}
-    </AppLayout>
+    </AppLayoutComponent>
   );
 }

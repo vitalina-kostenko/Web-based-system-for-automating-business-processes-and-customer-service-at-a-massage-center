@@ -1,1 +1,1 @@
-export * from "./admin-analytics.page";
+export { default as AdminAnalyticsPageComponent } from "@/modules/admin-analytics/admin-analytics.page";

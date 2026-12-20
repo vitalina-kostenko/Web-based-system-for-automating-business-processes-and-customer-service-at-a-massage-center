@@ -5,5 +5,5 @@ export {
   patchAutoBooking,
   saveAutoBooking,
   type AutoBookingRow,
-} from "./api/auto-booking.queries";
-export * from "./lib/auto-booking.util";
+} from "@/entities/auto-booking/api/auto-booking.queries";
+export * from "@/entities/auto-booking/lib/auto-booking.util";

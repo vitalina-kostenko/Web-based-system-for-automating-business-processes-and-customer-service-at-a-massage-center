@@ -10,7 +10,7 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-const features = [
+const FEATURES = [
   {
     icon: CalendarClock,
     title: "Розумний запис",
@@ -44,14 +44,14 @@ const features = [
 ];
 
 // component
-export async function FeaturesSection() {
+async function FeaturesSectionComponent() {
   const t = await getT();
   // return
   return (
     <section id="features" className="mx-auto max-w-6xl px-4 py-12">
       <h2 className="page-title mb-8">{t("Чому Calma")}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map(({ icon: Icon, title, text }) => (
+        {FEATURES.map(({ icon: Icon, title, text }) => (
           <Card className="space-y-3" key={title}>
             <span className="flex size-10 items-center justify-center rounded-xl bg-soft text-brand">
               <Icon className="size-5" />
@@ -64,3 +64,5 @@ export async function FeaturesSection() {
     </section>
   );
 }
+
+export default FeaturesSectionComponent;

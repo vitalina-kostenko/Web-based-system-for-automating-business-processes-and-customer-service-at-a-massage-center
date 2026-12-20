@@ -13,7 +13,7 @@ import {
 } from "@/shared/models";
 import { decryptField, encryptField } from "@/shared/services/crypto/field-crypto.util";
 import { CONSULTATION_TAG } from "@/shared/constants/wellness.constants";
-import { masterChatAccess, supportAccess, type Viewer } from "../lib/access.util";
+import { masterChatAccess, supportAccess, type IViewer } from "@/entities/chat/lib/access.util";
 
 // constant
 const SUPPORT_GREETING =
@@ -56,7 +56,7 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
   return (await getConversation(id))!;
 }
 
-export async function listConversations(viewer: Viewer) {
+export async function listConversations(viewer: IViewer) {
   const scope =
     viewer.role === "admin"
       ? undefined
@@ -119,7 +119,7 @@ export async function markRead(conversationId: string, viewerId: string) {
     .where(and(eq(messages.conversationId, conversationId), isNull(messages.readAt), ne(messages.senderId, viewerId)));
 }
 
-export async function unreadTotal(viewer: Viewer) {
+export async function unreadTotal(viewer: IViewer) {
   return (await listConversations(viewer)).reduce((sum, c) => sum + c.unread, 0);
 }
 

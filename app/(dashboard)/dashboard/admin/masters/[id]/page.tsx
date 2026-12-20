@@ -1,6 +1,12 @@
-import { MasterProfileEditPage } from "@/modules/master-profile-edit";
+import { MasterProfileEditPageComponent } from "@/modules/master-profile-edit";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+// interface
+interface IProps {
+  params: Promise<{ id: string }>;
+}
+
+// page
+export default async function Page({ params }: IProps) {
   const { id } = await params;
-  return <MasterProfileEditPage variant="admin" id={id} />;
+  return <MasterProfileEditPageComponent variant="admin" id={id} />;
 }

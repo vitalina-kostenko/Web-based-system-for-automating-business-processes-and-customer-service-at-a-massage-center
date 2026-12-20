@@ -1,1 +1,1 @@
-export * from "./onboarding.page";
+export { default as OnboardingPageComponent } from "@/modules/onboarding/onboarding.page";

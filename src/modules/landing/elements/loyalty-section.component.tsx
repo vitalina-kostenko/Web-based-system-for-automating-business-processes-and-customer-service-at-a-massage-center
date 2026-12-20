@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Coins, Gift, Sparkles } from "lucide-react";
-import { tiers } from "@/entities/loyalty";
+import { TIERS } from "@/entities/loyalty";
 import { CountUp } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // constant
-const looks = [
+const LOOKS = [
   {
     badge: "bg-[#c9925f]",
     card: "bg-[#f3e5d6] text-[#4a3220]",
@@ -27,7 +27,7 @@ const looks = [
 ];
 
 // component
-export async function LoyaltySection() {
+async function LoyaltySectionComponent() {
   const t = await getT();
   // return
   return (
@@ -63,8 +63,8 @@ export async function LoyaltySection() {
             {t("Приєднатись")}</Link>
         </div>
         <ol className="grid items-end gap-4 sm:grid-cols-3">
-          {tiers.map((tier, i) => {
-            const look = looks[i] ?? looks[0];
+          {TIERS.map((tier, i) => {
+            const look = LOOKS[i] ?? LOOKS[0];
             return (
               <li
                 key={tier.name}
@@ -98,3 +98,5 @@ export async function LoyaltySection() {
     </section>
   );
 }
+
+export default LoyaltySectionComponent;

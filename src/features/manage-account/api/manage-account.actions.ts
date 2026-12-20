@@ -9,7 +9,6 @@ import { sendMail } from "@/shared/services/mail/mail.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import type { ActionResult } from "@/shared/interfaces";
 
-
 function messageOf(error: unknown, fallback: string) {
   const message = (error as { body?: { message?: string }; message?: string })?.body?.message ?? (error as Error)?.message;
   if (message && /invalid password/i.test(message)) return "Неправильний пароль";

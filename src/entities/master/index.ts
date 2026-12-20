@@ -11,7 +11,7 @@ export {
   listMastersWithSchedule,
   listSupportTeam,
   listTeam,
-} from "./api/master.queries";
-export type { WorkWindow } from "./model/master.types";
-export { goalToFocus, matchMasters } from "./lib/match.util";
-export type { MasterProfile } from "./api/master.queries";
+} from "@/entities/master/api/master.queries";
+export type { WorkWindow } from "@/entities/master/model/master.types";
+export { GOAL_TO_FOCUS, matchMasters } from "@/entities/master/lib/match.util";
+export type { MasterProfile } from "@/entities/master/api/master.queries";

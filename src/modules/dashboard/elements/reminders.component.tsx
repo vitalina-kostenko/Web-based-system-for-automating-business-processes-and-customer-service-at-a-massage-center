@@ -1,27 +1,27 @@
 import Link from "next/link";
 import { BellRing, CalendarClock, Sparkles } from "lucide-react";
-import type { Reminder } from "@/entities/appointment";
+import type { IReminder } from "@/entities/appointment";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-type RemindersProps = { items: Reminder[] };
+interface IProps { items: IReminder[] }
 
-const tones = {
+const TONES = {
   accent: { box: "border-brand/30 bg-brand/10", icon: Sparkles, iconClass: "text-brand" },
   info: { box: "border-border bg-surface", icon: CalendarClock, iconClass: "text-brand" },
   warn: { box: "border-warn/30 bg-warn/10", icon: BellRing, iconClass: "text-warn" },
 };
 
 // component
-export async function Reminders({ items }: RemindersProps) {
+async function RemindersComponent({ items }: IProps) {
   const t = await getT();
   if (!items.length) return null;
   // return
   return (
     <section aria-label={t("Нагадування")} className="space-y-3">
       {items.map((item) => {
-        const tone = tones[item.tone];
+        const tone = TONES[item.tone];
         const Icon = tone.icon;
         const external = item.href?.startsWith("/api/");
         return (
@@ -47,3 +47,5 @@ export async function Reminders({ items }: RemindersProps) {
     </section>
   );
 }
+
+export default RemindersComponent;

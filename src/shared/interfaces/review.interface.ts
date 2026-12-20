@@ -1,5 +1,5 @@
 // interface
-export type ReviewView = {
+export interface IReviewView {
   id: string;
   rating: number;
   comment: string | null;
@@ -8,4 +8,4 @@ export type ReviewView = {
   serviceDescription: string;
   durationMin: number;
   createdAt: Date;
-};
+}

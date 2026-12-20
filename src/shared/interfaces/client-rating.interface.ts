@@ -3,7 +3,7 @@ export const CLIENT_RATING_TAGS = ["late", "ignores_rules", "conflict", "polite"
 
 export type ClientRatingTag = (typeof CLIENT_RATING_TAGS)[number];
 
-export type ClientRatingSummary = {
+export interface IClientRatingSummary {
   count: number;
   average: number;
   punctuality: number;
@@ -11,4 +11,4 @@ export type ClientRatingSummary = {
   followsAdvice: number;
   tags: Partial<Record<ClientRatingTag, number>>;
   attention: boolean;
-};
+}

@@ -4,10 +4,10 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-type LoyaltyCardProps = { loyalty: ReturnType<typeof getLoyalty> };
+interface IProps { loyalty: ReturnType<typeof getLoyalty> }
 
 // component
-export async function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
+async function LoyaltyCardComponent({ loyalty }: IProps) {
   const t = await getT();
   // return
   return (
@@ -35,3 +35,5 @@ export async function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
     </Card>
   );
 }
+
+export default LoyaltyCardComponent;

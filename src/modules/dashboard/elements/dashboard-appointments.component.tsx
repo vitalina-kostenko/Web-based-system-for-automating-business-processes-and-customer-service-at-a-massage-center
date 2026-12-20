@@ -1,29 +1,29 @@
-import { AppointmentList, type AppointmentView } from "@/entities/appointment";
-import { ClientRatingBadge, type ClientRatingSummary } from "@/entities/client-rating";
-import { StatusActions } from "@/features/manage-appointment";
-import { ReschedulePanel } from "@/features/reschedule-appointment";
+import { AppointmentListComponent, type IAppointmentView } from "@/entities/appointment";
+import { ClientRatingBadgeComponent, type IClientRatingSummary } from "@/entities/client-rating";
+import { StatusActionsComponent } from "@/features/manage-appointment";
+import { ReschedulePanelComponent } from "@/features/reschedule-appointment";
 
 // interface
-type DashboardAppointmentsProps = {
-  items: AppointmentView[];
+interface IProps {
+  items: IAppointmentView[];
   manage?: boolean;
-  clientRatings?: Map<string, ClientRatingSummary>;
-};
+  clientRatings?: Map<string, IClientRatingSummary>;
+}
 
 // component
-export function DashboardAppointments({ items, manage = false, clientRatings }: DashboardAppointmentsProps) {
+function DashboardAppointmentsComponent({ items, manage = false, clientRatings }: IProps) {
   const now = new Date();
   // return
   return (
-    <AppointmentList
+    <AppointmentListComponent
       items={items}
       manage={manage}
-      renderMeta={(item) => (manage ? <ClientRatingBadge summary={clientRatings?.get(item.clientId)} /> : null)}
+      renderMeta={(item) => (manage ? <ClientRatingBadgeComponent summary={clientRatings?.get(item.clientId)} /> : null)}
       renderLeading={(item) =>
-        (item.status === "pending" || item.status === "confirmed") && item.startsAt > now ? <ReschedulePanel id={item.id} /> : null
+        (item.status === "pending" || item.status === "confirmed") && item.startsAt > now ? <ReschedulePanelComponent id={item.id} /> : null
       }
       renderActions={(item) => (
-        <StatusActions
+        <StatusActionsComponent
           id={item.id}
           status={item.status}
           canManage={manage}
@@ -35,3 +35,5 @@ export function DashboardAppointments({ items, manage = false, clientRatings }: 
     />
   );
 }
+
+export default DashboardAppointmentsComponent;

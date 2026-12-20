@@ -1,5 +1,5 @@
 // constant
-export const productPhotos: Record<string, string> = {
+export const PRODUCT_PHOTOS: Record<string, string> = {
   "p-oil-almond": "oil-almond",
   "p-oil-lavender": "oil-lavender",
   "p-oil-arnica": "oil-arnica",
@@ -26,6 +26,6 @@ export const productPhotos: Record<string, string> = {
 };
 
 export function productPhoto(productId: string) {
-  const file = productPhotos[productId];
+  const file = PRODUCT_PHOTOS[productId];
   return file ? `/photos/products/${file}.jpg` : null;
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, locations, orderItems, orders, partners, products, user, type DbExecutor } from "@/shared/models";
-import type { OrderStatus, ProductCategory } from "../lib/shop.util";
+import type { OrderStatus, ProductCategory } from "@/entities/shop/lib/shop.util";
 
 export type ProductRow = typeof products.$inferSelect;
 export type PartnerRow = typeof partners.$inferSelect;

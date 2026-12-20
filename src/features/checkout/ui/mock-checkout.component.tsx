@@ -3,15 +3,15 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, FlaskConical } from "lucide-react";
-import { mockPayAction } from "../api/checkout.actions";
+import { mockPayAction } from "@/features/checkout/api/checkout.actions";
 import { useT } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-type MockCheckoutProps = { paymentId: string; amountLabel: string; title: string };
+interface IProps { paymentId: string; amountLabel: string; title: string }
 
 // component
-export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProps) {
+function MockCheckoutComponent({ paymentId, amountLabel, title }: IProps) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -50,3 +50,5 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
     </Card>
   );
 }
+
+export default MockCheckoutComponent;

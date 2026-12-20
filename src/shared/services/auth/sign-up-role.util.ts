@@ -2,17 +2,17 @@ import type { AccountType, Role } from "@/shared/constants/roles.constants";
 import type { ActionResult } from "@/shared/interfaces";
 
 // interface
-export type SignUpContext = {
+export interface ISignUpContext {
   accountType: AccountType;
   hasOwner: boolean;
   invite: { email: string; expiresAt: Date; acceptedAt: Date | null; role?: "staff" | "support" } | null;
   email: string;
   now: Date;
-};
+}
 
 export type SignUpDecision = ActionResult<{ role: Role }>;
 
-export function decideSignUpRole({ accountType, hasOwner, invite, email, now }: SignUpContext): SignUpDecision {
+export function decideSignUpRole({ accountType, hasOwner, invite, email, now }: ISignUpContext): SignUpDecision {
   if (invite) {
     if (invite.acceptedAt) return { ok: false, error: "Запрошення вже використано" };
     if (invite.expiresAt <= now) return { ok: false, error: "Термін дії запрошення минув. Попросіть власника надіслати нове" };

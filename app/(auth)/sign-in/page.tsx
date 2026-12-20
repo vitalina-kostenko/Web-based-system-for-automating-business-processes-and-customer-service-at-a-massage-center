@@ -1,5 +1,6 @@
-import { AuthPage } from "@/modules/auth";
+import { AuthPageComponent } from "@/modules/auth";
 
+// page
 export default function Page() {
-  return <AuthPage variant="sign-in" />;
+  return <AuthPageComponent variant="sign-in" />;
 }

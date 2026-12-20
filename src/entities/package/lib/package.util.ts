@@ -1,13 +1,13 @@
 // interface
-export type PackageItemView = { serviceId: string; serviceName: string; quantity: number; unitPrice: number };
+export interface IPackageItemView { serviceId: string; serviceName: string; quantity: number; unitPrice: number }
 
-export function packageSavings(items: PackageItemView[], price: number) {
+export function packageSavings(items: IPackageItemView[], price: number) {
   const regular = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   const saved = Math.max(0, regular - price);
   return { regular, saved, percent: regular ? Math.round((saved / regular) * 100) : 0 };
 }
 
-export function sessionsCount(items: Pick<PackageItemView, "quantity">[]) {
+export function sessionsCount(items: Pick<IPackageItemView, "quantity">[]) {
   return items.reduce((sum, item) => sum + item.quantity, 0);
 }
 

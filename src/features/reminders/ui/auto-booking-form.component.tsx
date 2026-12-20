@@ -4,20 +4,21 @@ import { Select } from "@/shared/ui";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { describeSchedule, MAX_EVERY_DAYS } from "@/entities/auto-booking/client";
-import { removeAutoBookingAction, saveAutoBookingAction } from "../api/reminders.actions";
+import { removeAutoBookingAction, saveAutoBookingAction } from "@/features/reminders/api/reminders.actions";
 import { useT } from "@/shared/i18n";
 import type { ActionMessage } from "@/shared/interfaces";
-import { FormMessage } from "@/shared/components/form-message";
+import { FormMessageComponent } from "@/shared/components/form-message";
 
 // interface
-type AutoProps = {
+interface IProps {
   services: { id: string; name: string }[];
   masters: { id: string; name: string; serviceIds: string[] }[];
   initial: { enabled: boolean; everyDays: number; time: string; serviceId: string; masterId: string | null; nextDate: string; lastResult: string } | null;
   defaultServiceId: string;
-};
+}
 
-export function AutoBookingForm({ services, masters, initial, defaultServiceId }: AutoProps) {
+// component
+function AutoBookingFormComponent({ services, masters, initial, defaultServiceId }: IProps) {
   const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -97,8 +98,10 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
           >
             {t("Видалити автозапис")}</button>
         )}
-        <FormMessage message={message} />
+        <FormMessageComponent message={message} />
       </div>
     </form>
   );
 }
+
+export default AutoBookingFormComponent;

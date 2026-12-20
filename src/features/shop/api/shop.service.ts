@@ -24,7 +24,7 @@ export type ShopResult = ActionResult<{ orderId: string; redirect?: string }>;
 
 class Abort extends Error {}
 
-const outOfStock = "Товар закінчився або недоступний";
+const OUT_OF_STOCK = "Товар закінчився або недоступний";
 
 export async function placeOrder(
   userId: string,
@@ -34,11 +34,11 @@ export async function placeOrder(
     return { ok: false, error: `Кількість від 1 до ${MAX_ORDER_QTY}` };
   }
   const product = await getProduct(input.productId);
-  if (!product || !product.active) return { ok: false, error: outOfStock };
+  if (!product || !product.active) return { ok: false, error: OUT_OF_STOCK };
   const items = [{ productId: product.id, quantity: input.quantity, price: product.price }];
   try {
     const order = await db.transaction(async (tx) => {
-      if (!(await reserveStock(tx, product.id, input.quantity))) throw new Abort(outOfStock);
+      if (!(await reserveStock(tx, product.id, input.quantity))) throw new Abort(OUT_OF_STOCK);
       const created = await insertOrder(tx, {
         userId,
         status: input.method === "wallet" ? "paid" : "awaiting_payment",
@@ -71,7 +71,7 @@ export async function claimGift(userId: string, input: { milestone: number; prod
   if (!available.includes(input.milestone as (typeof available)[number])) return { ok: false, error: "Подарунок за цю віху вже отримано або ще не заслужено" };
   try {
     const order = await db.transaction(async (tx) => {
-      if (!(await reserveStock(tx, product.id, 1))) throw new Abort(outOfStock);
+      if (!(await reserveStock(tx, product.id, 1))) throw new Abort(OUT_OF_STOCK);
       const created = await insertOrder(tx, {
         userId,
         status: "paid",

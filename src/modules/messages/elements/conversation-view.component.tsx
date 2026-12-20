@@ -4,17 +4,17 @@ import { MessageCircle } from "lucide-react";
 import { canAccessConversation, getConversation, listMessages, markRead } from "@/entities/chat";
 import { getMasterById } from "@/entities/master";
 import { getBalance } from "@/entities/wallet";
-import { ChatThread, clientCanWrite, viewerFor } from "@/features/chat";
-import { BuyButtons } from "@/features/purchase";
-import type { SessionUser } from "@/shared/services/auth/session.service";
+import { ChatThreadComponent, clientCanWrite, viewerFor } from "@/features/chat";
+import { BuyButtonsComponent } from "@/features/purchase";
+import type { ISessionUser } from "@/shared/services/auth/session.service";
 import { SUPPORT_PRICE } from "@/shared/constants/wellness.constants";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-type ConversationViewProps = { id: string; user: SessionUser };
+interface IProps { id: string; user: ISessionUser }
 
 // component
-export async function ConversationView({ id, user }: ConversationViewProps) {
+async function ConversationViewComponent({ id, user }: IProps) {
   const t = await getT();
   const viewer = await viewerFor(user);
   const conversation = await getConversation(id);
@@ -34,19 +34,21 @@ export async function ConversationView({ id, user }: ConversationViewProps) {
         <MessageCircle className="size-5 text-brand" />
         <h1 className="text-lg font-semibold">{t(title)}</h1>
       </div>
-      <ChatThread
+      <ChatThreadComponent
         conversationId={id}
         meId={user.id}
         initial={items.map((m) => ({ id: m.id, senderId: m.senderId, senderName: m.senderName, senderRole: m.senderRole, body: m.body, createdAt: m.createdAt.toISOString() }))}
         lockedReason={check.ok ? undefined : check.error}
       >
-        {!check.ok && conversation.kind === "support" && <BuyButtons target={{ kind: "support" }} walletBalance={balance} price={SUPPORT_PRICE} />}
+        {!check.ok && conversation.kind === "support" && <BuyButtonsComponent target={{ kind: "support" }} walletBalance={balance} price={SUPPORT_PRICE} />}
         {!check.ok && conversation.kind === "master" && (
           <Link href="/dashboard/packages" className="btn-primary">
             {t("Обрати пакет")}
           </Link>
         )}
-      </ChatThread>
+      </ChatThreadComponent>
     </div>
   );
 }
+
+export default ConversationViewComponent;

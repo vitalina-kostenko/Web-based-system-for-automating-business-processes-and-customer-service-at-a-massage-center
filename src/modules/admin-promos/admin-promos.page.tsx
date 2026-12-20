@@ -1,16 +1,16 @@
 import { Banknote, CalendarCheck, Tag, Users } from "lucide-react";
-import { StatusBadge, type AppointmentStatus } from "@/entities/appointment";
+import { StatusBadgeComponent, type AppointmentStatus } from "@/entities/appointment";
 import { listPromoCodes, promoUsageByCode, promoUsageTotals, recentPromoUses } from "@/entities/promo";
-import { PromoForm, PromoToggle } from "@/features/manage-promo";
+import { PromoFormComponent, PromoToggleComponent } from "@/features/manage-promo";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { Badge, Card, PageTitle } from "@/shared/ui";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
-import { StatsGrid } from "@/shared/components";
+import { StatsGridComponent } from "@/shared/components";
 
 // component
-export async function AdminPromosPage() {
+async function AdminPromosPageComponent() {
   const t = await getT();
   const locale = await getLocale();
   await requireAdmin();
@@ -25,7 +25,7 @@ export async function AdminPromosPage() {
   return (
     <div className="space-y-6">
       <PageTitle>{t("Промокоди")}</PageTitle>
-      <StatsGrid
+      <StatsGridComponent
         stats={[
           { label: "Використань", info: "Скільки разів клієнти застосували промокод під час запису.", value: totals.uses, icon: Tag },
           { label: "Клієнтів скористалось", info: "Унікальні клієнти: той, хто взяв код двічі, рахується один раз.", value: totals.people, icon: Users },
@@ -33,7 +33,7 @@ export async function AdminPromosPage() {
           { label: "Виручка з промокодами", info: "Сума записів, оформлених із промокодом, без скасованих і неявок.", value: formatPrice(totals.revenue), icon: CalendarCheck },
         ]}
       />
-      <PromoForm />
+      <PromoFormComponent />
       <ul className="grid gap-3 md:grid-cols-2">
         {promos.map((promo) => {
           const stats = usageByCode.get(promo.code);
@@ -46,12 +46,12 @@ export async function AdminPromosPage() {
                   <p className="text-sm text-muted">
                     {promo.kind === "percent" ? `${promo.value}%` : `${promo.value} ₴`} · {t("використано")} {promo.usedCount}
                     {promo.maxUses ? ` ${t("з")} ${promo.maxUses}` : ""}
-                    {promo.expiresAt ? ` · ${t("до")} ${promo.expiresAt.toLocaleDateString(localeTags[locale])}` : ""}
+                    {promo.expiresAt ? ` · ${t("до")} ${promo.expiresAt.toLocaleDateString(LOCALE_TAGS[locale])}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge tone={promo.active ? "success" : "neutral"}>{promo.active ? t("Активний") : t("Вимкнений")}</Badge>
-                  <PromoToggle id={promo.id} active={promo.active} />
+                  <PromoToggleComponent id={promo.id} active={promo.active} />
                 </div>
               </div>
               {promo.maxUses ? (
@@ -83,12 +83,12 @@ export async function AdminPromosPage() {
             <li key={use.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
               <div className="min-w-0">
                 <p className="truncate font-medium">{use.clientName}</p>
-                <p className="truncate text-muted">{t(use.serviceName)} · {formatDateTime(use.usedAt, localeTags[locale])}</p>
+                <p className="truncate text-muted">{t(use.serviceName)} · {formatDateTime(use.usedAt, LOCALE_TAGS[locale])}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-xs text-muted">{use.code}</span>
                 <span className="font-semibold">−{formatPrice(use.saved)}</span>
-                <StatusBadge status={use.status as AppointmentStatus} />
+                <StatusBadgeComponent status={use.status as AppointmentStatus} />
               </div>
             </li>
           ))}
@@ -97,3 +97,5 @@ export async function AdminPromosPage() {
     </div>
   );
 }
+
+export default AdminPromosPageComponent;

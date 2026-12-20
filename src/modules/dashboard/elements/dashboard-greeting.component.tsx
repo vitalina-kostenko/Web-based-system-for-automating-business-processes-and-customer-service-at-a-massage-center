@@ -3,10 +3,10 @@ import type { LucideIcon } from "lucide-react";
 import { formatLongDate } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
 import type { TFunction } from "@/shared/i18n";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 
 // interface
-type DashboardGreetingProps = {
+interface IProps {
   name: string;
   subtitle: string;
   actions?: {
@@ -15,7 +15,7 @@ type DashboardGreetingProps = {
     icon: LucideIcon;
     primary?: boolean;
   }[];
-};
+}
 
 function greeting(hour: number, t: TFunction) {
   if (hour < 5) return t("Доброї ночі");
@@ -25,11 +25,11 @@ function greeting(hour: number, t: TFunction) {
 }
 
 // component
-export async function DashboardGreeting({
+async function DashboardGreetingComponent({
   name,
   subtitle,
   actions = [],
-}: DashboardGreetingProps) {
+}: IProps) {
   const locale = await getLocale();
   const t = await getT();
   const now = new Date();
@@ -52,7 +52,7 @@ export async function DashboardGreeting({
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm capitalize text-white/60">
-            {formatLongDate(now, localeTags[locale])}
+            {formatLongDate(now, LOCALE_TAGS[locale])}
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {greeting(now.getHours(), t)},{" "}
@@ -81,3 +81,5 @@ export async function DashboardGreeting({
     </section>
   );
 }
+
+export default DashboardGreetingComponent;

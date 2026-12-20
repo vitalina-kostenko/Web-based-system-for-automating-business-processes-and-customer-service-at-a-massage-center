@@ -5,19 +5,22 @@ import { getT } from "@/shared/i18n/get-t.server";
 // interface
 export type AppointmentTab = "upcoming" | "past" | "cancelled";
 
-const tabs: { id: AppointmentTab; label: string }[] = [
+const TABS: { id: AppointmentTab; label: string }[] = [
   { id: "upcoming", label: "Майбутні" },
   { id: "past", label: "Минулі" },
   { id: "cancelled", label: "Скасовані" },
 ];
 
+// interface
+interface IProps { active: AppointmentTab; basePath: string }
+
 // component
-export async function AppointmentTabs({ active, basePath }: { active: AppointmentTab; basePath: string }) {
+async function AppointmentTabsComponent({ active, basePath }: IProps) {
   const t = await getT();
   // return
   return (
     <div className="inline-flex gap-1 rounded-xl border border-border bg-surface p-1">
-      {tabs.map((tab) => (
+      {TABS.map((tab) => (
         <Link
           key={tab.id}
           href={`${basePath}?tab=${tab.id}`}
@@ -32,3 +35,5 @@ export async function AppointmentTabs({ active, basePath }: { active: Appointmen
     </div>
   );
 }
+
+export default AppointmentTabsComponent;

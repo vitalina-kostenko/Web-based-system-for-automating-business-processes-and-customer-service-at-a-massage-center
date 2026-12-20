@@ -1,10 +1,10 @@
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
-import { AdminOverview, ClientOverview, StaffOverview, SupportOverview, Reminders } from "./elements";
+import { AdminOverviewComponent, ClientOverviewComponent, StaffOverviewComponent, SupportOverviewComponent, RemindersComponent } from "@/modules/dashboard/elements";
 import { hasTwoFactor } from "@/entities/user";
 
 // component
-export async function DashboardPage() {
+async function DashboardPageComponent() {
   const t = await getT();
   const user = await requireUser();
   const needs2fa = user.role !== "client" && !(await hasTwoFactor(user.id));
@@ -12,7 +12,7 @@ export async function DashboardPage() {
   return (
     <div className="space-y-6">
       {needs2fa && (
-        <Reminders
+        <RemindersComponent
           items={[
             {
               id: "2fa",
@@ -26,14 +26,16 @@ export async function DashboardPage() {
         />
       )}
       {user.role === "admin" ? (
-        <AdminOverview user={user} />
+        <AdminOverviewComponent user={user} />
       ) : user.role === "staff" ? (
-        <StaffOverview user={user} />
+        <StaffOverviewComponent user={user} />
       ) : user.role === "support" ? (
-        <SupportOverview user={user} />
+        <SupportOverviewComponent user={user} />
       ) : (
-        <ClientOverview user={user} />
+        <ClientOverviewComponent user={user} />
       )}
     </div>
   );
 }
+
+export default DashboardPageComponent;

@@ -4,22 +4,22 @@ import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "
 import { Lock, SendHorizontal } from "lucide-react";
 import { MESSAGE_MAX } from "@/entities/chat/client";
 import { cn } from "@/shared/utils/cn.util";
-import { sendMessageAction } from "../api/chat.actions";
-import { localeTags, useLocale, useT } from "@/shared/i18n";
+import { sendMessageAction } from "@/features/chat/api/chat.actions";
+import { LOCALE_TAGS, useLocale, useT } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-export type ChatMessage = { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string };
-type ChatThreadProps = { conversationId: string; meId: string; initial: ChatMessage[]; lockedReason?: string; children?: React.ReactNode };
+export interface IChatMessage { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string }
+interface IProps { conversationId: string; meId: string; initial: IChatMessage[]; lockedReason?: string; children?: React.ReactNode }
 
-const roleNames: Record<string, string> = { staff: "Майстер", support: "Підтримка", admin: "Адміністратор", client: "Клієнт", bot: "Автовідповідь" };
+const ROLE_NAMES: Record<string, string> = { staff: "Майстер", support: "Підтримка", admin: "Адміністратор", client: "Клієнт", bot: "Автовідповідь" };
 
 function time(iso: string, tag: string) {
   return new Date(iso).toLocaleString(tag, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 // component
-export function ChatThread({ conversationId, meId, initial, lockedReason, children }: ChatThreadProps) {
+function ChatThreadComponent({ conversationId, meId, initial, lockedReason, children }: IProps) {
   const t = useT();
   const locale = useLocale();
   const [items, setItems] = useState(initial);
@@ -40,7 +40,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
       const query = lastAt.current ? `?after=${encodeURIComponent(lastAt.current)}` : "";
       const response = await fetch(`/api/chat/${conversationId}${query}`, { cache: "no-store" }).catch(() => null);
       if (!response?.ok) return;
-      const data = (await response.json()) as { messages: ChatMessage[] };
+      const data = (await response.json()) as { messages: IChatMessage[] };
       if (data.messages.length) {
         lastAt.current = data.messages.at(-1)!.createdAt;
         setItems((current) => {
@@ -68,7 +68,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
       setText("");
       const response = await fetch(`/api/chat/${conversationId}${lastAt.current ? `?after=${encodeURIComponent(lastAt.current)}` : ""}`, { cache: "no-store" });
       if (response.ok) {
-        const data = (await response.json()) as { messages: ChatMessage[] };
+        const data = (await response.json()) as { messages: IChatMessage[] };
         if (data.messages.length) {
           lastAt.current = data.messages.at(-1)!.createdAt;
           setItems((current) => {
@@ -99,11 +99,11 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
               <div className={cn("max-w-[80%] space-y-1 rounded-2xl px-3.5 py-2", mine ? "rounded-br-md bg-brand text-white dark:text-bg" : "rounded-bl-md bg-soft")}>
                 {!mine && (
                   <p className="text-xs font-medium opacity-80">
-                    {t(message.senderName)} · {t(roleNames[message.senderRole] ?? "")}
+                    {t(message.senderName)} · {t(ROLE_NAMES[message.senderRole] ?? "")}
                   </p>
                 )}
                 <p className="whitespace-pre-wrap break-words text-sm">{message.body}</p>
-                <p className={cn("text-right text-[10px]", mine ? "opacity-80" : "text-muted")}>{time(message.createdAt, localeTags[locale])}</p>
+                <p className={cn("text-right text-[10px]", mine ? "opacity-80" : "text-muted")}>{time(message.createdAt, LOCALE_TAGS[locale])}</p>
               </div>
             </div>
           );
@@ -139,3 +139,5 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
     </Card>
   );
 }
+
+export default ChatThreadComponent;

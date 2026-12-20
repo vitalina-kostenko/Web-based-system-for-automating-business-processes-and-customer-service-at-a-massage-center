@@ -5,10 +5,10 @@ import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/utils/cn.util";
 
 // interface
-type FormMessageProps = { message: ActionMessage; size?: "xs" | "sm" };
+interface IProps { message: ActionMessage; size?: "xs" | "sm" }
 
 // component
-export function FormMessage({ message, size = "sm" }: FormMessageProps) {
+function FormMessageComponent({ message, size = "sm" }: IProps) {
   const t = useT();
   if (!message) return null;
   // return
@@ -16,3 +16,5 @@ export function FormMessage({ message, size = "sm" }: FormMessageProps) {
     <p className={cn(size === "xs" ? "text-xs" : "text-sm", message.ok ? "font-medium text-brand" : "text-danger")}>{t(message.text)}</p>
   );
 }
+
+export default FormMessageComponent;

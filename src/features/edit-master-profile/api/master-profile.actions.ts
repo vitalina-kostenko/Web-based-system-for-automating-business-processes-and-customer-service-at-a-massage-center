@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db, masterPhotos, masters } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { sniffImage } from "@/shared/utils/avatar.util";
-import { painFocusOptions } from "@/shared/constants/wellness.constants";
+import { PAIN_FOCUS_OPTIONS } from "@/shared/constants/wellness.constants";
 import { audit } from "@/entities/audit";
 import type { ActionResult } from "@/shared/interfaces";
 
@@ -18,12 +18,11 @@ const schema = z.object({
   bio: z.string().trim().max(1200),
   education: z.string().trim().max(300),
   experienceYears: z.number().int().min(0).max(60),
-  painFocus: z.array(z.enum(painFocusOptions)).max(6),
+  painFocus: z.array(z.enum(PAIN_FOCUS_OPTIONS)).max(6),
   diploma: z.object({ title: z.string().trim().min(2).max(160), institution: z.string().trim().min(2).max(160), year }).nullable(),
   certificates: z.array(z.object({ title: z.string().trim().min(2).max(160), issuer: z.string().trim().min(2).max(160), year })).max(12),
   locationId: z.string().nullable().optional(),
 });
-
 
 async function canEdit(masterId: string) {
   const user = await requireUser();

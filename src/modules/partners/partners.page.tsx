@@ -1,12 +1,12 @@
 import { BadgeCheck, ExternalLink } from "lucide-react";
-import { categoryLabels, listPartners, listProducts, safePartnerUrl, ProductVisual } from "@/entities/shop";
+import { CATEGORY_LABELS, listPartners, listProducts, safePartnerUrl, ProductVisualComponent } from "@/entities/shop";
 import { formatPrice } from "@/shared/utils/format.util";
-import { buildProductDetails, ProductBrowser, ProductDetailsButton } from "@/features/shop";
+import { buildProductDetails, ProductBrowserComponent, ProductDetailsButtonComponent } from "@/features/shop";
 import { getT } from "@/shared/i18n/get-t.server";
 import { Card, PageTitle } from "@/shared/ui";
 
 // component
-export async function PartnersPage() {
+async function PartnersPageComponent() {
   const t = await getT();
   const [partners, used] = await Promise.all([listPartners(), listProducts({ usedOnly: true })]);
   // return
@@ -19,7 +19,7 @@ export async function PartnersPage() {
             {t("Відкритий список: кожне масло, свічка й приладдя, яких торкається ваша шкіра. Склад і призначення без секретів, а все це можна купити для дому в нашому центрі.")}</p>
         </div>
 
-        <ProductBrowser
+        <ProductBrowserComponent
           listClassName="md:grid-cols-2"
           items={used.map(({ product, partnerName }) => {
             const url = safePartnerUrl(product.partnerUrl);
@@ -27,17 +27,17 @@ export async function PartnersPage() {
               data: buildProductDetails(product, partnerName, formatPrice(product.price), t, `/dashboard/shop?category=${product.category}`),
               node: (
               <Card as="article" className="flex h-full gap-4" id={product.id}>
-                <ProductVisual category={product.category} productId={product.id} className="size-24 shrink-0" />
+                <ProductVisualComponent category={product.category} productId={product.id} className="size-24 shrink-0" />
                 <div className="space-y-1">
                   <p className="text-xs text-muted">
-                    {t(categoryLabels[product.category])} · {t(partnerName)}
+                    {t(CATEGORY_LABELS[product.category])} · {t(partnerName)}
                   </p>
                   <h2 className="font-medium">{t(product.name)}</h2>
                   {product.usedFor && <p className="text-sm"><span className="text-muted">{t("На сеансах:")}{" "}</span>{t(product.usedFor)}</p>}
                   <p className="text-sm text-muted">{t(product.description)}</p>
                   <p className="flex flex-wrap items-center gap-3 pt-1 text-sm">
                     <span className="font-semibold">{formatPrice(product.price)}</span>
-                    <ProductDetailsButton productId={product.id} label={t("Докладніше про товар")} className="text-brand hover:underline" />
+                    <ProductDetailsButtonComponent productId={product.id} label={t("Докладніше про товар")} className="text-brand hover:underline" />
                     {url && (
                       <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-brand">
                         {t("Сайт партнера")}{" "}<ExternalLink className="size-3" />
@@ -81,3 +81,5 @@ export async function PartnersPage() {
     </>
   );
 }
+
+export default PartnersPageComponent;

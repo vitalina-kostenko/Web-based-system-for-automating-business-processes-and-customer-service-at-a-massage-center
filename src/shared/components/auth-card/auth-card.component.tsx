@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { Card, PageTitle } from "@/shared/ui";
 
 // interface
-type AuthCardProps = { title: string; subtitle: string; children: ReactNode };
+interface IProps { title: string; subtitle: string; children: ReactNode }
 
 // component
-export function AuthCard({ title, subtitle, children }: AuthCardProps) {
+function AuthCardComponent({ title, subtitle, children }: IProps) {
   // return
   return (
     <Card className="w-full max-w-md space-y-5">
@@ -17,3 +17,5 @@ export function AuthCard({ title, subtitle, children }: AuthCardProps) {
     </Card>
   );
 }
+
+export default AuthCardComponent;

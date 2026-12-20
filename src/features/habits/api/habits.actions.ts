@@ -11,7 +11,7 @@ import {
   currentStreak,
   dayKey,
   givenMilestones,
-  habitTemplates,
+  HABIT_TEMPLATES,
   listHabits,
   MAX_ACTIVE_HABITS,
   newMilestones,
@@ -26,9 +26,8 @@ import type { ActionResult } from "@/shared/interfaces";
 // interface
 type HabitsResult = ActionResult<{ reward?: { days: number; amount: number } }>;
 
-
 const addSchema = z.union([
-  z.object({ template: z.enum(habitTemplates.map((t) => t.key) as [string, ...string[]]) }),
+  z.object({ template: z.enum(HABIT_TEMPLATES.map((t) => t.key) as [string, ...string[]]) }),
   z.object({ title: z.string().trim().min(2).max(80) }),
 ]);
 
@@ -40,7 +39,7 @@ export async function addHabitAction(input: z.infer<typeof addSchema>): Promise<
   if (active.length >= MAX_ACTIVE_HABITS) return { ok: false, error: `Не більше ${MAX_ACTIVE_HABITS} звичок одночасно` };
   const today = dayKey(new Date());
   if ("template" in parsed.data) {
-    const template = habitTemplates.find((t) => t.key === (parsed.data as { template: string }).template)!;
+    const template = HABIT_TEMPLATES.find((t) => t.key === (parsed.data as { template: string }).template)!;
     if (active.some((h) => h.template === template.key)) return { ok: false, error: "Ця звичка вже є" };
     await createHabit({ userId: user.id, title: template.title, template: template.key, endDate: template.days ? shiftDay(today, template.days - 1) : null });
   } else {

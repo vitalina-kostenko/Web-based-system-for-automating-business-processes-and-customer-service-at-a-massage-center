@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updateProductAction } from "../api/shop.actions";
+import { updateProductAction } from "@/features/shop/api/shop.actions";
 import { useT } from "@/shared/i18n";
 import type { ActionMessage } from "@/shared/interfaces";
 
 // interface
-type ProductEdit = { id: string; price: number; stock: number; partnerUrl: string; active: boolean; giftable: boolean; usedInSessions: boolean };
+interface IProductEdit { id: string; price: number; stock: number; partnerUrl: string; active: boolean; giftable: boolean; usedInSessions: boolean }
 
 // constant
 const PRODUCT_FIELDS: { key: "price" | "stock" | "partnerUrl"; label: string; numeric?: boolean; placeholder?: string }[] = [
@@ -21,8 +21,11 @@ const PRODUCT_FLAGS: { key: "active" | "usedInSessions" | "giftable"; label: str
   { key: "giftable", label: "Можна обрати подарунком" },
 ];
 
+// interface
+interface IProps { product: IProductEdit }
+
 // component
-export function ProductAdminForm({ product }: { product: ProductEdit }) {
+function ProductAdminFormComponent({ product }: IProps) {
   const t = useT();
   const [form, setForm] = useState(product);
   const [status, setStatus] = useState<ActionMessage>();
@@ -65,3 +68,5 @@ export function ProductAdminForm({ product }: { product: ProductEdit }) {
     </form>
   );
 }
+
+export default ProductAdminFormComponent;

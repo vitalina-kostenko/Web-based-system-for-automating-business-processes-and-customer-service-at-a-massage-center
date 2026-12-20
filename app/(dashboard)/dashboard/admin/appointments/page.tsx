@@ -1,6 +1,12 @@
-import { AppointmentsPage } from "@/modules/appointments";
+import { AppointmentsPageComponent } from "@/modules/appointments";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ tab?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { tab } = await searchParams;
-  return <AppointmentsPage scope="all" tab={tab} />;
+  return <AppointmentsPageComponent scope="all" tab={tab} />;
 }

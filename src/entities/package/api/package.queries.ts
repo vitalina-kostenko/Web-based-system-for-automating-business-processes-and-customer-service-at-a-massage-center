@@ -9,7 +9,7 @@ import {
   services,
   type DbExecutor,
 } from "@/shared/models";
-import { packageRefund, packageSavings, type PackageItemView } from "../lib/package.util";
+import { packageRefund, packageSavings, type IPackageItemView } from "@/entities/package/lib/package.util";
 
 const DAY = 86_400_000;
 
@@ -28,7 +28,7 @@ export async function listPackages(onlyActive = true) {
       .innerJoin(services, eq(packageItems.serviceId, services.id)),
   ]);
   return rows.map((row) => {
-    const own: PackageItemView[] = items.filter((item) => item.packageId === row.id);
+    const own: IPackageItemView[] = items.filter((item) => item.packageId === row.id);
     return { ...row, items: own, savings: packageSavings(own, row.price) };
   });
 }

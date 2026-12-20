@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ServiceCard } from "./service-card.component";
-import { ServiceDetailsPanel } from "./service-details-panel.component";
+import ServiceCardComponent, { } from "@/entities/service/ui/service-card.component";
+import ServiceDetailsPanelComponent, { } from "@/entities/service/ui/service-details-panel.component";
 import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type ServiceCatalogProps = {
+interface IProps {
   services: {
     id: string;
     name: string;
@@ -19,12 +19,12 @@ type ServiceCatalogProps = {
   }[];
   embedded?: boolean;
   initialOpenId?: string;
-};
+}
 
 const ALL = "Усі";
 
 // component
-export function ServiceCatalog({ services, embedded = false, initialOpenId }: ServiceCatalogProps) {
+function ServiceCatalogComponent({ services, embedded = false, initialOpenId }: IProps) {
   const t = useT();
   const [category, setCategory] = useState(ALL);
   const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null);
@@ -82,7 +82,7 @@ export function ServiceCatalog({ services, embedded = false, initialOpenId }: Se
             )}
           >
             {visible.map((service) => (
-              <ServiceCard
+              <ServiceCardComponent
                 key={service.id}
                 {...service}
                 selected={service.id === openId}
@@ -93,7 +93,7 @@ export function ServiceCatalog({ services, embedded = false, initialOpenId }: Se
             ))}
           </div>
           {open && (
-            <ServiceDetailsPanel
+            <ServiceDetailsPanelComponent
               service={open}
               onClose={() => setOpenId(null)}
             />
@@ -103,3 +103,5 @@ export function ServiceCatalog({ services, embedded = false, initialOpenId }: Se
     </section>
   );
 }
+
+export default ServiceCatalogComponent;

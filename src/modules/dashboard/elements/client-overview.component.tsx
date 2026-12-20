@@ -1,26 +1,29 @@
 import Link from "next/link";
 import { Flame, CalendarCheck, CalendarDays, CircleCheck, Clock4, Gem, Wallet } from "lucide-react";
-import { buildReminders, computeReliability, listAppointments, reliabilityLabels, splitByDay } from "@/entities/appointment";
+import { buildReminders, computeReliability, listAppointments, RELIABILITY_LABELS, splitByDay } from "@/entities/appointment";
 import { getUserLoyalty } from "@/entities/loyalty";
 import { getPreferences } from "@/entities/preference";
 import { getHabitBoard } from "@/entities/habit";
 import { getLayout, normalizeLayout } from "@/entities/dashboard-layout";
-import { clientWidgetIds, DashboardGrid } from "@/features/customize-dashboard";
+import { clientWidgetIds, DashboardGridComponent } from "@/features/customize-dashboard";
 import { getBalance } from "@/entities/wallet";
-import { type SessionUser } from "@/shared/services/auth/session.service";
+import { type ISessionUser } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
-import { StatsGrid } from "@/shared/components";
+import { StatsGridComponent } from "@/shared/components";
 import { getT } from "@/shared/i18n/get-t.server";
-import { AfterCare } from "./after-care.component";
-import { DashboardAppointments } from "./dashboard-appointments.component";
-import { DashboardGreeting } from "./dashboard-greeting.component";
-import { LoyaltyCard } from "./loyalty-card.component";
-import { NextVisit } from "./next-visit.component";
-import { Reminders } from "./reminders.component";
+import AfterCareComponent, { } from "@/modules/dashboard/elements/after-care.component";
+import DashboardAppointmentsComponent, { } from "@/modules/dashboard/elements/dashboard-appointments.component";
+import DashboardGreetingComponent, { } from "@/modules/dashboard/elements/dashboard-greeting.component";
+import LoyaltyCardComponent, { } from "@/modules/dashboard/elements/loyalty-card.component";
+import NextVisitComponent, { } from "@/modules/dashboard/elements/next-visit.component";
+import RemindersComponent, { } from "@/modules/dashboard/elements/reminders.component";
 import { Card } from "@/shared/ui";
 
+// interface
+interface IProps { user: ISessionUser }
+
 // component
-export async function ClientOverview({ user }: { user: SessionUser }) {
+async function ClientOverviewComponent({ user }: IProps) {
   const t = await getT();
   const [items, loyalty, preferences, balance] = await Promise.all([
     listAppointments({ userId: user.id }),
@@ -53,7 +56,7 @@ export async function ClientOverview({ user }: { user: SessionUser }) {
   // return
   return (
     <>
-      <DashboardGreeting
+      <DashboardGreetingComponent
         name={user.name}
         subtitle={
           reliability.tier === "top"
@@ -65,28 +68,28 @@ export async function ClientOverview({ user }: { user: SessionUser }) {
           { href: "/dashboard/appointments", label: t("Мої записи"), icon: CalendarCheck },
         ]}
       />
-      <DashboardGrid
+      <DashboardGridComponent
         layout={layout}
         items={[
-          { id: "reminders", title: t("Нагадування"), size: "full", node: <Reminders items={reminders} /> },
+          { id: "reminders", title: t("Нагадування"), size: "full", node: <RemindersComponent items={reminders} /> },
           {
             id: "next-visit",
             title: t("Наступний візит"),
             size: "full",
-            node: upcoming[0] || !reminders.some((r) => r.id === "next-visit") ? <NextVisit appointment={upcoming[0]} /> : null,
+            node: upcoming[0] || !reminders.some((r) => r.id === "next-visit") ? <NextVisitComponent appointment={upcoming[0]} /> : null,
           },
           {
             id: "after-care",
             title: t("Поради після масажу"),
             size: "full",
-            node: lastDone ? <AfterCare name={user.name} serviceName={lastDone.serviceName} serviceId={lastDone.serviceId} /> : null,
+            node: lastDone ? <AfterCareComponent name={user.name} serviceName={lastDone.serviceName} serviceId={lastDone.serviceId} /> : null,
           },
           {
             id: "stats",
             title: t("Показники"),
             size: "full",
             node: (
-              <StatsGrid
+              <StatsGridComponent
                 stats={[
                   { label: t("Майбутні записи"), info: t("Підтверджені та очікуючі візити, які ще не відбулися."), value: upcoming.length, icon: Clock4 },
                   { label: t("Завершені візити"), info: t("Візити, що відбулися. Від них залежать знижка, бонуси та можливість залишити відгук."), value: completed.length, icon: CircleCheck },
@@ -95,7 +98,7 @@ export async function ClientOverview({ user }: { user: SessionUser }) {
                     info: t("Бонусний баланс: ним можна оплатити частину записів. Поповнюється за звички, відгуки й візити."),
                     value: formatPrice(balance),
                     icon: Wallet,
-                    hint: t("Рейтинг {score}: {v2}", { score: reliability.score, v2: t(reliabilityLabels[reliability.tier].title).toLowerCase() }),
+                    hint: t("Рейтинг {score}: {v2}", { score: reliability.score, v2: t(RELIABILITY_LABELS[reliability.tier].title).toLowerCase() }),
                   },
                   { label: t("Знижка"), info: t("Постійна знижка залежить від кількості завершених візитів: що більше ходите, то вона вища."), value: `${loyalty.discountPercent}%`, icon: Gem, hint: t("Рівень {tier}", { tier: loyalty.tier }), accent: true },
                 ]}
@@ -109,11 +112,11 @@ export async function ClientOverview({ user }: { user: SessionUser }) {
             node: (
               <section className="space-y-3">
                 <h2 className="font-semibold">{t("Найближчі записи")}</h2>
-                <DashboardAppointments items={upcoming.slice(0, 4)} />
+                <DashboardAppointmentsComponent items={upcoming.slice(0, 4)} />
               </section>
             ),
           },
-          { id: "loyalty", title: t("Рівень лояльності"), size: "half", node: <LoyaltyCard loyalty={loyalty} /> },
+          { id: "loyalty", title: t("Рівень лояльності"), size: "half", node: <LoyaltyCardComponent loyalty={loyalty} /> },
           {
             id: "habits",
             title: t("Звички й серія"),
@@ -154,3 +157,5 @@ export async function ClientOverview({ user }: { user: SessionUser }) {
     </>
   );
 }
+
+export default ClientOverviewComponent;

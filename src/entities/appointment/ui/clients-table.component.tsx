@@ -1,14 +1,14 @@
 import { Users, Star, TriangleAlert } from "lucide-react";
-import type { ClientRatingSummary } from "@/shared/interfaces";
-import type { ClientSummary } from "../lib/clients.util";
-import { reliabilityLabels } from "../lib/reliability.util";
+import type { IClientRatingSummary } from "@/shared/interfaces";
+import type { IClientSummary } from "@/entities/appointment/lib/clients.util";
+import { RELIABILITY_LABELS } from "@/entities/appointment/lib/reliability.util";
 import { Badge, Card, TableHead, type TableColumn } from "@/shared/ui";
 import { formatDateTime, formatPrice, initials } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 
 // interface
-type ClientsTableProps = { clients: ClientSummary[]; ratings?: Map<string, ClientRatingSummary> };
+interface IProps { clients: IClientSummary[]; ratings?: Map<string, IClientRatingSummary> }
 
 // constant
 const CLIENT_COLUMNS: TableColumn[] = [
@@ -22,7 +22,7 @@ const CLIENT_COLUMNS: TableColumn[] = [
 ];
 
 // component
-export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
+async function ClientsTableComponent({ clients, ratings }: IProps) {
   const locale = await getLocale();
   const t = await getT();
   if (clients.length === 0) {
@@ -52,13 +52,13 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
                   </div>
                 </div>
               </td>
-              <td className="px-4 py-3" title={t(reliabilityLabels[client.reliability.tier].hint)}>
+              <td className="px-4 py-3" title={t(RELIABILITY_LABELS[client.reliability.tier].hint)}>
                 <Badge
                   tone={
                     client.reliability.tier === "top" ? "success" : client.reliability.tier === "prepay" ? "danger" : client.reliability.tier === "regular" ? "warn" : "neutral"
                   }
                 >
-                  {t(reliabilityLabels[client.reliability.tier].title)} · {client.reliability.score}
+                  {t(RELIABILITY_LABELS[client.reliability.tier].title)} · {client.reliability.score}
                 </Badge>
               </td>
               <td className="px-4 py-3">
@@ -77,8 +77,8 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
                 })()}
               </td>
               <td className="px-4 py-3 tabular-nums">{client.visits}</td>
-              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit, localeTags[locale]) : "-"}</td>
-              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit, localeTags[locale]) : <span className="text-muted">-</span>}</td>
+              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit, LOCALE_TAGS[locale]) : "-"}</td>
+              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit, LOCALE_TAGS[locale]) : <span className="text-muted">-</span>}</td>
               <td className="px-4 py-3 text-right font-medium tabular-nums">{formatPrice(client.spent)}</td>
             </tr>
           ))}
@@ -87,3 +87,5 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
     </Card>
   );
 }
+
+export default ClientsTableComponent;

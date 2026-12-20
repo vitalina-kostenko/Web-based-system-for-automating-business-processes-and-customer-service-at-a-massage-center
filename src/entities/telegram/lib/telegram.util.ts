@@ -1,6 +1,6 @@
 import { googleCalendarUrl } from "@/shared/utils/calendar-link.util";
 
-import { localeTags, type Locale, type TFunction } from "@/shared/i18n";
+import { LOCALE_TAGS, type Locale, type TFunction } from "@/shared/i18n";
 
 export type BotCommand =
   | { cmd: "start"; token?: string }
@@ -30,9 +30,9 @@ export function parseCommand(text: string): BotCommand {
   return { cmd: "unknown" };
 }
 
-type Visit = { id: string; startsAt: Date; status: string };
+interface IVisit { id: string; startsAt: Date; status: string }
 
-export function visitsToRemind<T extends Visit>(visits: T[], now: Date, alreadySent: Set<string>, windowHours = 36) {
+export function visitsToRemind<T extends IVisit>(visits: T[], now: Date, alreadySent: Set<string>, windowHours = 36) {
   const until = now.getTime() + windowHours * 3_600_000;
   return visits
     .filter((v) => v.status !== "cancelled" && v.status !== "completed" && v.status !== "no_show")
@@ -52,7 +52,7 @@ export function bookReminderKey(input: { userId: string; daysLeft: number; hasUp
 export const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function formatWhen(date: Date, withWeekday = true, locale: Locale = "uk") {
-  return date.toLocaleString(localeTags[locale], { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString(LOCALE_TAGS[locale], { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
 export function visitText(visit: { serviceName: string; startsAt: Date; master?: string }, t: TFunction, locale: Locale = "uk") {

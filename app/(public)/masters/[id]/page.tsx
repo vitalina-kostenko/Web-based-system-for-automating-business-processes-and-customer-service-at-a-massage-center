@@ -1,6 +1,12 @@
-import { MasterDetailsPage } from "@/modules/master-details";
+import { MasterDetailsPageComponent } from "@/modules/master-details";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+// interface
+interface IProps {
+  params: Promise<{ id: string }>;
+}
+
+// page
+export default async function Page({ params }: IProps) {
   const { id } = await params;
-  return <MasterDetailsPage id={id} />;
+  return <MasterDetailsPageComponent id={id} />;
 }

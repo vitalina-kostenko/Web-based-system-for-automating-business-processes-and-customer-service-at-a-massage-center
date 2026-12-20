@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq } from "drizzle-orm";
-import { db, habitCheckins, habitRewards, habits, walletTransactions } from "../src/shared/models";
-import { createHabit, dayKey, getHabitBoard, givenMilestones, shiftDay } from "../src/entities/habit";
-import { getBalance } from "../src/entities/wallet";
+import { db, habitCheckins, habitRewards, habits, walletTransactions } from "@/shared/models";
+import { createHabit, dayKey, getHabitBoard, givenMilestones, shiftDay } from "@/entities/habit";
+import { getBalance } from "@/entities/wallet";
 
 const userId = `h-${randomUUID().slice(0, 8)}`;
 after(async () => {

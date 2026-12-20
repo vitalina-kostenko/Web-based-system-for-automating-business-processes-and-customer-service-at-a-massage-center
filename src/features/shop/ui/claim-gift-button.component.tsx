@@ -1,13 +1,16 @@
 "use client";
 
 import { Gift } from "lucide-react";
-import { claimGiftAction } from "../api/shop.actions";
+import { claimGiftAction } from "@/features/shop/api/shop.actions";
 import { useT } from "@/shared/i18n";
-import { useShopAction } from "../model/use-shop-action.hook";
-import { FormMessage } from "@/shared/components/form-message";
+import { useShopAction } from "@/features/shop/model/use-shop-action.hook";
+import { FormMessageComponent } from "@/shared/components/form-message";
+
+// interface
+interface IProps { milestone: number; productId: string }
 
 // component
-export function ClaimGiftButton({ milestone, productId }: { milestone: number; productId: string }) {
+function ClaimGiftButtonComponent({ milestone, productId }: IProps) {
   const t = useT();
   const { pending, message, run } = useShopAction();
   // return
@@ -15,7 +18,9 @@ export function ClaimGiftButton({ milestone, productId }: { milestone: number; p
     <div className="space-y-1">
       <button className="btn-primary w-full text-sm" disabled={pending} onClick={() => run(() => claimGiftAction({ milestone, productId }), t("Подарунок оформлено!"))}>
         <Gift className="size-4" /> {t("Обрати подарунком")}</button>
-      <FormMessage message={message} size="xs" />
+      <FormMessageComponent message={message} size="xs" />
     </div>
   );
 }
+
+export default ClaimGiftButtonComponent;

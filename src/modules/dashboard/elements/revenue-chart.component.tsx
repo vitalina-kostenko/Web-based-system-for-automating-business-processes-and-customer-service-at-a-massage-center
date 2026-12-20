@@ -3,12 +3,12 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-type RevenueChartProps = {
+interface IProps {
   data: { label: string; value: number }[];
-};
+}
 
 // component
-export async function RevenueChart({ data }: RevenueChartProps) {
+async function RevenueChartComponent({ data }: IProps) {
   const t = await getT();
   const max = Math.max(...data.map((d) => d.value), 1);
   // return
@@ -32,3 +32,5 @@ export async function RevenueChart({ data }: RevenueChartProps) {
     </Card>
   );
 }
+
+export default RevenueChartComponent;

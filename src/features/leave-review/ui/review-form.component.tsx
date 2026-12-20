@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CheckCircle2, Star } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
-import { leaveReviewAction } from "../api/leave-review.actions";
+import { leaveReviewAction } from "@/features/leave-review/api/leave-review.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type ReviewFormProps = { appointmentId: string };
+interface IProps { appointmentId: string }
 
 // component
-export function ReviewForm({ appointmentId }: ReviewFormProps) {
+function ReviewFormComponent({ appointmentId }: IProps) {
   const t = useT();
   const router = useRouter();
   const [done, setDone] = useState(false);
@@ -64,3 +64,5 @@ export function ReviewForm({ appointmentId }: ReviewFormProps) {
     </div>
   );
 }
+
+export default ReviewFormComponent;

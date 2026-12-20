@@ -1,6 +1,12 @@
-import { PayPage } from "@/modules/pay";
+import { PayPageComponent } from "@/modules/pay";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+// interface
+interface IProps {
+  params: Promise<{ id: string }>;
+}
+
+// page
+export default async function Page({ params }: IProps) {
   const { id } = await params;
-  return <PayPage id={id} />;
+  return <PayPageComponent id={id} />;
 }

@@ -1,9 +1,12 @@
 import type { PackageView } from "@/entities/package";
-import { PackageCard } from "@/features/purchase";
+import { PackageCardComponent } from "@/features/purchase";
 import { getT } from "@/shared/i18n/get-t.server";
 
+// interface
+interface IProps { packages: PackageView[] }
+
 // component
-export async function PackagesSection({ packages }: { packages: PackageView[] }) {
+async function PackagesSectionComponent({ packages }: IProps) {
   const t = await getT();
   if (!packages.length) return null;
   const best = Math.max(...packages.map((p) => p.savings.percent));
@@ -18,9 +21,11 @@ export async function PackagesSection({ packages }: { packages: PackageView[] })
       </div>
       <div className="grid gap-6 pt-3 md:grid-cols-2 lg:grid-cols-3">
         {packages.slice(0, 3).map((pkg) => (
-          <PackageCard key={pkg.id} pkg={pkg} buyable={false} />
+          <PackageCardComponent key={pkg.id} pkg={pkg} buyable={false} />
         ))}
       </div>
     </section>
   );
 }
+
+export default PackagesSectionComponent;

@@ -1,18 +1,18 @@
 import { sql } from "drizzle-orm";
 import { db, type DbExecutor } from "@/shared/models";
 import { getWorkWindow } from "@/entities/master";
-import { getFreeSlots } from "../lib/slots.util";
-import { listBusyIntervals } from "./appointment.queries";
+import { getFreeSlots } from "@/entities/appointment/lib/slots.util";
+import { listBusyIntervals } from "@/entities/appointment/api/appointment.queries";
 
 // interface
-type SlotQuery = {
+interface ISlotQuery {
   masterId: string;
   date: string;
   durationMin: number;
   excludeId?: string;
-};
+}
 
-export async function findFreeSlots(query: SlotQuery, executor: DbExecutor = db) {
+export async function findFreeSlots(query: ISlotQuery, executor: DbExecutor = db) {
   const dayStart = new Date(`${query.date}T00:00:00`);
   const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60_000);
   const [busy, window] = await Promise.all([

@@ -3,7 +3,7 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-const questions = [
+const QUESTIONS = [
   {
     q: "Чи можна скасувати або перенести запис?",
     a: "Так. У розділі «Мої записи» можна скасувати або перенести візит на інший вільний час, доки він не розпочався. Якщо до візиту менше 24 годин, скасування знизить ваш рейтинг надійності, але грошей за це не списують.",
@@ -55,14 +55,14 @@ const questions = [
 ];
 
 // component
-export async function FaqSection() {
+async function FaqSectionComponent() {
   const t = await getT();
   // return
   return (
     <section id="faq" className="mx-auto max-w-6xl px-4 py-12">
       <h2 className="page-title mb-6">{t("Часті запитання")}</h2>
       <div className="grid items-start gap-3 lg:grid-cols-2">
-        {questions.map(({ q, a }) => (
+        {QUESTIONS.map(({ q, a }) => (
           <Card as="details" className="group p-0" key={q}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-medium">
               {t(q)}
@@ -75,3 +75,5 @@ export async function FaqSection() {
     </section>
   );
 }
+
+export default FaqSectionComponent;

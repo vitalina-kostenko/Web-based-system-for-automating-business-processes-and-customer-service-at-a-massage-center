@@ -1,4 +1,4 @@
-import { MastersDirectoryPage } from "@/modules/masters-directory";
+import { MastersDirectoryPageComponent } from "@/modules/masters-directory";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
 
@@ -9,7 +9,13 @@ export async function generateMetadata() {
   return { title: t("Усі майстри") };
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ city?: string; focus?: string; page?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ city?: string; focus?: string; page?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   await requireUser();
-  return <MastersDirectoryPage {...await searchParams} embedded />;
+  return <MastersDirectoryPageComponent {...await searchParams} embedded />;
 }

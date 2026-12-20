@@ -4,18 +4,18 @@ import { listReviewedAppointmentIds } from "@/entities/review";
 import { getClientRatingSummaries, listAllRatedAppointmentIds } from "@/entities/client-rating";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
-import { APPOINTMENT_PATHS, APPOINTMENT_TITLES } from "./appointments.constants";
-import { AppointmentItems, AppointmentTabs, EmptyAppointments, type AppointmentTab } from "./elements";
+import { APPOINTMENT_PATHS, APPOINTMENT_TITLES } from "@/modules/appointments/appointments.constants";
+import { AppointmentItemsComponent, AppointmentTabsComponent, EmptyAppointmentsComponent, type AppointmentTab } from "@/modules/appointments/elements";
 import { PageTitle } from "@/shared/ui";
 
 // interface
-type AppointmentsPageProps = {
+interface IProps {
   scope: "mine" | "all" | "master";
   tab?: string;
-};
+}
 
 // component
-export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
+async function AppointmentsPageComponent({ scope, tab }: IProps) {
   const t = await getT();
   const user = await requireUser();
   const view = scope === "all" && user.role === "admin" ? "all" : scope === "master" && user.role === "staff" ? "master" : "mine";
@@ -48,12 +48,14 @@ export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
   return (
     <div className="w-full space-y-6">
       <PageTitle>{t(APPOINTMENT_TITLES[view])}</PageTitle>
-      <AppointmentTabs active={active} basePath={APPOINTMENT_PATHS[view]} />
+      <AppointmentTabsComponent active={active} basePath={APPOINTMENT_PATHS[view]} />
       {items.length ? (
-        <AppointmentItems items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />
+        <AppointmentItemsComponent items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />
       ) : (
-        <EmptyAppointments showAction={view === "mine" && active === "upcoming"} />
+        <EmptyAppointmentsComponent showAction={view === "mine" && active === "upcoming"} />
       )}
     </div>
   );
 }
+
+export default AppointmentsPageComponent;

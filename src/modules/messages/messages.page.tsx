@@ -4,23 +4,23 @@ import { getBalance } from "@/entities/wallet";
 import { viewerFor } from "@/features/chat";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
-import { ConversationList, ConversationView, MasterChatList, SupportAccessCard } from "./elements";
+import { ConversationListComponent, ConversationViewComponent, MasterChatListComponent, SupportAccessCardComponent } from "@/modules/messages/elements";
 import { PageTitle } from "@/shared/ui";
 
 // interface
-type MessagesPageProps = { conversationId?: string };
+interface IProps { conversationId?: string }
 
 // component
-export async function MessagesPage({ conversationId }: MessagesPageProps) {
+async function MessagesPageComponent({ conversationId }: IProps) {
   const t = await getT();
   const user = await requireUser();
   if (conversationId) {
     // return
-    return <ConversationView id={conversationId} user={user} />;
+    return <ConversationViewComponent id={conversationId} user={user} />;
   }
   const isClient = user.role === "client";
   const conversations = await listConversations(await viewerFor(user));
-  const inbox = <ConversationList conversations={conversations} isClient={isClient} />;
+  const inbox = <ConversationListComponent conversations={conversations} isClient={isClient} />;
 
   if (!isClient) {
     // return
@@ -42,8 +42,8 @@ export async function MessagesPage({ conversationId }: MessagesPageProps) {
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
-          <SupportAccessCard support={support} balance={balance} />
-          <MasterChatList masters={masters} />
+          <SupportAccessCardComponent support={support} balance={balance} />
+          <MasterChatListComponent masters={masters} />
         </div>
         {inbox}
       </div>
@@ -53,3 +53,5 @@ export async function MessagesPage({ conversationId }: MessagesPageProps) {
     </div>
   );
 }
+
+export default MessagesPageComponent;

@@ -6,7 +6,7 @@ import { Field } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 // component
-export function ForgotPasswordForm() {
+function ForgotPasswordFormComponent() {
   const t = useT();
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
@@ -40,3 +40,5 @@ export function ForgotPasswordForm() {
     </form>
   );
 }
+
+export default ForgotPasswordFormComponent;

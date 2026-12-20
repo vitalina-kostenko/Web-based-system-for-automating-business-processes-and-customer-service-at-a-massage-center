@@ -1,5 +1,5 @@
 import { getT } from "@/shared/i18n/get-t.server";// constant
-const tiles = [
+const TILES = [
   {
     src: "/photos/ritual-1.jpg",
     title: "Масла для кожного запиту",
@@ -23,7 +23,7 @@ const tiles = [
 ];
 
 // component
-export async function RitualsSection() {
+async function RitualsSectionComponent() {
   const t = await getT();
   // return
   return (
@@ -36,7 +36,7 @@ export async function RitualsSection() {
           {t("Кожен візит - це невеликий ритуал: світло, аромат, тепло рук і час лише для вас.")}</p>
       </div>
       <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {tiles.map((tile, i) => (
+        {TILES.map((tile, i) => (
           <li
             key={tile.src}
             className={`group relative aspect-[4/5] overflow-hidden rounded-3xl bg-soft ${i % 2 === 1 ? "lg:mt-12" : ""}`}
@@ -59,3 +59,5 @@ export async function RitualsSection() {
     </section>
   );
 }
+
+export default RitualsSectionComponent;

@@ -1,14 +1,14 @@
 "use client";
 
 import { useTransition } from "react";
-import { togglePromoAction } from "../api/manage-promo.actions";
+import { togglePromoAction } from "@/features/manage-promo/api/manage-promo.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type PromoToggleProps = { id: string; active: boolean };
+interface IProps { id: string; active: boolean }
 
 // component
-export function PromoToggle({ id, active }: PromoToggleProps) {
+function PromoToggleComponent({ id, active }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   // return
@@ -22,3 +22,5 @@ export function PromoToggle({ id, active }: PromoToggleProps) {
     </button>
   );
 }
+
+export default PromoToggleComponent;

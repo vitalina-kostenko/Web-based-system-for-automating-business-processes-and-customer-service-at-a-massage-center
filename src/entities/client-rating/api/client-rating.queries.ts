@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { clientRatings, db } from "@/shared/models";
-import { summarizeClientRatings, type ClientRatingSummary } from "../lib/client-rating.util";
+import { summarizeClientRatings, type IClientRatingSummary } from "@/entities/client-rating/lib/client-rating.util";
 
 export async function saveClientRating(input: {
   appointmentId: string;
@@ -23,11 +23,11 @@ export async function saveClientRating(input: {
     });
 }
 
-export async function getClientRatingSummaries(clientIds: string[]): Promise<Map<string, ClientRatingSummary>> {
+export async function getClientRatingSummaries(clientIds: string[]): Promise<Map<string, IClientRatingSummary>> {
   const ids = [...new Set(clientIds)].filter(Boolean);
   if (!ids.length) return new Map();
   const rows = await db.select().from(clientRatings).where(inArray(clientRatings.clientId, ids));
-  const map = new Map<string, ClientRatingSummary>();
+  const map = new Map<string, IClientRatingSummary>();
   for (const id of ids) {
     const summary = summarizeClientRatings(rows.filter((r) => r.clientId === id));
     if (summary) map.set(id, summary);

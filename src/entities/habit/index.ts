@@ -1,13 +1,13 @@
-export { archiveHabit, createHabit, getHabitBoard, givenMilestones, listHabits, MAX_ACTIVE_HABITS, userCheckinDates } from "./api/habit.queries";
+export { archiveHabit, createHabit, getHabitBoard, givenMilestones, listHabits, MAX_ACTIVE_HABITS, userCheckinDates } from "@/entities/habit/api/habit.queries";
 export {
   bestStreak,
   currentStreak,
   dayKey,
-  habitTemplates,
+  HABIT_TEMPLATES,
   lastDays,
-  milestones,
+  MILESTONES,
   newMilestones,
   nextMilestone,
   shiftDay,
   type HabitTemplate,
-} from "./lib/streak.util";
+} from "@/entities/habit/lib/streak.util";

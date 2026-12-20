@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recommendServices } from "../src/entities/service/lib/recommend.util";
-import { buildReminders, monthWeeks, planNextVisit } from "../src/entities/appointment/lib/visit-plan.util";
-import { buildIcs } from "../src/entities/appointment/lib/ics.util";
+import { recommendServices } from "@/entities/service/lib/recommend.util";
+import { buildReminders, monthWeeks, planNextVisit } from "@/entities/appointment/lib/visit-plan.util";
+import { buildIcs } from "@/entities/appointment/lib/ics.util";
 
 const services = [
   { id: "back", name: "Класичний масаж спини", category: "Класичний", tags: ["pain", "stress", "medium"] },

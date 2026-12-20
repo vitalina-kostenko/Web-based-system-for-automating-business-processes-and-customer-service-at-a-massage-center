@@ -5,7 +5,7 @@ import type { ActionResult } from "@/shared/interfaces";
 
 // interface
 export type WalletKind = (typeof walletTransactions.$inferInsert)["kind"];
-type Entry = { userId: string; amount: number; kind: WalletKind; description: string; appointmentId?: string };
+interface IEntry { userId: string; amount: number; kind: WalletKind; description: string; appointmentId?: string }
 
 export async function getBalance(userId: string, executor: DbExecutor = db) {
   const [row] = await executor
@@ -28,13 +28,13 @@ export async function lockWallet(tx: DbExecutor, userId: string) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${"wallet:" + userId}))`);
 }
 
-export async function addEntry(tx: DbExecutor, entry: Entry) {
+export async function addEntry(tx: DbExecutor, entry: IEntry) {
   await tx.insert(walletTransactions).values({ id: randomUUID(), ...entry });
 }
 
 export async function chargeWallet(
   tx: DbExecutor,
-  entry: Omit<Entry, "amount"> & { amount: number; allowNegative?: boolean },
+  entry: Omit<IEntry, "amount"> & { amount: number; allowNegative?: boolean },
 ): Promise<ActionResult> {
   if (entry.amount <= 0) return { ok: true };
   await lockWallet(tx, entry.userId);

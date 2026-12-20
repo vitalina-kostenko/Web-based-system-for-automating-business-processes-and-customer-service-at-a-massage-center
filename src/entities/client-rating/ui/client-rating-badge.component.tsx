@@ -1,15 +1,18 @@
 import { Star, TriangleAlert } from "lucide-react";
-import { clientRatingTagLabels, type ClientRatingSummary, type ClientRatingTag } from "../lib/client-rating.util";
+import { CLIENT_RATING_TAG_LABELS, type IClientRatingSummary, type ClientRatingTag } from "@/entities/client-rating/lib/client-rating.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
+// interface
+interface IProps { summary?: IClientRatingSummary }
 
-export async function ClientRatingBadge({ summary }: { summary?: ClientRatingSummary }) {
+// component
+async function ClientRatingBadgeComponent({ summary }: IProps) {
   const t = await getT();
   if (!summary) return <p className="text-xs text-muted">{t("Оцінок від майстрів ще немає")}</p>;
   const tags = Object.entries(summary.tags)
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
     .slice(0, 2)
-    .map(([tag, n]) => `${clientRatingTagLabels[tag as ClientRatingTag]} ×${n}`);
+    .map(([tag, n]) => `${CLIENT_RATING_TAG_LABELS[tag as ClientRatingTag]} ×${n}`);
   // return
   return (
     <p
@@ -22,3 +25,5 @@ export async function ClientRatingBadge({ summary }: { summary?: ClientRatingSum
     </p>
   );
 }
+
+export default ClientRatingBadgeComponent;

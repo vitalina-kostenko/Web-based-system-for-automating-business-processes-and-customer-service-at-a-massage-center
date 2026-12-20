@@ -1,12 +1,12 @@
 import { Flame, Gift, Trophy } from "lucide-react";
-import { getHabitBoard, milestones } from "@/entities/habit";
-import { AddHabitForm, CheckinButton, RemoveHabitButton } from "@/features/habits";
+import { getHabitBoard, MILESTONES } from "@/entities/habit";
+import { AddHabitFormComponent, CheckinButtonComponent, RemoveHabitButtonComponent } from "@/features/habits";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
 import type { TFunction } from "@/shared/i18n";
 import { Card, PageTitle } from "@/shared/ui";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 
 function daysWord(n: number, t: TFunction) {
   const last = n % 10;
@@ -15,7 +15,7 @@ function daysWord(n: number, t: TFunction) {
 }
 
 // component
-export async function HabitsPage() {
+async function HabitsPageComponent() {
   const t = await getT();
   const user = await requireUser();
   const board = await getHabitBoard(user.id);
@@ -51,7 +51,7 @@ export async function HabitsPage() {
           <p className="flex items-center gap-2 text-sm font-medium">
             <Trophy className="size-4 text-brand" /> {t("Нагороди")}</p>
           <ul className="flex flex-wrap gap-2">
-            {milestones.map((m) => {
+            {MILESTONES.map((m) => {
               const got = board.rewards.includes(m.days);
               return (
                 <li key={m.days} className={cn("rounded-full border px-2.5 py-1 text-xs", got ? "border-brand bg-brand/10 text-brand" : "border-border text-muted")} title={t(m.title)}>
@@ -67,7 +67,7 @@ export async function HabitsPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="space-y-3">
           <h2 className="font-semibold">{t("Сьогодні")}</h2>
-          {board.habits.length === 0 && <EmptyState>{t("Додайте першу звичку праворуч, наприклад «Розтяжка шиї й плечей».")}</EmptyState>}
+          {board.habits.length === 0 && <EmptyStateComponent>{t("Додайте першу звичку праворуч, наприклад «Розтяжка шиї й плечей».")}</EmptyStateComponent>}
           {board.habits.map((habit) => (
             <Card as="article" className="flex items-center gap-4" key={habit.id}>
               <div className="min-w-0 flex-1 space-y-2">
@@ -86,13 +86,15 @@ export async function HabitsPage() {
                 </div>
                 {habit.endDate && <p className="text-xs text-muted">{t("Тимчасова, до")}{" "}{habit.endDate.split("-").reverse().join(".")}</p>}
               </div>
-              <RemoveHabitButton habitId={habit.id} />
-              <CheckinButton habitId={habit.id} done={habit.doneToday} />
+              <RemoveHabitButtonComponent habitId={habit.id} />
+              <CheckinButtonComponent habitId={habit.id} done={habit.doneToday} />
             </Card>
           ))}
         </section>
-        <AddHabitForm existing={board.habits.map((h) => h.template ?? "")} />
+        <AddHabitFormComponent existing={board.habits.map((h) => h.template ?? "")} />
       </div>
     </div>
   );
 }
+
+export default HabitsPageComponent;

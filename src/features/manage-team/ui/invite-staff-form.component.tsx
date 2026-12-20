@@ -2,20 +2,20 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { Check, Copy, UserPlus } from "lucide-react";
-import { inviteStaffAction } from "../api/manage-team.actions";
+import { inviteStaffAction } from "@/features/manage-team/api/manage-team.actions";
 import { useT } from "@/shared/i18n";
 
 import { Select, Card } from "@/shared/ui";
 
 // interface
-type InviteStaffFormProps = {
+interface IProps {
   masters: { id: string; name: string }[];
-};
+}
 
 const NEW = "__new";
 
 // component
-export function InviteStaffForm({ masters }: InviteStaffFormProps) {
+function InviteStaffFormComponent({ masters }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   const [masterId, setMasterId] = useState(masters[0]?.id ?? NEW);
@@ -110,3 +110,5 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
     </Card>
   );
 }
+
+export default InviteStaffFormComponent;

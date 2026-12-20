@@ -1,5 +1,6 @@
-import { AuthPage } from "@/modules/auth";
+import { AuthPageComponent } from "@/modules/auth";
 
+// page
 export default function Page() {
-  return <AuthPage variant="forgot-password" />;
+  return <AuthPageComponent variant="forgot-password" />;
 }

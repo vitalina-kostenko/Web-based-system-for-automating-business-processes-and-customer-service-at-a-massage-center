@@ -1,9 +1,9 @@
 import { desc, eq, and, count } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db, notifications } from "@/shared/models";
-import { deliverToUser, type Delivery } from "@/shared/services/notify/deliver.service";
+import { deliverToUser, type IDelivery } from "@/shared/services/notify/deliver.service";
 
-type NotifyOptions = Pick<Delivery, "link" | "linkLabel" | "rows"> & { inAppOnly?: boolean; channels?: Parameters<typeof deliverToUser>[2] };
+type NotifyOptions = Pick<IDelivery, "link" | "linkLabel" | "rows"> & { inAppOnly?: boolean; channels?: Parameters<typeof deliverToUser>[2] };
 
 export async function notify(userId: string, title: string, body = "", options: NotifyOptions = {}) {
   await db.insert(notifications).values({ id: randomUUID(), userId, title, body });

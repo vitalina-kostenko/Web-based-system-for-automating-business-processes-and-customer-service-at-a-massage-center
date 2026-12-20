@@ -1,12 +1,12 @@
-import { categoryLabels, listAllOrders, listPartners, listProducts, orderStatusLabels } from "@/entities/shop";
-import { AdvanceOrderButton, PartnerAdminForm, ProductAdminForm } from "@/features/shop";
+import { CATEGORY_LABELS, listAllOrders, listPartners, listProducts, ORDER_STATUS_LABELS } from "@/entities/shop";
+import { AdvanceOrderButtonComponent, PartnerAdminFormComponent, ProductAdminFormComponent } from "@/features/shop";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
 import { Card, PageTitle } from "@/shared/ui";
 
 // component
-export async function AdminShopPage() {
+async function AdminShopPageComponent() {
   const t = await getT();
   await requireAdmin();
   const [orders, products, partners] = await Promise.all([listAllOrders(), listProducts({ includeInactive: true }), listPartners()]);
@@ -32,13 +32,13 @@ export async function AdminShopPage() {
                     {t(o.client)} · {o.items.map((i) => `${t(i.name)} ×${i.quantity}`).join(", ")}
                   </p>
                   <p className="text-xs text-muted">
-                    {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)} · {t(o.city ?? "місто не обрано")} · {t(orderStatusLabels[o.status])}
+                    {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)} · {t(o.city ?? "місто не обрано")} · {t(ORDER_STATUS_LABELS[o.status])}
                   </p>
                 </div>
                 {o.status === "paid" ? (
-                  <AdvanceOrderButton orderId={o.id} to="ready" label={t("Зібрано")} />
+                  <AdvanceOrderButtonComponent orderId={o.id} to="ready" label={t("Зібрано")} />
                 ) : (
-                  <AdvanceOrderButton orderId={o.id} to="completed" label={t("Видано")} />
+                  <AdvanceOrderButtonComponent orderId={o.id} to="completed" label={t("Видано")} />
                 )}
               </li>
             ))}
@@ -50,7 +50,7 @@ export async function AdminShopPage() {
         <h2 className="font-medium">{t("Партнери")}</h2>
         {partners.map((p) => (
           <Card key={p.id}>
-            <PartnerAdminForm partner={{ id: p.id, name: p.name, website: p.website, description: p.description, isOfficial: p.isOfficial, demo: p.demo }} />
+            <PartnerAdminFormComponent partner={{ id: p.id, name: p.name, website: p.website, description: p.description, isOfficial: p.isOfficial, demo: p.demo }} />
           </Card>
         ))}
       </section>
@@ -60,9 +60,9 @@ export async function AdminShopPage() {
         {products.map(({ product }) => (
           <Card className="space-y-2" key={product.id}>
             <p className="text-sm font-medium">
-              {t(product.name)} <span className="font-normal text-muted">· {t(categoryLabels[product.category])}</span>
+              {t(product.name)} <span className="font-normal text-muted">· {t(CATEGORY_LABELS[product.category])}</span>
             </p>
-            <ProductAdminForm
+            <ProductAdminFormComponent
               product={{
                 id: product.id,
                 price: product.price,
@@ -79,3 +79,5 @@ export async function AdminShopPage() {
     </div>
   );
 }
+
+export default AdminShopPageComponent;

@@ -5,10 +5,10 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-type AfterCareProps = { name: string; serviceName: string; serviceId: string };
+interface IProps { name: string; serviceName: string; serviceId: string }
 
 // component
-export async function AfterCare({ name, serviceName, serviceId }: AfterCareProps) {
+async function AfterCareComponent({ name, serviceName, serviceId }: IProps) {
   const t = await getT();
   const routine = routineFor(serviceName);
   if (!routine) return null;
@@ -43,3 +43,5 @@ export async function AfterCare({ name, serviceName, serviceId }: AfterCareProps
     </Card>
   );
 }
+
+export default AfterCareComponent;

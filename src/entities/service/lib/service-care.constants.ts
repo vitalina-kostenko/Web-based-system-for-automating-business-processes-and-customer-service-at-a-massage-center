@@ -1,5 +1,5 @@
-import type { ServiceDetails } from "./service-details.constants";
-export const extraServiceDetails: Record<string, ServiceDetails> = {
+import type { IServiceDetails } from "@/entities/service/lib/service-details.constants";
+export const EXTRA_SERVICE_DETAILS: Record<string, IServiceDetails> = {
   "Лімфодренажний масаж": {
     "goal": "Повільні легкі рухи допомагають лімфі рухатися швидше: тіло стає легшим, а шкіра свіжішою.",
     "forWhom": [
@@ -231,7 +231,7 @@ export const extraServiceDetails: Record<string, ServiceDetails> = {
     ]
   }
 };
-export const serviceAftercare: Record<string, string[]> = {
+export const SERVICE_AFTERCARE: Record<string, string[]> = {
   "Класичний масаж спини": [
     "Випийте склянку теплої води: так легше виводяться продукти обміну",
     "Дайте тілу відпочити: не плануйте тренувань, сауни чи важких справ у цей день",
@@ -258,12 +258,12 @@ export const serviceAftercare: Record<string, string[]> = {
     "Випийте склянку теплої води: так легше виводяться продукти обміну"
   ]
 };
-export const genericAftercare: string[] = [
+export const GENERIC_AFTERCARE: string[] = [
   "Випийте склянку теплої води: так легше виводяться продукти обміну",
   "Дайте тілу відпочити: не плануйте тренувань, сауни чи важких справ у цей день",
   "Якщо відчули запаморочення чи дискомфорт, розкажіть майстрові"
 ];
-export type CareRoutine = {
+export interface ICareRoutine {
   title: string;
   morning: string[];
   evening: string[];
@@ -271,8 +271,8 @@ export type CareRoutine = {
   howTo?: string[];
   howToNote?: string;
   shop: "oil" | "candle" | "self_massage";
-};
-const routines: Record<string, CareRoutine> = {
+}
+const ROUTINES: Record<string, ICareRoutine> = {
   "face": {
     "title": "Домашня рутина для обличчя",
     "morning": [
@@ -349,7 +349,7 @@ const routines: Record<string, CareRoutine> = {
     "shop": "oil"
   }
 };
-const routineOf: Record<string, string> = {
+const ROUTINE_OF: Record<string, string> = {
   "Масаж обличчя": "face",
   "Масаж голови": "head",
   "Класичний масаж спини": "body",
@@ -365,7 +365,7 @@ const routineOf: Record<string, string> = {
   "Лімфодренажний масаж": "legs"
 };
 
-export function routineFor(serviceName: string): CareRoutine | null {
-  const key = routineOf[serviceName];
-  return key ? routines[key] : null;
+export function routineFor(serviceName: string): ICareRoutine | null {
+  const key = ROUTINE_OF[serviceName];
+  return key ? ROUTINES[key] : null;
 }

@@ -1,10 +1,10 @@
 // interface
 type Purpose = "topup" | "appointment" | "package" | "support" | "order";
 type Outcome = "paid" | "failed" | "cancelled";
-export type SettlementNotice = { title: string; body: string; link: string; linkLabel: string; rows: { label: string; value: string }[] };
+export interface ISettlementNotice { title: string; body: string; link: string; linkLabel: string; rows: { label: string; value: string }[] }
 
 // constant
-const subjects: Record<Purpose, { what: string; link: string; linkLabel: string }> = {
+const SUBJECTS: Record<Purpose, { what: string; link: string; linkLabel: string }> = {
   topup: { what: "Поповнення гаманця", link: "/dashboard/wallet", linkLabel: "Відкрити гаманець" },
   appointment: { what: "Оплата запису", link: "/dashboard/appointments", linkLabel: "Мої записи" },
   package: { what: "Покупка пакета", link: "/dashboard/wallet", linkLabel: "Мої пакети" },
@@ -13,8 +13,8 @@ const subjects: Record<Purpose, { what: string; link: string; linkLabel: string 
 };
 
 // utils
-export function settlementNotice(purpose: Purpose, outcome: Outcome, amount: number): SettlementNotice {
-  const subject = subjects[purpose];
+export function settlementNotice(purpose: Purpose, outcome: Outcome, amount: number): ISettlementNotice {
+  const subject = SUBJECTS[purpose];
   const rows = [
     { label: "Призначення", value: subject.what },
     { label: "Сума", value: `${amount} ₴` },

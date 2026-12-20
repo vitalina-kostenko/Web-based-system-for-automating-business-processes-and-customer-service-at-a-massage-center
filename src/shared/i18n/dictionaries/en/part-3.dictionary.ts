@@ -1,4 +1,4 @@
-export const enPart3: Record<string, string> = {
+export const EN_PART3: Record<string, string> = {
   "Ваш майстер": "Your master",
   "містах:": "cities:",
   ". У кожного відкриті освіта, сертифікати й те, з якими болями він працює.": ". Each master's education, certificates and the pains they work with are open to see.",

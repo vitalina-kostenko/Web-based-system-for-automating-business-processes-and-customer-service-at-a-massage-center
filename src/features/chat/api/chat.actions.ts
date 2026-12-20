@@ -7,12 +7,11 @@ import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { clientCanWrite, viewerFor } from "./chat.service";
+import { clientCanWrite, viewerFor } from "@/features/chat/api/chat.service";
 import type { ActionResult } from "@/shared/interfaces";
 
 // interface
 type ChatResult = ActionResult<{ id?: string }>;
-
 
 export async function openSupportChatAction(): Promise<ChatResult> {
   const user = await requireUser();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyDiscount, getLoyalty, pointsForPrice } from "../src/entities/loyalty/lib/loyalty.util";
+import { applyDiscount, getLoyalty, pointsForPrice } from "@/entities/loyalty/lib/loyalty.util";
 
 test("points are one per 10 currency units", () => {
   assert.equal(pointsForPrice(805), 80);

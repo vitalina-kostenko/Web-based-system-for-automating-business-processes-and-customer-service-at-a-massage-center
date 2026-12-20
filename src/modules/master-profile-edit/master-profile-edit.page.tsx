@@ -2,10 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listLocations } from "@/entities/location";
 import { getMasterByUserId, getMasterProfile } from "@/entities/master";
-import { MasterProfileForm } from "@/features/edit-master-profile";
+import { MasterProfileFormComponent } from "@/features/edit-master-profile";
 import { requireAdmin, requireStaff } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 import { PageTitle } from "@/shared/ui";
 
 // interface
@@ -23,13 +23,13 @@ async function resolveMasterId(props: MasterProfileEditPageProps) {
 }
 
 // component
-export async function MasterProfileEditPage(props: MasterProfileEditPageProps) {
+async function MasterProfileEditPageComponent(props: MasterProfileEditPageProps) {
   const t = await getT();
   const isAdmin = props.variant === "admin";
   const masterId = await resolveMasterId(props);
   if (!masterId) {
     // return
-    return <EmptyState>{t("Акаунт ще не прив'язаний до майстра. Зверніться до власника центру.")}</EmptyState>;
+    return <EmptyStateComponent>{t("Акаунт ще не прив'язаний до майстра. Зверніться до власника центру.")}</EmptyStateComponent>;
   }
   const [profile, locations] = await Promise.all([getMasterProfile(masterId), isAdmin ? listLocations() : null]);
   if (!profile) notFound();
@@ -47,7 +47,9 @@ export async function MasterProfileEditPage(props: MasterProfileEditPageProps) {
           {isAdmin ? t("Публічна сторінка") : t("Подивитися як клієнт")}
         </Link>
       </div>
-      <MasterProfileForm master={profile} locations={locations?.map((l) => ({ id: l.id, city: l.city }))} />
+      <MasterProfileFormComponent master={profile} locations={locations?.map((l) => ({ id: l.id, city: l.city }))} />
     </div>
   );
 }
+
+export default MasterProfileEditPageComponent;

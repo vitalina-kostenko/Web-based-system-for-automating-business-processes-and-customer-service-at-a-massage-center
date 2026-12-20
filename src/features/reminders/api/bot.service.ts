@@ -21,16 +21,16 @@ import {
   patchAutoBooking,
 } from "@/entities/auto-booking";
 import { botTexts, consumeLinkToken, escapeText, formatWhen, getLinkByChat, googleCalendarUrl, parseCommand, setLinkLocale, unlinkUser } from "@/entities/telegram";
-import { defaultLocale, isLocale, localeNames, localeTags, locales, makeT, type Locale } from "@/shared/i18n";
+import { DEFAULT_LOCALE, isLocale, LOCALE_NAMES, LOCALE_TAGS, LOCALES, makeT, type Locale } from "@/shared/i18n";
 import { audit } from "@/shared/services/audit/audit.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { answerCallback, type Answerer, type Button, type SendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
+import { answerCallback, type Answerer, type IButton, type ISendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
 
-type Chat = { id?: number | string; type?: string };
-export type TelegramUpdate = {
-  message?: { text?: string; chat?: Chat; from?: { username?: string } };
-  callback_query?: { id?: string; data?: string; message?: { message_id?: number; chat?: Chat } };
-};
+interface IChat { id?: number | string; type?: string }
+export interface ITelegramUpdate {
+  message?: { text?: string; chat?: IChat; from?: { username?: string } };
+  callback_query?: { id?: string; data?: string; message?: { message_id?: number; chat?: IChat } };
+}
 
 // constant
 const SLOT_DAYS = 14;
@@ -39,12 +39,12 @@ const MAX_SLOTS = 12;
 
 // utils
 const siteUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
-const linkButton = (text: string, path: string): Button[] => (siteUrl().startsWith("https://") ? [{ text, url: `${siteUrl()}${path}` }] : []);
-const rows = (buttons: Button[], perRow: number) => Array.from({ length: Math.ceil(buttons.length / perRow) }, (_, index) => buttons.slice(index * perRow, index * perRow + perRow));
-const shortDay = (date: Date, locale: Locale) => date.toLocaleDateString(localeTags[locale], { weekday: "short", day: "numeric", month: "short" });
-const hhmm = (date: Date, locale: Locale) => date.toLocaleTimeString(localeTags[locale], { hour: "2-digit", minute: "2-digit" });
-const localeOf = (value: string | undefined | null): Locale => (isLocale(value) ? value : defaultLocale);
-const languageButtons = (): Button[][] => [locales.map((code) => ({ text: localeNames[code].full, data: `lg:${code}` }))];
+const linkButton = (text: string, path: string): IButton[] => (siteUrl().startsWith("https://") ? [{ text, url: `${siteUrl()}${path}` }] : []);
+const rows = (buttons: IButton[], perRow: number) => Array.from({ length: Math.ceil(buttons.length / perRow) }, (_, index) => buttons.slice(index * perRow, index * perRow + perRow));
+const shortDay = (date: Date, locale: Locale) => date.toLocaleDateString(LOCALE_TAGS[locale], { weekday: "short", day: "numeric", month: "short" });
+const hhmm = (date: Date, locale: Locale) => date.toLocaleTimeString(LOCALE_TAGS[locale], { hour: "2-digit", minute: "2-digit" });
+const localeOf = (value: string | undefined | null): Locale => (isLocale(value) ? value : DEFAULT_LOCALE);
+const languageButtons = (): IButton[][] => [LOCALES.map((code) => ({ text: LOCALE_NAMES[code].full, data: `lg:${code}` }))];
 
 async function loadMovable(userId: string, id: string, now: Date) {
   const [row] = await db.select().from(appointments).where(and(eq(appointments.id, id), eq(appointments.userId, userId)));
@@ -58,13 +58,13 @@ async function movableVisits(userId: string, now: Date) {
     .slice(0, 5);
 }
 
-export async function handleUpdate(update: TelegramUpdate, send: Sender, now = new Date(), answer: Answerer = answerCallback): Promise<string> {
+export async function handleUpdate(update: ITelegramUpdate, send: Sender, now = new Date(), answer: Answerer = answerCallback): Promise<string> {
   if (update.callback_query) return handleCallback(update.callback_query, send, now, answer);
   const message = update.message;
   if (!message?.text || message.chat?.id === undefined) return "ignored";
   if (message.chat.type && message.chat.type !== "private") return "ignored";
   const chatId = String(message.chat.id);
-  const reply = (text: string, options: SendOptions = {}) => send(chatId, text, { html: true, ...options });
+  const reply = (text: string, options: ISendOptions = {}) => send(chatId, text, { html: true, ...options });
   const existing = await getLinkByChat(chatId);
   const locale = localeOf(existing?.locale);
   const t = makeT(locale);
@@ -191,12 +191,12 @@ async function showMoveMenu(chatId: string, userId: string, send: Sender, now: D
   await sendOrEdit(send, chatId, `🔁 <b>${t("Який запис перенести?")}</b>`, { buttons }, edit);
 }
 
-async function sendOrEdit(send: Sender, chatId: string, text: string, options: SendOptions, edit?: number) {
+async function sendOrEdit(send: Sender, chatId: string, text: string, options: ISendOptions, edit?: number) {
   const result = await send(chatId, text, { html: true, ...options, ...(edit ? { edit } : {}) });
   if (!result.ok && edit) await send(chatId, text, { html: true, ...options });
 }
 
-async function handleCallback(query: NonNullable<TelegramUpdate["callback_query"]>, send: Sender, now: Date, answer: Answerer): Promise<string> {
+async function handleCallback(query: NonNullable<ITelegramUpdate["callback_query"]>, send: Sender, now: Date, answer: Answerer): Promise<string> {
   const chat = query.message?.chat;
   if (!query.id || chat?.id === undefined || (chat.type && chat.type !== "private")) return "ignored";
   const chatId = String(chat.id);
@@ -213,7 +213,7 @@ async function handleCallback(query: NonNullable<TelegramUpdate["callback_query"
     return "not-linked";
   }
   const [action = "", id = "", value = ""] = (query.data ?? "").split(":");
-  const back = (id: string): Button[] => [{ text: `↩️ ${t("Назад")}`, data: id ? `mv:${id}` : "mm" }];
+  const back = (id: string): IButton[] => [{ text: `↩️ ${t("Назад")}`, data: id ? `mv:${id}` : "mm" }];
 
   if (action === "lg") {
     if (!isLocale(id)) return "ignored";
@@ -236,7 +236,7 @@ async function handleCallback(query: NonNullable<TelegramUpdate["callback_query"
   const title = `🔁 <b>${escapeText(t(view?.serviceName ?? "Запис"))}</b>\n🗓 ${t("Зараз")}: ${escapeText(formatWhen(visit.startsAt, false, locale))}`;
 
   if (action === "mv") {
-    const days: Button[] = [];
+    const days: IButton[] = [];
     for (let offset = 0; offset < SLOT_DAYS && days.length < MAX_DAYS; offset += 1) {
       const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
       const slots = (await listRescheduleSlots(visit, toDateKey(day))).filter((slot) => slot > now);

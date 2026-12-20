@@ -1,11 +1,11 @@
 // interface
-export type EmailContent = {
+export interface IEmailContent {
   title: string;
   intro: string;
   rows?: { label: string; value: string }[];
   button?: { label: string; url: string };
   note?: string;
-};
+}
 
 // constant
 const BRAND = "#1d4a3e";
@@ -23,7 +23,7 @@ export function safeUrl(url: string) {
 const PHISHING_NOTE =
   "Calma ніколи не просить у листах пароль, код підтвердження чи дані банківської картки. Перш ніж натиснути кнопку, перевірте адресу сайту. Якщо лист здається підозрілим, просто проігноруйте його й напишіть нам.";
 
-export function renderEmail(content: EmailContent, siteName = "Calma") {
+export function renderEmail(content: IEmailContent, siteName = "Calma") {
   const url = content.button ? safeUrl(content.button.url) : null;
   const rows = (content.rows ?? [])
     .map(

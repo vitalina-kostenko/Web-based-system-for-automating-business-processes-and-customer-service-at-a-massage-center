@@ -4,7 +4,7 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { PageTitle } from "@/shared/ui";
 
 // component
-export async function NotFoundPage() {
+async function NotFoundPageComponent() {
   const t = await getT();
   // return
   return (
@@ -26,3 +26,5 @@ export async function NotFoundPage() {
     </div>
   );
 }
+
+export default NotFoundPageComponent;

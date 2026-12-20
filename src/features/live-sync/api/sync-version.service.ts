@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/shared/models";
-import type { SessionUser } from "@/shared/services/auth/session.service";
+import type { ISessionUser } from "@/shared/services/auth/session.service";
 
-export async function getSyncVersion(user: SessionUser) {
+export async function getSyncVersion(user: ISessionUser) {
   const scope =
     user.role === "admin"
       ? sql`true`

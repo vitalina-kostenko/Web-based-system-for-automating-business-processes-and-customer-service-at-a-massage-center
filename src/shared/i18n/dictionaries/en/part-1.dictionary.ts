@@ -1,4 +1,4 @@
-export const enPart1: Record<string, string> = {
+export const EN_PART1: Record<string, string> = {
   "Залишилось сеансів: {v0}": "Sessions left: {v0}",
   "Немає пакета з цією процедурою": "No package with this treatment",
   "Баланс: {v0} ₴": "Balance: {v0} ₴",

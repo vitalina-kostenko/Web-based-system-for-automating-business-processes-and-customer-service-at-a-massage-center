@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { auth } from "../src/shared/services/auth/auth.config";
+import { auth } from "@/shared/services/auth/auth.config";
 import { randomUUID as uuid } from "node:crypto";
 import { generateMasters, locationData, profiles } from "./demo-masters.script";
 import {
@@ -17,8 +17,8 @@ import {
   payments,
   subscriptions,
   walletTransactions,
-} from "../src/shared/models";
-import { appointments, clientPreferences, db, masterSchedules, masterServices, masters, promoCodes, reviews, services, user } from "../src/shared/models";
+} from "@/shared/models";
+import { appointments, clientPreferences, db, masterSchedules, masterServices, masters, promoCodes, reviews, services, user } from "@/shared/models";
 import { demoPartner, demoProducts } from "./demo-shop.script";
 
 const serviceData = [

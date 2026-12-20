@@ -6,7 +6,7 @@ import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { formatPrice } from "@/shared/utils/format.util";
 import { useT } from "@/shared/i18n";
 
-const paidText: Record<string, string> = {
+const PAID_TEXT: Record<string, string> = {
   topup: "Гаманець поповнено. Гроші вже на балансі.",
   package: "Пакет придбано. Сеанси з нього з’являться під час запису як спосіб оплати «Сеанс із пакета».",
   appointment: "Запис оплачено. Статус можна переглянути в розділі «Мої записи».",
@@ -15,7 +15,7 @@ const paidText: Record<string, string> = {
 };
 
 // component
-export function PaymentResult() {
+function PaymentResultComponent() {
   const t = useT();
   const params = useSearchParams();
   const pathname = usePathname();
@@ -40,7 +40,7 @@ export function PaymentResult() {
         <p className="text-base font-semibold">
           {paid ? t("Оплата пройшла успішно{amount}", { amount }) : failed === "failed" ? t("Банк відхилив платіж") : t("Оплату скасовано")}
         </p>
-        <p>{paid ? (paidText[purpose] ?? t("Платіж зараховано.")) : t("Гроші не списано. Можна спробувати ще раз.")}</p>
+        <p>{paid ? (PAID_TEXT[purpose] ?? t("Платіж зараховано.")) : t("Гроші не списано. Можна спробувати ще раз.")}</p>
       </div>
       <button
         aria-label={t("Закрити")}
@@ -55,3 +55,5 @@ export function PaymentResult() {
     </div>
   );
 }
+
+export default PaymentResultComponent;

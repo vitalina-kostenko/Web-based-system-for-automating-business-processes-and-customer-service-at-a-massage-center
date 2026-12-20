@@ -1,13 +1,13 @@
 "use client";
 
 import { useContext } from "react";
-import { PanelContext } from "../model/product-panel.context";
+import { PanelContext } from "@/features/shop/model/product-panel.context";
 
 // interface
-type ProductDetailsButtonProps = { productId: string; label: string; className?: string };
+interface IProps { productId: string; label: string; className?: string }
 
 // component
-export function ProductDetailsButton({ productId, label, className }: ProductDetailsButtonProps) {
+function ProductDetailsButtonComponent({ productId, label, className }: IProps) {
   const context = useContext(PanelContext);
   // return
   return (
@@ -16,3 +16,5 @@ export function ProductDetailsButton({ productId, label, className }: ProductDet
     </button>
   );
 }
+
+export default ProductDetailsButtonComponent;

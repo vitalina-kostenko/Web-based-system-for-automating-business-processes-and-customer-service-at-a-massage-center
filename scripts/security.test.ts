@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decideWindow } from "../src/shared/services/rate-limit/rate-limit.service";
-import { sanitizeDetails } from "../src/shared/services/audit/audit.service";
-import { actionMail, devOutbox, isMailConfigured, sendMail } from "../src/shared/services/mail/mail.service";
-import { auditLabels } from "../src/entities/audit/lib/audit.util";
+import { decideWindow } from "@/shared/services/rate-limit/rate-limit.service";
+import { sanitizeDetails } from "@/shared/services/audit/audit.service";
+import { actionMail, devOutbox, isMailConfigured, sendMail } from "@/shared/services/mail/mail.service";
+import { AUDIT_LABELS } from "@/entities/audit/lib/audit.util";
 
 test("ліміт: перший запит відкриває вікно", () => {
   assert.deepEqual(decideWindow(null, 3, 60_000, 1000), { allowed: true, next: { windowStart: 1000, count: 1 } });
@@ -52,7 +52,7 @@ test("журнал: довгі рядки обрізаються до 200 сим
 
 test("журнал: кожна дія, що пишеться в коді, має підпис", () => {
   for (const action of ["appointment.status", "appointment.no_show", "account.2fa_disable", "account.delete", "payment.settled", "team.invite"]) {
-    assert.ok(auditLabels[action], action);
+    assert.ok(AUDIT_LABELS[action], action);
   }
 });
 

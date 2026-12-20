@@ -1,1 +1,1 @@
-export { getUserProfile, hasTwoFactor } from "./api/user.queries";
+export { getUserProfile, hasTwoFactor } from "@/entities/user/api/user.queries";

@@ -1,17 +1,19 @@
-import { AuthHeader } from "./auth-header.component";
-import { DashboardHeader } from "./dashboard-header.component";
-import { LandingHeader } from "./landing-header.component";
+import AuthHeaderComponent, { } from "@/widgets/header/ui/auth-header.component";
+import DashboardHeaderComponent, { } from "@/widgets/header/ui/dashboard-header.component";
+import LandingHeaderComponent, { } from "@/widgets/header/ui/landing-header.component";
 
 // interface
-type HeaderProps = {
+interface IProps {
   variant: "landing" | "dashboard" | "auth";
   userId?: string;
-};
+}
 
 // component
-export function Header({ variant, userId }: HeaderProps) {
+function HeaderComponent({ variant, userId }: IProps) {
   // return
-  if (variant === "dashboard" && userId) return <DashboardHeader userId={userId} />;
-  if (variant === "auth") return <AuthHeader />;
-  return <LandingHeader />;
+  if (variant === "dashboard" && userId) return <DashboardHeaderComponent userId={userId} />;
+  if (variant === "auth") return <AuthHeaderComponent />;
+  return <LandingHeaderComponent />;
 }
+
+export default HeaderComponent;

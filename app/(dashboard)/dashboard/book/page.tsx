@@ -1,6 +1,12 @@
-import { BookPage } from "@/modules/book";
+import { BookPageComponent } from "@/modules/book";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ service?: string; date?: string; master?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ service?: string; date?: string; master?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { service, date, master } = await searchParams;
-  return <BookPage serviceId={service} date={date} masterId={master} />;
+  return <BookPageComponent serviceId={service} date={date} masterId={master} />;
 }

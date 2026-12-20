@@ -1,2 +1,2 @@
-export { AuthPage } from "./auth.page";
-export type { AuthVariant } from "./auth.constants";
+export { default as AuthPageComponent } from "@/modules/auth/auth.page";
+export type { AuthVariant } from "@/modules/auth/auth.constants";

@@ -1,11 +1,11 @@
-export { getClientRatingSummaries, listAllRatedAppointmentIds, listRatedAppointmentIds, saveClientRating } from "./api/client-rating.queries";
+export { getClientRatingSummaries, listAllRatedAppointmentIds, listRatedAppointmentIds, saveClientRating } from "@/entities/client-rating/api/client-rating.queries";
 export {
-  clientRatingTagLabels,
+  CLIENT_RATING_TAG_LABELS,
   clientRatingTags,
   isValidScore,
-  negativeTags,
+  NEGATIVE_TAGS,
   summarizeClientRatings,
-  type ClientRatingSummary,
+  type IClientRatingSummary,
   type ClientRatingTag,
-} from "./lib/client-rating.util";
-export { ClientRatingBadge } from "./ui/client-rating-badge.component";
+} from "@/entities/client-rating/lib/client-rating.util";
+export { default as ClientRatingBadgeComponent } from "@/entities/client-rating/ui/client-rating-badge.component";

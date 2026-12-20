@@ -3,14 +3,14 @@
 import { usePathname } from "next/navigation";
 import type { Role } from "@/shared/constants/roles.constants";
 import { formatLongDate } from "@/shared/utils/format.util";
-import { navFor, navGroupLabels } from "@/widgets/sidebar/client";
-import { useT, localeTags, useLocale } from "@/shared/i18n";
+import { navFor, NAV_GROUP_LABELS } from "@/widgets/sidebar/client";
+import { useT, LOCALE_TAGS, useLocale } from "@/shared/i18n";
 
 // interface
-type PageBandProps = { role: Role };
+interface IProps { role: Role }
 
 // component
-export function PageBand({ role }: PageBandProps) {
+function PageBandComponent({ role }: IProps) {
   const locale = useLocale();
   const t = useT();
   const pathname = usePathname();
@@ -39,7 +39,7 @@ export function PageBand({ role }: PageBandProps) {
         </span>
         <div>
           <p className="text-xs text-white/60">
-            {t(navGroupLabels[item.group])} · <span className="capitalize">{formatLongDate(new Date(), localeTags[locale])}</span>
+            {t(NAV_GROUP_LABELS[item.group])} · <span className="capitalize">{formatLongDate(new Date(), LOCALE_TAGS[locale])}</span>
           </p>
           <h1 className="font-display text-3xl font-semibold tracking-tight">
             {t(item.label)}
@@ -49,3 +49,5 @@ export function PageBand({ role }: PageBandProps) {
     </section>
   );
 }
+
+export default PageBandComponent;

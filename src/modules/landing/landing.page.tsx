@@ -7,24 +7,24 @@ import {
 } from "@/entities/review";
 import { listPackages } from "@/entities/package";
 import { Reveal } from "@/shared/ui";
-import { listServices, ServiceCatalog } from "@/entities/service";
+import { listServices, ServiceCatalogComponent } from "@/entities/service";
 import { listPartners, listProducts } from "@/entities/shop";
 import {
-  CtaSection,
-  FaqSection,
-  FeaturesSection,
-  HeroSection,
-  LoyaltySection,
-  MastersSection,
-  PackagesSection,
-  PartnersSection,
-  ReviewsSection,
-  RitualsSection,
-  StepsSection,
-} from "./elements";
+  CtaSectionComponent,
+  FaqSectionComponent,
+  FeaturesSectionComponent,
+  HeroSectionComponent,
+  LoyaltySectionComponent,
+  MastersSectionComponent,
+  PackagesSectionComponent,
+  PartnersSectionComponent,
+  ReviewsSectionComponent,
+  RitualsSectionComponent,
+  StepsSectionComponent,
+} from "@/modules/landing/elements";
 
 // component
-export async function LandingPage() {
+async function LandingPageComponent() {
   const [
     services,
     masters,
@@ -74,22 +74,22 @@ export async function LandingPage() {
       reviews: ratings.get(m.id)?.total,
     }));
   const revealed = [
-    <StepsSection key="steps" />,
-    <ServiceCatalog key="services" services={ratedServices} />,
-    <PackagesSection key="packages" packages={landingPackages} />,
-    <RitualsSection key="rituals" />,
-    <MastersSection key="masters" masters={mastersView} total={directory.length} cities={cityNames} />,
+    <StepsSectionComponent key="steps" />,
+    <ServiceCatalogComponent key="services" services={ratedServices} />,
+    <PackagesSectionComponent key="packages" packages={landingPackages} />,
+    <RitualsSectionComponent key="rituals" />,
+    <MastersSectionComponent key="masters" masters={mastersView} total={directory.length} cities={cityNames} />,
   ];
   const revealedAfterPartners = [
-    <FeaturesSection key="features" />,
-    <LoyaltySection key="loyalty" />,
-    <ReviewsSection key="reviews" reviews={reviews} />,
-    <FaqSection key="faq" />,
+    <FeaturesSectionComponent key="features" />,
+    <LoyaltySectionComponent key="loyalty" />,
+    <ReviewsSectionComponent key="reviews" reviews={reviews} />,
+    <FaqSectionComponent key="faq" />,
   ];
   // return
   return (
     <main>
-      <HeroSection
+      <HeroSectionComponent
         rating={summary.average}
         reviewsTotal={summary.total}
         mastersTotal={masters.length}
@@ -98,7 +98,7 @@ export async function LandingPage() {
       {revealed.map((section) => (
         <Reveal key={section.key}>{section}</Reveal>
       ))}
-      <PartnersSection
+      <PartnersSectionComponent
         partners={partners.map((p) => ({ id: p.id, name: p.name, description: p.description, demo: p.demo }))}
         products={usedProducts.map(({ product }) => ({
           id: product.id,
@@ -110,7 +110,9 @@ export async function LandingPage() {
       {revealedAfterPartners.map((section) => (
         <Reveal key={section.key}>{section}</Reveal>
       ))}
-      <CtaSection />
+      <CtaSectionComponent />
     </main>
   );
 }
+
+export default LandingPageComponent;

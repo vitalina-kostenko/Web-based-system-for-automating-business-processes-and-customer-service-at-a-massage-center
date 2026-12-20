@@ -23,6 +23,7 @@ src/
 Діаграма пакетів і групи вимог: `docs/sprint-1/README.md`.
 
 ## Іменування
+Компоненти `XComponent` з `export default` (в `index.ts`: `export { default as XComponent }`), пропси `interface IProps`, спільні об'єктні типи `interface IName`, хуки `useName` у `*.hook.ts`, константи `UPPER_SNAKE_CASE`. Винятки: примітиви `shared/ui` (`Card`, `Badge`, `Select`). Усі імпорти через `@/`.
 `*.component.tsx`, `*.page.tsx`, `*.actions.ts` (server actions), `*.queries.ts`, `*.types.ts`, `*.util.ts`, `*.config.ts`, `*.service.ts`, `*.client.ts`, `*.schema.ts`.
 Жоден файл не довший за 700 рядків, повторювана розмітка будується через `map` з масиву констант. Коментарі в коді лише маркери `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// return`.
 

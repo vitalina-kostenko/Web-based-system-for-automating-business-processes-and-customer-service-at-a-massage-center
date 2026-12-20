@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { ClipboardList, HeartPulse, MessagesSquare } from "lucide-react";
-import { paidOffers, type PaidOfferId } from "@/shared/constants/wellness.constants";
+import { PAID_OFFERS, type PaidOfferId } from "@/shared/constants/wellness.constants";
 import { Badge, Card } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-type PaidOffersProps = { consultationServiceId?: string };
+interface IProps { consultationServiceId?: string }
 
-const icons: Record<PaidOfferId, typeof ClipboardList> = {
+const ICONS: Record<PaidOfferId, typeof ClipboardList> = {
   consultation: MessagesSquare,
   plan: ClipboardList,
   tracking: HeartPulse,
 };
 
 // component
-export async function PaidOffers({ consultationServiceId }: PaidOffersProps) {
+async function PaidOffersComponent({ consultationServiceId }: IProps) {
   const t = await getT();
   // return
   return (
@@ -25,8 +25,8 @@ export async function PaidOffers({ consultationServiceId }: PaidOffersProps) {
           {t("Опитування, підбір, нагадування й календар безкоштовні. Платні лише послуги нижче.")}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        {paidOffers.map((offer) => {
-          const Icon = icons[offer.id];
+        {PAID_OFFERS.map((offer) => {
+          const Icon = ICONS[offer.id];
           const bookable = offer.available && consultationServiceId;
           return (
             <Card as="article" className="flex flex-col gap-3" key={offer.id}>
@@ -52,3 +52,5 @@ export async function PaidOffers({ consultationServiceId }: PaidOffersProps) {
     </section>
   );
 }
+
+export default PaidOffersComponent;

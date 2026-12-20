@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { packageRefund } from "../src/entities/package/lib/package.util";
+import { packageRefund } from "@/entities/package/lib/package.util";
 
 const credit = (total: number, used: number, unitPrice: number) => ({ total, used, unitPrice });
 

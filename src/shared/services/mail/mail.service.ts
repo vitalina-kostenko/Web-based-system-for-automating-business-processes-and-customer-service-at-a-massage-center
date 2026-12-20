@@ -1,8 +1,8 @@
 import nodemailer from "nodemailer";
-import { renderEmail } from "../notify/email-template.util";
+import { renderEmail } from "@/shared/services/notify/email-template.util";
 
 // interface
-export type Mail = { to: string; subject: string; text: string; html?: string };
+export interface IMail { to: string; subject: string; text: string; html?: string }
 
 const smtpConfigured = () => Boolean(process.env.SMTP_USER && process.env.SMTP_PASSWORD);
 
@@ -18,13 +18,13 @@ function smtpTransport() {
   });
 }
 
-const sent: Mail[] = [];
-export const devOutbox = () => sent;
+const SENT: IMail[] = [];
+export const devOutbox = () => SENT;
 
-export async function sendMail(mail: Mail) {
+export async function sendMail(mail: IMail) {
   if (!isMailConfigured()) {
-    sent.push(mail);
-    if (sent.length > 50) sent.shift();
+    SENT.push(mail);
+    if (SENT.length > 50) SENT.shift();
     console.info(`[mail] → ${mail.to}: ${mail.subject}\n${mail.text}`);
     return { ok: true as const, dev: true };
   }
@@ -54,7 +54,7 @@ export async function sendMail(mail: Mail) {
   return { ok: true as const, dev: false };
 }
 
-export function actionMail(to: string, subject: string, intro: string, url: string, button: string): Mail {
+export function actionMail(to: string, subject: string, intro: string, url: string, button: string): IMail {
   const { html, text } = renderEmail({ title: subject, intro, button: { label: button, url }, note: "Якщо це були не ви, просто проігноруйте лист." });
   return { to, subject, text, html };
 }

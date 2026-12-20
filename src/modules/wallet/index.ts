@@ -1,1 +1,1 @@
-export * from "./wallet.page";
+export { default as WalletPageComponent } from "@/modules/wallet/wallet.page";

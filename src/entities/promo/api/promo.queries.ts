@@ -11,16 +11,16 @@ export async function listPromoCodes() {
 }
 
 // interface
-export type PromoUsage = {
+export interface IPromoUsage {
   code: string;
   uses: number;
   people: number;
   saved: number;
   revenue: number;
   lastUsedAt: Date | null;
-};
+}
 
-export type PromoUse = {
+export interface IPromoUse {
   id: string;
   code: string;
   clientName: string;
@@ -28,11 +28,11 @@ export type PromoUse = {
   saved: number;
   status: string;
   usedAt: Date;
-};
+}
 
 const NOT_LOST = sql`${appointments.status} not in ('cancelled', 'no_show')`;
 
-export async function promoUsageByCode(): Promise<PromoUsage[]> {
+export async function promoUsageByCode(): Promise<IPromoUsage[]> {
   const rows = await db
     .select({
       code: appointments.promoCode,
@@ -61,7 +61,7 @@ export async function promoUsageTotals() {
   return row;
 }
 
-export async function recentPromoUses(limit = 8): Promise<PromoUse[]> {
+export async function recentPromoUses(limit = 8): Promise<IPromoUse[]> {
   const rows = await db
     .select({
       id: appointments.id,

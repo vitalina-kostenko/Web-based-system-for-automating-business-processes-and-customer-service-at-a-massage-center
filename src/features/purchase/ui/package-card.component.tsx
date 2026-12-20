@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { Check, Sparkles } from "lucide-react";
 import { sessionsCount, type PackageView } from "@/entities/package";
-import { BuyButtons } from "./buy-buttons.component";
+import BuyButtonsComponent, { } from "@/features/purchase/ui/buy-buttons.component";
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-type PackageCardProps = { pkg: PackageView; walletBalance?: number; buyable?: boolean };
+interface IProps { pkg: PackageView; walletBalance?: number; buyable?: boolean }
 
 // component
-export async function PackageCard({ pkg, walletBalance = 0, buyable = true }: PackageCardProps) {
+async function PackageCardComponent({ pkg, walletBalance = 0, buyable = true }: IProps) {
   const t = await getT();
   const perks = [
     t("{v1} процедур на {validDays} днів", { v1: sessionsCount(pkg.items), validDays: pkg.validDays }),
@@ -60,7 +60,9 @@ export async function PackageCard({ pkg, walletBalance = 0, buyable = true }: Pa
         <Link href="/dashboard/packages" className={pkg.highlight ? "btn-primary" : "btn-outline"}>
           {t("Обрати пакет")}</Link>
       )}
-      {buyable && <BuyButtons target={{ kind: "package", packageId: pkg.id }} walletBalance={walletBalance} price={pkg.price} />}
+      {buyable && <BuyButtonsComponent target={{ kind: "package", packageId: pkg.id }} walletBalance={walletBalance} price={pkg.price} />}
     </Card>
   );
 }
+
+export default PackageCardComponent;

@@ -15,16 +15,16 @@ import {
   telegramLinks,
   user as userTable,
   walletTransactions,
-} from "../src/shared/models";
-import { cancelPackageWithRefund } from "../src/features/purchase/api/cancel-package.service";
-import { settlePayment } from "../src/features/checkout/api/settle.service";
-import { grantPackage, listClientPackages } from "../src/entities/package";
-import { createPayment } from "../src/entities/payment";
-import { getBalance } from "../src/entities/wallet";
-import { notify } from "../src/entities/notification";
-import { deliverToUser } from "../src/shared/services/notify/deliver.service";
-import { devOutbox } from "../src/shared/services/mail/mail.service";
-import { outbox } from "../src/shared/services/telegram/telegram.service";
+} from "@/shared/models";
+import { cancelPackageWithRefund } from "@/features/purchase/api/cancel-package.service";
+import { settlePayment } from "@/features/checkout/api/settle.service";
+import { grantPackage, listClientPackages } from "@/entities/package";
+import { createPayment } from "@/entities/payment";
+import { getBalance } from "@/entities/wallet";
+import { notify } from "@/entities/notification";
+import { deliverToUser } from "@/shared/services/notify/deliver.service";
+import { devOutbox } from "@/shared/services/mail/mail.service";
+import { OUTBOX } from "@/shared/services/telegram/telegram.service";
 
 const tag = randomUUID().slice(0, 8);
 const ids = { service: `s-${tag}`, pkg: `p-${tag}` };
@@ -206,7 +206,7 @@ test("сповіщення: notify() зберігає запис у кабіне
   const saved = await db.select().from(notifications).where(eq(notifications.userId, user));
   assert.equal(saved.length, 1);
   assert.ok(devOutbox().some((mail) => mail.to === `${user}@test.local` && mail.subject === `Тест ${tag}`));
-  assert.ok(outbox.some((message) => message.chatId === `chat-${user}` && message.text.includes(`Тест ${tag}`)));
+  assert.ok(OUTBOX.some((message) => message.chatId === `chat-${user}` && message.text.includes(`Тест ${tag}`)));
 });
 
 test("сповіщення: inAppOnly лишає тільки запис у кабінеті", async () => {
@@ -223,7 +223,7 @@ test("оплата карткою: успішне поповнення спов�
   const titles = (await db.select().from(notifications).where(eq(notifications.userId, user))).map((n) => n.title);
   assert.deepEqual(titles, ["Оплата пройшла"]);
   assert.ok(devOutbox().some((mail) => mail.to === `${user}@test.local` && mail.subject === "Оплата пройшла"));
-  assert.ok(outbox.some((message) => message.chatId === `chat-${user}` && message.text.includes("500 ₴")));
+  assert.ok(OUTBOX.some((message) => message.chatId === `chat-${user}` && message.text.includes("500 ₴")));
 });
 
 test("оплата карткою: повторний виклик не шле друге сповіщення", async () => {

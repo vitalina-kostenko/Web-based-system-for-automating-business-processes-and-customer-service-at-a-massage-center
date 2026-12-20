@@ -4,10 +4,13 @@ import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-export type Stat = { label: string; value: string | number; icon: LucideIcon; hint?: string; info?: string; accent?: boolean };
+export interface IStat { label: string; value: string | number; icon: LucideIcon; hint?: string; info?: string; accent?: boolean }
+
+// interface
+interface IProps { stats: IStat[] }
 
 // component
-export async function StatsGrid({ stats }: { stats: Stat[] }) {
+async function StatsGridComponent({ stats }: IProps) {
   const t = await getT();
   // return
   return (
@@ -30,3 +33,5 @@ export async function StatsGrid({ stats }: { stats: Stat[] }) {
     </div>
   );
 }
+
+export default StatsGridComponent;

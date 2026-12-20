@@ -1,1 +1,1 @@
-export { MarkReadButton } from "./ui/mark-read-button.component";
+export { default as MarkReadButtonComponent } from "@/features/read-notifications/ui/mark-read-button.component";

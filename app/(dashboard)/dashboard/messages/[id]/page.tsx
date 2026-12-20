@@ -1,6 +1,12 @@
-import { MessagesPage } from "@/modules/messages";
+import { MessagesPageComponent } from "@/modules/messages";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+// interface
+interface IProps {
+  params: Promise<{ id: string }>;
+}
+
+// page
+export default async function Page({ params }: IProps) {
   const { id } = await params;
-  return <MessagesPage conversationId={id} />;
+  return <MessagesPageComponent conversationId={id} />;
 }

@@ -1,18 +1,21 @@
 import { CalendarClock, Hourglass, UserPlus, Users, Wallet } from "lucide-react";
 import { listAppointments, splitByDay, summarizeClients } from "@/entities/appointment";
-import { type SessionUser } from "@/shared/services/auth/session.service";
+import { type ISessionUser } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
-import { StatsGrid } from "@/shared/components";
+import { StatsGridComponent } from "@/shared/components";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
-import { localeTags } from "@/shared/i18n";
-import { DashboardAppointments } from "./dashboard-appointments.component";
-import { DashboardGreeting } from "./dashboard-greeting.component";
-import { RevenueChart } from "./revenue-chart.component";
-import { TodaySchedule } from "./today-schedule.component";
-import { revenueByDay, sumCompleted } from "../dashboard.util";
+import { LOCALE_TAGS } from "@/shared/i18n";
+import DashboardAppointmentsComponent, { } from "@/modules/dashboard/elements/dashboard-appointments.component";
+import DashboardGreetingComponent, { } from "@/modules/dashboard/elements/dashboard-greeting.component";
+import RevenueChartComponent, { } from "@/modules/dashboard/elements/revenue-chart.component";
+import TodayScheduleComponent, { } from "@/modules/dashboard/elements/today-schedule.component";
+import { revenueByDay, sumCompleted } from "@/modules/dashboard/dashboard.util";
+
+// interface
+interface IProps { user: ISessionUser }
 
 // component
-export async function AdminOverview({ user }: { user: SessionUser }) {
+async function AdminOverviewComponent({ user }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   const items = await listAppointments();
@@ -23,7 +26,7 @@ export async function AdminOverview({ user }: { user: SessionUser }) {
   // return
   return (
     <>
-      <DashboardGreeting
+      <DashboardGreetingComponent
         name={user.name}
         subtitle={t("Стан центру на сьогодні")}
         actions={[
@@ -31,7 +34,7 @@ export async function AdminOverview({ user }: { user: SessionUser }) {
           { href: "/dashboard/admin/calendar", label: t("Календар"), icon: CalendarClock, primary: true },
         ]}
       />
-      <StatsGrid
+      <StatsGridComponent
         stats={[
           { label: t("Записів сьогодні"), info: t("Усі записи на сьогоднішній день по всіх майстрах."), value: today.length, icon: CalendarClock, accent: true },
           { label: t("Чекають підтвердження"), info: t("Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час."), value: pending.length, icon: Hourglass },
@@ -40,13 +43,15 @@ export async function AdminOverview({ user }: { user: SessionUser }) {
         ]}
       />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <RevenueChart data={revenueByDay(items, now, localeTags[locale])} />
-        <TodaySchedule items={today} showMaster moreHref="/dashboard/admin/calendar" />
+        <RevenueChartComponent data={revenueByDay(items, now, LOCALE_TAGS[locale])} />
+        <TodayScheduleComponent items={today} showMaster moreHref="/dashboard/admin/calendar" />
       </div>
       <section className="space-y-3">
         <h2 className="font-semibold">{t("Потребують підтвердження")}</h2>
-        <DashboardAppointments items={pending.slice(0, 5)} manage />
+        <DashboardAppointmentsComponent items={pending.slice(0, 5)} manage />
       </section>
     </>
   );
 }
+
+export default AdminOverviewComponent;

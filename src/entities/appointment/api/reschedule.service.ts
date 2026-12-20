@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { appointments, db, services } from "@/shared/models";
 import { fail, type ActionResult } from "@/shared/interfaces";
-import { findFreeSlots, isSlotFree, withMasterLock } from "./availability.service";
+import { findFreeSlots, isSlotFree, withMasterLock } from "@/entities/appointment/api/availability.service";
 
 // interface
 export type AppointmentRow = typeof appointments.$inferSelect;

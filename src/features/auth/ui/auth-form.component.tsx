@@ -6,21 +6,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Field } from "@/shared/ui";
 import { authClient } from "@/shared/services/auth/auth.client";
-import { siteConfig } from "@/shared/constants/site.constants";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import type { AccountType } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type AuthFormProps = { mode: "sign-in" | "sign-up"; inviteToken?: string; inviteEmail?: string };
+interface IProps { mode: "sign-in" | "sign-up"; inviteToken?: string; inviteEmail?: string }
 
-const accountOptions: { value: AccountType; title: string; text: string; icon: typeof UserRound }[] = [
+const ACCOUNT_OPTIONS: { value: AccountType; title: string; text: string; icon: typeof UserRound }[] = [
   { value: "personal", title: "Особистий", text: "Записуюсь на масаж як клієнт", icon: UserRound },
   { value: "business", title: "Бізнес / команда", text: "Керую центром і додаю працівників", icon: Building2 },
 ];
 
 // component
-export function AuthForm({ mode, inviteToken, inviteEmail }: AuthFormProps) {
+function AuthFormComponent({ mode, inviteToken, inviteEmail }: IProps) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -79,7 +79,7 @@ export function AuthForm({ mode, inviteToken, inviteEmail }: AuthFormProps) {
       {isSignUp && !inviteToken && (
         <fieldset className="grid grid-cols-2 gap-2">
           <legend className="mb-1.5 text-sm font-medium">{t("Тип акаунта")}</legend>
-          {accountOptions.map(({ value, title, text, icon: Icon }) => (
+          {ACCOUNT_OPTIONS.map(({ value, title, text, icon: Icon }) => (
             <label
               key={value}
               className={cn(
@@ -143,7 +143,7 @@ export function AuthForm({ mode, inviteToken, inviteEmail }: AuthFormProps) {
       <button className="btn-primary w-full" disabled={pending}>
         {!isSignUp ? t("Увійти") : inviteToken ? t("Приєднатись до команди") : accountType === "business" ? t("Створити бізнес-акаунт") : t("Створити акаунт")}
       </button>
-      {siteConfig.isClerkEnabled && !inviteToken && accountType === "personal" && (
+      {SITE_CONFIG.isClerkEnabled && !inviteToken && accountType === "personal" && (
         <Link href="/clerk" className="btn-outline w-full">
           {t("Продовжити через Clerk")}</Link>
       )}
@@ -156,3 +156,5 @@ export function AuthForm({ mode, inviteToken, inviteEmail }: AuthFormProps) {
     </form>
   );
 }
+
+export default AuthFormComponent;

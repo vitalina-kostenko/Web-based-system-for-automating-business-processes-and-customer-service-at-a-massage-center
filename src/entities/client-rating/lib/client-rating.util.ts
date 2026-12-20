@@ -1,10 +1,9 @@
-
-import { CLIENT_RATING_TAGS, type ClientRatingSummary, type ClientRatingTag } from "@/shared/interfaces";
+import { CLIENT_RATING_TAGS, type IClientRatingSummary, type ClientRatingTag } from "@/shared/interfaces";
 
 export const clientRatingTags = CLIENT_RATING_TAGS;
-export type { ClientRatingSummary, ClientRatingTag };
+export type { IClientRatingSummary, ClientRatingTag };
 
-export const clientRatingTagLabels: Record<ClientRatingTag, string> = {
+export const CLIENT_RATING_TAG_LABELS: Record<ClientRatingTag, string> = {
   late: "Запізнився",
   ignores_rules: "Порушував правила центру",
   conflict: "Конфліктна поведінка",
@@ -12,15 +11,15 @@ export const clientRatingTagLabels: Record<ClientRatingTag, string> = {
   follows_advice: "Виконує рекомендації",
 };
 
-export const negativeTags: ClientRatingTag[] = ["late", "ignores_rules", "conflict"];
+export const NEGATIVE_TAGS: ClientRatingTag[] = ["late", "ignores_rules", "conflict"];
 
 // interface
-type RatingRow = { punctuality: number; politeness: number; followsAdvice: number; tags: string[] };
+interface IRatingRow { punctuality: number; politeness: number; followsAdvice: number; tags: string[] }
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function summarizeClientRatings(rows: RatingRow[]): ClientRatingSummary | null {
+export function summarizeClientRatings(rows: IRatingRow[]): IClientRatingSummary | null {
   if (!rows.length) return null;
-  const mean = (pick: (r: RatingRow) => number) => rows.reduce((sum, r) => sum + pick(r), 0) / rows.length;
+  const mean = (pick: (r: IRatingRow) => number) => rows.reduce((sum, r) => sum + pick(r), 0) / rows.length;
   const punctuality = mean((r) => r.punctuality);
   const politeness = mean((r) => r.politeness);
   const followsAdvice = mean((r) => r.followsAdvice);
@@ -31,7 +30,7 @@ export function summarizeClientRatings(rows: RatingRow[]): ClientRatingSummary |
     }
   }
   const average = (punctuality + politeness + followsAdvice) / 3;
-  const negatives = negativeTags.reduce((sum, tag) => sum + (tags[tag] ?? 0), 0);
+  const negatives = NEGATIVE_TAGS.reduce((sum, tag) => sum + (tags[tag] ?? 0), 0);
   return {
     count: rows.length,
     average: round1(average),

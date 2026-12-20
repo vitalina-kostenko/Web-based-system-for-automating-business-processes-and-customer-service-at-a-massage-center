@@ -1,14 +1,14 @@
 "use client";
 
 import { useTransition } from "react";
-import { toggleServiceAction } from "../api/manage-service.actions";
+import { toggleServiceAction } from "@/features/manage-service/api/manage-service.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type ServiceToggleProps = { id: string; active: boolean };
+interface IProps { id: string; active: boolean }
 
 // component
-export function ServiceToggle({ id, active }: ServiceToggleProps) {
+function ServiceToggleComponent({ id, active }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   // return
@@ -22,3 +22,5 @@ export function ServiceToggle({ id, active }: ServiceToggleProps) {
     </button>
   );
 }
+
+export default ServiceToggleComponent;

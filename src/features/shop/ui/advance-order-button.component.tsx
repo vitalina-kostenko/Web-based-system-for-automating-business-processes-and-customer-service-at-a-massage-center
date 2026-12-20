@@ -2,10 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { advanceOrderAction } from "../api/shop.actions";
+import { advanceOrderAction } from "@/features/shop/api/shop.actions";
 import { useT } from "@/shared/i18n";
+// interface
+interface IProps { orderId: string; to: "ready" | "completed"; label: string }
 
-export function AdvanceOrderButton({ orderId, to, label }: { orderId: string; to: "ready" | "completed"; label: string }) {
+// component
+function AdvanceOrderButtonComponent({ orderId, to, label }: IProps) {
   const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -30,3 +33,5 @@ export function AdvanceOrderButton({ orderId, to, label }: { orderId: string; to
     </span>
   );
 }
+
+export default AdvanceOrderButtonComponent;

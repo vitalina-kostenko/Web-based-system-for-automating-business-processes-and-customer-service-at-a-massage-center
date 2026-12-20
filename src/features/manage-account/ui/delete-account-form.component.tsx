@@ -4,11 +4,14 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { Field } from "@/shared/ui";
-import { deleteAccountAction } from "../api/manage-account.actions";
+import { deleteAccountAction } from "@/features/manage-account/api/manage-account.actions";
 import { useT } from "@/shared/i18n";
 
+// interface
+interface IProps { disabledReason?: string }
+
 // component
-export function DeleteAccountForm({ disabledReason }: { disabledReason?: string }) {
+function DeleteAccountFormComponent({ disabledReason }: IProps) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -53,3 +56,5 @@ export function DeleteAccountForm({ disabledReason }: { disabledReason?: string 
     </form>
   );
 }
+
+export default DeleteAccountFormComponent;

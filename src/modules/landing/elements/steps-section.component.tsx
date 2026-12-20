@@ -3,7 +3,7 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-const steps = [
+const STEPS = [
   {
     icon: Sparkles,
     title: "Оберіть послугу",
@@ -22,7 +22,7 @@ const steps = [
 ];
 
 // component
-export async function StepsSection() {
+async function StepsSectionComponent() {
   const t = await getT();
   // return
   return (
@@ -31,7 +31,7 @@ export async function StepsSection() {
       <p className="mb-8 text-sm text-muted">
         {t("Онлайн-запис без дзвінків: цілодобово й у реальному часі.")}</p>
       <ol className="grid gap-4 sm:grid-cols-3">
-        {steps.map(({ icon: Icon, title, text }, i) => (
+        {STEPS.map(({ icon: Icon, title, text }, i) => (
           <Card as="li" className="relative space-y-3" key={title}>
             <span className="absolute right-5 top-4 text-4xl font-semibold text-border">
               {i + 1}
@@ -47,3 +47,5 @@ export async function StepsSection() {
     </section>
   );
 }
+
+export default StepsSectionComponent;

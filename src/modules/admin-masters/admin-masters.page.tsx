@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { listLocations } from "@/entities/location";
 import { listMastersWithSchedule } from "@/entities/master";
-import { ScheduleForm } from "@/features/manage-schedule";
+import { ScheduleFormComponent } from "@/features/manage-schedule";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
-import { summarizeSchedule } from "./schedule-summary.util";
+import { summarizeSchedule } from "@/modules/admin-masters/schedule-summary.util";
 import { Card, PageTitle } from "@/shared/ui";
 
+// interface
+interface IProps { city?: string; master?: string }
+
 // component
-export async function AdminMastersPage({ city, master: masterId }: { city?: string; master?: string } = {}) {
+async function AdminMastersPageComponent({ city, master: masterId }: IProps = {}) {
   const t = await getT();
   await requireAdmin();
   const [all, locations] = await Promise.all([listMastersWithSchedule(), listLocations()]);
@@ -74,7 +77,7 @@ export async function AdminMastersPage({ city, master: masterId }: { city?: stri
               {t("Профіль, фото, сертифікати →")}</Link>
             <div className="border-t border-border pt-4">
               <h3 className="mb-3 text-sm font-medium text-muted">{t("Робочі дні та години")}</h3>
-              <ScheduleForm masterId={selected.id} schedule={selected.schedule} />
+              <ScheduleFormComponent masterId={selected.id} schedule={selected.schedule} />
             </div>
           </Card>
         )}
@@ -82,3 +85,5 @@ export async function AdminMastersPage({ city, master: masterId }: { city?: stri
     </div>
   );
 }
+
+export default AdminMastersPageComponent;

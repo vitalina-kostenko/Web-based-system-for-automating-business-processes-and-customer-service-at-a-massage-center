@@ -1,29 +1,29 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { getMasterChatOptions } from "@/entities/chat";
-import { OpenChatButton } from "@/features/chat";
+import { OpenChatButtonComponent } from "@/features/chat";
 import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 
 // interface
-type MasterChatListProps = { masters: Awaited<ReturnType<typeof getMasterChatOptions>> };
+interface IProps { masters: Awaited<ReturnType<typeof getMasterChatOptions>> }
 
 // component
-export async function MasterChatList({ masters }: MasterChatListProps) {
+async function MasterChatListComponent({ masters }: IProps) {
   const t = await getT();
   // return
   return (
     <section className="space-y-3">
       <h2 className="font-semibold">{t("Мої майстри")}</h2>
       {masters.length === 0 && (
-        <EmptyState>
+        <EmptyStateComponent>
           {t("Чат з майстром з'явиться після першого візиту. Почніть із")}{" "}
           <Link href="/dashboard/onboarding" className="text-brand">
             {t("підбору масажу")}
           </Link>
           .
-        </EmptyState>
+        </EmptyStateComponent>
       )}
       {masters.map((m) => (
         <Card className="flex flex-col gap-3 sm:flex-row sm:items-center" key={m.masterId}>
@@ -39,7 +39,7 @@ export async function MasterChatList({ masters }: MasterChatListProps) {
             </span>
           </span>
           {m.access.allowed ? (
-            <OpenChatButton target={{ kind: "master", masterId: m.masterId }} />
+            <OpenChatButtonComponent target={{ kind: "master", masterId: m.masterId }} />
           ) : (
             <Link href="/dashboard/packages" className="btn-outline">
               <Lock className="size-4" /> {t("Відкрити доступ")}
@@ -50,3 +50,5 @@ export async function MasterChatList({ masters }: MasterChatListProps) {
     </section>
   );
 }
+
+export default MasterChatListComponent;

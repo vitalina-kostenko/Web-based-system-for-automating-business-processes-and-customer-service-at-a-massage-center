@@ -2,12 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
-import { habitTemplates } from "@/entities/habit/client";
-import { addHabitAction } from "../api/habits.actions";
+import { HABIT_TEMPLATES } from "@/entities/habit/client";
+import { addHabitAction } from "@/features/habits/api/habits.actions";
 import { useT } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
+// interface
+interface IProps { existing: string[] }
 
-export function AddHabitForm({ existing }: { existing: string[] }) {
+// component
+function AddHabitFormComponent({ existing }: IProps) {
   const t = useT();
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
@@ -24,7 +27,7 @@ export function AddHabitForm({ existing }: { existing: string[] }) {
     <Card as="section" className="space-y-3">
       <h2 className="font-semibold">{t("Додати звичку")}</h2>
       <div className="flex flex-wrap gap-2">
-        {habitTemplates
+        {HABIT_TEMPLATES
           .filter((h) => !existing.includes(h.key))
           .map((h) => (
             <button key={h.key} className="chip-link text-xs" disabled={pending} onClick={() => add({ template: h.key })}>
@@ -42,3 +45,5 @@ export function AddHabitForm({ existing }: { existing: string[] }) {
     </Card>
   );
 }
+
+export default AddHabitFormComponent;

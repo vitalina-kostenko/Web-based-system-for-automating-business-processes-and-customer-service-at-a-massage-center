@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { CalendarPlus, Clock } from "lucide-react";
-import { StatusBadge, type AppointmentView } from "@/entities/appointment";
+import { StatusBadgeComponent, type IAppointmentView } from "@/entities/appointment";
 import { formatDateTime } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-type NextVisitProps = { appointment?: AppointmentView };
+interface IProps { appointment?: IAppointmentView }
 
 // component
-export async function NextVisit({ appointment }: NextVisitProps) {
+async function NextVisitComponent({ appointment }: IProps) {
   const locale = await getLocale();
   const t = await getT();
   // return
@@ -22,8 +22,8 @@ export async function NextVisit({ appointment }: NextVisitProps) {
             <Clock className="size-4" /> {t("Найближчий візит")}</p>
           <p className="text-xl font-semibold">{t(appointment.serviceName)}</p>
           <p className="flex items-center gap-2 text-sm">
-            {formatDateTime(appointment.startsAt, localeTags[locale])} · {t(appointment.masterName)}
-            <StatusBadge status={appointment.status} />
+            {formatDateTime(appointment.startsAt, LOCALE_TAGS[locale])} · {t(appointment.masterName)}
+            <StatusBadgeComponent status={appointment.status} />
           </p>
         </div>
       ) : (
@@ -37,3 +37,5 @@ export async function NextVisit({ appointment }: NextVisitProps) {
     </Card>
   );
 }
+
+export default NextVisitComponent;

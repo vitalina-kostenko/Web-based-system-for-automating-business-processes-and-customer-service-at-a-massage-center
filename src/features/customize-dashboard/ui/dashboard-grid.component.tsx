@@ -3,17 +3,17 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Plus, RotateCcw, Settings2, X } from "lucide-react";
-import { moveItem, toggleHidden, visibleOrder, type Layout } from "@/entities/dashboard-layout/client";
+import { moveItem, toggleHidden, visibleOrder, type ILayout } from "@/entities/dashboard-layout/client";
 import { cn } from "@/shared/utils/cn.util";
-import { resetLayoutAction, saveLayoutAction } from "../api/layout.actions";
+import { resetLayoutAction, saveLayoutAction } from "@/features/customize-dashboard/api/layout.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type Item = { id: string; title: string; size: "full" | "half"; node: ReactNode };
-type DashboardGridProps = { items: Item[]; layout: Layout };
+interface IItem { id: string; title: string; size: "full" | "half"; node: ReactNode }
+interface IProps { items: IItem[]; layout: ILayout }
 
 // component
-export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
+function DashboardGridComponent({ items, layout: initial }: IProps) {
   const t = useT();
   const router = useRouter();
   const [layout, setLayout] = useState(initial);
@@ -23,7 +23,7 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
   const [pending, startTransition] = useTransition();
   const byId = new Map(items.map((i) => [i.id, i]));
 
-  function persist(next: Layout) {
+  function persist(next: ILayout) {
     setLayout(next);
     setError("");
     startTransition(async () => {
@@ -35,7 +35,7 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
     });
   }
   const shown = editing ? layout.order : visibleOrder(layout);
-  const hiddenItems = layout.hidden.map((id) => byId.get(id)).filter(Boolean) as Item[];
+  const hiddenItems = layout.hidden.map((id) => byId.get(id)).filter(Boolean) as IItem[];
   // return
   return (
     <div className="space-y-4">
@@ -131,3 +131,5 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
     </div>
   );
 }
+
+export default DashboardGridComponent;

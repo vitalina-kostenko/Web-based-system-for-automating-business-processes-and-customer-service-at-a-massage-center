@@ -2,11 +2,11 @@ import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
-import { ThemeToggle } from "@/features/toggle-theme";
+import { ThemeToggleComponent } from "@/features/toggle-theme";
 import { getT } from "@/shared/i18n/get-t.server";
-import { LanguageSwitcher } from "@/shared/i18n";
+import { LanguageSwitcherComponent } from "@/shared/i18n";
 
-const navLinks = [
+const NAV_LINKS = [
   { href: "/#services", label: "Послуги" },
   { href: "/#masters", label: "Майстри" },
   { href: "/#partners", label: "Партнери" },
@@ -15,7 +15,7 @@ const navLinks = [
 ];
 
 // component
-export async function LandingHeader() {
+async function LandingHeaderComponent() {
   const t = await getT();
   const user = await getSessionUser();
   // return
@@ -32,7 +32,7 @@ export async function LandingHeader() {
           aria-label={t("Розділи сторінки")}
           className="hidden items-center gap-1 text-sm text-muted md:flex"
         >
-          {navLinks.map(({ href, label }) => (
+          {NAV_LINKS.map(({ href, label }) => (
             <a
               key={href}
               href={href}
@@ -43,8 +43,8 @@ export async function LandingHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <LanguageSwitcher />
-          <ThemeToggle />
+          <LanguageSwitcherComponent />
+          <ThemeToggleComponent />
           {user ? (
             <Link href="/dashboard" className="btn-primary">
               <LayoutDashboard className="size-4" /> {t("Дашборд")}</Link>
@@ -61,3 +61,5 @@ export async function LandingHeader() {
     </header>
   );
 }
+
+export default LandingHeaderComponent;

@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
-import { setLocale } from "./set-locale.action";
-import { localeNames, locales, type Locale } from "./locales.constants";
-import { useLocale, useT } from "./i18n.context";
+import { setLocale } from "@/shared/i18n/set-locale.action";
+import { LOCALE_NAMES, LOCALES, type Locale } from "@/shared/i18n/locales.constants";
+import { useLocale, useT } from "@/shared/i18n/i18n.hook";
+
+// interface
+interface IProps { className?: string; tone?: "default" | "light" }
 
 // component
-export function LanguageSwitcher({ className, tone = "default" }: { className?: string; tone?: "default" | "light" }) {
+function LanguageSwitcherComponent({ className, tone = "default" }: IProps) {
   const locale = useLocale();
   const t = useT();
   const router = useRouter();
@@ -58,7 +61,7 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
         )}
       >
         <Languages className="size-4 shrink-0" aria-hidden />
-        {t(localeNames[locale].short)}
+        {t(LOCALE_NAMES[locale].short)}
         <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
@@ -67,7 +70,7 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
           aria-label={t("Мова інтерфейсу")}
           className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-surface p-1 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]"
         >
-          {locales.map((code) => (
+          {LOCALES.map((code) => (
             <li key={code} role="option" aria-selected={code === locale}>
               <button
                 type="button"
@@ -75,7 +78,7 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
                 onClick={() => choose(code)}
                 className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition hover:bg-soft", code === locale && "font-semibold text-brand")}
               >
-                {localeNames[code].full}
+                {LOCALE_NAMES[code].full}
                 {code === locale && <Check className="size-4" aria-hidden />}
               </button>
             </li>
@@ -85,3 +88,5 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
     </div>
   );
 }
+
+export default LanguageSwitcherComponent;

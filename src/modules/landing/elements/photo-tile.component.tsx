@@ -6,15 +6,15 @@ import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type PhotoTileProps = {
+interface IProps {
   name: string;
   alt: string;
   className?: string;
   priority?: boolean;
-};
+}
 
 // component
-export function PhotoTile({ name, alt, className, priority }: PhotoTileProps) {
+function PhotoTileComponent({ name, alt, className, priority }: IProps) {
   const t = useT();
   const [failed, setFailed] = useState(false);
   // return
@@ -42,3 +42,5 @@ export function PhotoTile({ name, alt, className, priority }: PhotoTileProps) {
     </div>
   );
 }
+
+export default PhotoTileComponent;

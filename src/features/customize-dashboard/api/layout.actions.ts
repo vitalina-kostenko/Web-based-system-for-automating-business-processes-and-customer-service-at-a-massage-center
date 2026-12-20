@@ -4,9 +4,8 @@ import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { resetLayout, sanitizeLayout, saveLayout } from "@/entities/dashboard-layout";
-import { clientWidgetIds } from "../model/widgets.config";
+import { clientWidgetIds } from "@/features/customize-dashboard/model/widgets.config";
 import type { ActionResult } from "@/shared/interfaces";
-
 
 export async function saveLayoutAction(input: unknown): Promise<ActionResult> {
   const limited = await actionLimit("saveLayoutAction", 20, 60);

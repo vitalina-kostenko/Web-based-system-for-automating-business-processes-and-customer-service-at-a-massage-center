@@ -1,9 +1,9 @@
 import { Field, Card } from "@/shared/ui";
-import { createServiceAction } from "../api/manage-service.actions";
+import { createServiceAction } from "@/features/manage-service/api/manage-service.actions";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export async function ServiceForm() {
+async function ServiceFormComponent() {
   const t = await getT();
   // return
   return (
@@ -19,3 +19,5 @@ export async function ServiceForm() {
     </Card>
   );
 }
+
+export default ServiceFormComponent;

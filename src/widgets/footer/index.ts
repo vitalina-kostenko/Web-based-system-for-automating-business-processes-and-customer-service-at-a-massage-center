@@ -1,1 +1,1 @@
-export { Footer } from "./ui/footer.component";
+export { default as FooterComponent } from "@/widgets/footer/ui/footer.component";

@@ -2,17 +2,20 @@ import { CalendarCheck, CalendarClock, Hourglass, Users, Wallet } from "lucide-r
 import { listAppointments, splitByDay, summarizeClients } from "@/entities/appointment";
 import { getMasterByUserId } from "@/entities/master";
 import { getClientRatingSummaries } from "@/entities/client-rating";
-import { type SessionUser } from "@/shared/services/auth/session.service";
+import { type ISessionUser } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
-import { StatsGrid } from "@/shared/components";
+import { StatsGridComponent } from "@/shared/components";
 import { getT } from "@/shared/i18n/get-t.server";
-import { DashboardAppointments } from "./dashboard-appointments.component";
-import { DashboardGreeting } from "./dashboard-greeting.component";
-import { TodaySchedule } from "./today-schedule.component";
-import { sumCompleted } from "../dashboard.util";
+import DashboardAppointmentsComponent, { } from "@/modules/dashboard/elements/dashboard-appointments.component";
+import DashboardGreetingComponent, { } from "@/modules/dashboard/elements/dashboard-greeting.component";
+import TodayScheduleComponent, { } from "@/modules/dashboard/elements/today-schedule.component";
+import { sumCompleted } from "@/modules/dashboard/dashboard.util";
+
+// interface
+interface IProps { user: ISessionUser }
 
 // component
-export async function StaffOverview({ user }: { user: SessionUser }) {
+async function StaffOverviewComponent({ user }: IProps) {
   const t = await getT();
   const master = await getMasterByUserId(user.id);
   const items = master ? await listAppointments({ masterId: master.id }) : [];
@@ -21,7 +24,7 @@ export async function StaffOverview({ user }: { user: SessionUser }) {
   // return
   return (
     <>
-      <DashboardGreeting
+      <DashboardGreetingComponent
         name={user.name}
         subtitle={master ? `${master.name} · ${t(master.specialty)}` : t("Акаунт ще не прив'язаний до майстра - зверніться до власника")}
         actions={[
@@ -29,7 +32,7 @@ export async function StaffOverview({ user }: { user: SessionUser }) {
           { href: "/dashboard/staff/appointments", label: t("Мої сеанси"), icon: CalendarCheck, primary: true },
         ]}
       />
-      <StatsGrid
+      <StatsGridComponent
         stats={[
           { label: t("Сьогодні"), info: t("Скільки сеансів у вашому розкладі на сьогодні."), value: today.length, icon: CalendarClock, hint: t("сеансів у розкладі"), accent: true },
           { label: t("Чекають підтвердження"), info: t("Записи, які клієнт створив, але ще ніхто не підтвердив. Підтвердіть їх або запропонуйте інший час."), value: pending.length, icon: Hourglass },
@@ -38,12 +41,14 @@ export async function StaffOverview({ user }: { user: SessionUser }) {
         ]}
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <TodaySchedule items={today} moreHref="/dashboard/staff/appointments" />
+        <TodayScheduleComponent items={today} moreHref="/dashboard/staff/appointments" />
         <section className="space-y-3">
           <h2 className="font-semibold">{pending.length ? t("Потребують підтвердження") : t("Найближчі сеанси")}</h2>
-          <DashboardAppointments items={(pending.length ? pending : upcoming).slice(0, 4)} manage clientRatings={await getClientRatingSummaries(items.map((i) => i.clientId))} />
+          <DashboardAppointmentsComponent items={(pending.length ? pending : upcoming).slice(0, 4)} manage clientRatings={await getClientRatingSummaries(items.map((i) => i.clientId))} />
         </section>
       </div>
     </>
   );
 }
+
+export default StaffOverviewComponent;

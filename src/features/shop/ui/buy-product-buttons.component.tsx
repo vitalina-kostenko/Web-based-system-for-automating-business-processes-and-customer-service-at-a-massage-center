@@ -3,13 +3,16 @@
 import { useState } from "react";
 import { CreditCard, Minus, Plus, Wallet } from "lucide-react";
 import { MAX_ORDER_QTY } from "@/entities/shop/client";
-import { buyProductAction } from "../api/shop.actions";
+import { buyProductAction } from "@/features/shop/api/shop.actions";
 import { useT } from "@/shared/i18n";
-import { useShopAction } from "../model/use-shop-action.hook";
-import { FormMessage } from "@/shared/components/form-message";
+import { useShopAction } from "@/features/shop/model/use-shop-action.hook";
+import { FormMessageComponent } from "@/shared/components/form-message";
+
+// interface
+interface IProps { productId: string; price: number; stock: number; walletBalance: number }
 
 // component
-export function BuyProductButtons({ productId, price, stock, walletBalance }: { productId: string; price: number; stock: number; walletBalance: number }) {
+function BuyProductButtonsComponent({ productId, price, stock, walletBalance }: IProps) {
   const t = useT();
   const [quantity, setQuantity] = useState(1);
   const { pending, message, run } = useShopAction();
@@ -38,7 +41,9 @@ export function BuyProductButtons({ productId, price, stock, walletBalance }: { 
         <button className="btn-outline px-2 text-sm" disabled={pending} onClick={() => buy("card")}>
           <CreditCard className="size-4" /> {t("Карткою")}</button>
       </div>
-      <FormMessage message={message} size="xs" />
+      <FormMessageComponent message={message} size="xs" />
     </div>
   );
 }
+
+export default BuyProductButtonsComponent;

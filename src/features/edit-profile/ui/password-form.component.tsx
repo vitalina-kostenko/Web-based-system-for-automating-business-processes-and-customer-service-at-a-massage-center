@@ -6,7 +6,7 @@ import { Field } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 // component
-export function PasswordForm() {
+function PasswordFormComponent() {
   const t = useT();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -44,3 +44,5 @@ export function PasswordForm() {
     </form>
   );
 }
+
+export default PasswordFormComponent;

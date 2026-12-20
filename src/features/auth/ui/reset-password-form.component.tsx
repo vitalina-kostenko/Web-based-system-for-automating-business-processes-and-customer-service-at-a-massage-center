@@ -6,8 +6,11 @@ import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
+// interface
+interface IProps { token?: string; invalid?: boolean }
+
 // component
-export function ResetPasswordForm({ token, invalid }: { token?: string; invalid?: boolean }) {
+function ResetPasswordFormComponent({ token, invalid }: IProps) {
   const t = useT();
   const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
@@ -56,3 +59,5 @@ export function ResetPasswordForm({ token, invalid }: { token?: string; invalid?
     </form>
   );
 }
+
+export default ResetPasswordFormComponent;

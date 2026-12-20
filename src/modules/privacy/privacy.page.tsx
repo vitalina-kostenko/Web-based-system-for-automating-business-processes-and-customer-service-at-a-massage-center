@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { siteConfig } from "@/shared/constants/site.constants";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo, Card, PageTitle } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
 
 export const PRIVACY_UPDATED = "20 грудня 2026";
 
-type Section = { id: string; title: string; paragraphs?: string[]; items?: string[] };
+interface ISection { id: string; title: string; paragraphs?: string[]; items?: string[] }
 
-const sections: Section[] = [
+const SECTIONS: ISection[] = [
   {
     id: "who",
     title: "1. Хто обробляє ваші дані",
     paragraphs: [
-      `Володілець персональних даних: адміністрація масажного центру «${siteConfig.name}» (далі «ми»). Ми обробляємо дані лише для роботи сервісу онлайн-запису й обслуговування клієнтів.`,
-      `З питань про ваші дані пишіть на ${siteConfig.privacyEmail}. Ми відповідаємо протягом 30 днів.`,
+      `Володілець персональних даних: адміністрація масажного центру «${SITE_CONFIG.name}» (далі «ми»). Ми обробляємо дані лише для роботи сервісу онлайн-запису й обслуговування клієнтів.`,
+      `З питань про ваші дані пишіть на ${SITE_CONFIG.privacyEmail}. Ми відповідаємо протягом 30 днів.`,
     ],
   },
   {
@@ -130,7 +130,7 @@ const sections: Section[] = [
 ];
 
 // component
-export async function PrivacyPage() {
+async function PrivacyPageComponent() {
   const t = await getT();
   const user = await getSessionUser();
   // return
@@ -148,7 +148,7 @@ export async function PrivacyPage() {
       <Card as="nav" className="space-y-1 text-sm" aria-label={t("Зміст")}>
         <p className="font-medium">{t("Зміст")}</p>
         <ol className="grid gap-1 sm:grid-cols-2">
-          {sections.map((s) => (
+          {SECTIONS.map((s) => (
             <li key={s.id}>
               <a href={`#${s.id}`} className="text-brand hover:underline">
                 {t(s.title)}
@@ -157,7 +157,7 @@ export async function PrivacyPage() {
           ))}
         </ol>
       </Card>
-      {sections.map((section) => (
+      {SECTIONS.map((section) => (
         <section key={section.id} id={section.id} className="scroll-mt-20 space-y-2">
           <h2 className="text-lg font-semibold">{t(section.title)}</h2>
           {section.paragraphs?.map((p) => (
@@ -177,3 +177,5 @@ export async function PrivacyPage() {
     </main>
   );
 }
+
+export default PrivacyPageComponent;

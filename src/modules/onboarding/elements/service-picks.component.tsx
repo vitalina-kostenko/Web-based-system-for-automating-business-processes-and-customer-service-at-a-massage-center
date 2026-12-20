@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Sparkles } from "lucide-react";
-import type { Recommendation } from "@/entities/service";
-import { goalLabels } from "@/shared/constants/wellness.constants";
+import type { IRecommendation } from "@/entities/service";
+import { GOAL_LABELS } from "@/shared/constants/wellness.constants";
 import { formatPrice } from "@/shared/utils/format.util";
 import { Badge, Card } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 
 // interface
-type PickedService = { id: string; name: string; category: string; tags: string[]; description: string; durationMin: number; price: number };
-type ServicePicksProps = { picks: Recommendation<PickedService>[] };
+interface IPickedService { id: string; name: string; category: string; tags: string[]; description: string; durationMin: number; price: number }
+interface IProps { picks: IRecommendation<IPickedService>[] }
 
 // component
-export async function ServicePicks({ picks }: ServicePicksProps) {
+async function ServicePicksComponent({ picks }: IProps) {
   const t = await getT();
   // return
   return (
@@ -25,8 +25,8 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
         </Link>
       </div>
       {picks.length === 0 ? (
-        <EmptyState>
-        {t("Під ці відповіді поки немає послуги в каталозі. Запишіться на консультацію, і майстер підбере програму.")}</EmptyState>
+        <EmptyStateComponent>
+        {t("Під ці відповіді поки немає послуги в каталозі. Запишіться на консультацію, і майстер підбере програму.")}</EmptyStateComponent>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
           {picks.map(({ service, matchedGoals }, index) => (
@@ -39,7 +39,7 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
               <p className="text-sm text-muted">{t(service.description)}</p>
               <p className="flex-1 text-sm">
                 <span className="text-muted">{t("Підходить, щоб:")}{" "}</span>
-                {matchedGoals.map((goal) => t(goalLabels[goal]).toLowerCase()).join(", ")}
+                {matchedGoals.map((goal) => t(GOAL_LABELS[goal]).toLowerCase()).join(", ")}
               </p>
               <div className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-1.5 text-muted">
@@ -61,3 +61,5 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
     </section>
   );
 }
+
+export default ServicePicksComponent;

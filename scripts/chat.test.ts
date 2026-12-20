@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canAccessConversation, masterChatAccess, normalizeMessage, supportAccess } from "../src/entities/chat/lib/access.util";
-import { summarizeClientRatings } from "../src/entities/client-rating/lib/client-rating.util";
-import { decideSignUpRole } from "../src/shared/services/auth/sign-up-role.util";
+import { canAccessConversation, masterChatAccess, normalizeMessage, supportAccess } from "@/entities/chat/lib/access.util";
+import { summarizeClientRatings } from "@/entities/client-rating/lib/client-rating.util";
+import { decideSignUpRole } from "@/shared/services/auth/sign-up-role.util";
 
 const now = new Date("2026-12-19T12:00:00Z");
 const days = (n: number) => new Date(now.getTime() + n * 86_400_000);

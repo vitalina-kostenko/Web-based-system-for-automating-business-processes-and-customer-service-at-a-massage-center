@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db, subscriptions } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getPackage, grantPackage } from "@/entities/package";
-import { cancelPackageWithRefund } from "./cancel-package.service";
+import { cancelPackageWithRefund } from "@/features/purchase/api/cancel-package.service";
 import { notify } from "@/entities/notification";
 import { createPayment } from "@/entities/payment";
 import { chargeWallet } from "@/entities/wallet";

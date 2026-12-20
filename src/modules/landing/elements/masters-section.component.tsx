@@ -4,7 +4,7 @@ import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
 // interface
-type LandingMastersProps = {
+interface IProps {
   masters: {
     id: string;
     name: string;
@@ -16,14 +16,14 @@ type LandingMastersProps = {
   }[];
   total: number;
   cities: string[];
-};
+}
 
 // component
-export async function MastersSection({
+async function MastersSectionComponent({
   masters,
   total,
   cities,
-}: LandingMastersProps) {
+}: IProps) {
   const t = await getT();
   if (masters.length === 0) return null;
   // return
@@ -73,3 +73,5 @@ export async function MastersSection({
     </section>
   );
 }
+
+export default MastersSectionComponent;

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
-import { categoryLabels, type ProductCategory } from "@/entities/shop/client";
-import { ProductVisual } from "@/entities/shop";
+import { CATEGORY_LABELS, type ProductCategory } from "@/entities/shop/client";
+import { ProductVisualComponent } from "@/entities/shop";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-type LandingPartnersProps = {
+interface IProps {
   partners: { id: string; name: string; description: string; demo: boolean }[];
   products: {
     id: string;
@@ -13,10 +13,10 @@ type LandingPartnersProps = {
     category: ProductCategory;
     usedFor: string;
   }[];
-};
+}
 
 // component
-export async function PartnersSection({ partners, products }: LandingPartnersProps) {
+async function PartnersSectionComponent({ partners, products }: IProps) {
   const t = await getT();
   if (!partners.length && !products.length) return null;
   // return
@@ -53,14 +53,14 @@ export async function PartnersSection({ partners, products }: LandingPartnersPro
               key={p.id}
               className="flex flex-col gap-3 rounded-2xl border border-border bg-bg/60 p-4 transition hover:-translate-y-0.5 hover:shadow-md"
             >
-              <ProductVisual
+              <ProductVisualComponent
                 category={p.category}
                 productId={p.id}
                 className="h-28 w-full shrink-0"
               />
               <div className="space-y-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                  {t(categoryLabels[p.category])}
+                  {t(CATEGORY_LABELS[p.category])}
                 </p>
                 <p className="font-display text-base font-semibold leading-snug">
                   {t(p.name)}
@@ -74,3 +74,5 @@ export async function PartnersSection({ partners, products }: LandingPartnersPro
     </section>
   );
 }
+
+export default PartnersSectionComponent;

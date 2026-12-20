@@ -9,7 +9,7 @@ import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 import { createPayment } from "@/entities/payment";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { bookAppointment, listAvailableDays, listSlotsFor, loadBookableService } from "./booking.service";
+import { bookAppointment, listAvailableDays, listSlotsFor, loadBookableService } from "@/features/book-appointment/api/booking.service";
 
 const slotsSchema = z.object({
   masterId: z.string().min(1),

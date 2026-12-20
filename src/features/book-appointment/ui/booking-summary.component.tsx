@@ -3,28 +3,28 @@
 import type { ReactNode } from "react";
 import { applyDiscount } from "@/entities/loyalty/client";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
-import { useT, useLocale, localeTags } from "@/shared/i18n";
+import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-type BookingSummaryProps = {
+interface IProps {
   discountPercent?: number;
   finalPrice?: number;
   service?: { name: string; durationMin: number; price: number };
   masterName?: string;
   slot: string;
   children: ReactNode;
-};
+}
 
 // component
-export function BookingSummary({ service, masterName, slot, discountPercent = 0, finalPrice, children }: BookingSummaryProps) {
+function BookingSummaryComponent({ service, masterName, slot, discountPercent = 0, finalPrice, children }: IProps) {
   const locale = useLocale();
   const t = useT();
   const rows = [
     [t("Послуга"), service?.name],
     [t("Тривалість"), service && t("{durationMin} хв", { durationMin: service.durationMin })],
     [t("Майстер"), masterName],
-    [t("Час"), slot && formatDateTime(new Date(slot), localeTags[locale])],
+    [t("Час"), slot && formatDateTime(new Date(slot), LOCALE_TAGS[locale])],
     [t("Знижка лояльності"), `${discountPercent}%`],
   ];
   // return
@@ -47,3 +47,5 @@ export function BookingSummary({ service, masterName, slot, discountPercent = 0,
     </Card>
   );
 }
+
+export default BookingSummaryComponent;

@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Factory, FlaskConical, Handshake, Leaf, ShoppingBag, TriangleAlert, Wrench, X } from "lucide-react";
 import { useT } from "@/shared/i18n";
-import type { ProductDetailsData } from "../lib/product-details.util";
-import { ProductFact } from "./product-fact.component";
+import type { IProductDetailsData } from "@/features/shop/lib/product-details.util";
+import ProductFactComponent, { } from "@/features/shop/ui/product-fact.component";
 import { Card } from "@/shared/ui";
 
+// interface
+interface IProps { data: IProductDetailsData; onClose: () => void }
+
 // component
-export function ProductPanel({ data, onClose }: { data: ProductDetailsData; onClose: () => void }) {
+function ProductPanelComponent({ data, onClose }: IProps) {
   const t = useT();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -43,13 +46,13 @@ export function ProductPanel({ data, onClose }: { data: ProductDetailsData; onCl
           </p>
         </div>
         <p>{data.description}</p>
-        {data.usedFor && <ProductFact icon={Leaf} title={t("Використовуємо під час масажу:")} text={data.usedFor} />}
+        {data.usedFor && <ProductFactComponent icon={Leaf} title={t("Використовуємо під час масажу:")} text={data.usedFor} />}
         <div className="grid gap-3 sm:grid-cols-2">
-          <ProductFact icon={FlaskConical} title={t("Склад")} text={data.composition} />
-          <ProductFact icon={Factory} title={t("Походження")} text={data.origin} />
+          <ProductFactComponent icon={FlaskConical} title={t("Склад")} text={data.composition} />
+          <ProductFactComponent icon={Factory} title={t("Походження")} text={data.origin} />
         </div>
-        <ProductFact icon={Wrench} title={t("Як користуватися")} text={data.usage} />
-        <ProductFact icon={TriangleAlert} title={t("Застереження")} text={data.caution} />
+        <ProductFactComponent icon={Wrench} title={t("Як користуватися")} text={data.usage} />
+        <ProductFactComponent icon={TriangleAlert} title={t("Застереження")} text={data.caution} />
         <p className="text-xs text-muted">{t("Демонстраційні дані: товари вигаданого партнера для навчального проєкту.")}</p>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div>
@@ -66,3 +69,5 @@ export function ProductPanel({ data, onClose }: { data: ProductDetailsData; onCl
     </Card>
   );
 }
+
+export default ProductPanelComponent;

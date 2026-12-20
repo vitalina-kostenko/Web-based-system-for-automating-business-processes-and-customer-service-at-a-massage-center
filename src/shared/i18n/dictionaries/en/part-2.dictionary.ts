@@ -1,4 +1,4 @@
-export const enPart2: Record<string, string> = {
+export const EN_PART2: Record<string, string> = {
   "% бонусом. Гаманцем можна оплачувати процедури й пакети.": "% as a bonus. You can pay for treatments and packages from the wallet.",
   "Сума, ₴": "Amount, ₴",
   "Наприклад, 1000": "For example, 1000",

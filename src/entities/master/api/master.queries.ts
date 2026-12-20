@@ -12,7 +12,7 @@ import {
   type DbExecutor,
 } from "@/shared/models";
 import { hashInviteToken } from "@/shared/services/auth/invite-token.util";
-import type { WorkWindow } from "../model/master.types";
+import type { WorkWindow } from "@/entities/master/model/master.types";
 
 export async function listMastersWithSchedule() {
   const [masterRows, scheduleRows] = await Promise.all([

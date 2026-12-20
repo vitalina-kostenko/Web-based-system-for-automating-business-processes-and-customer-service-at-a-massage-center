@@ -1,11 +1,10 @@
-
 function hash(text: string) {
   let h = 0;
   for (const char of text) h = (h * 31 + char.charCodeAt(0)) >>> 0;
   return h;
 }
 
-const palettes = [
+const PALETTES = [
   ["#cfe8df", "#7fb7a4"],
   ["#f3dfd2", "#d9a48a"],
   ["#dfe3f5", "#8f9bd1"],
@@ -24,7 +23,7 @@ export function initialsOf(name: string) {
 }
 
 export function avatarSvg(name: string, size = 256) {
-  const [from, to] = palettes[hash(name) % palettes.length];
+  const [from, to] = PALETTES[hash(name) % PALETTES.length];
   const text = initialsOf(name).replace(/[<>&"]/g, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="40" r="17" fill="#ffffff" opacity=".45"/><path d="M18 92c4-18 17-27 32-27s28 9 32 27" fill="#ffffff" opacity=".45"/><text x="50" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#1f3b33" opacity=".75">${text}</text></svg>`;
 }

@@ -1,3 +1,3 @@
-import { PackagesPage } from "@/modules/packages";
+import { PackagesPageComponent } from "@/modules/packages";
 
-export default PackagesPage;
+export default PackagesPageComponent;

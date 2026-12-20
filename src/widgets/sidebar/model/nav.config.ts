@@ -25,28 +25,28 @@ import {
 import type { Role } from "@/shared/constants/roles.constants";
 
 // interface
-export type NavItem = {
+export interface INavItem {
   href: string;
   label: string;
   icon: LucideIcon;
   roles: Role[];
   group: "main" | "work" | "manage";
-};
+}
 
-export const navGroupLabels: Record<NavItem["group"], string> = {
+export const NAV_GROUP_LABELS: Record<INavItem["group"], string> = {
   main: "Основне",
   work: "Робота",
   manage: "Керування центром",
 };
 
-const everyone: Role[] = ["client", "staff", "admin", "support"];
+const EVERYONE: Role[] = ["client", "staff", "admin", "support"];
 
-export const navItems: NavItem[] = [
+export const NAV_ITEMS: INavItem[] = [
   {
     href: "/dashboard",
     label: "Огляд",
     icon: LayoutDashboard,
-    roles: everyone,
+    roles: EVERYONE,
     group: "main",
   },
   {
@@ -221,18 +221,18 @@ export const navItems: NavItem[] = [
     href: "/dashboard/messages",
     label: "Повідомлення",
     icon: MessagesSquare,
-    roles: everyone,
+    roles: EVERYONE,
     group: "main",
   },
   {
     href: "/dashboard/profile",
     label: "Профіль",
     icon: UserRound,
-    roles: everyone,
+    roles: EVERYONE,
     group: "main",
   },
 ];
 
 export function navFor(role: Role) {
-  return navItems.filter((item) => item.roles.includes(role));
+  return NAV_ITEMS.filter((item) => item.roles.includes(role));
 }

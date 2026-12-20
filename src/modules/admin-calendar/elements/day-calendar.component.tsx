@@ -1,16 +1,16 @@
-import type { AppointmentView } from "@/entities/appointment";
+import type { IAppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-type DayCalendarProps = {
+interface IProps {
   date: Date;
   masters: { id: string; name: string; schedule: { weekday: number; startMin: number; endMin: number }[] }[];
-  items: AppointmentView[];
-};
+  items: IAppointmentView[];
+}
 
 const START_MIN = 8 * 60;
 const END_MIN = 21 * 60;
@@ -18,7 +18,7 @@ const HOUR_PX = 64;
 const px = (minutes: number) => ((minutes - START_MIN) / 60) * HOUR_PX;
 const hours = Array.from({ length: (END_MIN - START_MIN) / 60 }, (_, i) => START_MIN / 60 + i);
 
-const tones: Record<AppointmentView["status"], string> = {
+const TONES: Record<IAppointmentView["status"], string> = {
   pending: "border-warn bg-warn/15",
   confirmed: "border-brand bg-brand/15",
   completed: "border-border bg-soft",
@@ -31,7 +31,7 @@ function minutesOfDay(date: Date) {
 }
 
 // component
-export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
+async function DayCalendarComponent({ date, masters, items }: IProps) {
   const locale = await getLocale();
   const t = await getT();
   const height = px(END_MIN);
@@ -94,7 +94,7 @@ export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
                   {mine.map((item) => (
                     <div
                       key={item.id}
-                      className={cn("absolute inset-x-1 overflow-hidden rounded-lg border-l-4 px-2 py-1 text-xs", tones[item.status])}
+                      className={cn("absolute inset-x-1 overflow-hidden rounded-lg border-l-4 px-2 py-1 text-xs", TONES[item.status])}
                       style={{
                         top: px(minutesOfDay(item.startsAt)),
                         height: Math.max(((item.endsAt.getTime() - item.startsAt.getTime()) / 3_600_000) * HOUR_PX - 2, 24),
@@ -102,7 +102,7 @@ export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
                     >
                       <p className="truncate font-medium">{t(item.serviceName)}</p>
                       <p className="truncate text-muted">
-                        {formatTime(item.startsAt, localeTags[locale])} · {t(item.clientName)}
+                        {formatTime(item.startsAt, LOCALE_TAGS[locale])} · {t(item.clientName)}
                       </p>
                     </div>
                   ))}
@@ -115,3 +115,5 @@ export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
     </div>
   );
 }
+
+export default DayCalendarComponent;

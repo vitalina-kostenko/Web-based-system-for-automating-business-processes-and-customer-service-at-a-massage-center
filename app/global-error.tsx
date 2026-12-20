@@ -1,13 +1,14 @@
 "use client";
 
-import { ErrorPage } from "@/modules/error";
+import { ErrorPageComponent } from "@/modules/error";
 import "@/app/styles/globals.css";
 
+// page
 export default function GlobalError(props: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="uk">
       <body>
-        <ErrorPage {...props} />
+        <ErrorPageComponent {...props} />
       </body>
     </html>
   );

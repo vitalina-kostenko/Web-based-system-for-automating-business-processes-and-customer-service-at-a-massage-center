@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { SignOutButton } from "@/features/auth";
-import { ThemeToggle } from "@/features/toggle-theme";
+import { SignOutButtonComponent } from "@/features/auth";
+import { ThemeToggleComponent } from "@/features/toggle-theme";
 import { Logo } from "@/shared/ui";
-import { LanguageSwitcher } from "@/shared/i18n";
+import { LanguageSwitcherComponent } from "@/shared/i18n";
 import { getT } from "@/shared/i18n/get-t.server";
-import { NotificationBell } from "./notification-bell.component";
+import NotificationBellComponent, { } from "@/widgets/header/ui/notification-bell.component";
 
 // interface
-type DashboardHeaderProps = { userId: string };
+interface IProps { userId: string }
 
 // component
-export async function DashboardHeader({ userId }: DashboardHeaderProps) {
+async function DashboardHeaderComponent({ userId }: IProps) {
   const t = await getT();
   // return
   return (
@@ -19,11 +19,13 @@ export async function DashboardHeader({ userId }: DashboardHeaderProps) {
         <Logo />
       </Link>
       <div className="flex items-center gap-1">
-        <NotificationBell userId={userId} />
-        <LanguageSwitcher />
-        <ThemeToggle />
-        <SignOutButton />
+        <NotificationBellComponent userId={userId} />
+        <LanguageSwitcherComponent />
+        <ThemeToggleComponent />
+        <SignOutButtonComponent />
       </div>
     </header>
   );
 }
+
+export default DashboardHeaderComponent;

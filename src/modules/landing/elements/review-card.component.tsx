@@ -1,10 +1,13 @@
-import type { ReviewView } from "@/shared/interfaces";
+import type { IReviewView } from "@/shared/interfaces";
 import { BadgeCheck, Clock, Quote, Star } from "lucide-react";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
+// interface
+interface IProps { review: IReviewView }
+
 // component
-export async function ReviewCard({ review }: { review: ReviewView }) {
+async function ReviewCardComponent({ review }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   // return
@@ -50,7 +53,7 @@ export async function ReviewCard({ review }: { review: ReviewView }) {
             {t("Візит до майстра:")}{" "}{t(review.masterName)}
           </span>
           <span className="block text-xs text-muted">
-            {review.createdAt.toLocaleDateString(localeTags[locale], {
+            {review.createdAt.toLocaleDateString(LOCALE_TAGS[locale], {
               month: "long",
               year: "numeric",
             })}
@@ -60,3 +63,5 @@ export async function ReviewCard({ review }: { review: ReviewView }) {
     </figure>
   );
 }
+
+export default ReviewCardComponent;

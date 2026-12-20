@@ -1,2 +1,2 @@
-export { Sidebar } from "./ui/sidebar.component";
-export { navFor, navGroupLabels, type NavItem } from "./model/nav.config";
+export { default as SidebarComponent } from "@/widgets/sidebar/ui/sidebar.component";
+export { navFor, NAV_GROUP_LABELS, type INavItem } from "@/widgets/sidebar/model/nav.config";

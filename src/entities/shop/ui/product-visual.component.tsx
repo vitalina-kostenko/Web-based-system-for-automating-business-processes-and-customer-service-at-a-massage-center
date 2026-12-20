@@ -1,10 +1,10 @@
 import { Droplets, Flame, HandHeart, Shirt, Sparkles, type LucideIcon } from "lucide-react";
-import { productPhoto } from "../lib/product-photos.constants";
-import type { ProductCategory } from "../lib/shop.util";
+import { productPhoto } from "@/entities/shop/lib/product-photos.constants";
+import type { ProductCategory } from "@/entities/shop/lib/shop.util";
 import { cn } from "@/shared/utils/cn.util";
 
 // constant
-const looks: Record<ProductCategory, { icon: LucideIcon; tone: string }> = {
+const LOOKS: Record<ProductCategory, { icon: LucideIcon; tone: string }> = {
   oil: { icon: Droplets, tone: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
   candle: { icon: Flame, tone: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300" },
   clothing: { icon: Shirt, tone: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300" },
@@ -12,10 +12,13 @@ const looks: Record<ProductCategory, { icon: LucideIcon; tone: string }> = {
   care: { icon: Sparkles, tone: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" },
 };
 
+// interface
+interface IProps { category: ProductCategory; productId?: string; className?: string }
+
 // component
-export function ProductVisual({ category, productId, className }: { category: ProductCategory; productId?: string; className?: string }) {
+function ProductVisualComponent({ category, productId, className }: IProps) {
   const photo = productId ? productPhoto(productId) : null;
-  const { icon: Icon, tone } = looks[category];
+  const { icon: Icon, tone } = LOOKS[category];
   // return
   if (photo) {
     return <img src={photo} alt="" loading="lazy" className={cn("rounded-xl bg-soft object-cover", className)} />;
@@ -26,3 +29,5 @@ export function ProductVisual({ category, productId, className }: { category: Pr
     </div>
   );
 }
+
+export default ProductVisualComponent;

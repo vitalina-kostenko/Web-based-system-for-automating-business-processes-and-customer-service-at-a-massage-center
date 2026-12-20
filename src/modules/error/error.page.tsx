@@ -7,10 +7,10 @@ import { useT } from "@/shared/i18n";
 import { PageTitle } from "@/shared/ui";
 
 // interface
-type ErrorPageProps = { error: Error & { digest?: string }; reset: () => void; scope?: "site" | "dashboard" };
+interface IProps { error: Error & { digest?: string }; reset: () => void; scope?: "site" | "dashboard" }
 
 // component
-export function ErrorPage({ error, reset, scope = "site" }: ErrorPageProps) {
+function ErrorPageComponent({ error, reset, scope = "site" }: IProps) {
   const t = useT();
   // hook
   useEffect(() => {
@@ -39,3 +39,5 @@ export function ErrorPage({ error, reset, scope = "site" }: ErrorPageProps) {
     </div>
   );
 }
+
+export default ErrorPageComponent;

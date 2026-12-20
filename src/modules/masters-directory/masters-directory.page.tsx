@@ -3,25 +3,25 @@ import { MapPin, Star } from "lucide-react";
 import { listMasterDirectory } from "@/entities/master";
 import { listLocations } from "@/entities/location";
 import { getMasterRatings } from "@/entities/review";
-import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/constants/wellness.constants";
+import { PAIN_FOCUS_LABELS, PAIN_FOCUS_OPTIONS, type PainFocus } from "@/shared/constants/wellness.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
 import { formatYears } from "@/shared/utils/format.util";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 import { Card, PageTitle } from "@/shared/ui";
 
 // interface
-type DirectoryProps = { city?: string; focus?: string; page?: string; embedded?: boolean };
+interface IProps { city?: string; focus?: string; page?: string; embedded?: boolean }
 
 const PAGE = 12;
 
 // component
-export async function MastersDirectoryPage({ city, focus, page, embedded }: DirectoryProps) {
+async function MastersDirectoryPageComponent({ city, focus, page, embedded }: IProps) {
   const base = embedded ? "/dashboard/masters" : "/masters";
   const t = await getT();
   const locations = await listLocations();
   const location = locations.find((l) => l.id === city);
-  const focusKey = painFocusOptions.includes(focus as PainFocus) ? (focus as PainFocus) : undefined;
+  const focusKey = PAIN_FOCUS_OPTIONS.includes(focus as PainFocus) ? (focus as PainFocus) : undefined;
   const [all, ratings] = await Promise.all([listMasterDirectory({ locationId: location?.id, focus: focusKey }), getMasterRatings()]);
   const sorted = [...all].sort((a, b) => (ratings.get(b.id)?.average ?? 0) - (ratings.get(a.id)?.average ?? 0) || b.experienceYears - a.experienceYears);
   const pageNo = Math.max(1, Number(page) || 1);
@@ -58,14 +58,14 @@ export async function MastersDirectoryPage({ city, focus, page, embedded }: Dire
         <div className="flex flex-wrap gap-2">
           <Link href={link({ focus: undefined, page: 1 })} className={cn("chip-link text-xs", !focusKey && "chip-active")}>
             {t("Будь-який запит")}</Link>
-          {painFocusOptions.map((f) => (
+          {PAIN_FOCUS_OPTIONS.map((f) => (
             <Link key={f} href={link({ focus: f, page: 1 })} className={cn("chip-link text-xs", focusKey === f && "chip-active")}>
-              {t(painFocusLabels[f])}
+              {t(PAIN_FOCUS_LABELS[f])}
             </Link>
           ))}
         </div>
         {visible.length === 0 ? (
-          <EmptyState align="center">{t("За цими фільтрами майстрів немає. Спробуйте інше місто.")}</EmptyState>
+          <EmptyStateComponent align="center">{t("За цими фільтрами майстрів немає. Спробуйте інше місто.")}</EmptyStateComponent>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((m) => {
@@ -93,7 +93,7 @@ export async function MastersDirectoryPage({ city, focus, page, embedded }: Dire
                       <span className="flex flex-wrap gap-1 pt-1">
                         {m.painFocus.slice(0, 3).map((f) => (
                           <span key={f} className="rounded-full bg-soft px-2 py-0.5 text-[11px]">
-                            {t(painFocusLabels[f as PainFocus] ?? f)}
+                            {t(PAIN_FOCUS_LABELS[f as PainFocus] ?? f)}
                           </span>
                         ))}
                       </span>
@@ -117,3 +117,5 @@ export async function MastersDirectoryPage({ city, focus, page, embedded }: Dire
     </>
   );
 }
+
+export default MastersDirectoryPageComponent;

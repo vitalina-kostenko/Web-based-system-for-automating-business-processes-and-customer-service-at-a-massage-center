@@ -1,14 +1,17 @@
 import { MessagesSquare, Clock4, Hourglass, UserPlus } from "lucide-react";
 import { listConversations, listMessages } from "@/entities/chat";
-import { type SessionUser } from "@/shared/services/auth/session.service";
+import { type ISessionUser } from "@/shared/services/auth/session.service";
 import { AutoRefresh } from "@/shared/ui";
-import { StatsGrid } from "@/shared/components";
+import { StatsGridComponent } from "@/shared/components";
 import { getT } from "@/shared/i18n/get-t.server";
-import { DashboardGreeting } from "./dashboard-greeting.component";
-import { SupportInbox } from "./support-inbox.component";
+import DashboardGreetingComponent, { } from "@/modules/dashboard/elements/dashboard-greeting.component";
+import SupportInboxComponent, { } from "@/modules/dashboard/elements/support-inbox.component";
+
+// interface
+interface IProps { user: ISessionUser }
 
 // component
-export async function SupportOverview({ user }: { user: SessionUser }) {
+async function SupportOverviewComponent({ user }: IProps) {
   const t = await getT();
   const conversations = await listConversations({ id: user.id, role: "support" });
   const waiting = conversations.filter((c) => c.unread > 0);
@@ -23,12 +26,12 @@ export async function SupportOverview({ user }: { user: SessionUser }) {
   return (
     <>
       <AutoRefresh seconds={20} />
-      <DashboardGreeting
+      <DashboardGreetingComponent
         name={user.name}
         subtitle={t("Допомагайте клієнтам обрати процедуру, майстра й пакет")}
         actions={[{ href: "/dashboard/messages", label: t("Звернення"), icon: MessagesSquare, primary: true }]}
       />
-      <StatsGrid
+      <StatsGridComponent
         stats={[
           { label: t("Чекають відповіді"), info: t("Діалоги, де клієнт написав, а ви ще не прочитали повідомлення. Відповідайте першими на ці звернення."), value: waiting.length, icon: Hourglass, accent: waiting.length > 0 },
           { label: t("Усього звернень"), info: t("Скільки клієнтів коли-небудь писало в підтримку."), value: conversations.length, icon: MessagesSquare },
@@ -36,7 +39,9 @@ export async function SupportOverview({ user }: { user: SessionUser }) {
           { label: t("Сьогодні нових"), info: t("Нові діалоги, які клієнти відкрили сьогодні."), value: conversations.filter((c) => c.createdAt.toDateString() === new Date().toDateString()).length, icon: UserPlus },
         ]}
       />
-      <SupportInbox items={items} />
+      <SupportInboxComponent items={items} />
     </>
   );
 }
+
+export default SupportOverviewComponent;

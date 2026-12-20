@@ -3,10 +3,10 @@ import { Card } from "@/shared/ui";
 import { cn } from "@/shared/utils/cn.util";
 
 // interface
-type EmptyStateProps = { children: ReactNode; align?: "start" | "center"; className?: string };
+interface IProps { children: ReactNode; align?: "start" | "center"; className?: string }
 
 // component
-export function EmptyState({ children, align = "start", className }: EmptyStateProps) {
+function EmptyStateComponent({ children, align = "start", className }: IProps) {
   // return
   return (
     <Card as="p" className={cn("text-sm text-muted", align === "center" && "text-center", className)}>
@@ -14,3 +14,5 @@ export function EmptyState({ children, align = "start", className }: EmptyStateP
     </Card>
   );
 }
+
+export default EmptyStateComponent;

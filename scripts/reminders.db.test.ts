@@ -4,20 +4,20 @@ import { after, before, test } from "node:test";
 import { eq, inArray, like } from "drizzle-orm";
 import {
   appointments, autoBookings, db, masters, masterSchedules, masterServices, notifications, reminderLog, services, telegramLinks, telegramLinkTokens, user,
-} from "../src/shared/models";
-import { claimReminder, consumeLinkToken, createLinkToken, getLink, setLinkLocale } from "../src/entities/telegram";
-import { getAutoBooking, saveAutoBooking } from "../src/entities/auto-booking";
-import { dayKey, shiftDay } from "../src/entities/habit";
-import { runAutoBooking } from "../src/features/reminders/api/auto-booking.service";
-import { handleUpdate } from "../src/features/reminders/api/bot.service";
-import { runDaily } from "../src/features/reminders/api/daily.service";
-import type { SendOptions } from "../src/shared/services/telegram/telegram.service";
+} from "@/shared/models";
+import { claimReminder, consumeLinkToken, createLinkToken, getLink, setLinkLocale } from "@/entities/telegram";
+import { getAutoBooking, saveAutoBooking } from "@/entities/auto-booking";
+import { dayKey, shiftDay } from "@/entities/habit";
+import { runAutoBooking } from "@/features/reminders/api/auto-booking.service";
+import { handleUpdate } from "@/features/reminders/api/bot.service";
+import { runDaily } from "@/features/reminders/api/daily.service";
+import type { ISendOptions } from "@/shared/services/telegram/telegram.service";
 
 const tag = randomUUID().slice(0, 6);
 const ids = { u1: `ru1-${tag}`, u2: `ru2-${tag}`, u3: `ru3-${tag}`, service: `rs-${tag}`, master: `rm-${tag}` };
-type Sent = { chatId: string; text: string; options?: SendOptions };
+type Sent = { chatId: string; text: string; options?: ISendOptions };
 const sent: Sent[] = [];
-const send = async (chatId: string, text: string, options?: SendOptions) => {
+const send = async (chatId: string, text: string, options?: ISendOptions) => {
   sent.push({ chatId, text, options });
   return { ok: true as const };
 };

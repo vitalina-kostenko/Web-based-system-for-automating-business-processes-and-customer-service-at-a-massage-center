@@ -1,5 +1,5 @@
-import { LandingPage } from "@/modules/landing";
+import { LandingPageComponent } from "@/modules/landing";
 
 export const dynamic = "force-dynamic";
 
-export default LandingPage;
+export default LandingPageComponent;

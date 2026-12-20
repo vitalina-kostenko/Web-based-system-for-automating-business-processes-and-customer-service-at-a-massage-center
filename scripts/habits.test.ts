@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestStreak, currentStreak, dayKey, lastDays, newMilestones, nextMilestone, shiftDay } from "../src/entities/habit/lib/streak.util";
+import { bestStreak, currentStreak, dayKey, lastDays, newMilestones, nextMilestone, shiftDay } from "@/entities/habit/lib/streak.util";
 
 test("дата за Києвом: о 23:30 UTC у Києві вже наступний день", () => {
   assert.equal(dayKey(new Date("2026-12-19T23:30:00Z")), "2026-12-20");

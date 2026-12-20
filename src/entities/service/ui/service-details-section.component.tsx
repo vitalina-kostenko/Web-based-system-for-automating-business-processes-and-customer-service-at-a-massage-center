@@ -3,18 +3,21 @@
 import { Ban } from "lucide-react";
 import { useT } from "@/shared/i18n";
 
-// component
-export function ServiceDetailsSection({
-  icon: Icon,
-  title,
-  items,
-  tone,
-}: {
+// interface
+interface IProps {
   icon: typeof Ban;
   title: string;
   items: string[];
   tone?: "warn";
-}) {
+}
+
+// component
+function ServiceDetailsSectionComponent({
+  icon: Icon,
+  title,
+  items,
+  tone,
+}: IProps) {
   const t = useT();
   // return
   return (
@@ -48,3 +51,5 @@ export function ServiceDetailsSection({
     </section>
   );
 }
+
+export default ServiceDetailsSectionComponent;

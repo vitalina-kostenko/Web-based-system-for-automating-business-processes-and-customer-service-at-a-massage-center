@@ -4,15 +4,18 @@ import { Award, BadgeCheck, CalendarPlus, GraduationCap, HeartHandshake, MapPin,
 import { listAvailableDays } from "@/features/book-appointment";
 import { getMasterProfile } from "@/entities/master";
 import { getMasterRatings, listMasterReviews } from "@/entities/review";
-import { painFocusLabels, type PainFocus } from "@/shared/constants/wellness.constants";
+import { PAIN_FOCUS_LABELS, type PainFocus } from "@/shared/constants/wellness.constants";
 import { formatPrice, formatYears } from "@/shared/utils/format.util";
-import { FIRST_VISIT_STEPS, dayChip } from "./master-details.constants";
-import { localeTags } from "@/shared/i18n";
+import { FIRST_VISIT_STEPS, dayChip } from "@/modules/master-details/master-details.constants";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
+// interface
+interface IProps { id: string }
+
 // component
-export async function MasterDetailsPage({ id }: { id: string }) {
+async function MasterDetailsPageComponent({ id }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   const [master, ratings, reviewList] = await Promise.all([getMasterProfile(id), getMasterRatings(), listMasterReviews(id)]);
@@ -76,7 +79,7 @@ export async function MasterDetailsPage({ id }: { id: string }) {
                 <div className="flex flex-wrap gap-2">
                   {master.painFocus.map((f) => (
                     <span key={f} className="rounded-full border border-brand/30 bg-brand/10 px-3.5 py-1.5 text-sm text-brand">
-                      {t(painFocusLabels[f as PainFocus] ?? f)}
+                      {t(PAIN_FOCUS_LABELS[f as PainFocus] ?? f)}
                     </span>
                   ))}
                 </div>
@@ -89,7 +92,7 @@ export async function MasterDetailsPage({ id }: { id: string }) {
               ) : (
                 <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
                   {days.map(({ date, free }) => {
-                    const chip = dayChip(date, localeTags[locale]);
+                    const chip = dayChip(date, LOCALE_TAGS[locale]);
                     return (
                       <Link
                         key={date}
@@ -179,7 +182,7 @@ export async function MasterDetailsPage({ id }: { id: string }) {
                       ))}
                     </div>
                     <blockquote className="text-sm leading-relaxed">{r.comment}</blockquote>
-                    <figcaption className="text-xs text-muted">{r.createdAt.toLocaleDateString(localeTags[locale], { month: "long", year: "numeric" })}</figcaption>
+                    <figcaption className="text-xs text-muted">{r.createdAt.toLocaleDateString(LOCALE_TAGS[locale], { month: "long", year: "numeric" })}</figcaption>
                   </Card>
                 ))}
             </div>
@@ -189,3 +192,5 @@ export async function MasterDetailsPage({ id }: { id: string }) {
     </>
   );
 }
+
+export default MasterDetailsPageComponent;

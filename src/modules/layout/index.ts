@@ -1,1 +1,1 @@
-export { AppLayout } from "./layout.component";
+export { default as AppLayoutComponent } from "@/modules/layout/layout.component";

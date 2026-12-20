@@ -2,26 +2,26 @@ import Link from "next/link";
 import { Headset, UserRound } from "lucide-react";
 import type { listConversations } from "@/entities/chat";
 import { formatDateTime } from "@/shared/utils/format.util";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 import { Card } from "@/shared/ui";
 
 // interface
-type ConversationListProps = {
+interface IProps {
   conversations: Awaited<ReturnType<typeof listConversations>>;
   isClient: boolean;
-};
+}
 
 // component
-export async function ConversationList({ conversations, isClient }: ConversationListProps) {
+async function ConversationListComponent({ conversations, isClient }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   // return
   return (
     <section className="space-y-3">
       <h2 className="font-semibold">{isClient ? t("Мої розмови") : t("Звернення клієнтів")}</h2>
-      {conversations.length === 0 && <EmptyState>{t("Розмов поки немає.")}</EmptyState>}
+      {conversations.length === 0 && <EmptyStateComponent>{t("Розмов поки немає.")}</EmptyStateComponent>}
       <ul className="space-y-2">
         {conversations.map((c) => (
           <li key={c.id}>
@@ -39,7 +39,7 @@ export async function ConversationList({ conversations, isClient }: Conversation
                 </span>
                 <span className="block text-xs text-muted">
                   {c.kind === "support" ? t("Підтримка") : t("Майстер {v1}", { v1: c.masterName ?? "" })}
-                  {c.lastMessageAt && ` · ${formatDateTime(c.lastMessageAt, localeTags[locale])}`}
+                  {c.lastMessageAt && ` · ${formatDateTime(c.lastMessageAt, LOCALE_TAGS[locale])}`}
                 </span>
               </span>
               {c.unread > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-white dark:text-bg">{c.unread}</span>}
@@ -50,3 +50,5 @@ export async function ConversationList({ conversations, isClient }: Conversation
     </section>
   );
 }
+
+export default ConversationListComponent;

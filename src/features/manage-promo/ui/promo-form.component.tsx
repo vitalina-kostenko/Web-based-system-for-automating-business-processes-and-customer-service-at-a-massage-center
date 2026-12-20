@@ -1,9 +1,9 @@
 import { Field, Select, Card } from "@/shared/ui";
-import { createPromoAction } from "../api/manage-promo.actions";
+import { createPromoAction } from "@/features/manage-promo/api/manage-promo.actions";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export async function PromoForm() {
+async function PromoFormComponent() {
   const t = await getT();
   // return
   return (
@@ -25,3 +25,5 @@ export async function PromoForm() {
     </Card>
   );
 }
+
+export default PromoFormComponent;

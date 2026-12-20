@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
 import { requireStaff } from "@/shared/services/auth/session.service";
 
-export default async function StaffLayout({ children }: { children: ReactNode }) {
+// interface
+interface IProps {
+  children: ReactNode;
+}
+
+// page
+export default async function StaffLayout({ children }: IProps) {
   await requireStaff();
   return children;
 }

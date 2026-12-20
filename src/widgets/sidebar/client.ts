@@ -1,1 +1,1 @@
-export { navFor, navGroupLabels, type NavItem } from "./model/nav.config";
+export { navFor, NAV_GROUP_LABELS, type INavItem } from "@/widgets/sidebar/model/nav.config";

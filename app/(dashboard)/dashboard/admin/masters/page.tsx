@@ -1,6 +1,12 @@
-import { AdminMastersPage } from "@/modules/admin-masters";
+import { AdminMastersPageComponent } from "@/modules/admin-masters";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ city?: string; master?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ city?: string; master?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { city, master } = await searchParams;
-  return <AdminMastersPage city={city} master={master} />;
+  return <AdminMastersPageComponent city={city} master={master} />;
 }

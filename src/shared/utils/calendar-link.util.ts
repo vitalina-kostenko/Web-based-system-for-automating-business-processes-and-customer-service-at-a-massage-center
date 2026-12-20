@@ -1,8 +1,8 @@
 // interface
-type CalendarEvent = { title: string; startsAt: Date; endsAt: Date; details?: string; location?: string };
+interface ICalendarEvent { title: string; startsAt: Date; endsAt: Date; details?: string; location?: string }
 
 // utils
-export function googleCalendarUrl(event: CalendarEvent) {
+export function googleCalendarUrl(event: ICalendarEvent) {
   const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const params = new URLSearchParams({
     action: "TEMPLATE",

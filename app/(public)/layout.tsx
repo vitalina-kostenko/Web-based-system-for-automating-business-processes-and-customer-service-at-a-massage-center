@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
-import { AppLayout } from "@/modules/layout";
+import { AppLayoutComponent } from "@/modules/layout";
 
-export default function Layout({ children }: { children: ReactNode }) {
-  return <AppLayout variant="public">{children}</AppLayout>;
+// interface
+interface IProps {
+  children: ReactNode;
+}
+
+// page
+export default function Layout({ children }: IProps) {
+  return <AppLayoutComponent variant="public">{children}</AppLayoutComponent>;
 }

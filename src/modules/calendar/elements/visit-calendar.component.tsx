@@ -1,26 +1,26 @@
 import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { monthWeeks, StatusBadge, toDateKey, type AppointmentView } from "@/entities/appointment";
+import { monthWeeks, StatusBadgeComponent, toDateKey, type IAppointmentView } from "@/entities/appointment";
 import { googleCalendarUrl } from "@/entities/telegram/client";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatTime } from "@/shared/utils/format.util";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 
 // interface
-type VisitCalendarProps = {
+interface IProps {
   year: number;
   month: number;
-  appointments: AppointmentView[];
+  appointments: IAppointmentView[];
   dueDate?: Date;
   basePath: string;
-};
+}
 
-const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
 
-const dotByStatus = {
+const DOT_BY_STATUS = {
   pending: "bg-warn",
   confirmed: "bg-brand",
   completed: "bg-muted",
@@ -28,7 +28,7 @@ const dotByStatus = {
   no_show: "bg-danger",
 };
 
-const pillByStatus = {
+const PILL_BY_STATUS = {
   pending: "bg-warn/15 text-warn",
   confirmed: "bg-brand/10 text-brand",
   completed: "bg-soft text-muted",
@@ -42,13 +42,13 @@ function monthParam(year: number, month: number) {
 }
 
 // component
-export async function VisitCalendar({ year, month, appointments, dueDate, basePath }: VisitCalendarProps) {
+async function VisitCalendarComponent({ year, month, appointments, dueDate, basePath }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   const weeks = monthWeeks(year, month);
   const todayKey = toDateKey(new Date());
   const dueKey = dueDate ? toDateKey(dueDate) : undefined;
-  const byDay = new Map<string, AppointmentView[]>();
+  const byDay = new Map<string, IAppointmentView[]>();
   for (const item of appointments) {
     const key = toDateKey(item.startsAt);
     byDay.set(key, [...(byDay.get(key) ?? []), item]);
@@ -56,7 +56,7 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
   const inMonth = appointments
     .filter((item) => item.startsAt.getFullYear() === year && item.startsAt.getMonth() === month)
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-  const title = new Date(year, month, 1).toLocaleDateString(localeTags[locale], { month: "long", year: "numeric" });
+  const title = new Date(year, month, 1).toLocaleDateString(LOCALE_TAGS[locale], { month: "long", year: "numeric" });
 
   // return
   return (
@@ -77,7 +77,7 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
         </div>
         <div className="overflow-hidden rounded-xl border border-border">
           <div className="grid grid-cols-7 border-b border-border bg-soft text-center text-sm font-medium text-muted">
-            {weekdays.map((day) => (
+            {WEEKDAYS.map((day) => (
               <span key={day} className="py-2">
                 {t(day)}
               </span>
@@ -101,9 +101,9 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
                   </span>
                   <span className="flex w-full flex-col gap-0.5">
                     {items.slice(0, 2).map((item) => (
-                      <span key={item.id} className={cn("flex items-center gap-1 truncate rounded-md px-1 text-xs", pillByStatus[item.status])}>
-                        <span className={cn("size-1.5 shrink-0 rounded-full", dotByStatus[item.status])} />
-                        <span className="hidden truncate sm:block">{formatTime(item.startsAt, localeTags[locale])}</span>
+                      <span key={item.id} className={cn("flex items-center gap-1 truncate rounded-md px-1 text-xs", PILL_BY_STATUS[item.status])}>
+                        <span className={cn("size-1.5 shrink-0 rounded-full", DOT_BY_STATUS[item.status])} />
+                        <span className="hidden truncate sm:block">{formatTime(item.startsAt, LOCALE_TAGS[locale])}</span>
                       </span>
                     ))}
                     {items.length > 2 && <span className="px-1 text-xs text-muted">+{items.length - 2}</span>}
@@ -146,20 +146,20 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
             <span className="flex-1">
               <span className="block font-medium">{t("Наступний сеанс за вашим графіком")}</span>
               <span className="block text-sm text-muted">
-                {dueDate.toLocaleDateString(localeTags[locale], { weekday: "long", day: "numeric", month: "long" })}
+                {dueDate.toLocaleDateString(LOCALE_TAGS[locale], { weekday: "long", day: "numeric", month: "long" })}
               </span>
             </span>
           </Card>
         )}
-        {inMonth.length === 0 && <EmptyState>{t("Цього місяця записів немає.")}</EmptyState>}
+        {inMonth.length === 0 && <EmptyStateComponent>{t("Цього місяця записів немає.")}</EmptyStateComponent>}
         {inMonth.map((item) => (
           <Card className="space-y-3" key={item.id}>
             <div className="flex items-start justify-between gap-2">
               <p className="text-base font-semibold">{t(item.serviceName)}</p>
-              <StatusBadge status={item.status} />
+              <StatusBadgeComponent status={item.status} />
             </div>
             <p className="text-sm text-muted">
-              {formatDateTime(item.startsAt, localeTags[locale])} · {t(item.masterName)}
+              {formatDateTime(item.startsAt, LOCALE_TAGS[locale])} · {t(item.masterName)}
             </p>
             {item.startsAt > new Date() && (item.status === "pending" || item.status === "confirmed") && (
               <div className="flex flex-wrap gap-2 border-t border-border pt-3">
@@ -181,3 +181,5 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
     </div>
   );
 }
+
+export default VisitCalendarComponent;

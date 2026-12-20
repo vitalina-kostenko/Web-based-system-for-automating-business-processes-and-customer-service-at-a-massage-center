@@ -1,26 +1,26 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Logo } from "@/shared/ui";
-import { siteConfig } from "@/shared/constants/site.constants";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import { getT } from "@/shared/i18n/get-t.server";
-import { FooterColumnTitle } from "./footer-column-title.component";
+import FooterColumnTitleComponent, { } from "@/widgets/footer/ui/footer-column-title.component";
 
 // interface
-const sectionLinks = [
+const SECTION_LINKS = [
   { href: "/#services", label: "Послуги" },
   { href: "/#masters", label: "Майстри" },
   { href: "/#partners", label: "Партнери" },
   { href: "/#loyalty", label: "Лояльність" },
 ];
-const infoLinks = [
+const INFO_LINKS = [
   { href: "/#faq", label: "Питання та відповіді" },
   { href: "/privacy", label: "Політика конфіденційності" },
 ];
 
 // component
-export async function Footer() {
+async function FooterComponent() {
   const t = await getT();
-  const { author } = siteConfig;
+  const { author } = SITE_CONFIG;
   // return
   return (
     <footer className="mt-auto border-t border-border bg-surface">
@@ -33,9 +33,9 @@ export async function Footer() {
             </p>
           </div>
           <nav aria-label={t("Розділи сторінки")}>
-            <FooterColumnTitle>{t("Центр")}</FooterColumnTitle>
+            <FooterColumnTitleComponent>{t("Центр")}</FooterColumnTitleComponent>
             <ul className="mt-4 space-y-3 text-sm">
-              {sectionLinks.map(({ href, label }) => (
+              {SECTION_LINKS.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className="text-fg/85 transition-colors hover:text-brand">{t(label)}</Link>
                 </li>
@@ -43,9 +43,9 @@ export async function Footer() {
             </ul>
           </nav>
           <nav aria-label={t("Інформація")}>
-            <FooterColumnTitle>{t("Інформація")}</FooterColumnTitle>
+            <FooterColumnTitleComponent>{t("Інформація")}</FooterColumnTitleComponent>
             <ul className="mt-4 space-y-3 text-sm">
-              {infoLinks.map(({ href, label }) => (
+              {INFO_LINKS.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className="text-fg/85 transition-colors hover:text-brand">{t(label)}</Link>
                 </li>
@@ -75,3 +75,5 @@ export async function Footer() {
     </footer>
   );
 }
+
+export default FooterComponent;

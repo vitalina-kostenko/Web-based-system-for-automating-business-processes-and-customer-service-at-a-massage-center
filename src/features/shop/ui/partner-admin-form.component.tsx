@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updatePartnerAction } from "../api/shop.actions";
+import { updatePartnerAction } from "@/features/shop/api/shop.actions";
 import { useT } from "@/shared/i18n";
 import type { ActionMessage } from "@/shared/interfaces";
 
 // interface
-type PartnerEdit = { id: string; name: string; website: string; description: string; isOfficial: boolean; demo: boolean };
+interface IPartnerEdit { id: string; name: string; website: string; description: string; isOfficial: boolean; demo: boolean }
+// interface
+interface IProps { partner: IPartnerEdit }
 
-export function PartnerAdminForm({ partner }: { partner: PartnerEdit }) {
+// component
+function PartnerAdminFormComponent({ partner }: IProps) {
   const t = useT();
   const [form, setForm] = useState(partner);
   const [status, setStatus] = useState<ActionMessage>();
@@ -48,3 +51,5 @@ export function PartnerAdminForm({ partner }: { partner: PartnerEdit }) {
     </form>
   );
 }
+
+export default PartnerAdminFormComponent;

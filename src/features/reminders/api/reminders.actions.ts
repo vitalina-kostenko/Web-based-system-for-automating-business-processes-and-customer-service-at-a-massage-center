@@ -25,7 +25,6 @@ import type { ActionResult } from "@/shared/interfaces";
 // interface
 type RemindersResult = ActionResult<{ message?: string; url?: string }>;
 
-
 export async function createTelegramLinkAction(): Promise<RemindersResult> {
   const user = await requireUser();
   const limit = await rateLimit(`tg-link:${user.id}`, 5, 300);

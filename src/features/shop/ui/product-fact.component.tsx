@@ -2,8 +2,11 @@
 
 import { Leaf } from "lucide-react";
 
+// interface
+interface IProps { icon: typeof Leaf; title: string; text: string }
+
 // component
-export function ProductFact({ icon: Icon, title, text }: { icon: typeof Leaf; title: string; text: string }) {
+function ProductFactComponent({ icon: Icon, title, text }: IProps) {
   if (!text) return null;
   // return
   return (
@@ -15,3 +18,5 @@ export function ProductFact({ icon: Icon, title, text }: { icon: typeof Leaf; ti
     </section>
   );
 }
+
+export default ProductFactComponent;

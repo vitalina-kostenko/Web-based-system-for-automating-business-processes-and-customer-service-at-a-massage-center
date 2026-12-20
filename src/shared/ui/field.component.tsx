@@ -3,7 +3,7 @@
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
-import { DatePicker } from "./date-picker.component";
+import { DatePicker } from "@/shared/ui/date-picker.component";
 
 // interface
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {

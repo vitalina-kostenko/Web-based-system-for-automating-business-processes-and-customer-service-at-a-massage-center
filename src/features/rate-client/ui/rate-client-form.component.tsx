@@ -2,19 +2,22 @@
 
 import { useState, useTransition } from "react";
 import { Star } from "lucide-react";
-import { clientRatingTagLabels, clientRatingTags, type ClientRatingTag } from "@/entities/client-rating/client";
+import { CLIENT_RATING_TAG_LABELS, clientRatingTags, type ClientRatingTag } from "@/entities/client-rating/client";
 import { cn } from "@/shared/utils/cn.util";
-import { rateClientAction } from "../api/rate-client.actions";
+import { rateClientAction } from "@/features/rate-client/api/rate-client.actions";
 import { useT } from "@/shared/i18n";
 
-const criteria = [
+const CRITERIA = [
   { key: "punctuality", label: "Пунктуальність" },
   { key: "politeness", label: "Ввічливість" },
   { key: "followsAdvice", label: "Дотримання рекомендацій" },
 ] as const;
 
+// interface
+interface IProps { appointmentId: string }
+
 // component
-export function RateClientForm({ appointmentId }: { appointmentId: string }) {
+function RateClientFormComponent({ appointmentId }: IProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [scores, setScores] = useState({ punctuality: 0, politeness: 0, followsAdvice: 0 });
@@ -36,7 +39,7 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
   return (
     <div className="w-full space-y-3 rounded-xl border border-border p-3">
       <p className="text-xs text-muted">{t("Оцінку бачать лише майстри й адміністратор. Вільного тексту немає, щоб оцінки лишались коректними.")}</p>
-      {criteria.map(({ key, label }) => (
+      {CRITERIA.map(({ key, label }) => (
         <div key={key} className="flex items-center justify-between gap-3 text-sm">
           <span>{t(label)}</span>
           <span className="flex gap-0.5">
@@ -58,7 +61,7 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
               onClick={() => setTags((t) => (active ? t.filter((x) => x !== tag) : [...t, tag]))}
               className={cn("rounded-full border px-2.5 py-1 text-xs", active ? "border-brand bg-brand/10 text-brand" : "border-border")}
             >
-              {t(clientRatingTagLabels[tag])}
+              {t(CLIENT_RATING_TAG_LABELS[tag])}
             </button>
           );
         })}
@@ -79,3 +82,5 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
     </div>
   );
 }
+
+export default RateClientFormComponent;

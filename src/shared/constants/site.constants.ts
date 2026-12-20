@@ -1,4 +1,4 @@
-export const siteConfig = {
+export const SITE_CONFIG = {
   name: "Calma",
   description: "Онлайн-запис та керування масажним центром",
   workHours: { start: 9, end: 20, stepMin: 30 },

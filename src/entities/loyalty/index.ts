@@ -1,2 +1,2 @@
-export { applyDiscount, getLoyalty, pointsForPrice, tiers } from "./lib/loyalty.util";
-export { getUserLoyalty } from "./api/loyalty.queries";
+export { applyDiscount, getLoyalty, pointsForPrice, TIERS } from "@/entities/loyalty/lib/loyalty.util";
+export { getUserLoyalty } from "@/entities/loyalty/api/loyalty.queries";

@@ -1,5 +1,5 @@
-export { runDaily, type DailySummary } from "./api/daily.service";
-export { handleUpdate, type TelegramUpdate } from "./api/bot.service";
-export { runAutoBooking, type AutoOutcome } from "./api/auto-booking.service";
-export { AutoBookingForm } from "./ui/auto-booking-form.component";
-export { TelegramCard } from "./ui/telegram-card.component";
+export { runDaily, type IDailySummary } from "@/features/reminders/api/daily.service";
+export { handleUpdate, type ITelegramUpdate } from "@/features/reminders/api/bot.service";
+export { runAutoBooking, type AutoOutcome } from "@/features/reminders/api/auto-booking.service";
+export { default as AutoBookingFormComponent } from "@/features/reminders/ui/auto-booking-form.component";
+export { default as TelegramCardComponent } from "@/features/reminders/ui/telegram-card.component";

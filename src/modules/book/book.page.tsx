@@ -5,16 +5,16 @@ import { getBalance } from "@/entities/wallet";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getMasterRatings, getServiceRatings } from "@/entities/review";
 import { listMastersWithServices, listServices } from "@/entities/service";
-import { BookingForm } from "@/features/book-appointment";
+import { BookingFormComponent } from "@/features/book-appointment";
 import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { getT } from "@/shared/i18n/get-t.server";
 import { PageTitle } from "@/shared/ui";
 
 // interface
-type BookPageProps = { serviceId?: string; date?: string; masterId?: string };
+interface IProps { serviceId?: string; date?: string; masterId?: string }
 
 // component
-export async function BookPage({ serviceId, date, masterId }: BookPageProps = {}) {
+async function BookPageComponent({ serviceId, date, masterId }: IProps = {}) {
   const t = await getT();
   const user = await requireUser();
   const [services, links, ratings, loyalty, history, walletBalance, packageCredits] = await Promise.all([
@@ -55,7 +55,7 @@ export async function BookPage({ serviceId, date, masterId }: BookPageProps = {}
   return (
     <div className="space-y-6">
       <PageTitle>{t("Запис на масаж")}</PageTitle>
-      <BookingForm
+      <BookingFormComponent
         services={services.map((s) => ({ ...s, rating: serviceRatings.get(s.id)?.average }))}
         masters={masters}
         discountPercent={loyalty.discountPercent}
@@ -72,3 +72,5 @@ export async function BookPage({ serviceId, date, masterId }: BookPageProps = {}
     </div>
   );
 }
+
+export default BookPageComponent;

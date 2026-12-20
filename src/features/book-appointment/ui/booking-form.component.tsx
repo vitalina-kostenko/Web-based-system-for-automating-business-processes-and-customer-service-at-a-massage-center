@@ -7,16 +7,16 @@ import { formatPrice } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { paymentOptions, type PaymentMethod, type ReliabilityTier } from "@/entities/appointment/client";
 import { applyDiscount } from "@/entities/loyalty/client";
-import { createAppointmentAction, getAvailableDaysAction, getSlotsAction, previewPromoAction } from "../api/book-appointment.actions";
-import { WaitlistButton } from "@/features/join-waitlist";
+import { createAppointmentAction, getAvailableDaysAction, getSlotsAction, previewPromoAction } from "@/features/book-appointment/api/book-appointment.actions";
+import { WaitlistButtonComponent } from "@/features/join-waitlist";
 import { setCityAction } from "@/features/select-city";
-import { PromoInput } from "./promo-input.component";
-import { BookingSummary } from "./booking-summary.component";
-import { OptionList } from "./option-list.component";
-import { SlotGrid } from "./slot-grid.component";
-import { useT, useLocale, localeTags } from "@/shared/i18n";
+import PromoInputComponent, { } from "@/features/book-appointment/ui/promo-input.component";
+import BookingSummaryComponent, { } from "@/features/book-appointment/ui/booking-summary.component";
+import OptionListComponent, { } from "@/features/book-appointment/ui/option-list.component";
+import SlotGridComponent, { } from "@/features/book-appointment/ui/slot-grid.component";
+import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
 
-const methodTitles: Record<PaymentMethod, string> = {
+const METHOD_TITLES: Record<PaymentMethod, string> = {
   package: "Сеанс із пакета",
   wallet: "З гаманця",
   card: "Карткою онлайн",
@@ -26,7 +26,7 @@ const methodTitles: Record<PaymentMethod, string> = {
 import { Select, Card } from "@/shared/ui";
 
 // interface
-type BookingFormProps = {
+interface IProps {
   discountPercent?: number;
   initialServiceId?: string;
   initialDate?: string;
@@ -39,10 +39,10 @@ type BookingFormProps = {
   cities?: { id: string; city: string }[];
   initialCity?: string | null;
   initialMasterId?: string;
-};
+}
 
 // component
-export function BookingForm({
+function BookingFormComponent({
   services,
   masters,
   discountPercent = 0,
@@ -55,7 +55,7 @@ export function BookingForm({
   cities = [],
   initialCity = null,
   initialMasterId,
-}: BookingFormProps) {
+}: IProps) {
   const t = useT();
   const locale = useLocale();
   const [city, setCity] = useState(initialCity ?? "");
@@ -183,7 +183,7 @@ export function BookingForm({
               </Link>
             </p>
           )}
-          <OptionList
+          <OptionListComponent
             value={serviceId}
             onChange={(id) => {
               setServiceId(id);
@@ -202,7 +202,7 @@ export function BookingForm({
         {serviceId && (
           <Card as="section" className="space-y-3">
             <h2 className="font-semibold">{t("2. Майстер")}</h2>
-            <OptionList
+            <OptionListComponent
               value={masterId}
               onChange={(id) => {
                 setMasterId(id);
@@ -237,8 +237,8 @@ export function BookingForm({
                           d.free === 0 && "cursor-not-allowed opacity-40 hover:bg-transparent",
                         )}
                       >
-                        <span className="block text-xs capitalize">{day.toLocaleDateString(localeTags[locale], { weekday: "short" })}</span>
-                        <span className="block font-medium">{day.toLocaleDateString(localeTags[locale], { day: "numeric", month: "short" })}</span>
+                        <span className="block text-xs capitalize">{day.toLocaleDateString(LOCALE_TAGS[locale], { weekday: "short" })}</span>
+                        <span className="block font-medium">{day.toLocaleDateString(LOCALE_TAGS[locale], { day: "numeric", month: "short" })}</span>
                         <span className="block text-xs">{d.free ? t("{free} віл.", { free: d.free }) : t("зайнято")}</span>
                       </button>
                     );
@@ -250,9 +250,9 @@ export function BookingForm({
             ) : (
               <p className="text-sm text-muted">{t("Шукаємо вільні дні…")}</p>
             )}
-            <SlotGrid slots={slots} value={slot} onChange={setSlot} />
+            <SlotGridComponent slots={slots} value={slot} onChange={setSlot} />
             {loadedKey === `${serviceId}|${masterId}|${date}` && slots.length === 0 && (
-              <WaitlistButton serviceId={serviceId} masterId={masterId} date={date} />
+              <WaitlistButtonComponent serviceId={serviceId} masterId={masterId} date={date} />
             )}
             <textarea
               value={notes}
@@ -264,9 +264,9 @@ export function BookingForm({
           </Card>
         )}
       </div>
-      <BookingSummary service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={service ? (effectiveMethod === "package" ? 0 : price) : undefined}>
+      <BookingSummaryComponent service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={service ? (effectiveMethod === "package" ? 0 : price) : undefined}>
         {serviceId && (
-          <PromoInput
+          <PromoInputComponent
             code={promo}
             onCode={(value) => {
               setPromo(value);
@@ -302,7 +302,7 @@ export function BookingForm({
                     onChange={() => setMethod(option.method)}
                   />
                   <span>
-                    <span className="block font-medium">{t(methodTitles[option.method])}</span>
+                    <span className="block font-medium">{t(METHOD_TITLES[option.method])}</span>
                     {option.reason && <span className="block text-xs text-muted">{t(option.reason)}</span>}
                   </span>
                 </label>
@@ -315,7 +315,9 @@ export function BookingForm({
         <button className="btn-primary w-full" disabled={!slot || pending} onClick={submit}>
           {effectiveMethod === "card" && price > 0 ? t("Записатись і оплатити") : t("Записатись")}
         </button>
-      </BookingSummary>
+      </BookingSummaryComponent>
     </div>
   );
 }
+
+export default BookingFormComponent;

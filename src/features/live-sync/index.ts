@@ -1,2 +1,2 @@
-export { getSyncVersion } from "./api/sync-version.service";
-export { LiveSync } from "./ui/live-sync.component";
+export { getSyncVersion } from "@/features/live-sync/api/sync-version.service";
+export { default as LiveSyncComponent } from "@/features/live-sync/ui/live-sync.component";

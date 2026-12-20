@@ -4,8 +4,8 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { useT } from "@/shared/i18n";
 
 // interface
-type Tab = { id: string; label: string; hint: string; icon: ReactNode; content: ReactNode };
-type ProfileTabsProps = { tabs: Tab[] };
+interface ITab { id: string; label: string; hint: string; icon: ReactNode; content: ReactNode }
+interface IProps { tabs: ITab[] }
 
 // component
 const subscribe = (notify: () => void) => {
@@ -15,7 +15,8 @@ const subscribe = (notify: () => void) => {
 const readHash = () => window.location.hash.slice(1);
 const serverHash = () => "";
 
-export function ProfileTabs({ tabs }: ProfileTabsProps) {
+// component
+function ProfileTabsComponent({ tabs }: IProps) {
   const t = useT();
   const hash = useSyncExternalStore(subscribe, readHash, serverHash);
   const current = tabs.find((tab) => tab.id === hash) ?? tabs[0];
@@ -50,3 +51,5 @@ export function ProfileTabs({ tabs }: ProfileTabsProps) {
     </div>
   );
 }
+
+export default ProfileTabsComponent;

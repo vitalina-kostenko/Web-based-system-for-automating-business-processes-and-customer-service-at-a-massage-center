@@ -3,10 +3,13 @@
 import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
-import { toggleCheckinAction } from "../api/habits.actions";
+import { toggleCheckinAction } from "@/features/habits/api/habits.actions";
 import { useT } from "@/shared/i18n";
+// interface
+interface IProps { habitId: string; done: boolean }
 
-export function CheckinButton({ habitId, done }: { habitId: string; done: boolean }) {
+// component
+function CheckinButtonComponent({ habitId, done }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   const [reward, setReward] = useState("");
@@ -34,3 +37,5 @@ export function CheckinButton({ habitId, done }: { habitId: string; done: boolea
     </div>
   );
 }
+
+export default CheckinButtonComponent;

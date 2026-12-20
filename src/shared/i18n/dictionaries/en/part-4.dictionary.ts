@@ -1,4 +1,4 @@
-export const enPart4: Record<string, string> = {
+export const EN_PART4: Record<string, string> = {
   "Вітаю в Calma!": "Welcome to Calma!",
   "Готово, акаунт підключено!": "All set, your account is connected!",
   "Готово:": "Done:",

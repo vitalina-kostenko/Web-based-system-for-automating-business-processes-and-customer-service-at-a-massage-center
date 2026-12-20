@@ -3,7 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
-import { actionMail, isMailConfigured, sendMail } from "../mail/mail.service";
+import { actionMail, isMailConfigured, sendMail } from "@/shared/services/mail/mail.service";
 import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import {
   appointments,
@@ -20,11 +20,11 @@ import {
   user as userTable,
   waitlist,
 } from "@/shared/models";
-import { encryptField } from "../crypto/field-crypto.util";
-import { audit } from "../audit/audit.service";
+import { encryptField } from "@/shared/services/crypto/field-crypto.util";
+import { audit } from "@/shared/services/audit/audit.service";
 import * as schema from "@/shared/models/db.schema";
-import { hashInviteToken, normalizeEmail } from "./invite-token.util";
-import { decideSignUpRole } from "./sign-up-role.util";
+import { hashInviteToken, normalizeEmail } from "@/shared/services/auth/invite-token.util";
+import { decideSignUpRole } from "@/shared/services/auth/sign-up-role.util";
 
 function readBody(context: unknown) {
   const body = (context as { body?: Record<string, unknown> } | null)?.body ?? {};

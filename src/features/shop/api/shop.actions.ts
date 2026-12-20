@@ -8,12 +8,11 @@ import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { getOrder, MAX_ORDER_QTY, updatePartner, updateProduct } from "@/entities/shop";
 import { audit } from "@/shared/services/audit/audit.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { advanceOrder, cancelOrder, claimGift, placeOrder, type ShopResult } from "./shop.service";
+import { advanceOrder, cancelOrder, claimGift, placeOrder, type ShopResult } from "@/features/shop/api/shop.service";
 import type { ActionResult } from "@/shared/interfaces";
 
 // interface
 type ShopActionResult = ActionResult<{ message?: string }>;
-
 
 const buySchema = z.object({
   productId: z.string().min(1),

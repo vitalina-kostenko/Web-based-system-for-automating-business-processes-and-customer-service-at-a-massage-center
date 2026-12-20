@@ -1,18 +1,18 @@
-import type { AppointmentStatus } from "../model/appointment.types";
+import type { AppointmentStatus } from "@/entities/appointment/model/appointment.types";
 
 // interface
 export type ReliabilityTier = "top" | "reliable" | "regular" | "prepay";
-export type Reliability = {
+export interface IReliability {
   tier: ReliabilityTier;
   score: number;
   completed: number;
   noShows: number;
   lateCancels: number;
   lateArrivals: number;
-};
-type VisitRecord = { status: AppointmentStatus; startsAt: Date; lateCancel?: boolean; arrivedLate?: boolean };
+}
+interface IVisitRecord { status: AppointmentStatus; startsAt: Date; lateCancel?: boolean; arrivedLate?: boolean }
 
-export const reliabilityLabels: Record<ReliabilityTier, { title: string; hint: string }> = {
+export const RELIABILITY_LABELS: Record<ReliabilityTier, { title: string; hint: string }> = {
   top: { title: "Топ-клієнт", hint: "Жодної неявки, пізнього скасування чи запізнення" },
   reliable: { title: "Надійний клієнт", hint: "Майже завжди приходить вчасно" },
   regular: { title: "Клієнт", hint: "Рейтинг росте з кожним вчасним візитом" },
@@ -21,7 +21,7 @@ export const reliabilityLabels: Record<ReliabilityTier, { title: string; hint: s
 
 const YEAR = 365 * 86_400_000;
 
-export function computeReliability(visits: VisitRecord[], now = new Date()): Reliability {
+export function computeReliability(visits: IVisitRecord[], now = new Date()): IReliability {
   const recent = visits.filter((visit) => now.getTime() - visit.startsAt.getTime() < YEAR);
   const completed = recent.filter((v) => v.status === "completed").length;
   const noShows = recent.filter((v) => v.status === "no_show").length;

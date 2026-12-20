@@ -9,13 +9,13 @@ import { useT } from "@/shared/i18n";
 import { Select, Card } from "@/shared/ui";
 
 // interface
-type PickupSelectProps = {
+interface IProps {
   value: string;
   locations: { id: string; city: string; address: string }[];
-};
+}
 
 // component
-export function PickupSelect({ value, locations }: PickupSelectProps) {
+function PickupSelectComponent({ value, locations }: IProps) {
   const t = useT();
   const router = useRouter();
   const [current, setCurrent] = useState(value);
@@ -51,3 +51,5 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
     </Card>
   );
 }
+
+export default PickupSelectComponent;

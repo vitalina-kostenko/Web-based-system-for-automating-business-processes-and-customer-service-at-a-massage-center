@@ -3,12 +3,15 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Send } from "lucide-react";
-import { createTelegramLinkAction, saveTelegramOptionsAction, unlinkTelegramAction } from "../api/reminders.actions";
+import { createTelegramLinkAction, saveTelegramOptionsAction, unlinkTelegramAction } from "@/features/reminders/api/reminders.actions";
 import { useT } from "@/shared/i18n";
 import type { ActionMessage } from "@/shared/interfaces";
-import { FormMessage } from "@/shared/components/form-message";
+import { FormMessageComponent } from "@/shared/components/form-message";
+// interface
+interface IProps { linked: boolean; username: string; configured: boolean; remindVisits: boolean; remindToBook: boolean }
 
-export function TelegramCard({ linked, username, configured, remindVisits, remindToBook }: { linked: boolean; username: string; configured: boolean; remindVisits: boolean; remindToBook: boolean }) {
+// component
+function TelegramCardComponent({ linked, username, configured, remindVisits, remindToBook }: IProps) {
   const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -71,7 +74,9 @@ export function TelegramCard({ linked, username, configured, remindVisits, remin
           </div>
         </>
       )}
-      <FormMessage message={message} />
+      <FormMessageComponent message={message} />
     </div>
   );
 }
+
+export default TelegramCardComponent;

@@ -1,22 +1,22 @@
 import Link from "next/link";
 import { CalendarX2 } from "lucide-react";
-import { StatusBadge, type AppointmentView } from "@/entities/appointment";
+import { StatusBadgeComponent, type IAppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-type TodayScheduleProps = {
+interface IProps {
   title?: string;
-  items: AppointmentView[];
+  items: IAppointmentView[];
   showMaster?: boolean;
   moreHref?: string;
-};
+}
 
 // component
-export async function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+async function TodayScheduleComponent({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: IProps) {
   const locale = await getLocale();
   const t = await getT();
   const now = new Date();
@@ -42,7 +42,7 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
             return (
               <li key={item.id} className="relative flex items-start gap-4">
                 <span className={cn("w-11 shrink-0 pt-0.5 text-right text-sm font-medium tabular-nums", isDone && "text-muted")}>
-                  {formatTime(item.startsAt, localeTags[locale])}
+                  {formatTime(item.startsAt, LOCALE_TAGS[locale])}
                 </span>
                 <span
                   className={cn(
@@ -53,10 +53,10 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
                 <div className={cn("min-w-0 flex-1 rounded-xl border border-border px-3 py-2", isNow && "border-brand/40 bg-soft")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">{t(item.clientName)}</span>
-                    <StatusBadge status={item.status} />
+                    <StatusBadgeComponent status={item.status} />
                   </div>
                   <p className="truncate text-xs text-muted">
-                    {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt, localeTags[locale])}
+                    {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt, LOCALE_TAGS[locale])}
                     {showMaster && ` · ${t(item.masterName)}`}
                   </p>
                 </div>
@@ -68,3 +68,5 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
     </Card>
   );
 }
+
+export default TodayScheduleComponent;

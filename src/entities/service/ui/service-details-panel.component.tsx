@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Ban, CalendarCheck, Clock, HeartHandshake, ListChecks, Moon, ShoppingBag, Sun, Sparkles, Star, TriangleAlert, Users, Wallet, X } from "lucide-react";
-import { genericAftercare, genericDetails, MEDICAL_NOTE, routineFor, serviceAftercare, serviceDetails, servicePhoto } from "@/entities/service/client";
+import { GENERIC_AFTERCARE, GENERIC_DETAILS, MEDICAL_NOTE, routineFor, SERVICE_AFTERCARE, SERVICE_DETAILS, servicePhoto } from "@/entities/service/client";
 import { formatPrice } from "@/shared/utils/format.util";
 import { useT } from "@/shared/i18n";
-import { ServiceDetailsSection } from "./service-details-section.component";
+import ServiceDetailsSectionComponent, { } from "@/entities/service/ui/service-details-section.component";
 import { Card } from "@/shared/ui";
 
 // interface
-export type PanelService = {
+export interface IPanelService {
   id: string;
   name: string;
   description: string;
@@ -18,20 +18,23 @@ export type PanelService = {
   durationMin: number;
   price: number;
   rating?: { average: number; total: number };
-};
+}
+
+// interface
+interface IProps {
+  service: IPanelService;
+  onClose: () => void;
+}
 
 // component
-export function ServiceDetailsPanel({
+function ServiceDetailsPanelComponent({
   service,
   onClose,
-}: {
-  service: PanelService;
-  onClose: () => void;
-}) {
+}: IProps) {
   const t = useT();
   const panelRef = useRef<HTMLElement>(null);
-  const details = serviceDetails[service.name] ?? genericDetails;
-  const aftercare = details.aftercare ?? serviceAftercare[service.name] ?? genericAftercare;
+  const details = SERVICE_DETAILS[service.name] ?? GENERIC_DETAILS;
+  const aftercare = details.aftercare ?? SERVICE_AFTERCARE[service.name] ?? GENERIC_AFTERCARE;
   const routine = routineFor(service.name);
   useEffect(() => {
     panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -109,24 +112,24 @@ export function ServiceDetailsPanel({
         </dl>
         <p className="text-base leading-relaxed">{t(details.goal)}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <ServiceDetailsSection icon={Users} title={t("Кому підійде")} items={details.forWhom} />
-          <ServiceDetailsSection
+          <ServiceDetailsSectionComponent icon={Users} title={t("Кому підійде")} items={details.forWhom} />
+          <ServiceDetailsSectionComponent
             icon={Sparkles}
             title={t("Що ви отримаєте")}
             items={details.effects}
           />
-          <ServiceDetailsSection
+          <ServiceDetailsSectionComponent
             icon={Ban}
             title={t("Протипоказання")}
             items={details.contraindications}
             tone="warn"
           />
-          <ServiceDetailsSection
+          <ServiceDetailsSectionComponent
             icon={ListChecks}
             title={t("Що зробити перед масажем")}
             items={details.preparation}
           />
-          <ServiceDetailsSection
+          <ServiceDetailsSectionComponent
             icon={HeartHandshake}
             title={t("Що робити після масажу")}
             items={aftercare}
@@ -192,3 +195,5 @@ export function ServiceDetailsPanel({
     </Card>
   );
 }
+
+export default ServiceDetailsPanelComponent;

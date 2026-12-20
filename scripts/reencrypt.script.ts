@@ -1,6 +1,6 @@
 import { and, eq, isNotNull } from "drizzle-orm";
-import { appointments, db, messages, user } from "../src/shared/models";
-import { needsReencryption, reencryptField, type FieldPurpose } from "../src/shared/services/crypto/field-crypto.util";
+import { appointments, db, messages, user } from "@/shared/models";
+import { needsReencryption, reencryptField, type FieldPurpose } from "@/shared/services/crypto/field-crypto.util";
 
 const apply = process.argv.includes("--apply");
 

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export async function CtaSection() {
+async function CtaSectionComponent() {
   const t = await getT();
   // return
   return (
@@ -33,3 +33,5 @@ export async function CtaSection() {
     </section>
   );
 }
+
+export default CtaSectionComponent;

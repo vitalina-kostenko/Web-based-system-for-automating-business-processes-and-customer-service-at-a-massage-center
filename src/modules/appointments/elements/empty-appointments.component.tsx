@@ -3,8 +3,11 @@ import { CalendarX } from "lucide-react";
 import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
+// interface
+interface IProps { showAction: boolean }
+
 // component
-export async function EmptyAppointments({ showAction }: { showAction: boolean }) {
+async function EmptyAppointmentsComponent({ showAction }: IProps) {
   const t = await getT();
   // return
   return (
@@ -21,3 +24,5 @@ export async function EmptyAppointments({ showAction }: { showAction: boolean })
     </Card>
   );
 }
+
+export default EmptyAppointmentsComponent;

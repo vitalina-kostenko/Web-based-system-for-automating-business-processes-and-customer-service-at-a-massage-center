@@ -1,20 +1,20 @@
-import type { AppointmentStatus } from "../model/appointment.types";
+import type { AppointmentStatus } from "@/entities/appointment/model/appointment.types";
 
 // interface
-type PlannedVisit = { id: string; startsAt: Date; status: AppointmentStatus; serviceName: string };
-export type VisitPlan = {
+interface IPlannedVisit { id: string; startsAt: Date; status: AppointmentStatus; serviceName: string }
+export interface IVisitPlan {
   dueDate: Date;
   daysLeft: number;
-  upcoming?: PlannedVisit;
-};
-export type Reminder = {
+  upcoming?: IPlannedVisit;
+}
+export interface IReminder {
   id: string;
   tone: "accent" | "info" | "warn";
   title: string;
   body: string;
   href?: string;
   action?: string;
-};
+}
 
 const DAY = 86_400_000;
 
@@ -37,7 +37,7 @@ function daysBetween(from: Date, to: Date) {
   return Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY);
 }
 
-export function planNextVisit(visits: PlannedVisit[], frequencyDays: number, now = new Date()): VisitPlan {
+export function planNextVisit(visits: IPlannedVisit[], frequencyDays: number, now = new Date()): IVisitPlan {
   const active = visits.filter((visit) => visit.status !== "cancelled");
   const upcoming = active
     .filter((visit) => visit.startsAt > now)
@@ -59,12 +59,12 @@ function formatClock(date: Date) {
 }
 
 export function buildReminders(input: {
-  visits: PlannedVisit[];
+  visits: IPlannedVisit[];
   preferences?: { frequencyDays: number; reminders: boolean } | null;
   now?: Date;
-}): Reminder[] {
+}): IReminder[] {
   const now = input.now ?? new Date();
-  const reminders: Reminder[] = [];
+  const reminders: IReminder[] = [];
   const prefs = input.preferences;
 
   if (!prefs) {

@@ -3,19 +3,19 @@ import { ArrowRight, BookOpen, CircleCheck, Gem, MessageCircleQuestion, UserRoun
 import { cn } from "@/shared/utils/cn.util";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import type { TFunction } from "@/shared/i18n";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { Card } from "@/shared/ui";
 
 // interface
-export type InboxItem = { id: string; clientName: string; unread: number; preview: string; at: Date | null };
+export interface IInboxItem { id: string; clientName: string; unread: number; preview: string; at: Date | null }
 
-const helpLinks = [
+const HELP_LINKS = [
   { href: "/#services", label: "Каталог процедур", hint: "Ціни, тривалість, протипоказання", icon: BookOpen },
   { href: "/masters", label: "Майстри", hint: "Спеціалізація й рейтинг - для порад", icon: UserRound },
   { href: "/#packages", label: "Пакети й лояльність", hint: "Знижки, підтримка, бонуси", icon: Gem },
 ];
 
-const tips = [
+const TIPS = [
   "Спершу уточніть, що турбує клієнта: біль, стрес чи просто відпочинок.",
   "Порадьте 1–2 варіанти замість довгого списку - так легше обрати.",
   "Якщо питання про здоров’я, радьте консультацію з майстром, а не ставте діагноз.",
@@ -30,8 +30,11 @@ function ago(date: Date | null, t: TFunction, tag: string) {
   return date.toLocaleDateString(tag, { day: "numeric", month: "short" });
 }
 
+// interface
+interface IProps { items: IInboxItem[] }
+
 // component
-export async function SupportInbox({ items }: { items: InboxItem[] }) {
+async function SupportInboxComponent({ items }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   // return
@@ -59,7 +62,7 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className={cn("truncate text-sm", item.unread > 0 ? "font-semibold" : "font-medium")}>{t(item.clientName)}</span>
-                      <span className="shrink-0 text-xs text-muted">{ago(item.at, t, localeTags[locale])}</span>
+                      <span className="shrink-0 text-xs text-muted">{ago(item.at, t, LOCALE_TAGS[locale])}</span>
                     </span>
                     <span className="block truncate text-sm text-muted">{t(item.preview || "Без повідомлень")}</span>
                   </span>
@@ -75,7 +78,7 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
         <Card as="section" className="p-5">
           <h2 className="font-display text-lg font-semibold">{t("Під рукою")}</h2>
           <ul className="mt-3 flex flex-col gap-1">
-            {helpLinks.map(({ href, label, hint, icon: Icon }) => (
+            {HELP_LINKS.map(({ href, label, hint, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-soft">
                   <span className="flex size-9 items-center justify-center rounded-xl bg-soft text-brand">
@@ -94,7 +97,7 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
             <MessageCircleQuestion className="size-5 text-brand" /> {t("Як відповідати")}</h2>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-muted">
-            {tips.map((tip) => (
+            {TIPS.map((tip) => (
               <li key={tip}>{t(tip)}</li>
             ))}
           </ul>
@@ -103,3 +106,5 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
     </div>
   );
 }
+
+export default SupportInboxComponent;

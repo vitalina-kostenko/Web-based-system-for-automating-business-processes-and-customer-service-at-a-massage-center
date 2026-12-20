@@ -2,18 +2,18 @@
 
 import { useState, type ReactNode } from "react";
 import { cn } from "@/shared/utils/cn.util";
-import type { ProductDetailsData } from "../lib/product-details.util";
-import { PanelContext } from "../model/product-panel.context";
-import { ProductPanel } from "./product-panel.component";
+import type { IProductDetailsData } from "@/features/shop/lib/product-details.util";
+import { PanelContext } from "@/features/shop/model/product-panel.context";
+import ProductPanelComponent, { } from "@/features/shop/ui/product-panel.component";
 
 // interface
-type ProductBrowserProps = {
-  items: { data: ProductDetailsData; node: ReactNode }[];
+interface IProps {
+  items: { data: IProductDetailsData; node: ReactNode }[];
   listClassName: string;
-};
+}
 
 // component
-export function ProductBrowser({ items, listClassName }: ProductBrowserProps) {
+function ProductBrowserComponent({ items, listClassName }: IProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = items.find((item) => item.data.id === openId)?.data;
   // return
@@ -27,8 +27,10 @@ export function ProductBrowser({ items, listClassName }: ProductBrowserProps) {
             </div>
           ))}
         </div>
-        {open && <ProductPanel data={open} onClose={() => setOpenId(null)} />}
+        {open && <ProductPanelComponent data={open} onClose={() => setOpenId(null)} />}
       </div>
     </PanelContext.Provider>
   );
 }
+
+export default ProductBrowserComponent;

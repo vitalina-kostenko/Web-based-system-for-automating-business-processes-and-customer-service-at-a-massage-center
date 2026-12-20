@@ -1,17 +1,17 @@
-import type { PaymentMethod, PaymentStatus } from "../model/appointment.types";
-import type { ReliabilityTier } from "./reliability.util";
+import type { PaymentMethod, PaymentStatus } from "@/entities/appointment/model/appointment.types";
+import type { ReliabilityTier } from "@/entities/appointment/lib/reliability.util";
 
 export const FREE_FIRST_TAG = "free_first";
 
 // interface
-export type MethodOption = { method: PaymentMethod; available: boolean; reason?: string };
+export interface IMethodOption { method: PaymentMethod; available: boolean; reason?: string }
 
 export function paymentOptions(input: {
   price: number;
   walletBalance: number;
   packageCredits: number;
   tier: ReliabilityTier;
-}): MethodOption[] {
+}): IMethodOption[] {
   const free = input.price === 0;
   return [
     {

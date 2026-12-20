@@ -1,6 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import type { Certificate, Diploma } from "@/shared/interfaces";
+import type { ICertificate, Diploma } from "@/shared/interfaces";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
@@ -116,7 +116,6 @@ export const locations = pgTable("locations", {
   sort: integer("sort").notNull().default(0),
 });
 
-
 export const masters = pgTable("masters", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -128,7 +127,7 @@ export const masters = pgTable("masters", {
   painFocus: text("pain_focus").array().notNull().default(sql`'{}'::text[]`),
   education: text("education").notNull().default(""),
   diploma: jsonb("diploma").$type<Diploma>(),
-  certificates: jsonb("certificates").$type<Certificate[]>().notNull().default([]),
+  certificates: jsonb("certificates").$type<ICertificate[]>().notNull().default([]),
   hasPhoto: boolean("has_photo").notNull().default(false),
   userId: text("user_id")
     .unique()
@@ -495,4 +494,4 @@ export const appointmentRelations = relations(appointments, ({ one }) => ({
   master: one(masters, { fields: [appointments.masterId], references: [masters.id] }),
 }));
 
-export type { Certificate, Diploma };
+export type { ICertificate, Diploma };

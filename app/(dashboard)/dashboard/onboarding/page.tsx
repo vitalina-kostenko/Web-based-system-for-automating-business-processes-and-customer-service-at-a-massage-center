@@ -1,6 +1,12 @@
-import { OnboardingPage } from "@/modules/onboarding";
+import { OnboardingPageComponent } from "@/modules/onboarding";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ edit?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { edit } = await searchParams;
-  return <OnboardingPage edit={edit === "1"} />;
+  return <OnboardingPageComponent edit={edit === "1"} />;
 }

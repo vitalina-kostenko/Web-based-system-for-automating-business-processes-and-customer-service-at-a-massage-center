@@ -1,1 +1,1 @@
-export { VisitCalendar } from "./visit-calendar.component";
+export { default as VisitCalendarComponent } from "@/modules/calendar/elements/visit-calendar.component";

@@ -1,13 +1,13 @@
 import { getT } from "@/shared/i18n/get-t.server";
 import { Card } from "@/shared/ui";
 
-type AnalyticsBarsProps = {
+interface IProps {
   title: string;
   rows: { label: string; value: number; caption: string }[];
-};
+}
 
 // component
-export async function AnalyticsBars({ title, rows }: AnalyticsBarsProps) {
+async function AnalyticsBarsComponent({ title, rows }: IProps) {
   const t = await getT();
   const max = Math.max(...rows.map((row) => row.value), 1);
   // return
@@ -31,3 +31,5 @@ export async function AnalyticsBars({ title, rows }: AnalyticsBarsProps) {
     </Card>
   );
 }
+
+export default AnalyticsBarsComponent;

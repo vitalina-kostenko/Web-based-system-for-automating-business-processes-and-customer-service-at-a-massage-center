@@ -1,1 +1,1 @@
-export { FormMessage } from "./form-message.component";
+export { default as FormMessageComponent } from "@/shared/components/form-message/form-message.component";

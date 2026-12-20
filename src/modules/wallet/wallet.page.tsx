@@ -2,17 +2,17 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Package, Wallet } from "lucide-react";
 import { listClientPackages } from "@/entities/package";
 import { getBalance, listTransactions } from "@/entities/wallet";
-import { CancelPackageButton, TopUpForm } from "@/features/purchase";
+import { CancelPackageButtonComponent, TopUpFormComponent } from "@/features/purchase";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { Card, PageTitle } from "@/shared/ui";
-import { EmptyState } from "@/shared/components";
+import { EmptyStateComponent } from "@/shared/components";
 
 // component
-export async function WalletPage() {
+async function WalletPageComponent() {
   const t = await getT();
   const locale = await getLocale();
   const user = await requireUser();
@@ -35,7 +35,7 @@ export async function WalletPage() {
               {balance < 0 && <p className="text-sm text-danger">{t("Заборгованість за неявку. Поповніть гаманець.")}</p>}
             </div>
           </Card>
-          <TopUpForm />
+          <TopUpFormComponent />
         </div>
         <div className="space-y-6">
           <section className="space-y-3">
@@ -44,13 +44,13 @@ export async function WalletPage() {
               <Link href="/dashboard/packages" className="text-sm font-medium text-brand">
                 {t("Обрати пакет")}</Link>
             </div>
-            {packs.length === 0 && <EmptyState>{t("Активних пакетів немає.")}</EmptyState>}
+            {packs.length === 0 && <EmptyStateComponent>{t("Активних пакетів немає.")}</EmptyStateComponent>}
             {packs.map((pack) => (
               <Card className="space-y-2" key={pack.id}>
                 <p className="flex items-center gap-2 font-medium">
                   <Package className="size-4 text-brand" /> {t(pack.name)}
                 </p>
-                <p className="text-xs text-muted">{t("Діє до")}{" "}{pack.expiresAt.toLocaleDateString(localeTags[locale])}</p>
+                <p className="text-xs text-muted">{t("Діє до")}{" "}{pack.expiresAt.toLocaleDateString(LOCALE_TAGS[locale])}</p>
                 {pack.credits.map((credit) => (
                   <div key={credit.serviceId} className="space-y-1">
                     <div className="flex justify-between text-sm">
@@ -64,7 +64,7 @@ export async function WalletPage() {
                     </div>
                   </div>
                 ))}
-                <CancelPackageButton
+                <CancelPackageButtonComponent
                   clientPackageId={pack.id}
                   refund={pack.refund}
                   used={pack.credits.reduce((sum, c) => sum + c.used, 0)}
@@ -75,7 +75,7 @@ export async function WalletPage() {
           </section>
           <section className="space-y-3">
             <h2 className="font-semibold">{t("Історія операцій")}</h2>
-            {transactions.length === 0 && <EmptyState>{t("Операцій ще не було.")}</EmptyState>}
+            {transactions.length === 0 && <EmptyStateComponent>{t("Операцій ще не було.")}</EmptyStateComponent>}
             {transactions.length > 0 && (
               <Card as="ul" className="divide-y divide-border p-0">
                 {transactions.map((tx) => (
@@ -83,7 +83,7 @@ export async function WalletPage() {
                     {tx.amount >= 0 ? <ArrowDownLeft className="size-4 text-brand" /> : <ArrowUpRight className="size-4 text-muted" />}
                     <span className="flex-1">
                       <span className="block text-sm">{t(tx.description)}</span>
-                      <span className="block text-xs text-muted">{formatDateTime(tx.createdAt, localeTags[locale])}</span>
+                      <span className="block text-xs text-muted">{formatDateTime(tx.createdAt, LOCALE_TAGS[locale])}</span>
                     </span>
                     <span className={cn("font-medium", tx.amount >= 0 ? "text-brand" : tx.kind === "penalty" && "text-danger")}>
                       {tx.amount >= 0 ? "+" : "−"}
@@ -99,3 +99,5 @@ export async function WalletPage() {
     </div>
   );
 }
+
+export default WalletPageComponent;

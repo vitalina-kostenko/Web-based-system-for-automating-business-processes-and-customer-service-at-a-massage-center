@@ -1,15 +1,15 @@
-import { saveScheduleAction } from "../api/manage-schedule.actions";
+import { saveScheduleAction } from "@/features/manage-schedule/api/manage-schedule.actions";
 import { Select } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-type ScheduleFormProps = {
+interface IProps {
   masterId: string;
   schedule: { weekday: number; startMin: number; endMin: number }[];
-};
+}
 
-const days = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-const order = [1, 2, 3, 4, 5, 6, 0];
+const DAYS = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 function toTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
@@ -21,19 +21,19 @@ function timeOptions(extra: number[]) {
 }
 
 // component
-export async function ScheduleForm({ masterId, schedule }: ScheduleFormProps) {
+async function ScheduleFormComponent({ masterId, schedule }: IProps) {
   const t = await getT();
   // return
   return (
     <form action={saveScheduleAction.bind(null, masterId)} className="space-y-4">
       <div className="space-y-2.5">
-        {order.map((weekday) => {
+        {ORDER.map((weekday) => {
           const row = schedule.find((s) => s.weekday === weekday);
           return (
             <div key={weekday} className="flex items-center gap-3 text-sm">
               <label className="flex w-16 shrink-0 items-center gap-2">
                 <input type="checkbox" name={`day${weekday}`} defaultChecked={Boolean(row)} className="accent-brand" />
-                {t(days[weekday])}
+                {t(DAYS[weekday])}
               </label>
               <Select name={`start${weekday}`} defaultValue={toTime(row?.startMin ?? 540)} aria-label={t("Початок")} className="w-28">
                 {timeOptions(row ? [row.startMin] : []).map((value) => (
@@ -54,3 +54,5 @@ export async function ScheduleForm({ masterId, schedule }: ScheduleFormProps) {
     </form>
   );
 }
+
+export default ScheduleFormComponent;

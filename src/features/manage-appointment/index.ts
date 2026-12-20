@@ -1,1 +1,1 @@
-export { StatusActions } from "./ui/status-actions.component";
+export { default as StatusActionsComponent } from "@/features/manage-appointment/ui/status-actions.component";

@@ -65,15 +65,28 @@ flowchart LR
 
 | What it is | Where it lives | Example |
 |---|---|---|
-| A page | `modules/<page>/<page>.page.tsx`, one exported page component; several routes reuse it with a `variant` | `AuthPage variant="sign-in" / "forgot-password" / "two-factor"` |
+| A page | `modules/<page>/<page>.page.tsx`, one page component; several routes reuse it with a `variant` | `AuthPageComponent variant="sign-in" / "forgot-password" / "two-factor"` |
 | A part of one page | `modules/<page>/elements/*.component.tsx` with an `index.ts` | `dashboard/elements/client-overview.component.tsx` |
-| The app frame | `modules/layout` (`AppLayout variant="dashboard" / "public" / "auth"`) | used by the route group layouts in `app/` |
+| The app frame | `modules/layout` (`AppLayoutComponent variant="dashboard" / "public" / "auth"`) | used by the route group layouts in `app/` |
 | Header, footer, sidebar | `widgets/header`, `widgets/footer`, `widgets/sidebar` | nothing else is a widget |
 | A user action | `features/<action>/ui`, `api`, `lib`, `model`, one component per file | `features/shop/ui/claim-gift-button.component.tsx` |
 | Domain data and its view | `entities/<entity>/api`, `lib`, `model`, `ui` | `entities/appointment/ui/appointment-list.component.tsx` with render slots |
 | Reusable design primitive | `shared/ui` | `Card`, `PageTitle`, `TableHead`, `Badge`, `Select`, `DatePicker` |
-| Reusable composed design | `shared/components/<name>` | `StatsGrid`, `EmptyState`, `AuthCard`, `FormMessage` |
-| A type used by several slices | `shared/interfaces` | `ActionResult<T>`, `ActionMessage`, `ClientRatingSummary`, `ReviewView` |
+| Reusable composed design | `shared/components/<name>` | `StatsGridComponent`, `EmptyStateComponent`, `AuthCardComponent`, `FormMessageComponent` |
+| A type used by several slices | `shared/interfaces` | `ActionResult<T>`, `ActionMessage`, `IClientRatingSummary`, `IReviewView` |
+
+Naming and exports:
+
+| Kind | File | Name | Export |
+|---|---|---|---|
+| Component | `*.component.tsx` (pages `*.page.tsx`) | `PascalCaseComponent` | `export default`, re-exported in `index.ts` as `export { default as XComponent }` |
+| Props | in the component file | `interface IProps` | not exported |
+| Shared object type | `shared/interfaces/*.interface.ts` or `model/*.types.ts` | `interface IName` | named |
+| Hook | `*.hook.ts` | `useName` | named |
+| Constant | `*.constants.ts` or top of the file | `UPPER_SNAKE_CASE` | named |
+| Primitives in `shared/ui` | `*.component.tsx` | `Card`, `Badge`, `Select` | named (kept short on purpose) |
+
+Every import uses the `@/` alias, relative imports are rejected by ESLint. Inside its own slice a file may import any segment (`@/features/shop/model/use-shop-action.hook`); another slice is reachable only through its `index.ts` or `client.ts` (custom rule `fsd/public-api`).
 
 Code rules:
 - no file longer than 700 lines (translation dictionaries are split into parts);
@@ -98,7 +111,7 @@ src/
     services/              auth, mail, notify, telegram, crypto, audit
     i18n/                  dictionaries, getT / useT
     ui/                    Card, PageTitle, TableHead, Select, DatePicker, Badge ...
-    components/            StatsGrid, EmptyState, AuthCard, FormMessage
+    components/            StatsGridComponent, EmptyStateComponent, AuthCardComponent, FormMessageComponent
     interfaces/            types shared by several slices
 scripts/                   tests (*.test.ts), seed, backup, re-encryption
 docs/wiki/                 this wiki (published by GitHub Actions)

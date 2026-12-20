@@ -1,1 +1,1 @@
-export { MastersDirectoryPage } from "./masters-directory.page";
+export { default as MastersDirectoryPageComponent } from "@/modules/masters-directory/masters-directory.page";
