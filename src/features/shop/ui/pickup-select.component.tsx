@@ -6,6 +6,8 @@ import { MapPin } from "lucide-react";
 import { setCityAction } from "@/features/select-city";
 import { useT } from "@/shared/i18n";
 
+import { Select } from "@/shared/ui";
+
 // interface
 type PickupSelectProps = {
   value: string;
@@ -27,15 +29,15 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
         <p className="text-base font-medium">{t("Де забрати замовлення")}</p>
         <p className="text-sm text-muted">{place ? `${t(place.city)}, ${t(place.address)}` : t("Оберіть центр")}</p>
       </div>
-      <select
-        className="input h-10 w-auto"
+      <Select
+        className="w-48"
         value={current}
         disabled={pending}
         aria-label={t("Центр для отримання замовлення")}
-        onChange={(e) => {
-          setCurrent(e.target.value);
+        onValueChange={(next) => {
+          setCurrent(next);
           startTransition(async () => {
-            await setCityAction({ locationId: e.target.value });
+            await setCityAction({ locationId: next });
             router.refresh();
           });
         }}
@@ -45,7 +47,7 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
             {t(l.city)}
           </option>
         ))}
-      </select>
+      </Select>
     </section>
   );
 }

@@ -14,6 +14,7 @@ import { requireUser, type SessionUser } from "@/shared/services/auth/session.se
 import { db, user as userTable } from "@/shared/models";
 import { eq } from "drizzle-orm";
 import { formatPrice } from "@/shared/utils/format.util";
+import { AfterCare } from "@/widgets/after-care";
 import { AppointmentsList } from "@/widgets/appointments-list";
 import { DashboardHeader } from "@/widgets/dashboard-header";
 import { LoyaltyCard } from "@/widgets/loyalty-card";
@@ -92,7 +93,13 @@ async function ClientOverview({ user }: { user: SessionUser }) {
   const { upcoming } = splitByDay(items);
   const reminders = buildReminders({ visits: items, preferences });
   const habitsBoard = await getHabitBoard(user.id);
-  const layout = normalizeLayout(await getLayout(user.id), clientWidgetIds);
+  const savedLayout = await getLayout(user.id);
+  // Layouts saved before a widget existed would push it to the very end; show the aftercare tips right after the next visit instead.
+  if (savedLayout && !savedLayout.order.includes("after-care")) {
+    const at = savedLayout.order.indexOf("next-visit") + 1;
+    savedLayout.order.splice(at, 0, "after-care");
+  }
+  const layout = normalizeLayout(savedLayout, clientWidgetIds);
   if (habitsBoard.habits.length && !habitsBoard.doneToday) {
     reminders.push({
       id: "habits",
@@ -104,6 +111,7 @@ async function ClientOverview({ user }: { user: SessionUser }) {
     });
   }
   const completed = items.filter((i) => i.status === "completed");
+  const lastDone = [...completed].sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())[0];
   // return
   return (
     <>
@@ -128,6 +136,12 @@ async function ClientOverview({ user }: { user: SessionUser }) {
             title: t("Наступний візит"),
             size: "full",
             node: upcoming[0] || !reminders.some((r) => r.id === "next-visit") ? <NextVisit appointment={upcoming[0]} /> : null,
+          },
+          {
+            id: "after-care",
+            title: t("Поради після масажу"),
+            size: "full",
+            node: lastDone ? <AfterCare name={user.name} serviceName={lastDone.serviceName} serviceId={lastDone.serviceId} /> : null,
           },
           {
             id: "stats",

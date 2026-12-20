@@ -22,6 +22,8 @@ const methodTitles: Record<PaymentMethod, string> = {
   onsite: "На місці після візиту",
 };
 
+import { Select } from "@/shared/ui";
+
 // interface
 type BookingFormProps = {
   discountPercent?: number;
@@ -143,21 +145,21 @@ export function BookingForm({
 
   // return
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
-      <div className="space-y-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div className="min-w-0 space-y-6">
         <section className="card space-y-3">
           {cities.length > 1 && (
-            <label className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-2 text-sm">
               <span className="text-muted">{t("Місто:")}</span>
-              <select
-                className="input h-9 w-auto"
+              <Select
+                className="w-48"
                 value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
+                onValueChange={(next) => {
+                  setCity(next);
                   setMasterId("");
                   setSlot("");
                   setSlots([]);
-                  void setCityAction({ locationId: e.target.value });
+                  void setCityAction({ locationId: next });
                 }}
               >
                 {cities.map((c) => (
@@ -165,8 +167,8 @@ export function BookingForm({
                     {t(c.city)}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
           )}
           <h2 className="font-semibold">{t("1. Послуга")}</h2>
           <OptionList

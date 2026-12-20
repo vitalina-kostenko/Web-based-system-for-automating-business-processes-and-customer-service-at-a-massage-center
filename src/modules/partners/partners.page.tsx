@@ -26,7 +26,7 @@ export async function PartnersPage() {
             const url = safePartnerUrl(product.partnerUrl);
             return (
               <article key={product.id} id={product.id} className="card flex gap-4">
-                <ProductVisual category={product.category} className="size-20 shrink-0" />
+                <ProductVisual category={product.category} productId={product.id} className="size-24 shrink-0" />
                 <div className="space-y-1">
                   <p className="text-xs text-muted">
                     {t(categoryLabels[product.category])} · {t(partnerName)}

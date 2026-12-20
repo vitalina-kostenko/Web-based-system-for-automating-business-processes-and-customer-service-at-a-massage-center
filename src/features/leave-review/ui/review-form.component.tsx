@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Star } from "lucide-react";
+import { CheckCircle2, Star } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { leaveReviewAction } from "../api/leave-review.actions";
 import { useT } from "@/shared/i18n";
@@ -12,6 +13,8 @@ type ReviewFormProps = { appointmentId: string };
 // component
 export function ReviewForm({ appointmentId }: ReviewFormProps) {
   const t = useT();
+  const router = useRouter();
+  const [done, setDone] = useState(false);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
@@ -21,11 +24,23 @@ export function ReviewForm({ appointmentId }: ReviewFormProps) {
     setError("");
     startTransition(async () => {
       const result = await leaveReviewAction({ appointmentId, rating, comment });
-      if (!result.ok) setError(result.error ?? t("Помилка"));
+      if (result.ok || result.error === "Відгук уже залишено") {
+        setDone(true);
+        router.refresh();
+        return;
+      }
+      setError(result.error ?? t("Помилка"));
     });
   }
 
   // return
+  if (done) {
+    return (
+      <p className="flex items-center gap-2 rounded-xl bg-soft p-3 text-sm font-medium text-brand">
+        <CheckCircle2 className="size-5" /> {t("Дякуємо за відгук!")}
+      </p>
+    );
+  }
   return (
     <div className="space-y-3 rounded-xl border border-border p-3">
       <p className="text-sm font-medium">{t("Оцініть візит")}</p>

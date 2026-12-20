@@ -55,7 +55,8 @@ export async function LandingPartners({ partners, products }: LandingPartnersPro
             >
               <ProductVisual
                 category={p.category}
-                className="size-12 shrink-0"
+                productId={p.id}
+                className="h-28 w-full shrink-0"
               />
               <div className="space-y-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted">
