@@ -4,6 +4,7 @@ import { MockCheckout } from "@/features/checkout";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
+import { Card } from "@/shared/ui";
 
 const titles = {
   topup: "Поповнення гаманця",
@@ -21,7 +22,7 @@ export async function PayPage({ id }: { id: string }) {
   if (!payment || payment.userId !== user.id) notFound();
   if (payment.status !== "pending") {
     // return
-    return <p className="card mx-auto max-w-md text-center text-sm text-muted">{t("Цей платіж уже оброблено.")}</p>;
+    return <Card as="p" className="mx-auto max-w-md text-center text-sm text-muted">{t("Цей платіж уже оброблено.")}</Card>;
   }
   // return
   return (

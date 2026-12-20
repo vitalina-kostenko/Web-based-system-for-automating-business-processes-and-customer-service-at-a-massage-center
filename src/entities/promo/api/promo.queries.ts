@@ -32,7 +32,6 @@ export type PromoUse = {
 
 const NOT_LOST = sql`${appointments.status} not in ('cancelled', 'no_show')`;
 
-// Скасовані записи й неявки не дають ні виручки, ні реально наданої знижки
 export async function promoUsageByCode(): Promise<PromoUsage[]> {
   const rows = await db
     .select({

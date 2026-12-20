@@ -14,7 +14,6 @@ const DAY = 86_400_000;
 
 export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
   const payment = await settleInTransaction(paymentId, outcome);
-  // Told only after the commit, so nobody gets a letter about money that was rolled back.
   if (payment) {
     const notice = settlementNotice(payment.purpose, outcome, payment.amount);
     await notify(payment.userId, notice.title, notice.body, { link: notice.link, linkLabel: notice.linkLabel, rows: notice.rows }).catch(() => undefined);

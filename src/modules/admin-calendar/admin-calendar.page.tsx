@@ -3,9 +3,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { listAppointments } from "@/entities/appointment";
 import { listMastersWithSchedule } from "@/entities/master";
 import { requireAdmin } from "@/shared/services/auth/session.service";
-import { DayCalendar } from "@/widgets/day-calendar";
+import { DayCalendar } from "./elements";
 import { localeTags } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // interface
 type AdminCalendarPageProps = { date?: string };
@@ -29,7 +30,7 @@ export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="page-title">{t("Календар")}</h1>
+          <PageTitle>{t("Календар")}</PageTitle>
           <p className="page-lead">{t("Розклад усіх майстрів на обраний день. Кожен стовпець - один майстер, години йдуть згори вниз.")}</p>
         </div>
         <div className="flex items-center gap-2">

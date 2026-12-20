@@ -3,9 +3,6 @@ import { cancelClientPackage } from "@/entities/package";
 import { addEntry, lockWallet } from "@/entities/wallet";
 import { audit } from "@/shared/services/audit/audit.service";
 
-// service
-// Cancels the package and puts the share of the unused sessions on the wallet in one transaction.
-// Two parallel calls cannot both refund: the second one finds the package already expired and gets null.
 export async function cancelPackageWithRefund(userId: string, clientPackageId: string) {
   return db.transaction(async (tx) => {
     await lockWallet(tx, userId);

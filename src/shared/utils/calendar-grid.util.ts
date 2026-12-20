@@ -23,7 +23,6 @@ export function shiftMonth(year: number, monthIndex: number, delta: number) {
   return { year: Math.floor(total / 12), monthIndex: ((total % 12) + 12) % 12 };
 }
 
-/** Six weeks of cells for a month, weeks start on Monday. */
 export function monthGrid(year: number, monthIndex: number): DayCell[] {
   const first = new Date(Date.UTC(year, monthIndex, 1));
   const offset = (first.getUTCDay() + 6) % 7;

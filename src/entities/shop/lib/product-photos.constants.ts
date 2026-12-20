@@ -1,5 +1,4 @@
 // constant
-// Stock photo per product id (public/photos/products). Products without an entry fall back to the category icon tile.
 export const productPhotos: Record<string, string> = {
   "p-oil-almond": "oil-almond",
   "p-oil-lavender": "oil-lavender",

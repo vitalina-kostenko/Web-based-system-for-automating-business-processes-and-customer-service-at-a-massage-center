@@ -3,22 +3,16 @@ import { getMasterByUserId } from "@/entities/master";
 import { listReviewedAppointmentIds } from "@/entities/review";
 import { getClientRatingSummaries, listAllRatedAppointmentIds } from "@/entities/client-rating";
 import { requireUser } from "@/shared/services/auth/session.service";
-import {
-  AppointmentsList,
-  AppointmentTabs,
-  EmptyAppointments,
-  type AppointmentTab,
-} from "@/widgets/appointments-list";
 import { getT } from "@/shared/i18n/get-t.server";
+import { APPOINTMENT_PATHS, APPOINTMENT_TITLES } from "./appointments.constants";
+import { AppointmentItems, AppointmentTabs, EmptyAppointments, type AppointmentTab } from "./elements";
+import { PageTitle } from "@/shared/ui";
 
 // interface
 type AppointmentsPageProps = {
   scope: "mine" | "all" | "master";
   tab?: string;
 };
-
-const titles = { mine: "Мої записи", all: "Всі записи", master: "Мої сеанси" };
-const paths = { mine: "/dashboard/appointments", all: "/dashboard/admin/appointments", master: "/dashboard/staff/appointments" };
 
 // component
 export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
@@ -53,10 +47,10 @@ export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
   // return
   return (
     <div className="w-full space-y-6">
-      <h1 className="page-title">{t(titles[view])}</h1>
-      <AppointmentTabs active={active} basePath={paths[view]} />
+      <PageTitle>{t(APPOINTMENT_TITLES[view])}</PageTitle>
+      <AppointmentTabs active={active} basePath={APPOINTMENT_PATHS[view]} />
       {items.length ? (
-        <AppointmentsList items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />
+        <AppointmentItems items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />
       ) : (
         <EmptyAppointments showAction={view === "mine" && active === "upcoming"} />
       )}

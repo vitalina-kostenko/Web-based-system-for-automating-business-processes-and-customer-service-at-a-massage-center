@@ -1,23 +1,23 @@
-import { eq } from "drizzle-orm";
 import { Download, KeyRound, ShieldCheck, ShieldOff, UserRound, Database } from "lucide-react";
 import { PasswordForm, ProfileForm } from "@/features/edit-profile";
 import { ChangeEmailForm, DeleteAccountForm, TwoFactorSettings } from "@/features/manage-account";
-import { ProfileTabs } from "@/widgets/profile-tabs";
+import { ProfileTabs } from "./elements";
 import { roleLabels } from "@/shared/constants/roles.constants";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { decryptField } from "@/shared/services/crypto/field-crypto.util";
-import { db, user as userTable } from "@/shared/models";
 import { initials } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
+import { getUserProfile } from "@/entities/user";
+import { Card } from "@/shared/ui";
+import { EmptyState } from "@/shared/components";
 
 // component
 export async function ProfilePage() {
   const t = await getT();
   const user = await requireUser();
-  const [row] = await db.select().from(userTable).where(eq(userTable.id, user.id));
-  if (!row) return <p className="card text-sm text-muted">{t("Профіль керується через Clerk.")}</p>;
+  const row = await getUserProfile(user.id);
+  if (!row) return <EmptyState>{t("Профіль керується через Clerk.")}</EmptyState>;
 
-  const phone = decryptField(row.phone, "user.phone") ?? "";
+  const phone = row.phone;
   const twoFactor = Boolean(row.twoFactorEnabled);
 
   // return
@@ -56,10 +56,10 @@ export async function ProfilePage() {
             hint: t("Ім'я, телефон, email"),
             icon: <UserRound className="size-[18px]" />,
             content: (
-              <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+              <Card className="divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
                 <ProfileForm name={row.name} email={row.email} phone={phone} />
                 <ChangeEmailForm email={row.email} />
-              </div>
+              </Card>
             ),
           },
           {
@@ -68,10 +68,10 @@ export async function ProfilePage() {
             hint: t("Пароль і двофакторний вхід"),
             icon: <KeyRound className="size-[18px]" />,
             content: (
-              <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+              <Card className="divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
                 <PasswordForm />
                 <TwoFactorSettings enabled={twoFactor} required={user.role !== "client"} />
-              </div>
+              </Card>
             ),
           },
           {
@@ -81,14 +81,14 @@ export async function ProfilePage() {
             icon: <Database className="size-[18px]" />,
             content: (
               <div className="space-y-5">
-                <section className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <Card as="section" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="font-semibold">{t("Мої дані")}</h2>
                     <p className="text-sm text-muted">{t("Завантажте все, що ми зберігаємо про вас, одним файлом JSON.")}</p>
                   </div>
                   <a href="/api/me/export" className="btn-outline shrink-0">
                     <Download className="size-4" /> {t("Завантажити")}</a>
-                </section>
+                </Card>
                 <DeleteAccountForm
                   disabledReason={
                     user.role === "admin" ? t("Акаунт власника центру видаляється лише разом із центром. Зверніться до розробника.") : undefined

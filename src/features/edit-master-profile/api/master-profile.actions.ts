@@ -9,6 +9,7 @@ import { requireUser } from "@/shared/services/auth/session.service";
 import { sniffImage } from "@/shared/utils/avatar.util";
 import { painFocusOptions } from "@/shared/constants/wellness.constants";
 import { audit } from "@/entities/audit";
+import type { ActionResult } from "@/shared/interfaces";
 
 const year = z.number().int().min(1970).max(new Date().getFullYear());
 const schema = z.object({
@@ -23,7 +24,6 @@ const schema = z.object({
   locationId: z.string().nullable().optional(),
 });
 
-type Result = { ok: true } | { ok: false; error: string };
 
 async function canEdit(masterId: string) {
   const user = await requireUser();
@@ -33,7 +33,7 @@ async function canEdit(masterId: string) {
   return { user, master, allowed };
 }
 
-export async function saveMasterProfileAction(input: z.infer<typeof schema>): Promise<Result> {
+export async function saveMasterProfileAction(input: z.infer<typeof schema>): Promise<ActionResult> {
   const limited = await actionLimit("saveMasterProfileAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const parsed = schema.safeParse(input);
@@ -52,7 +52,7 @@ export async function saveMasterProfileAction(input: z.infer<typeof schema>): Pr
 
 const MAX_PHOTO = 300 * 1024;
 
-export async function uploadMasterPhotoAction(formData: FormData): Promise<Result> {
+export async function uploadMasterPhotoAction(formData: FormData): Promise<ActionResult> {
   const limited = await actionLimit("uploadMasterPhotoAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const masterId = String(formData.get("masterId") ?? "");
@@ -74,7 +74,7 @@ export async function uploadMasterPhotoAction(formData: FormData): Promise<Resul
   return { ok: true };
 }
 
-export async function removeMasterPhotoAction(input: { masterId: string }): Promise<Result> {
+export async function removeMasterPhotoAction(input: { masterId: string }): Promise<ActionResult> {
   const { user, master, allowed } = await canEdit(input.masterId);
   if (!master || !allowed) return { ok: false, error: "Недостатньо прав" };
   await db.delete(masterPhotos).where(eq(masterPhotos.masterId, input.masterId));

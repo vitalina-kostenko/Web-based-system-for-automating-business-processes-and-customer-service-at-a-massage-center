@@ -1,52 +1,53 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMasterByUserId, getMasterProfile } from "@/entities/master";
 import { listLocations } from "@/entities/location";
+import { getMasterByUserId, getMasterProfile } from "@/entities/master";
 import { MasterProfileForm } from "@/features/edit-master-profile";
 import { requireAdmin, requireStaff } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
+import { EmptyState } from "@/shared/components";
+import { PageTitle } from "@/shared/ui";
 
-// component
-export async function OwnMasterProfilePage() {
-  const t = await getT();
+// interface
+type MasterProfileEditPageProps = { variant: "own" } | { variant: "admin"; id: string };
+
+// utils
+async function resolveMasterId(props: MasterProfileEditPageProps) {
+  if (props.variant === "admin") {
+    await requireAdmin();
+    return props.id;
+  }
   const user = await requireStaff();
   const master = await getMasterByUserId(user.id);
-  if (!master) {
+  return master?.id ?? null;
+}
+
+// component
+export async function MasterProfileEditPage(props: MasterProfileEditPageProps) {
+  const t = await getT();
+  const isAdmin = props.variant === "admin";
+  const masterId = await resolveMasterId(props);
+  if (!masterId) {
     // return
-    return <p className="card text-sm text-muted">{t("Акаунт ще не прив'язаний до майстра. Зверніться до власника центру.")}</p>;
+    return <EmptyState>{t("Акаунт ще не прив'язаний до майстра. Зверніться до власника центру.")}</EmptyState>;
   }
-  const profile = await getMasterProfile(master.id);
+  const [profile, locations] = await Promise.all([getMasterProfile(masterId), isAdmin ? listLocations() : null]);
   if (!profile) notFound();
   // return
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="page-title">{t("Мій профіль майстра")}</h1>
-          <p className="text-sm text-muted">{t("Цю сторінку бачать клієнти: освіта, сертифікати й те, з якими болями ви працюєте.")}</p>
+          <PageTitle>{isAdmin ? t("Профіль майстра") : t("Мій профіль майстра")}</PageTitle>
+          {!isAdmin && (
+            <p className="text-sm text-muted">{t("Цю сторінку бачать клієнти: освіта, сертифікати й те, з якими болями ви працюєте.")}</p>
+          )}
         </div>
-        <Link href={`/masters/${master.id}`} className="btn-outline">
-          {t("Подивитися як клієнт")}</Link>
+        <Link href={`/masters/${masterId}`} className="btn-outline">
+          {isAdmin ? t("Публічна сторінка") : t("Подивитися як клієнт")}
+        </Link>
       </div>
-      <MasterProfileForm master={profile} />
-    </div>
-  );
-}
-
-export async function AdminMasterProfilePage({ id }: { id: string }) {
-  const t = await getT();
-  await requireAdmin();
-  const [profile, locations] = await Promise.all([getMasterProfile(id), listLocations()]);
-  if (!profile) notFound();
-  // return
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="page-title">{t("Профіль майстра")}</h1>
-        <Link href={`/masters/${id}`} className="btn-outline">
-          {t("Публічна сторінка")}</Link>
-      </div>
-      <MasterProfileForm master={profile} locations={locations.map((l) => ({ id: l.id, city: l.city }))} />
+      <MasterProfileForm master={profile} locations={locations?.map((l) => ({ id: l.id, city: l.city }))} />
     </div>
   );
 }

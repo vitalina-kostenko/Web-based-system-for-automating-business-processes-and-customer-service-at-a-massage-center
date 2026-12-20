@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
 import { useT } from "@/shared/i18n";
+import { PageTitle } from "@/shared/ui";
 
 // interface
 type ErrorPageProps = { error: Error & { digest?: string }; reset: () => void; scope?: "site" | "dashboard" };
@@ -23,7 +24,7 @@ export function ErrorPage({ error, reset, scope = "site" }: ErrorPageProps) {
         <AlertTriangle className="size-8" />
       </span>
       <div className="max-w-md space-y-2">
-        <h1 className="page-title">{t("Щось пішло не так")}</h1>
+        <PageTitle>{t("Щось пішло не так")}</PageTitle>
         <p className="text-sm text-muted">
           {t("Сторінка не змогла завантажитись. Ваші дані в безпеці. Спробуйте ще раз, а якщо помилка повторюється, поверніться на головну.")}</p>
         {error.digest && <p className="text-xs text-muted">{t("Код помилки для підтримки:")}{" "}{t(error.digest)}</p>}

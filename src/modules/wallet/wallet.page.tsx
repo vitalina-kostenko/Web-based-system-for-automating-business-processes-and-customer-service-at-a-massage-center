@@ -8,6 +8,8 @@ import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 import { localeTags } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { Card, PageTitle } from "@/shared/ui";
+import { EmptyState } from "@/shared/components";
 
 // component
 export async function WalletPage() {
@@ -22,17 +24,17 @@ export async function WalletPage() {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Гаманець і пакети")}</h1>
+      <PageTitle>{t("Гаманець і пакети")}</PageTitle>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-6">
-          <section className={cn("card flex items-center gap-4", balance < 0 ? "border-danger/40" : "bg-soft")}>
+          <Card as="section" className={cn("flex items-center gap-4", balance < 0 ? "border-danger/40" : "bg-soft")}>
             <Wallet className="size-8 text-brand" />
             <div>
               <p className="text-sm text-muted">{t("Баланс")}</p>
               <p className={cn("text-3xl font-semibold", balance < 0 && "text-danger")}>{formatPrice(balance)}</p>
               {balance < 0 && <p className="text-sm text-danger">{t("Заборгованість за неявку. Поповніть гаманець.")}</p>}
             </div>
-          </section>
+          </Card>
           <TopUpForm />
         </div>
         <div className="space-y-6">
@@ -42,9 +44,9 @@ export async function WalletPage() {
               <Link href="/dashboard/packages" className="text-sm font-medium text-brand">
                 {t("Обрати пакет")}</Link>
             </div>
-            {packs.length === 0 && <p className="card text-sm text-muted">{t("Активних пакетів немає.")}</p>}
+            {packs.length === 0 && <EmptyState>{t("Активних пакетів немає.")}</EmptyState>}
             {packs.map((pack) => (
-              <div key={pack.id} className="card space-y-2">
+              <Card className="space-y-2" key={pack.id}>
                 <p className="flex items-center gap-2 font-medium">
                   <Package className="size-4 text-brand" /> {t(pack.name)}
                 </p>
@@ -68,14 +70,14 @@ export async function WalletPage() {
                   used={pack.credits.reduce((sum, c) => sum + c.used, 0)}
                   total={pack.credits.reduce((sum, c) => sum + c.total, 0)}
                 />
-              </div>
+              </Card>
             ))}
           </section>
           <section className="space-y-3">
             <h2 className="font-semibold">{t("Історія операцій")}</h2>
-            {transactions.length === 0 && <p className="card text-sm text-muted">{t("Операцій ще не було.")}</p>}
+            {transactions.length === 0 && <EmptyState>{t("Операцій ще не було.")}</EmptyState>}
             {transactions.length > 0 && (
-              <ul className="card divide-y divide-border p-0">
+              <Card as="ul" className="divide-y divide-border p-0">
                 {transactions.map((tx) => (
                   <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
                     {tx.amount >= 0 ? <ArrowDownLeft className="size-4 text-brand" /> : <ArrowUpRight className="size-4 text-muted" />}
@@ -89,7 +91,7 @@ export async function WalletPage() {
                     </span>
                   </li>
                 ))}
-              </ul>
+              </Card>
             )}
           </section>
         </div>

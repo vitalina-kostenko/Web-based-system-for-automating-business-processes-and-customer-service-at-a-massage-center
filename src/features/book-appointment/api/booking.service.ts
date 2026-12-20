@@ -16,6 +16,7 @@ import { getBalance, chargeWallet } from "@/entities/wallet";
 import { packageCreditsByService, useCredit } from "@/entities/package";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
+import type { ActionResult } from "@/shared/interfaces";
 
 export const MAX_ACTIVE_BOOKINGS = 3;
 
@@ -40,7 +41,7 @@ export type BookingRequest = {
   paymentMethod?: PaymentMethod;
 };
 
-export type BookingResult = { ok: true; appointmentId: string; price: number; method: PaymentMethod } | { ok: false; error: string };
+export type BookingResult = ActionResult<{ appointmentId: string; price: number; method: PaymentMethod }>;
 
 const bookingFail = (error: string): BookingResult => ({ ok: false, error });
 

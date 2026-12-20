@@ -20,7 +20,6 @@ export type ProductDetailsData = {
 type Source = { id: string; name: string; category: ProductCategory; description: string; usedInSessions: boolean; usedFor: string };
 
 // utils
-// Collects everything the details dialog shows, already translated, so the dialog itself can stay a small client component.
 export function buildProductDetails(product: Source, partnerName: string, price: string, t: (text: string) => string, buyHref?: string): ProductDetailsData {
   const info = productInfo[product.id];
   return {

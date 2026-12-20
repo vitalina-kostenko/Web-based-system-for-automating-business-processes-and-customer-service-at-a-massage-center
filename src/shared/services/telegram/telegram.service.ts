@@ -1,12 +1,9 @@
 
 export type SendResult = { ok: true; mocked?: boolean } | { ok: false; error: string; blocked?: boolean };
-/** An inline button under a message: either a callback the bot handles or a link. */
 export type Button = { text: string; data?: string; url?: string };
 export type SendOptions = {
-  /** The text uses Telegram HTML (<b>, <i>, <a>); dynamic values must be escaped with escapeHtml. */
   html?: boolean;
   buttons?: Button[][];
-  /** Edit this message instead of sending a new one (used while a person taps through a menu). */
   edit?: number;
 };
 export type Sender = (chatId: string, text: string, options?: SendOptions) => Promise<SendResult>;
@@ -52,7 +49,6 @@ export const sendTelegram: Sender = async (chatId, text, options = {}) => {
   }
 };
 
-/** Stops the loading spinner on a tapped inline button. */
 export const answerCallback: Answerer = async (callbackId, text) => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || process.env.TELEGRAM_MOCK === "1") return;
@@ -64,6 +60,6 @@ export const answerCallback: Answerer = async (callbackId, text) => {
       signal: AbortSignal.timeout(5000),
     });
   } catch {
-    // The spinner stops by itself after a few seconds.
+    return;
   }
 };

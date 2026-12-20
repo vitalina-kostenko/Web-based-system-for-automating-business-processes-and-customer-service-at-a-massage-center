@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/constants/wellness.constants";
 import { cn } from "@/shared/utils/cn.util";
-import { Select, toast } from "@/shared/ui";
+import { Select, toast, Card } from "@/shared/ui";
 import { PhotoUploader } from "./photo-uploader.component";
 import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "../api/master-profile.actions";
 import { useT } from "@/shared/i18n";
+import type { Certificate } from "@/shared/interfaces";
 
 // interface
-type Certificate = { title: string; issuer: string; year: number };
 type MasterProfileFormProps = {
   master: {
     id: string;
@@ -94,7 +94,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
   // return
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
-      <section className="card space-y-3 text-center">
+      <Card as="section" className="space-y-3 text-center">
         <PhotoUploader
           src={`/api/masters/${master.id}/photo?v=${photoKey}`}
           name={master.name}
@@ -111,9 +111,9 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         />
         <p className="text-lg font-semibold">{t(master.name)}</p>
         <p className="text-sm text-muted">{t("Справжнє фото підвищує довіру клієнтів.")}</p>
-      </section>
+      </Card>
 
-      <section className="card space-y-5">
+      <Card as="section" className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">{t("Спеціалізація")}</span>
@@ -200,7 +200,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         <button className="btn-primary" disabled={pending} onClick={save}>
           {pending ? t("Зберігаємо…") : t("Зберегти профіль")}
         </button>
-      </section>
+      </Card>
     </div>
   );
 }

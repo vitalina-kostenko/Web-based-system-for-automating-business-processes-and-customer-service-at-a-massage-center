@@ -8,3 +8,4 @@ export {
   type ClientRatingSummary,
   type ClientRatingTag,
 } from "./lib/client-rating.util";
+export { ClientRatingBadge } from "./ui/client-rating-badge.component";

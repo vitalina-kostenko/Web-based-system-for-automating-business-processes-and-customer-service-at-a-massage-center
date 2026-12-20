@@ -16,10 +16,9 @@ import {
   type PainFocus,
   type VisitFrequency,
 } from "@/shared/constants/wellness.constants";
-import { Badge } from "@/shared/ui";
-import { PaidOffers } from "@/widgets/paid-offers";
-import { ServicePicks } from "@/widgets/service-picks";
+import { Badge, Card, PageTitle } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PaidOffers, ServicePicks } from "./elements";
 
 // interface
 type OnboardingPageProps = { edit?: boolean };
@@ -40,7 +39,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
     return (
       <div className="w-full space-y-6">
         <div>
-          <h1 className="page-title">{t("Підбір масажу")}</h1>
+          <PageTitle>{t("Підбір масажу")}</PageTitle>
           <p className="text-sm text-muted">{t("6 коротких питань, менше хвилини. Відповіді можна змінити будь-коли.")}</p>
         </div>
         <OnboardingForm initial={preferences} cities={locations.map((l) => ({ id: l.id, city: l.city }))} initialCity={preferredCity} />
@@ -58,7 +57,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <h1 className="page-title">{t("Ваші рекомендації")}</h1>
+          <PageTitle>{t("Ваші рекомендації")}</PageTitle>
           <div className="flex flex-wrap gap-2">
             {preferences.goals.map((goal) => (
               <Badge key={goal}>{t(goalLabels[goal])}</Badge>
@@ -77,7 +76,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
           <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? ` ${t("у місті {cityName}", { cityName: t(cityName) })}` : ""}</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {masterPicks.map((m) => (
-              <article key={m.id} className="card flex gap-3">
+              <Card as="article" className="flex gap-3" key={m.id}>
                 <img src={`/api/masters/${m.id}/photo`} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 space-y-1">
                   <Link href={`/masters/${m.id}`} className="block truncate font-semibold hover:text-brand">
@@ -91,7 +90,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
                   <Link href={`/dashboard/book?master=${m.id}`} className="text-sm font-medium text-brand">
                     {t("Записатися →")}</Link>
                 </div>
-              </article>
+              </Card>
             ))}
           </div>
         </section>

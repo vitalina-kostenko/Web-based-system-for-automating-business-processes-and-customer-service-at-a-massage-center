@@ -1,6 +1,3 @@
-// Перешифровує персональні поля на активний ключ і формат v2.
-// За замовчуванням лише рахує (dry run). Записує тільки з прапорцем --apply.
-// Кожен рядок оновлюється лише якщо значення не змінилось з моменту читання, тож паралельна робота сайту безпечна.
 import { and, eq, isNotNull } from "drizzle-orm";
 import { appointments, db, messages, user } from "../src/shared/models";
 import { needsReencryption, reencryptField, type FieldPurpose } from "../src/shared/services/crypto/field-crypto.util";

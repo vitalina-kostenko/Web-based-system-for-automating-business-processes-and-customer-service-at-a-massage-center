@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Compass, Home } from "lucide-react";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // component
 export async function NotFoundPage() {
@@ -13,7 +14,7 @@ export async function NotFoundPage() {
       </span>
       <div className="max-w-md space-y-2">
         <p className="text-sm font-medium text-brand">{t("Помилка 404")}</p>
-        <h1 className="page-title">{t("Такої сторінки немає")}</h1>
+        <PageTitle>{t("Такої сторінки немає")}</PageTitle>
         <p className="text-sm text-muted">{t("Можливо, посилання застаріло або містить помилку. Почніть із головної або запишіться на сеанс.")}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">

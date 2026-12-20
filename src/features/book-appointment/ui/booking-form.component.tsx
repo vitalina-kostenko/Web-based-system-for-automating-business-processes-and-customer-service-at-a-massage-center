@@ -23,7 +23,7 @@ const methodTitles: Record<PaymentMethod, string> = {
   onsite: "На місці після візиту",
 };
 
-import { Select } from "@/shared/ui";
+import { Select, Card } from "@/shared/ui";
 
 // interface
 type BookingFormProps = {
@@ -151,7 +151,7 @@ export function BookingForm({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="min-w-0 space-y-6">
-        <section className="card space-y-3">
+        <Card as="section" className="space-y-3">
           {cities.length > 1 && (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted">{t("Місто:")}</span>
@@ -198,9 +198,9 @@ export function BookingForm({
               hint: t("{durationMin} хв · {v2} · {v3}", { durationMin: s.durationMin, v2: formatPrice(s.price), v3: s.rating ? `★ ${s.rating.toFixed(1)}` : t("☆ ще без оцінок") }),
             }))}
           />
-        </section>
+        </Card>
         {serviceId && (
-          <section className="card space-y-3">
+          <Card as="section" className="space-y-3">
             <h2 className="font-semibold">{t("2. Майстер")}</h2>
             <OptionList
               value={masterId}
@@ -211,10 +211,10 @@ export function BookingForm({
               }}
               options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: t("{specialty} · {v2}", { specialty: t(m.specialty), v2: m.rating ? `★ ${m.rating}` : t("☆ ще без оцінок") }) }))}
             />
-          </section>
+          </Card>
         )}
         {masterId && (
-          <section className="card space-y-3">
+          <Card as="section" className="space-y-3">
             <h2 className="font-semibold">{t("3. Дата і час")}</h2>
             {daysKey === `${serviceId}|${masterId}` ? (
               days.some((d) => d.free > 0) ? (
@@ -261,7 +261,7 @@ export function BookingForm({
               placeholder={t("Побажання (необов'язково)")}
               className="input h-24 py-2"
             />
-          </section>
+          </Card>
         )}
       </div>
       <BookingSummary service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={service ? (effectiveMethod === "package" ? 0 : price) : undefined}>

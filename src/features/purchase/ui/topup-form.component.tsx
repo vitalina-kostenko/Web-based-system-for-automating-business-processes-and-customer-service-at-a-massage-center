@@ -6,6 +6,7 @@ import { cn } from "@/shared/utils/cn.util";
 import { TOPUP_BONUS_FROM, TOPUP_BONUS_PERCENT, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
 import { topUpAction } from "../api/purchase.actions";
 import { useT } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
 const presets = [500, 1000, 3000, 5000];
 
@@ -29,7 +30,7 @@ export function TopUpForm() {
 
   // return
   return (
-    <section className="card space-y-4">
+    <Card as="section" className="space-y-4">
       <div>
         <h2 className="font-semibold">{t("Поповнити гаманець")}</h2>
         <p className="text-sm text-muted">
@@ -65,6 +66,6 @@ export function TopUpForm() {
       <button className="btn-primary w-full" disabled={pending || amount < TOPUP_MIN || amount > TOPUP_MAX} onClick={submit}>
         {t("Поповнити на")}{" "}{amount} ₴
       </button>
-    </section>
+    </Card>
   );
 }

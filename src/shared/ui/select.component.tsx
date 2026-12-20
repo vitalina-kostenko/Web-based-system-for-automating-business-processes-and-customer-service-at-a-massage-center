@@ -18,7 +18,6 @@ type SelectProps = {
 };
 
 // component
-// Styled replacement for the native <select>: keeps its <option> children API, adds a themed popover and keyboard support.
 export function Select({ value, defaultValue, onValueChange, name, disabled, className, "aria-label": ariaLabel, children }: SelectProps) {
   const options = Children.toArray(children)
     .filter((child): child is OptionElement => isValidElement(child))

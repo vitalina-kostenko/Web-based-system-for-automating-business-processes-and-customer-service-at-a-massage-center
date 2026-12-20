@@ -11,6 +11,7 @@ import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { applyStatusChange } from "./status.service";
 import { audit } from "@/entities/audit";
+import type { ActionResult } from "@/shared/interfaces";
 
 const schema = z.object({
   id: z.string().min(1),
@@ -25,7 +26,6 @@ const messages = {
   pending: ["Запис оновлено", ""],
 } as const;
 
-type Result = { ok: true } | { ok: false; error: string };
 
 async function loadWithAccess(id: string, userId: string, role: string) {
   const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
@@ -38,7 +38,7 @@ async function loadWithAccess(id: string, userId: string, role: string) {
   return { appointment, isOwner, isMaster };
 }
 
-export async function updateStatusAction(input: z.infer<typeof schema>): Promise<Result> {
+export async function updateStatusAction(input: z.infer<typeof schema>): Promise<ActionResult> {
   const limited = await actionLimit("updateStatusAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
@@ -72,7 +72,7 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   return { ok: true };
 }
 
-export async function toggleLateArrivalAction(input: { id: string }): Promise<Result> {
+export async function toggleLateArrivalAction(input: { id: string }): Promise<ActionResult> {
   const limited = await actionLimit("toggleLateArrivalAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();

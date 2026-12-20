@@ -132,7 +132,6 @@ export async function packageSupportUntil(userId: string) {
   return row?.until ? new Date(row.until) : null;
 }
 
-// Cancels an active package: the unused sessions are removed and their share of the price goes back to the wallet.
 export async function cancelClientPackage(tx: DbExecutor, userId: string, clientPackageId: string) {
   const [owned] = await tx
     .select({ id: clientPackages.id, name: packages.name, price: packages.price })

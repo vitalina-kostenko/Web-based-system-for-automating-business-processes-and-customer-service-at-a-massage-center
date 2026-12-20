@@ -2,8 +2,9 @@ import { listPackages } from "@/entities/package";
 import { getBalance } from "@/entities/wallet";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
-import { PackageCard } from "@/widgets/package-card";
+import { PackageCard } from "@/features/purchase";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // component
 export async function PackagesPage() {
@@ -16,7 +17,7 @@ export async function PackagesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title">{t("Пакети процедур")}</h1>
+          <PageTitle>{t("Пакети процедур")}</PageTitle>
           <p className="text-sm text-muted">
             {t("Курс дає кращий результат, ніж разові візити, і коштує до")}{" "}{best}{t("% дешевше. Підтримка в чаті вже входить.")}</p>
         </div>

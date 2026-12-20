@@ -1,3 +1,5 @@
-import { OwnMasterProfilePage } from "@/modules/master-profile-edit";
+import { MasterProfileEditPage } from "@/modules/master-profile-edit";
 
-export default OwnMasterProfilePage;
+export default function Page() {
+  return <MasterProfileEditPage variant="own" />;
+}

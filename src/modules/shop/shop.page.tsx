@@ -1,25 +1,16 @@
 import Link from "next/link";
 import { ExternalLink, Gift, Handshake, Leaf, MapPin, ShoppingBag } from "lucide-react";
 import { givenMilestones } from "@/entities/habit";
-import {
-  categoryLabels,
-  claimedGiftMilestones,
-  listOrders,
-  listProducts,
-  orderStatusLabels,
-  pendingGifts,
-  safePartnerUrl,
-  type ProductCategory,
-} from "@/entities/shop";
+import { categoryLabels, claimedGiftMilestones, listOrders, listProducts, orderStatusLabels, pendingGifts, safePartnerUrl, type ProductCategory, ProductVisual } from "@/entities/shop";
 import { getBalance } from "@/entities/wallet";
 import { buildProductDetails, BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect, ProductBrowser, ProductDetailsButton } from "@/features/shop";
 import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
-import { ProductVisual } from "@/widgets/product-visual";
 import { localeTags } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { Card, PageTitle } from "@/shared/ui";
 
 const categories = Object.keys(categoryLabels) as ProductCategory[];
 
@@ -47,7 +38,7 @@ export async function ShopPage({ category }: { category?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="page-title">{t("Магазин партнерів")}</h1>
+          <PageTitle>{t("Магазин партнерів")}</PageTitle>
           <p className="text-sm text-muted">{t("Товари нашого спонсора: те саме, що майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.")}</p>
         </div>
         <Link href="/partners" className="btn-outline text-sm">
@@ -57,7 +48,7 @@ export async function ShopPage({ category }: { category?: string }) {
       {locations.length > 0 && <PickupSelect value={pickupId} locations={locations.map((l) => ({ id: l.id, city: l.city, address: l.address }))} />}
 
       {gifts.length > 0 && (
-        <section className="card space-y-4 border-brand/40 bg-brand/5">
+        <Card as="section" className="space-y-4 border-brand/40 bg-brand/5">
           <p className="flex items-center gap-2 font-medium">
             <Gift className="size-5 text-brand" /> {t("Вам подарунок за")}{" "}{gifts[0]} {t("днів звичок поспіль! Оберіть одне:")}</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -69,7 +60,7 @@ export async function ShopPage({ category }: { category?: string }) {
               </div>
             ))}
           </div>
-        </section>
+        </Card>
       )}
 
       <nav className="flex flex-wrap gap-2">
@@ -89,7 +80,7 @@ export async function ShopPage({ category }: { category?: string }) {
           return {
             data: buildProductDetails(product, partnerName, formatPrice(product.price), t),
             node: (
-            <article className="card flex h-full flex-col gap-3">
+            <Card as="article" className="flex h-full flex-col gap-3">
               <div className="relative">
                 <ProductVisual category={product.category} productId={product.id} className="h-44 w-full" />
                 {product.usedInSessions && (
@@ -121,13 +112,13 @@ export async function ShopPage({ category }: { category?: string }) {
               </div>
               <p className="text-lg font-semibold">{formatPrice(product.price)}</p>
               <BuyProductButtons productId={product.id} price={product.price} stock={product.stock} walletBalance={balance} />
-            </article>
+            </Card>
             ),
           };
         })}
       />
 
-      <section className="card space-y-3">
+      <Card as="section" className="space-y-3">
         <h2 className="flex items-center gap-2 font-medium">
           <ShoppingBag className="size-4 text-brand" /> {t("Мої замовлення")}</h2>
         {orders.length === 0 ? (
@@ -158,7 +149,7 @@ export async function ShopPage({ category }: { category?: string }) {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

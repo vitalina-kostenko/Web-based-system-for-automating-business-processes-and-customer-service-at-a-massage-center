@@ -1,10 +1,9 @@
 import { BadgeCheck, ExternalLink } from "lucide-react";
-import { categoryLabels, listPartners, listProducts, safePartnerUrl } from "@/entities/shop";
+import { categoryLabels, listPartners, listProducts, safePartnerUrl, ProductVisual } from "@/entities/shop";
 import { formatPrice } from "@/shared/utils/format.util";
 import { buildProductDetails, ProductBrowser, ProductDetailsButton } from "@/features/shop";
-import { LandingFooter, LandingHeader } from "@/widgets/landing";
-import { ProductVisual } from "@/widgets/product-visual";
 import { getT } from "@/shared/i18n/get-t.server";
+import { Card, PageTitle } from "@/shared/ui";
 
 // component
 export async function PartnersPage() {
@@ -13,10 +12,9 @@ export async function PartnersPage() {
   // return
   return (
     <>
-      <LandingHeader />
       <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
         <div className="max-w-2xl space-y-2">
-          <h1 className="page-title">{t("Що ми використовуємо на сеансах")}</h1>
+          <PageTitle>{t("Що ми використовуємо на сеансах")}</PageTitle>
           <p className="text-muted">
             {t("Відкритий список: кожне масло, свічка й приладдя, яких торкається ваша шкіра. Склад і призначення без секретів, а все це можна купити для дому в нашому центрі.")}</p>
         </div>
@@ -28,7 +26,7 @@ export async function PartnersPage() {
             return {
               data: buildProductDetails(product, partnerName, formatPrice(product.price), t, `/dashboard/shop?category=${product.category}`),
               node: (
-              <article id={product.id} className="card flex h-full gap-4">
+              <Card as="article" className="flex h-full gap-4" id={product.id}>
                 <ProductVisual category={product.category} productId={product.id} className="size-24 shrink-0" />
                 <div className="space-y-1">
                   <p className="text-xs text-muted">
@@ -47,7 +45,7 @@ export async function PartnersPage() {
                     )}
                   </p>
                 </div>
-              </article>
+              </Card>
               ),
             };
           })}
@@ -59,7 +57,7 @@ export async function PartnersPage() {
             {partners.map((p) => {
               const url = safePartnerUrl(p.website);
               return (
-                <div key={p.id} className="card space-y-2">
+                <Card className="space-y-2" key={p.id}>
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     {t(p.name)}
                     {p.isOfficial && (
@@ -74,13 +72,12 @@ export async function PartnersPage() {
                       {t(new URL(url).hostname)} <ExternalLink className="size-3" />
                     </a>
                   )}
-                </div>
+                </Card>
               );
             })}
           </div>
         </section>
       </main>
-      <LandingFooter />
     </>
   );
 }

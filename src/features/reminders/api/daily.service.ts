@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, locations, masters } from "@/shared/models";
-import { listAppointments, planNextVisit } from "@/entities/appointment";
+import { listAppointments, planNextVisit, toDateKey } from "@/entities/appointment";
 import { getPreferences } from "@/entities/preference";
 import { listEnabledAutoBookings } from "@/entities/auto-booking";
 import { notify } from "@/entities/notification";
@@ -14,7 +14,6 @@ import {
   visitsToRemind,
   visitText,
 } from "@/entities/telegram";
-import { toDateKey } from "@/entities/appointment";
 import { escapeHtml, sendTelegram, type SendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
 import { defaultLocale, isLocale, localeTags, makeT } from "@/shared/i18n";
 import { siteConfig } from "@/shared/constants/site.constants";

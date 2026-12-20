@@ -8,3 +8,6 @@ export { Reveal } from "./reveal.component";
 export { CountUp } from "./count-up.component";
 export { Select } from "./select.component";
 export { DatePicker } from "./date-picker.component";
+export { Card } from "./card.component";
+export { PageTitle } from "./page-title.component";
+export { TableHead, type TableColumn } from "./table-head.component";

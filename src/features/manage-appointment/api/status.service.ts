@@ -1,13 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import { appointments, db } from "@/shared/models";
-import { cancellationOutcome, noShowOutcome, type AppointmentStatus } from "@/entities/appointment";
+import { cancellationOutcome, noShowOutcome, type AppointmentRow, type AppointmentStatus } from "@/entities/appointment";
 import { returnCredit } from "@/entities/package";
 import { addEntry, chargeWallet, lockWallet } from "@/entities/wallet";
 import { formatPrice } from "@/shared/utils/format.util";
+import type { ActionResult } from "@/shared/interfaces";
 
 // interface
-type AppointmentRow = typeof appointments.$inferSelect;
-export type StatusChangeResult = { ok: true; note: string } | { ok: false; error: string };
+export type StatusChangeResult = ActionResult<{ note: string }>;
 
 export async function applyStatusChange(
   appointment: AppointmentRow,

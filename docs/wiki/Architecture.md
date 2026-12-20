@@ -20,11 +20,11 @@ The root `app/` holds only Next.js routes (thin files that render a module). All
 ```mermaid
 flowchart TB
   routes["app/ (Next.js routes)<br/>page.tsx, route.ts"]
-  modules["modules<br/>whole pages: admin-promos, book, dashboard ..."]
-  widgets["widgets<br/>big blocks: app-shell, stats-grid, visit-calendar ..."]
+  modules["modules<br/>one page component per module + its elements/, layout"]
+  widgets["widgets<br/>only header, footer, sidebar"]
   features["features<br/>user actions: book-appointment, checkout, reminders ..."]
   entities["entities<br/>domain: appointment, master, wallet, promo, telegram ..."]
-  shared["shared<br/>ui, models (DB schema), services (auth, mail, crypto), i18n, utils"]
+  shared["shared<br/>ui, components, interfaces, models, services, i18n, utils"]
   routes --> modules --> widgets --> features --> entities --> shared
   modules -.-> features
   modules -.-> entities
@@ -61,6 +61,26 @@ flowchart LR
 | `lib/` | pure functions (`*.util.ts`), easy to unit-test |
 | `model/` | types and constants |
 
+## Where a component goes
+
+| What it is | Where it lives | Example |
+|---|---|---|
+| A page | `modules/<page>/<page>.page.tsx`, one exported page component; several routes reuse it with a `variant` | `AuthPage variant="sign-in" / "forgot-password" / "two-factor"` |
+| A part of one page | `modules/<page>/elements/*.component.tsx` with an `index.ts` | `dashboard/elements/client-overview.component.tsx` |
+| The app frame | `modules/layout` (`AppLayout variant="dashboard" / "public" / "auth"`) | used by the route group layouts in `app/` |
+| Header, footer, sidebar | `widgets/header`, `widgets/footer`, `widgets/sidebar` | nothing else is a widget |
+| A user action | `features/<action>/ui`, `api`, `lib`, `model`, one component per file | `features/shop/ui/claim-gift-button.component.tsx` |
+| Domain data and its view | `entities/<entity>/api`, `lib`, `model`, `ui` | `entities/appointment/ui/appointment-list.component.tsx` with render slots |
+| Reusable design primitive | `shared/ui` | `Card`, `PageTitle`, `TableHead`, `Badge`, `Select`, `DatePicker` |
+| Reusable composed design | `shared/components/<name>` | `StatsGrid`, `EmptyState`, `AuthCard`, `FormMessage` |
+| A type used by several slices | `shared/interfaces` | `ActionResult<T>`, `ActionMessage`, `ClientRatingSummary`, `ReviewView` |
+
+Code rules:
+- no file longer than 700 lines (translation dictionaries are split into parts);
+- repeated markup is generated from a constant array with `map` (table columns, stat rows, form fields);
+- only section markers as comments: `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// return`;
+- modules never query the database directly: queries live in entities.
+
 ## Folder map
 
 ```
@@ -69,15 +89,17 @@ app/                       Next.js routes only
   api/                     auth, cron, telegram, sync, chat, me/export
 src/
   app/                     providers, global styles
-  modules/                 pages (*.page.tsx)
-  widgets/                 app-shell, landing, stats-grid, visit-calendar ...
+  modules/                 pages (*.page.tsx) with elements/, layout
+  widgets/                 header, footer, sidebar
   features/                26 user actions
   entities/                domain slices
   shared/
     models/                Drizzle schema (db.schema.ts)
     services/              auth, mail, notify, telegram, crypto, audit
     i18n/                  dictionaries, getT / useT
-    ui/                    Button, Select, DatePicker, Badge ...
+    ui/                    Card, PageTitle, TableHead, Select, DatePicker, Badge ...
+    components/            StatsGrid, EmptyState, AuthCard, FormMessage
+    interfaces/            types shared by several slices
 scripts/                   tests (*.test.ts), seed, backup, re-encryption
 docs/wiki/                 this wiki (published by GitHub Actions)
 ```

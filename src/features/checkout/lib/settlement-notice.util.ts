@@ -13,7 +13,6 @@ const subjects: Record<Purpose, { what: string; link: string; linkLabel: string 
 };
 
 // utils
-// The text of the email, Telegram and in-app message about a card payment that has just been settled.
 export function settlementNotice(purpose: Purpose, outcome: Outcome, amount: number): SettlementNotice {
   const subject = subjects[purpose];
   const rows = [

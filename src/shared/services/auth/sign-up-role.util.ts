@@ -1,4 +1,5 @@
 import type { AccountType, Role } from "@/shared/constants/roles.constants";
+import type { ActionResult } from "@/shared/interfaces";
 
 // interface
 export type SignUpContext = {
@@ -9,7 +10,7 @@ export type SignUpContext = {
   now: Date;
 };
 
-export type SignUpDecision = { ok: true; role: Role } | { ok: false; error: string };
+export type SignUpDecision = ActionResult<{ role: Role }>;
 
 export function decideSignUpRole({ accountType, hasOwner, invite, email, now }: SignUpContext): SignUpDecision {
   if (invite) {

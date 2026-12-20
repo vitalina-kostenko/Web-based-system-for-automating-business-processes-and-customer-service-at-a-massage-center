@@ -1,0 +1,13 @@
+export { DashboardAppointments } from "./dashboard-appointments.component";
+export { AfterCare } from "./after-care.component";
+export { DashboardGreeting } from "./dashboard-greeting.component";
+export { LoyaltyCard } from "./loyalty-card.component";
+export { NextVisit } from "./next-visit.component";
+export { Reminders } from "./reminders.component";
+export { RevenueChart } from "./revenue-chart.component";
+export { SupportInbox, type InboxItem } from "./support-inbox.component";
+export { TodaySchedule } from "./today-schedule.component";
+export { AdminOverview } from "./admin-overview.component";
+export { ClientOverview } from "./client-overview.component";
+export { StaffOverview } from "./staff-overview.component";
+export { SupportOverview } from "./support-overview.component";

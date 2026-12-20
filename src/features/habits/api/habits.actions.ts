@@ -21,15 +21,18 @@ import {
 import { notify } from "@/entities/notification";
 import { addEntry, lockWallet } from "@/entities/wallet";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Result = { ok: true; reward?: { days: number; amount: number } } | { ok: false; error: string };
+// interface
+type HabitsResult = ActionResult<{ reward?: { days: number; amount: number } }>;
+
 
 const addSchema = z.union([
   z.object({ template: z.enum(habitTemplates.map((t) => t.key) as [string, ...string[]]) }),
   z.object({ title: z.string().trim().min(2).max(80) }),
 ]);
 
-export async function addHabitAction(input: z.infer<typeof addSchema>): Promise<Result> {
+export async function addHabitAction(input: z.infer<typeof addSchema>): Promise<HabitsResult> {
   const user = await requireUser();
   const parsed = addSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Назва від 2 до 80 символів" };
@@ -47,14 +50,14 @@ export async function addHabitAction(input: z.infer<typeof addSchema>): Promise<
   return { ok: true };
 }
 
-export async function removeHabitAction(input: { habitId: string }): Promise<Result> {
+export async function removeHabitAction(input: { habitId: string }): Promise<HabitsResult> {
   const user = await requireUser();
   await archiveHabit(user.id, input.habitId);
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }
 
-export async function toggleCheckinAction(input: { habitId: string }): Promise<Result> {
+export async function toggleCheckinAction(input: { habitId: string }): Promise<HabitsResult> {
   const user = await requireUser();
   const limit = await rateLimit(`habit:${user.id}`, 60, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -63,7 +66,7 @@ export async function toggleCheckinAction(input: { habitId: string }): Promise<R
   const today = dayKey(new Date());
   if (habit.endDate && habit.endDate < today) return { ok: false, error: "Ця звичка вже завершилась" };
 
-  const result = await db.transaction(async (tx): Promise<Result> => {
+  const result = await db.transaction(async (tx): Promise<HabitsResult> => {
     await lockWallet(tx, user.id);
     const removed = await tx
       .delete(habitCheckins)

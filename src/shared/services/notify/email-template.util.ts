@@ -1,13 +1,9 @@
 // interface
 export type EmailContent = {
-  /** Heading inside the letter. */
   title: string;
-  /** Main paragraph. Plain text: it is escaped here. */
   intro: string;
-  /** Key facts shown as a small table (amount, date, package...). */
   rows?: { label: string; value: string }[];
   button?: { label: string; url: string };
-  /** Extra small print under the button, before the standard anti-phishing footer. */
   note?: string;
 };
 
@@ -20,7 +16,6 @@ export function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-/** Only http(s) links may become buttons, so a template can never carry a javascript: URL. */
 export function safeUrl(url: string) {
   return /^https?:\/\//i.test(url) ? url : null;
 }

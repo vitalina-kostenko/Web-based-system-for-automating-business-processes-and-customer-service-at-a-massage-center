@@ -3,9 +3,10 @@ import { inLastDays, listAppointments, masterUtilization, topServices } from "@/
 import { listMastersWithSchedule } from "@/entities/master";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
-import { AnalyticsBars } from "@/widgets/analytics-bars";
-import { StatsGrid } from "@/widgets/stats-grid";
+import { AnalyticsBars } from "./elements";
+import { StatsGrid } from "@/shared/components";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 const PERIOD_DAYS = 30;
 
@@ -25,7 +26,7 @@ export async function AdminAnalyticsPage() {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Аналітика за")}{" "}{PERIOD_DAYS} {t("днів")}</h1>
+      <PageTitle>{t("Аналітика за")}{" "}{PERIOD_DAYS} {t("днів")}</PageTitle>
       <StatsGrid
         stats={[
           { label: t("Візитів"), info: t("Кількість візитів за обраний період."), value: items.length, icon: CalendarCheck },

@@ -1,3 +1,5 @@
 import { MessagesPage } from "@/modules/messages";
 
-export default MessagesPage;
+export default function Page() {
+  return <MessagesPage />;
+}

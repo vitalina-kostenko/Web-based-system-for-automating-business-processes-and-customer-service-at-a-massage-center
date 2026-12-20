@@ -7,24 +7,21 @@ import {
 } from "@/entities/review";
 import { listPackages } from "@/entities/package";
 import { Reveal } from "@/shared/ui";
-import { listServices } from "@/entities/service";
+import { listServices, ServiceCatalog } from "@/entities/service";
 import { listPartners, listProducts } from "@/entities/shop";
 import {
-  LandingCta,
-  LandingFaq,
-  LandingFeatures,
-  LandingFooter,
-  LandingHeader,
-  LandingHero,
-  LandingLoyalty,
-  LandingMasters,
-  LandingPackages,
-  LandingPartners,
-  LandingReviews,
-  LandingRituals,
-  LandingServices,
-  LandingSteps,
-} from "@/widgets/landing";
+  CtaSection,
+  FaqSection,
+  FeaturesSection,
+  HeroSection,
+  LoyaltySection,
+  MastersSection,
+  PackagesSection,
+  PartnersSection,
+  ReviewsSection,
+  RitualsSection,
+  StepsSection,
+} from "./elements";
 
 // component
 export async function LandingPage() {
@@ -76,65 +73,44 @@ export async function LandingPage() {
       rating: ratings.get(m.id)?.average,
       reviews: ratings.get(m.id)?.total,
     }));
+  const revealed = [
+    <StepsSection key="steps" />,
+    <ServiceCatalog key="services" services={ratedServices} />,
+    <PackagesSection key="packages" packages={landingPackages} />,
+    <RitualsSection key="rituals" />,
+    <MastersSection key="masters" masters={mastersView} total={directory.length} cities={cityNames} />,
+  ];
+  const revealedAfterPartners = [
+    <FeaturesSection key="features" />,
+    <LoyaltySection key="loyalty" />,
+    <ReviewsSection key="reviews" reviews={reviews} />,
+    <FaqSection key="faq" />,
+  ];
   // return
   return (
-    <>
-      <LandingHeader />
-      <main>
-        <LandingHero
-          rating={summary.average}
-          reviewsTotal={summary.total}
-          mastersTotal={masters.length}
-          servicesTotal={services.length}
-        />
-        <Reveal>
-          <LandingSteps />
-        </Reveal>
-        <Reveal>
-          <LandingServices services={ratedServices} />
-        </Reveal>
-        <Reveal>
-          <LandingPackages packages={landingPackages} />
-        </Reveal>
-        <Reveal>
-          <LandingRituals />
-        </Reveal>
-        <Reveal>
-          <LandingMasters
-            masters={mastersView}
-            total={directory.length}
-            cities={cityNames}
-          />
-        </Reveal>
-        <LandingPartners
-          partners={partners.map((p) => ({
-            id: p.id,
-            name: p.name,
-            description: p.description,
-            demo: p.demo,
-          }))}
-          products={usedProducts.map(({ product }) => ({
-            id: product.id,
-            name: product.name,
-            category: product.category,
-            usedFor: product.usedFor,
-          }))}
-        />
-        <Reveal>
-          <LandingFeatures />
-        </Reveal>
-        <Reveal>
-          <LandingLoyalty />
-        </Reveal>
-        <Reveal>
-          <LandingReviews reviews={reviews} />
-        </Reveal>
-        <Reveal>
-          <LandingFaq />
-        </Reveal>
-        <LandingCta />
-      </main>
-      <LandingFooter />
-    </>
+    <main>
+      <HeroSection
+        rating={summary.average}
+        reviewsTotal={summary.total}
+        mastersTotal={masters.length}
+        servicesTotal={services.length}
+      />
+      {revealed.map((section) => (
+        <Reveal key={section.key}>{section}</Reveal>
+      ))}
+      <PartnersSection
+        partners={partners.map((p) => ({ id: p.id, name: p.name, description: p.description, demo: p.demo }))}
+        products={usedProducts.map(({ product }) => ({
+          id: product.id,
+          name: product.name,
+          category: product.category,
+          usedFor: product.usedFor,
+        }))}
+      />
+      {revealedAfterPartners.map((section) => (
+        <Reveal key={section.key}>{section}</Reveal>
+      ))}
+      <CtaSection />
+    </main>
   );
 }

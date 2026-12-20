@@ -214,7 +214,6 @@ export const genericDetails: ServiceDetails = {
   preparation: ["Повідомте майстра про травми, алергії та самопочуття"],
 };
 
-// Services added later keep their details in service-care.constants (merged here so lookups stay in one place).
 Object.assign(serviceDetails, extraServiceDetails);
 
 export const MEDICAL_NOTE = "Інформація довідкова й не замінює консультацію лікаря. Якщо сумніваєтесь, чи підходить вам процедура, спершу порадьтесь із лікарем або майстром.";

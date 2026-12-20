@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { appointments, db, services } from "@/shared/models";
-import { fail, type ActionResult } from "@/shared/interfaces/action-result.types";
+import { fail, type ActionResult } from "@/shared/interfaces";
 import { findFreeSlots, isSlotFree, withMasterLock } from "./availability.service";
 
 // interface

@@ -6,6 +6,9 @@ import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
 import { localeTags } from "@/shared/i18n";
+import { Card, TableHead, PageTitle } from "@/shared/ui";
+import { EmptyState } from "@/shared/components";
+import { AUDIT_COLUMNS } from "./admin-audit.constants";
 
 // interface
 type AdminAuditPageProps = { action?: string };
@@ -37,7 +40,7 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="page-title">{t("Журнал дій")}</h1>
+        <PageTitle>{t("Журнал дій")}</PageTitle>
         <p className="text-sm text-muted">
           {t("Хто й коли змінював записи, гроші, команду, послуги та налаштування безпеки. Зберігається 90 днів, змінити записи не можна.")}</p>
       </div>
@@ -53,18 +56,11 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="card text-sm text-muted">{t("Подій поки немає.")}</p>
+        <EmptyState>{t("Подій поки немає.")}</EmptyState>
       ) : (
-        <div className="card overflow-x-auto p-0">
+        <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">{t("Коли")}</th>
-                <th className="px-4 py-3 font-medium">{t("Хто")}</th>
-                <th className="px-4 py-3 font-medium">{t("Дія")}</th>
-                <th className="px-4 py-3 font-medium">{t("Подробиці")}</th>
-              </tr>
-            </thead>
+            <TableHead columns={AUDIT_COLUMNS.map((label) => ({ label: t(label) }))} />
             <tbody className="divide-y divide-border">
               {rows.map((row) => (
                 <tr key={row.id}>
@@ -79,7 +75,7 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
     </div>
   );

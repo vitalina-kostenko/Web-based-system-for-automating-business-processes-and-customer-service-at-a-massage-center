@@ -7,6 +7,7 @@ export {
   listMasterDirectory,
   getWorkWindow,
   listActiveMasters,
+  listActiveMastersWithServices,
   listMastersWithSchedule,
   listSupportTeam,
   listTeam,

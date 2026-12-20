@@ -198,7 +198,6 @@ test("бот: перенесення запису через кнопки, ли�
   assert.match(notice!.body, /Автотест/);
   assert.match(notice!.body, /Майстер Авто/);
 
-  // A different client cannot touch this appointment through their own chat.
   const token = await createLinkToken(ids.u2);
   await handleUpdate({ message: { text: `/start ${token}`, chat: { id: chat("6"), type: "private" } } }, send);
   assert.equal(await tap(`mv:${target}`, chat("6")), "move-unavailable");
@@ -206,7 +205,6 @@ test("бот: перенесення запису через кнопки, ли�
   const untouched = (await db.select().from(appointments).where(eq(appointments.id, target)))[0];
   assert.equal(untouched.startsAt.getTime(), after.startsAt.getTime());
 
-  // Garbage in the callback data never changes anything.
   assert.equal(await tap(`ms:${target}:abc`), "ignored");
   assert.equal(await tap(`md:${target}:not-a-date`), "ignored");
   assert.equal(await tap("zz:1:2"), "move-unavailable");

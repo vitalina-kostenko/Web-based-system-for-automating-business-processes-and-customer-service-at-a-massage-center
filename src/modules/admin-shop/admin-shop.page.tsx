@@ -3,6 +3,7 @@ import { AdvanceOrderButton, PartnerAdminForm, ProductAdminForm } from "@/featur
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
+import { Card, PageTitle } from "@/shared/ui";
 
 // component
 export async function AdminShopPage() {
@@ -14,11 +15,11 @@ export async function AdminShopPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">{t("Магазин і партнери")}</h1>
+        <PageTitle>{t("Магазин і партнери")}</PageTitle>
         <p className="text-sm text-muted">{t("Видача замовлень, залишки, посилання на партнера і хто показується на головній.")}</p>
       </div>
 
-      <section className="card space-y-3">
+      <Card as="section" className="space-y-3">
         <h2 className="font-medium">{t("До видачі (")}{open.length})</h2>
         {open.length === 0 ? (
           <p className="text-sm text-muted">{t("Відкритих замовлень немає.")}</p>
@@ -43,21 +44,21 @@ export async function AdminShopPage() {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
 
       <section className="space-y-3">
         <h2 className="font-medium">{t("Партнери")}</h2>
         {partners.map((p) => (
-          <div key={p.id} className="card">
+          <Card key={p.id}>
             <PartnerAdminForm partner={{ id: p.id, name: p.name, website: p.website, description: p.description, isOfficial: p.isOfficial, demo: p.demo }} />
-          </div>
+          </Card>
         ))}
       </section>
 
       <section className="space-y-3">
         <h2 className="font-medium">{t("Товари")}</h2>
         {products.map(({ product }) => (
-          <div key={product.id} className="card space-y-2">
+          <Card className="space-y-2" key={product.id}>
             <p className="text-sm font-medium">
               {t(product.name)} <span className="font-normal text-muted">· {t(categoryLabels[product.category])}</span>
             </p>
@@ -72,7 +73,7 @@ export async function AdminShopPage() {
                 usedInSessions: product.usedInSessions,
               }}
             />
-          </div>
+          </Card>
         ))}
       </section>
     </div>

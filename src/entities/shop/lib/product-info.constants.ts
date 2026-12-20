@@ -1,7 +1,6 @@
 // constant
 export type ProductInfo = { composition: string; origin: string; usage: string; caution?: string };
 
-// Demo data for the demo sponsor's catalogue: composition, origin and use of each product.
 export const productInfo: Record<string, ProductInfo> = {
   "p-oil-almond": {
     "composition": "100% солодка мигдалева олія холодного віджиму.",

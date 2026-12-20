@@ -1,0 +1,12 @@
+export { CtaSection } from "./cta-section.component";
+export { FaqSection } from "./faq-section.component";
+export { FeaturesSection } from "./features-section.component";
+export { HeroSection } from "./hero-section.component";
+export { LoyaltySection } from "./loyalty-section.component";
+export { MastersSection } from "./masters-section.component";
+export { PackagesSection } from "./packages-section.component";
+export { PartnersSection } from "./partners-section.component";
+export { PhotoTile } from "./photo-tile.component";
+export { ReviewsSection } from "./reviews-section.component";
+export { RitualsSection } from "./rituals-section.component";
+export { StepsSection } from "./steps-section.component";

@@ -1,6 +1,6 @@
 import { listServices } from "@/entities/service";
 import { ServiceForm, ServiceToggle } from "@/features/manage-service";
-import { Badge } from "@/shared/ui";
+import { Badge, Card, PageTitle } from "@/shared/ui";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
@@ -13,11 +13,11 @@ export async function AdminServicesPage() {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Послуги")}</h1>
+      <PageTitle>{t("Послуги")}</PageTitle>
       <ServiceForm />
       <ul className="grid gap-3 md:grid-cols-2">
         {services.map((service) => (
-          <li key={service.id} className="card flex items-center justify-between gap-3">
+          <Card as="li" className="flex items-center justify-between gap-3" key={service.id}>
             <div>
               <p className="font-medium">{t(service.name)}</p>
               <p className="text-sm text-muted">
@@ -28,7 +28,7 @@ export async function AdminServicesPage() {
               <Badge tone={service.active ? "success" : "neutral"}>{service.active ? t("Активна") : t("Вимкнена")}</Badge>
               <ServiceToggle id={service.id} active={service.active} />
             </div>
-          </li>
+          </Card>
         ))}
       </ul>
     </div>

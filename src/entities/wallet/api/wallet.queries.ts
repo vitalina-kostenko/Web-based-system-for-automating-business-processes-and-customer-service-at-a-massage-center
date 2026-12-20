@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, walletTransactions, type DbExecutor } from "@/shared/models";
+import type { ActionResult } from "@/shared/interfaces";
 
 // interface
 export type WalletKind = (typeof walletTransactions.$inferInsert)["kind"];
@@ -34,7 +35,7 @@ export async function addEntry(tx: DbExecutor, entry: Entry) {
 export async function chargeWallet(
   tx: DbExecutor,
   entry: Omit<Entry, "amount"> & { amount: number; allowNegative?: boolean },
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<ActionResult> {
   if (entry.amount <= 0) return { ok: true };
   await lockWallet(tx, entry.userId);
   const balance = await getBalance(entry.userId, tx);

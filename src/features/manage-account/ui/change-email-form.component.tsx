@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { Field } from "@/shared/ui";
 import { changeEmailAction } from "../api/manage-account.actions";
 import { useT } from "@/shared/i18n";
+import type { ActionMessage } from "@/shared/interfaces";
 
 // component
 export function ChangeEmailForm({ email }: { email: string }) {
   const t = useT();
   const router = useRouter();
-  const [message, setMessage] = useState<{ ok: boolean; text: string }>();
+  const [message, setMessage] = useState<ActionMessage>();
   const [pending, startTransition] = useTransition();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {

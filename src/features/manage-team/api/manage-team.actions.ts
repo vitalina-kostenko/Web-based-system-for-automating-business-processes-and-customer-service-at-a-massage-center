@@ -10,6 +10,10 @@ import { db, masters, staffInvites, user } from "@/shared/models";
 
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { createInviteToken, normalizeEmail } from "@/shared/services/auth/invite-token.util";
+import type { ActionResult } from "@/shared/interfaces";
+
+// interface
+type ManageTeamResult = ActionResult<{ link: string }>;
 
 const INVITE_DAYS = 7;
 
@@ -35,11 +39,10 @@ async function baseUrl() {
 }
 
 // interface
-type InviteResult = { ok: true; link: string } | { ok: false; error: string };
 
-const fail = (error: string): InviteResult => ({ ok: false, error });
+const fail = (error: string): ManageTeamResult => ({ ok: false, error });
 
-export async function inviteStaffAction(input: z.input<typeof inviteSchema>): Promise<InviteResult> {
+export async function inviteStaffAction(input: z.input<typeof inviteSchema>): Promise<ManageTeamResult> {
   const admin = await requireAdmin();
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Некоректні дані");

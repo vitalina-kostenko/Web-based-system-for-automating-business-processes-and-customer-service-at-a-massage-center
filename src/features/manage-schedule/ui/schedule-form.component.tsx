@@ -15,7 +15,6 @@ function toTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-// Кроки по пів години з 06:00 до 23:30; нестандартні збережені значення теж лишаються в списку
 function timeOptions(extra: number[]) {
   const steps = Array.from({ length: 36 }, (_, i) => 360 + i * 30);
   return [...new Set([...steps, ...extra])].sort((a, b) => a - b).map(toTime);

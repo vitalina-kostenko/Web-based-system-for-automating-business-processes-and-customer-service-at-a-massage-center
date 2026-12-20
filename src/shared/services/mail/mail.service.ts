@@ -8,7 +8,6 @@ const smtpConfigured = () => Boolean(process.env.SMTP_USER && process.env.SMTP_P
 
 export const isMailConfigured = () => Boolean(smtpConfigured() || process.env.RESEND_API_KEY);
 
-// Gmail: пароль застосунку з акаунта Google, порт 465 із TLS
 function smtpTransport() {
   const port = Number(process.env.SMTP_PORT ?? 465);
   return nodemailer.createTransport({

@@ -1,6 +1,8 @@
 
-export const clientRatingTags = ["late", "ignores_rules", "conflict", "polite", "follows_advice"] as const;
-export type ClientRatingTag = (typeof clientRatingTags)[number];
+import { CLIENT_RATING_TAGS, type ClientRatingSummary, type ClientRatingTag } from "@/shared/interfaces";
+
+export const clientRatingTags = CLIENT_RATING_TAGS;
+export type { ClientRatingSummary, ClientRatingTag };
 
 export const clientRatingTagLabels: Record<ClientRatingTag, string> = {
   late: "Запізнився",
@@ -14,16 +16,6 @@ export const negativeTags: ClientRatingTag[] = ["late", "ignores_rules", "confli
 
 // interface
 type RatingRow = { punctuality: number; politeness: number; followsAdvice: number; tags: string[] };
-export type ClientRatingSummary = {
-  count: number;
-  average: number;
-  punctuality: number;
-  politeness: number;
-  followsAdvice: number;
-  tags: Partial<Record<ClientRatingTag, number>>;
-  attention: boolean;
-};
-
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export function summarizeClientRatings(rows: RatingRow[]): ClientRatingSummary | null {

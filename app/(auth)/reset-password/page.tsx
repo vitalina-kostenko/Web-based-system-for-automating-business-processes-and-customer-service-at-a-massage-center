@@ -1,6 +1,6 @@
-import { ResetPasswordPage } from "@/modules/account-recovery";
+import { AuthPage } from "@/modules/auth";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
   const { token, error } = await searchParams;
-  return <ResetPasswordPage token={token} error={error} />;
+  return <AuthPage variant="reset-password" token={token} error={error} />;
 }

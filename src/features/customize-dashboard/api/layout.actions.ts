@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { resetLayout, sanitizeLayout, saveLayout } from "@/entities/dashboard-layout";
 import { clientWidgetIds } from "../model/widgets.config";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Result = { ok: true } | { ok: false; error: string };
 
-export async function saveLayoutAction(input: unknown): Promise<Result> {
+export async function saveLayoutAction(input: unknown): Promise<ActionResult> {
   const limited = await actionLimit("saveLayoutAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
@@ -20,7 +20,7 @@ export async function saveLayoutAction(input: unknown): Promise<Result> {
   return { ok: true };
 }
 
-export async function resetLayoutAction(): Promise<Result> {
+export async function resetLayoutAction(): Promise<ActionResult> {
   const limited = await actionLimit("resetLayoutAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();

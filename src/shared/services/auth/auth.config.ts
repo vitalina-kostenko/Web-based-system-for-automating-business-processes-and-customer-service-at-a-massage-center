@@ -186,8 +186,6 @@ export const auth = betterAuth({
   },
   session: { expiresIn: 60 * 60 * 24 * 7 },
   hooks: {
-    // Email change and account deletion go only through our server actions, which check the password and
-    // send the warning letter. Direct HTTP calls would let a stolen session skip both, so they are refused.
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.request && SERVER_ONLY_PATHS.has(ctx.path)) {
         throw new APIError("FORBIDDEN", { message: "Ця дія доступна лише з профілю" });

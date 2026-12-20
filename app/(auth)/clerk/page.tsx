@@ -4,9 +4,5 @@ import { siteConfig } from "@/shared/constants/site.constants";
 
 export default function Page() {
   if (!siteConfig.isClerkEnabled) notFound();
-  return (
-    <div className="flex min-h-dvh items-center justify-center p-4">
-      <SignIn routing="hash" forceRedirectUrl="/dashboard" />
-    </div>
-  );
+  return <SignIn routing="hash" forceRedirectUrl="/dashboard" />;
 }

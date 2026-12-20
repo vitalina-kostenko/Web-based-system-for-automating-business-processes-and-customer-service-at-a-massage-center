@@ -18,8 +18,9 @@ import {
   type OrderStatus,
 } from "@/entities/shop";
 import { audit } from "@/shared/services/audit/audit.service";
+import type { ActionResult } from "@/shared/interfaces";
 
-export type ShopResult = { ok: true; orderId: string; redirect?: string } | { ok: false; error: string };
+export type ShopResult = ActionResult<{ orderId: string; redirect?: string }>;
 
 class Abort extends Error {}
 

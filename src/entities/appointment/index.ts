@@ -35,3 +35,5 @@ export {
   paymentOptions,
   type MethodOption,
 } from "./lib/payment-rules.util";
+export { ClientsTable } from "./ui/clients-table.component";
+export { AppointmentList } from "./ui/appointment-list.component";

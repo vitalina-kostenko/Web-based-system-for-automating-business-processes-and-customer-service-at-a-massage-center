@@ -11,7 +11,6 @@ import { renderEmail, type EmailContent } from "./email-template.util";
 export type Delivery = {
   title: string;
   body: string;
-  /** Path on the site, for example /privacy#refunds. Becomes a button in email and a link in Telegram. */
   link?: string;
   linkLabel?: string;
   rows?: EmailContent["rows"];
@@ -38,10 +37,6 @@ export function emailFor(to: string, delivery: Delivery): Mail {
   return { to, subject: delivery.title, text, html };
 }
 
-/**
- * Sends one event to every channel the user has: email and, when the bot is connected, Telegram.
- * A failing channel never blocks the other one or the action that caused the event.
- */
 export async function deliverToUser(
   userId: string,
   delivery: Delivery,

@@ -5,6 +5,8 @@ import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
 import type { TFunction } from "@/shared/i18n";
+import { Card, PageTitle } from "@/shared/ui";
+import { EmptyState } from "@/shared/components";
 
 function daysWord(n: number, t: TFunction) {
   const last = n % 10;
@@ -22,12 +24,12 @@ export async function HabitsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">{t("Мої звички")}</h1>
+        <PageTitle>{t("Мої звички")}</PageTitle>
         <p className="text-sm text-muted">{t("Відмічайте щодня: результат масажу тримається довше, а за серію днів ви отримуєте бонуси на гаманець.")}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <section className={cn("card flex items-center gap-4", board.streak > 0 && "border-warn/40 bg-warn/5")}>
+        <Card as="section" className={cn("flex items-center gap-4", board.streak > 0 && "border-warn/40 bg-warn/5")}>
           <Flame className={cn("size-10", board.streak > 0 ? "text-warn" : "text-muted")} />
           <div>
             <p className="text-3xl font-semibold">
@@ -35,8 +37,8 @@ export async function HabitsPage() {
             </p>
             <p className="text-sm text-muted">{board.doneToday ? t("Сьогодні вже відмічено") : board.streak ? t("Відмітьте сьогодні, щоб не втратити серію") : t("Почніть серію сьогодні")}</p>
           </div>
-        </section>
-        <section className="card space-y-2">
+        </Card>
+        <Card as="section" className="space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
             <Gift className="size-4 text-brand" /> {board.next ? t("Наступна нагорода: {amount} ₴", { amount: board.next.amount }) : t("Усі нагороди отримано")}
           </p>
@@ -44,8 +46,8 @@ export async function HabitsPage() {
             <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
           </div>
           <p className="text-xs text-muted">{board.next ? t("{streak} з {days} днів", { streak: board.streak, days: board.next.days }) : t("Рекорд: {best} {v2}", { best: board.best, v2: daysWord(board.best, t) })}</p>
-        </section>
-        <section className="card space-y-2">
+        </Card>
+        <Card as="section" className="space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
             <Trophy className="size-4 text-brand" /> {t("Нагороди")}</p>
           <ul className="flex flex-wrap gap-2">
@@ -59,15 +61,15 @@ export async function HabitsPage() {
             })}
           </ul>
           <p className="text-xs text-muted">{t("Рекорд:")}{" "}{board.best} {daysWord(board.best, t)}</p>
-        </section>
+        </Card>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="space-y-3">
           <h2 className="font-semibold">{t("Сьогодні")}</h2>
-          {board.habits.length === 0 && <p className="card text-sm text-muted">{t("Додайте першу звичку праворуч, наприклад «Розтяжка шиї й плечей».")}</p>}
+          {board.habits.length === 0 && <EmptyState>{t("Додайте першу звичку праворуч, наприклад «Розтяжка шиї й плечей».")}</EmptyState>}
           {board.habits.map((habit) => (
-            <article key={habit.id} className="card flex items-center gap-4">
+            <Card as="article" className="flex items-center gap-4" key={habit.id}>
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-center gap-2">
                   <p className="truncate font-medium">{t(habit.title)}</p>
@@ -86,7 +88,7 @@ export async function HabitsPage() {
               </div>
               <RemoveHabitButton habitId={habit.id} />
               <CheckinButton habitId={habit.id} done={habit.doneToday} />
-            </article>
+            </Card>
           ))}
         </section>
         <AddHabitForm existing={board.habits.map((h) => h.template ?? "")} />

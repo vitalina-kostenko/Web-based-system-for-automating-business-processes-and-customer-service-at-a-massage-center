@@ -20,6 +20,7 @@ import {
 } from "@/shared/constants/wellness.constants";
 import { saveOnboardingAction, type OnboardingInput } from "../api/onboarding.actions";
 import { useT } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
 // interface
 type OnboardingFormProps = { initial?: OnboardingInput | null; cities?: { id: string; city: string }[]; initialCity?: string | null };
@@ -122,7 +123,7 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
 
   // return
   return (
-    <section className="card space-y-6">
+    <Card as="section" className="space-y-6">
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm text-muted">
           <span>
@@ -196,6 +197,6 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
           </button>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

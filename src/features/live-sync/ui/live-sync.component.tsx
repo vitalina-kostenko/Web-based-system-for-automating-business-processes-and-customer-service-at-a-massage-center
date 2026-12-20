@@ -28,7 +28,7 @@ export function LiveSync({ intervalMs = 15_000 }: LiveSyncProps) {
         }
         version.current = next;
       } catch {
-        // офлайн: спробуємо наступного разу
+        return;
       }
     }
 

@@ -3,11 +3,11 @@ import { StatusBadge, type AppointmentStatus } from "@/entities/appointment";
 import { listPromoCodes, promoUsageByCode, promoUsageTotals, recentPromoUses } from "@/entities/promo";
 import { PromoForm, PromoToggle } from "@/features/manage-promo";
 import { requireAdmin } from "@/shared/services/auth/session.service";
-import { Badge } from "@/shared/ui";
+import { Badge, Card, PageTitle } from "@/shared/ui";
 import { localeTags } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
-import { StatsGrid } from "@/widgets/stats-grid";
+import { StatsGrid } from "@/shared/components";
 
 // component
 export async function AdminPromosPage() {
@@ -24,7 +24,7 @@ export async function AdminPromosPage() {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Промокоди")}</h1>
+      <PageTitle>{t("Промокоди")}</PageTitle>
       <StatsGrid
         stats={[
           { label: "Використань", info: "Скільки разів клієнти застосували промокод під час запису.", value: totals.uses, icon: Tag },
@@ -39,7 +39,7 @@ export async function AdminPromosPage() {
           const stats = usageByCode.get(promo.code);
           const share = promo.maxUses ? Math.min(100, Math.round((promo.usedCount / promo.maxUses) * 100)) : 0;
           return (
-            <li key={promo.id} className="card space-y-4">
+            <Card as="li" className="space-y-4" key={promo.id}>
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="font-mono font-semibold">{promo.code}</p>
@@ -60,24 +60,22 @@ export async function AdminPromosPage() {
                 </div>
               ) : null}
               <dl className="grid grid-cols-3 gap-3 border-t border-border pt-3 text-sm">
-                <div>
-                  <dt className="text-muted">{t("Клієнтів")}</dt>
-                  <dd className="text-lg font-semibold">{stats?.people ?? 0}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">{t("Знижок надано")}</dt>
-                  <dd className="text-lg font-semibold">{formatPrice(stats?.saved ?? 0)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">{t("Виручка")}</dt>
-                  <dd className="text-lg font-semibold">{formatPrice(stats?.revenue ?? 0)}</dd>
-                </div>
+                {[
+                  { label: "Клієнтів", value: stats?.people ?? 0 },
+                  { label: "Знижок надано", value: formatPrice(stats?.saved ?? 0) },
+                  { label: "Виручка", value: formatPrice(stats?.revenue ?? 0) },
+                ].map(({ label, value }) => (
+                  <div key={label}>
+                    <dt className="text-muted">{t(label)}</dt>
+                    <dd className="text-lg font-semibold">{value}</dd>
+                  </div>
+                ))}
               </dl>
-            </li>
+            </Card>
           );
         })}
       </ul>
-      <section className="card space-y-3">
+      <Card as="section" className="space-y-3">
         <h2 className="font-semibold">{t("Останні використання")}</h2>
         {recent.length === 0 && <p className="text-sm text-muted">{t("Промокодами ще ніхто не користувався")}</p>}
         <ul className="divide-y divide-border">
@@ -95,7 +93,7 @@ export async function AdminPromosPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
     </div>
   );
 }

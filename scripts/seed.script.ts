@@ -97,7 +97,6 @@ async function main() {
   await db.insert(masterServices).values(
     masterRows.flatMap((m, i) => [
       ...allMasters[i].profile.services,
-      // each newer service is offered by about a quarter of the masters
       ...newServiceNames.filter((_, j) => (i + j) % 4 === 0),
     ].map((name) => ({ masterId: m.id, serviceId: serviceId(name) }))),
   );

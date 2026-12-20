@@ -6,7 +6,6 @@ const order = [1, 2, 3, 4, 5, 6, 0];
 
 const time = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-// "Пн-Пт" для суцільного проміжку, інакше дні через кому
 export function summarizeSchedule(schedule: Day[]) {
   if (!schedule.length) return null;
   const sorted = order.filter((d) => schedule.some((s) => s.weekday === d));

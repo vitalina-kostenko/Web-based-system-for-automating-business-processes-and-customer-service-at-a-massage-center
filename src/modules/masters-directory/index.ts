@@ -1,1 +1,1 @@
-export * from "./masters-directory.page";
+export { MastersDirectoryPage } from "./masters-directory.page";

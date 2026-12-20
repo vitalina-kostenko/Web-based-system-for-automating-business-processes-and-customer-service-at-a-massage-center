@@ -21,7 +21,6 @@ type DatePickerProps = {
 };
 
 // component
-// Styled replacement for <input type="date">: month grid in the site's theme, weeks start on Monday, value is YYYY-MM-DD.
 export function DatePicker({ value, defaultValue, onValueChange, name, min, max, placeholder, disabled, className, "aria-label": ariaLabel }: DatePickerProps) {
   const t = useT();
   const locale = useLocale();

@@ -5,6 +5,8 @@ import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatDateTime, initials } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
 import { localeTags } from "@/shared/i18n";
+import { Card, PageTitle } from "@/shared/ui";
+import { EmptyState } from "@/shared/components";
 
 // component
 export async function AdminTeamPage() {
@@ -17,14 +19,14 @@ export async function AdminTeamPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">{t("Команда")}</h1>
+        <PageTitle>{t("Команда")}</PageTitle>
         <p className="text-sm text-muted">
           {t("Запросіть майстрів і підтримку. Майстер бачить лише свої сеанси й клієнтів, підтримка допомагає клієнтам обрати процедуру й майстра в чаті.")}</p>
       </div>
       <InviteStaffForm masters={free} />
       <ul className="grid gap-3 md:grid-cols-2">
         {team.map((member) => (
-          <li key={member.id} className="card flex items-center gap-4">
+          <Card as="li" className="flex items-center gap-4" key={member.id}>
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-soft font-semibold text-brand">
               {initials(member.name)}
             </span>
@@ -45,29 +47,29 @@ export async function AdminTeamPage() {
               )}
             </div>
             <TeamMemberActions masterId={member.id} inviteId={member.invite?.id} hasAccount={Boolean(member.account)} />
-          </li>
+          </Card>
         ))}
       </ul>
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-semibold">
           <Headset className="size-4 text-brand" /> {t("Підтримка")}</h2>
         {support.members.length === 0 && support.invites.length === 0 && (
-          <p className="card text-sm text-muted">{t("Ще нікого. Оберіть роль «Підтримка» у формі запрошення вище.")}</p>
+          <EmptyState>{t("Ще нікого. Оберіть роль «Підтримка» у формі запрошення вище.")}</EmptyState>
         )}
         <ul className="grid gap-3 md:grid-cols-2">
           {support.members.map((member) => (
-            <li key={member.id} className="card flex items-center gap-3">
+            <Card as="li" className="flex items-center gap-3" key={member.id}>
               <span className="flex size-10 items-center justify-center rounded-full bg-soft font-semibold text-brand">{initials(member.name)}</span>
               <span className="min-w-0">
                 <span className="block truncate font-medium">{member.name}</span>
                 <span className="block truncate text-xs text-muted">{member.email}</span>
               </span>
-            </li>
+            </Card>
           ))}
           {support.invites.map((invite) => (
-            <li key={invite.id} className="card flex items-center gap-2 text-sm text-muted">
+            <Card as="li" className="flex items-center gap-2 text-sm text-muted" key={invite.id}>
               <Mail className="size-4" /> {t("Запрошено")}{" "}{invite.email} {t("· до")}{" "}{formatDateTime(invite.expiresAt, localeTags[locale])}
-            </li>
+            </Card>
           ))}
         </ul>
       </section>

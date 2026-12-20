@@ -39,7 +39,6 @@ const MAX_SLOTS = 12;
 
 // utils
 const siteUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
-/** Telegram rejects buttons with non-https links, so link buttons exist only when the site address is https. */
 const linkButton = (text: string, path: string): Button[] => (siteUrl().startsWith("https://") ? [{ text, url: `${siteUrl()}${path}` }] : []);
 const rows = (buttons: Button[], perRow: number) => Array.from({ length: Math.ceil(buttons.length / perRow) }, (_, index) => buttons.slice(index * perRow, index * perRow + perRow));
 const shortDay = (date: Date, locale: Locale) => date.toLocaleDateString(localeTags[locale], { weekday: "short", day: "numeric", month: "short" });
@@ -47,7 +46,6 @@ const hhmm = (date: Date, locale: Locale) => date.toLocaleTimeString(localeTags[
 const localeOf = (value: string | undefined | null): Locale => (isLocale(value) ? value : defaultLocale);
 const languageButtons = (): Button[][] => [locales.map((code) => ({ text: localeNames[code].full, data: `lg:${code}` }))];
 
-/** The client's own appointment that can still be moved (only theirs, only future, only pending or confirmed). */
 async function loadMovable(userId: string, id: string, now: Date) {
   const [row] = await db.select().from(appointments).where(and(eq(appointments.id, id), eq(appointments.userId, userId)));
   return row && isEditable(row.status) && row.startsAt > now ? row : null;
@@ -182,9 +180,6 @@ export async function handleUpdate(update: TelegramUpdate, send: Sender, now = n
   return "auto-set";
 }
 
-
-
-// The list of visits the client can move; the first step of the /move flow.
 async function showMoveMenu(chatId: string, userId: string, send: Sender, now: Date, locale: Locale, edit?: number) {
   const t = makeT(locale);
   const visits = await movableVisits(userId, now);
@@ -196,7 +191,6 @@ async function showMoveMenu(chatId: string, userId: string, send: Sender, now: D
   await sendOrEdit(send, chatId, `🔁 <b>${t("Який запис перенести?")}</b>`, { buttons }, edit);
 }
 
-// Editing a message can fail (too old, unchanged), then the answer goes out as a new message.
 async function sendOrEdit(send: Sender, chatId: string, text: string, options: SendOptions, edit?: number) {
   const result = await send(chatId, text, { html: true, ...options, ...(edit ? { edit } : {}) });
   if (!result.ok && edit) await send(chatId, text, { html: true, ...options });

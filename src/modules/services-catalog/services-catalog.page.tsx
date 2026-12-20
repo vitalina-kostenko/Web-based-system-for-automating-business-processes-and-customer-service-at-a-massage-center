@@ -1,8 +1,8 @@
 import { getServiceRatings } from "@/entities/review";
-import { listServices } from "@/entities/service";
+import { listServices, ServiceCatalog } from "@/entities/service";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { LandingServices } from "@/widgets/landing";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // interface
 type ServicesCatalogPageProps = { openId?: string };
@@ -17,10 +17,10 @@ export async function ServicesCatalogPage({ openId }: ServicesCatalogPageProps) 
   return (
     <div className="w-full space-y-6">
       <div>
-        <h1 className="page-title">{t("Усі масажі")}</h1>
+        <PageTitle>{t("Усі масажі")}</PageTitle>
         <p className="text-sm text-muted">{t("Оберіть процедуру, щоб побачити, кому вона підійде, які є протипоказання та скільки триває.")}</p>
       </div>
-      <LandingServices services={rated} embedded initialOpenId={openId} />
+      <ServiceCatalog services={rated} embedded initialOpenId={openId} />
     </div>
   );
 }

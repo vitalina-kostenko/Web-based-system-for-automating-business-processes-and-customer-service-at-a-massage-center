@@ -6,6 +6,7 @@ import { MESSAGE_MAX } from "@/entities/chat/client";
 import { cn } from "@/shared/utils/cn.util";
 import { sendMessageAction } from "../api/chat.actions";
 import { localeTags, useLocale, useT } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
 // interface
 export type ChatMessage = { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string };
@@ -88,7 +89,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
 
   // return
   return (
-    <section className="card flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col gap-3 p-0">
+    <Card as="section" className="flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col gap-3 p-0">
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {items.length === 0 && <p className="py-10 text-center text-sm text-muted">{t("Напишіть перше повідомлення. Зазвичай відповідаємо протягом години.")}</p>}
         {items.map((message) => {
@@ -135,6 +136,6 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
           {error && <p className="text-sm text-danger">{t(error)}</p>}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

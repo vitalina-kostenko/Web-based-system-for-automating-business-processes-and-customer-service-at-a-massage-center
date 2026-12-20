@@ -1,5 +1,10 @@
-export { BuyProductButtons, CancelOrderButton, ClaimGiftButton } from "./ui/shop-controls.component";
-export { AdvanceOrderButton, PartnerAdminForm, ProductAdminForm } from "./ui/shop-admin.component";
+export { AdvanceOrderButton } from "./ui/advance-order-button.component";
+export { BuyProductButtons } from "./ui/buy-product-buttons.component";
+export { CancelOrderButton } from "./ui/cancel-order-button.component";
+export { ClaimGiftButton } from "./ui/claim-gift-button.component";
+export { PartnerAdminForm } from "./ui/partner-admin-form.component";
 export { PickupSelect } from "./ui/pickup-select.component";
-export { ProductBrowser, ProductDetailsButton } from "./ui/product-details.component";
+export { ProductAdminForm } from "./ui/product-admin-form.component";
+export { ProductBrowser } from "./ui/product-browser.component";
+export { ProductDetailsButton } from "./ui/product-details-button.component";
 export { buildProductDetails, type ProductDetailsData } from "./lib/product-details.util";

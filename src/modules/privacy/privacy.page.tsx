@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/shared/constants/site.constants";
 import { getSessionUser } from "@/shared/services/auth/session.service";
-import { Logo } from "@/shared/ui";
+import { Logo, Card, PageTitle } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
 
 export const PRIVACY_UPDATED = "20 грудня 2026";
@@ -140,12 +140,12 @@ export async function PrivacyPage() {
         <Logo />
       </Link>
       <div className="space-y-2">
-        <h1 className="page-title">{t("Політика конфіденційності")}</h1>
+        <PageTitle>{t("Політика конфіденційності")}</PageTitle>
         <p className="text-sm text-muted">{t("Редакція від")}{" "}{t(PRIVACY_UPDATED)}{t(". Обробка персональних даних відповідно до Закону України «Про захист персональних даних».")}</p>
         <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted">
           {t("Це базова політика навчального проєкту. Перед реальним запуском її має перевірити юрист і вказати реквізити володільця (юридична особа або ФОП, адреса).")}</p>
       </div>
-      <nav aria-label={t("Зміст")} className="card space-y-1 text-sm">
+      <Card as="nav" className="space-y-1 text-sm" aria-label={t("Зміст")}>
         <p className="font-medium">{t("Зміст")}</p>
         <ol className="grid gap-1 sm:grid-cols-2">
           {sections.map((s) => (
@@ -156,7 +156,7 @@ export async function PrivacyPage() {
             </li>
           ))}
         </ol>
-      </nav>
+      </Card>
       {sections.map((section) => (
         <section key={section.id} id={section.id} className="scroll-mt-20 space-y-2">
           <h2 className="text-lg font-semibold">{t(section.title)}</h2>

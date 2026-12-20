@@ -8,6 +8,7 @@ import { listMastersWithServices, listServices } from "@/entities/service";
 import { BookingForm } from "@/features/book-appointment";
 import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // interface
 type BookPageProps = { serviceId?: string; date?: string; masterId?: string };
@@ -53,7 +54,7 @@ export async function BookPage({ serviceId, date, masterId }: BookPageProps = {}
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Запис на масаж")}</h1>
+      <PageTitle>{t("Запис на масаж")}</PageTitle>
       <BookingForm
         services={services.map((s) => ({ ...s, rating: serviceRatings.get(s.id)?.average }))}
         masters={masters}

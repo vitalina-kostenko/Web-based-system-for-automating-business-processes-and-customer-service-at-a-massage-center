@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import type { Certificate, Diploma } from "@/shared/interfaces";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
@@ -115,8 +116,6 @@ export const locations = pgTable("locations", {
   sort: integer("sort").notNull().default(0),
 });
 
-export type Certificate = { title: string; issuer: string; year: number };
-export type Diploma = { title: string; institution: string; year: number } | null;
 
 export const masters = pgTable("masters", {
   id: text("id").primaryKey(),
@@ -495,3 +494,5 @@ export const appointmentRelations = relations(appointments, ({ one }) => ({
   service: one(services, { fields: [appointments.serviceId], references: [services.id] }),
   master: one(masters, { fields: [appointments.masterId], references: [masters.id] }),
 }));
+
+export type { Certificate, Diploma };

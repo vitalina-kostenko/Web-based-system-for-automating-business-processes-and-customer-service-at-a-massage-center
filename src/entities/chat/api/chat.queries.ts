@@ -41,7 +41,6 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
   await db.transaction(async (tx) => {
     await tx.insert(conversations).values({ id, clientId, kind, masterId });
     if (kind === "support") {
-      // Auto-greeting so the client is never met with an empty chat; marked read so it is not counted as a new request for support.
       await tx.insert(messages).values({
         id: randomUUID(),
         conversationId: id,

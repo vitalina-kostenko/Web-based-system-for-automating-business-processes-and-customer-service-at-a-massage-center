@@ -1,1 +1,2 @@
-export * from "./auth.page";
+export { AuthPage } from "./auth.page";
+export type { AuthVariant } from "./auth.constants";

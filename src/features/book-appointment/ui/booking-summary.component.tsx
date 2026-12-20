@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { applyDiscount } from "@/entities/loyalty/client";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 import { useT, useLocale, localeTags } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
 // interface
 type BookingSummaryProps = {
@@ -28,7 +29,7 @@ export function BookingSummary({ service, masterName, slot, discountPercent = 0,
   ];
   // return
   return (
-    <aside className="card space-y-4 lg:sticky lg:top-20">
+    <Card as="aside" className="space-y-4 lg:sticky lg:top-20">
       <h2 className="font-semibold">{t("Ваш запис")}</h2>
       <dl className="space-y-2 text-sm">
         {rows.map(([label, value]) => (
@@ -43,6 +44,6 @@ export function BookingSummary({ service, masterName, slot, discountPercent = 0,
         <span className="text-xl font-semibold">{service ? formatPrice(finalPrice ?? applyDiscount(service.price, discountPercent)) : formatPrice(0)}</span>
       </div>
       {children}
-    </aside>
+    </Card>
   );
 }

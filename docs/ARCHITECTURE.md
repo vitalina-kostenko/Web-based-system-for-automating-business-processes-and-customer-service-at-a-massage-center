@@ -1,21 +1,21 @@
 # Архітектура (Feature-Sliced Design)
 
-`app/` у корені — лише маршрути Next.js (тонкі обгортки). Шари FSD лежать у `src/`.
-Імпорти йдуть тільки вниз: `app → views → widgets → features → entities → shared`.
+`app/` у корені - лише маршрути Next.js (тонкі обгортки). Шари FSD лежать у `src/`.
+Імпорти йдуть тільки вниз: `app → modules → widgets → features → entities → shared`.
 
 ```
-app/                 маршрути Next.js (page, layout, route handlers)
-proxy.ts             Clerk-проксі (активний лише з ключами)
+app/                 маршрути Next.js; групи (public), (auth), (dashboard) з лейаутами через AppLayout
 src/
-  app/               провайдери (теми, Clerk), глобальні стилі
-  modules/             сторінки (*.page.tsx) — аналог FSD "pages"
-  widgets/           app-shell, landing, appointments-list, next-visit, loyalty-card,
-                     notification-bell, day-calendar, stats-grid, revenue-chart, analytics-bars
-  features/          auth, edit-profile, toggle-theme, book-appointment, reschedule-appointment,
-                     join-waitlist, leave-review, read-notifications, manage-appointment,
-                     manage-service, manage-schedule, manage-promo
-  entities/          appointment, service, master, loyalty, promo, notification, review, waitlist
-  shared/            ui, lib (db, auth, utils), config (site, roles)
+  app/               провайдери, глобальні стилі
+  modules/           одна сторінка = один модуль (*.page.tsx) + elements/ для її частин; layout (AppLayout)
+  widgets/           лише header, footer, sidebar
+  features/          дії користувача, один компонент на файл (ui/, api/, lib/, model/)
+  entities/          предметна область: appointment, master, user, service, wallet, promo, telegram ...
+  shared/
+    ui/              примітиви дизайну: Card, PageTitle, TableHead, Badge, Select, DatePicker ...
+    components/      складені компоненти: StatsGrid, EmptyState, AuthCard, FormMessage
+    interfaces/      типи, які використовують кілька слайсів: ActionResult, ActionMessage, ReviewView ...
+    models, services, i18n, utils, constants
 ```
 
 Межі шарів перевіряє ESLint (`no-restricted-imports` в `eslint.config.mjs`): імпорт із вищого шару
@@ -24,7 +24,7 @@ src/
 
 ## Іменування
 `*.component.tsx`, `*.page.tsx`, `*.actions.ts` (server actions), `*.queries.ts`, `*.types.ts`, `*.util.ts`, `*.config.ts`, `*.service.ts`, `*.client.ts`, `*.schema.ts`.
-Кожен блок UI < 500 рядків, дрібні частини — окремі компоненти. Коментарі в коді лише `// interface`, `// component`, `// page`, `// return`.
+Жоден файл не довший за 700 рядків, повторювана розмітка будується через `map` з масиву констант. Коментарі в коді лише маркери `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// return`.
 
 ## Автентифікація
 - **Better Auth** — email/пароль, сесії в БД, ролі (`client`/`admin`).
