@@ -128,9 +128,13 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
     const previous = history.filter((h) => h.serviceId === service.id && h.status !== "cancelled").length;
     const freeFirst = isFreeFirstVisit(service.tags, previous);
     let price = freeFirst ? 0 : applyDiscount(service.price, discountPercent);
-    if (promo && !freeFirst && method !== "package") {
+    let promoDiscount = 0;
+    const promoApplied = Boolean(promo && !freeFirst && method !== "package");
+    if (promo && promoApplied) {
       if (!(await claimPromo(promo.id, tx))) return bookingFail("Ліміт використань вичерпано");
+      const beforePromo = price;
       price = applyPromo(price, promo);
+      promoDiscount = beforePromo - price;
     }
 
     const option = paymentOptions({
@@ -175,7 +179,8 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
       endsAt: new Date(start.getTime() + service.durationMin * 60_000),
       price,
       discountPercent,
-      promoCode: promo?.code,
+      promoCode: promoApplied ? promo?.code : undefined,
+      promoDiscount,
       notes: encryptField(request.notes),
     });
     return { ok: true, appointmentId: id, price, method } as BookingResult;

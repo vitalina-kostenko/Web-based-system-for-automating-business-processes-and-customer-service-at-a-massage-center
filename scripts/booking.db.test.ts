@@ -5,6 +5,7 @@ import { eq, inArray } from "drizzle-orm";
 import { appointments, db, masters, masterSchedules, masterServices, promoCodes, services, user } from "../src/shared/models";
 import { bookAppointment, type BookingRequest, type BookingUser } from "../src/features/book-appointment/api/booking.service";
 import { rescheduleAppointment } from "../src/entities/appointment/api/reschedule.service";
+import { promoUsageByCode } from "../src/entities/promo";
 
 const tag = randomUUID().slice(0, 8);
 const ids = { user: `u-${tag}`, service: `s-${tag}`, master: `m-${tag}`, promo: `p-${tag}` };
@@ -63,6 +64,23 @@ test("promo limit holds under parallel bookings", async () => {
   assert.equal(results.filter((result) => result.ok).length, 1);
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.id, ids.promo));
   assert.equal(promo.usedCount, 1);
+});
+
+test("promo use is recorded and counted in the analytics", async () => {
+  const code = `T${tag}`.toUpperCase();
+  const [used] = await db.select().from(appointments).where(eq(appointments.promoCode, code));
+  assert.ok(used);
+  assert.ok(used.promoDiscount > 0);
+  const stats = (await promoUsageByCode()).find((row) => row.code === code);
+  assert.equal(stats?.uses, 1);
+  assert.equal(stats?.people, 1);
+  assert.equal(stats?.saved, used.promoDiscount);
+  assert.equal(stats?.revenue, used.price);
+  await db.update(appointments).set({ status: "cancelled" }).where(eq(appointments.id, used.id));
+  const afterCancel = (await promoUsageByCode()).find((row) => row.code === code);
+  assert.equal(afterCancel?.uses, 1);
+  assert.equal(afterCancel?.saved, 0);
+  await db.update(appointments).set({ status: "pending" }).where(eq(appointments.id, used.id));
 });
 
 test("rejected booking does not consume a promo use", async () => {
