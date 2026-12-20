@@ -32,6 +32,8 @@ export async function listLatestReviews(limit = 3) {
       createdAt: reviews.createdAt,
       masterName: masters.name,
       serviceName: services.name,
+      serviceDescription: services.description,
+      durationMin: services.durationMin,
     })
     .from(reviews)
     .innerJoin(masters, eq(reviews.masterId, masters.id))
