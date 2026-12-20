@@ -1691,4 +1691,5 @@ export const enDictionary: Record<string, string> = {
   "Домашній догляд після процедури": "Home care after your procedure",
   "Докладніше про процедуру": "More about the procedure",
   "Поради після масажу": "Aftercare tips",
+  "Підтверджений візит": "Verified visit",
 };

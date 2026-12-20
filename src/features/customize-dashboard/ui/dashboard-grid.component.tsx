@@ -64,7 +64,7 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
       )}
       {error && <p className="text-sm text-danger">{t(error)}</p>}
 
-      <div className="grid grid-flow-dense grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-flow-dense grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
         {shown.map((id, index) => {
           const item = byId.get(id);
           if (!item) return null;
@@ -74,7 +74,7 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
               key={id}
               className={cn(
                 "relative min-w-0",
-                item.size === "full" && "lg:col-span-2",
+                item.size === "full" ? "lg:col-span-2" : "flex flex-col",
                 editing && "rounded-2xl border-2 border-dashed border-border p-2",
                 editing && dragging === id && "opacity-40",
                 hidden && "opacity-50",
@@ -107,7 +107,7 @@ export function DashboardGrid({ items, layout: initial }: DashboardGridProps) {
                   </button>
                 </div>
               )}
-              <div className={cn(editing && "pointer-events-none select-none")}>{item.node}</div>
+              <div className={cn(item.size === "half" && "flex-1 [&>*]:h-full", editing && "pointer-events-none select-none")}>{item.node}</div>
             </div>
           );
         })}
