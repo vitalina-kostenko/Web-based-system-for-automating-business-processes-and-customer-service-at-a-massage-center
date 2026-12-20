@@ -7,6 +7,15 @@ export const dynamic = "force-dynamic";
 
 // constant
 const NO_STORE = { "Cache-Control": "no-store" };
+const BOT_COMMANDS = [
+  { command: "visits", description: "📅 Найближчі візити" },
+  { command: "move", description: "🔁 Перенести запис" },
+  { command: "auto", description: "🤖 Автозапис" },
+  { command: "help", description: "❓ Усі команди" },
+  { command: "stop", description: "🛑 Відключити Telegram" },
+];
+const BOT_DESCRIPTION = "Calma - масажний центр. Нагадую про візити, підказую, коли час записатись, і допомагаю перенести запис прямо тут. Щоб підключити, відкрийте в кабінеті «Нагадування».";
+const BOT_SHORT_DESCRIPTION = "Нагадування про візити і перенесення записів Calma";
 
 // utils
 async function callTelegram(method: string, body?: Record<string, unknown>) {
@@ -50,8 +59,19 @@ export const POST = withErrorHandling(async () => {
   const result = await callTelegram("setWebhook", {
     url,
     secret_token: process.env.TELEGRAM_WEBHOOK_SECRET,
-    
-    allowed_updates: ["message"],
+    allowed_updates: ["message", "callback_query"],
   });
-  return NextResponse.json({ ok: Boolean(result.ok), url, description: result.description }, { status: result.ok ? 200 : 502, headers: NO_STORE });
+  // The bot's profile: the command menu and the texts people see before pressing Start.
+  const profile = result.ok
+    ? await Promise.all([
+        callTelegram("setMyCommands", { commands: BOT_COMMANDS }),
+        callTelegram("setMyDescription", { description: BOT_DESCRIPTION }),
+        callTelegram("setMyShortDescription", { short_description: BOT_SHORT_DESCRIPTION }),
+        callTelegram("setChatMenuButton", { menu_button: { type: "commands" } }),
+      ])
+    : [];
+  return NextResponse.json(
+    { ok: Boolean(result.ok), url, description: result.description, profile: profile.map((step) => Boolean(step.ok)) },
+    { status: result.ok ? 200 : 502, headers: NO_STORE },
+  );
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { CalendarClock } from "lucide-react";
+import { DatePicker } from "@/shared/ui";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getRescheduleSlotsAction, rescheduleAppointmentAction } from "../api/reschedule-appointment.actions";
@@ -20,7 +21,7 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
   const [slots, setSlots] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useState<{ date: string; time: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
     startTransition(async () => {
       const result = await rescheduleAppointmentAction({ id, date, startsAt: selected });
       if (result.ok) {
-        setDone(t("Запис перенесено на {v1}, {v2}", { v1: new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }), v2: formatTime(new Date(selected), localeTags[locale]) }));
+        setDone({ date, time: selected });
         setSelected("");
         setOpen(false);
       } else setError(result.error ?? t("Помилка"));
@@ -49,25 +50,32 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
   return (
     <div className={open ? "order-last w-full" : ""}>
       <button
-        className="btn-outline h-8 px-3 text-sm"
+        className="btn-outline btn-sm"
         onClick={() => {
-          setDone("");
+          setDone(null);
           setOpen((value) => !value);
         }}
       >
         <CalendarClock className="size-4" /> {t("Перенести")}</button>
-      {done && <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">{t(done)}{t(". Новий час очікує підтвердження.")}</p>}
+      {done && (
+        <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">
+          {t("Запис перенесено на {v1}, {v2}", {
+            v1: new Date(`${done.date}T00:00:00`).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }),
+            v2: formatTime(new Date(done.time), localeTags[locale]),
+          })}
+          {t(". Новий час очікує підтвердження.")}
+        </p>
+      )}
       {open && (
         <div className="mt-3 space-y-3 rounded-xl border border-border p-3 text-sm">
-          <input
-            type="date"
+          <DatePicker
             min={today}
             value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
+            onValueChange={(next) => {
+              setDate(next);
               setSelected("");
             }}
-            className="input max-w-44"
+            className="max-w-56"
           />
           {slots.length === 0 && <p className="text-muted">{t("Немає вільного часу на цю дату")}</p>}
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">

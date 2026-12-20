@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
 import { appointments, db, masters, masterSchedules, masterServices, promoCodes, services, user } from "../src/shared/models";
 import { bookAppointment, type BookingRequest, type BookingUser } from "../src/features/book-appointment/api/booking.service";
-import { rescheduleAppointment } from "../src/features/reschedule-appointment/api/reschedule.service";
+import { rescheduleAppointment } from "../src/entities/appointment/api/reschedule.service";
 
 const tag = randomUUID().slice(0, 8);
 const ids = { user: `u-${tag}`, service: `s-${tag}`, master: `m-${tag}`, promo: `p-${tag}` };

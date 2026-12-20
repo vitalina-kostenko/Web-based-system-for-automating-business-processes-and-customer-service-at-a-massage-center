@@ -53,18 +53,18 @@ export function StatusActions({ id, status, canManage, startsAt, arrivedLate, st
     <div className="flex flex-col items-end gap-1">
       <div className="flex flex-wrap justify-end gap-1">
         {canManage && status === "pending" && (
-          <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("confirmed")}>
+          <button className="btn-outline btn-sm" disabled={pending} onClick={() => change("confirmed")}>
             {t("Підтвердити")}</button>
         )}
         {canManage && status === "confirmed" && (
-          <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("completed")}>
+          <button className="btn-outline btn-sm" disabled={pending} onClick={() => change("completed")}>
             {t("Завершити")}</button>
         )}
         {canManage && status === "confirmed" && started && (
-          <button className="btn-outline h-8 px-3" disabled={pending} onClick={() => change("no_show")}>
+          <button className="btn-outline btn-sm" disabled={pending} onClick={() => change("no_show")}>
             {t("Не прийшов")}</button>
         )}
-        <button className="btn-danger h-8 px-3" disabled={pending} onClick={() => change("cancelled")}>
+        <button className="btn-danger btn-sm" disabled={pending} onClick={() => change("cancelled")}>
           {t("Скасувати")}</button>
       </div>
       {error && <p className="text-xs text-danger">{t(error)}</p>}

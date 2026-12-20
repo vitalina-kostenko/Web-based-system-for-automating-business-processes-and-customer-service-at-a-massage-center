@@ -39,6 +39,16 @@ export async function listAppointments(filter: AppointmentFilter = {}): Promise<
     .orderBy(desc(appointments.startsAt));
 }
 
+export async function getAppointmentView(id: string): Promise<AppointmentView | null> {
+  const [row] = await db
+    .select(selection)
+    .from(appointments)
+    .innerJoin(services, eq(appointments.serviceId, services.id))
+    .innerJoin(masters, eq(appointments.masterId, masters.id))
+    .where(eq(appointments.id, id));
+  return row ?? null;
+}
+
 export async function listBusyIntervals(
   masterId: string,
   dayStart: Date,

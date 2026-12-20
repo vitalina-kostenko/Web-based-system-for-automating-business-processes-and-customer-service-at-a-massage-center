@@ -21,7 +21,7 @@ type Mailer = (mail: Mail) => Promise<unknown>;
 export function telegramText(delivery: Delivery) {
   const url = delivery.link ? absoluteLink(delivery.link) : "";
   const rows = delivery.rows?.length ? `\n\n${delivery.rows.map((row) => `${row.label}: ${row.value}`).join("\n")}` : "";
-  return `${delivery.title}\n\n${delivery.body}${rows}${url ? `\n\n${delivery.linkLabel ?? "Відкрити"}: ${url}` : ""}`;
+  return `🔔 ${delivery.title}\n\n${delivery.body}${rows}${url ? `\n\n${delivery.linkLabel ?? "Відкрити"}: ${url}` : ""}`;
 }
 
 export function emailFor(to: string, delivery: Delivery): Mail {
