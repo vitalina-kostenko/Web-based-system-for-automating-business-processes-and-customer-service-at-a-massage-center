@@ -125,7 +125,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
               onKeyDown={onKey}
               maxLength={MESSAGE_MAX}
               rows={2}
-              placeholder={t("Повідомлення… (Enter — надіслати, Shift+Enter — новий рядок)")}
+              placeholder={t("Повідомлення… (Enter - надіслати, Shift+Enter - новий рядок)")}
               className="input h-auto min-h-11 flex-1 resize-none py-2"
             />
             <button className="btn-primary h-11 px-3" disabled={pending || !text.trim()} onClick={send} aria-label={t("Надіслати")}>

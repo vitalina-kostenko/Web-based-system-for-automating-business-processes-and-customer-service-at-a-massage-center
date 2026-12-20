@@ -7,7 +7,6 @@ import { notify } from "@/entities/notification";
 import {
   bookReminderKey,
   claimReminder,
-  getLink,
   googleCalendarUrl,
   listLinks,
   releaseReminder,
@@ -42,18 +41,19 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
   for (const row of await listEnabledAutoBookings()) {
     try {
       const outcome = await runAutoBooking(row, now);
-      const link = await getLink(row.userId);
       if (outcome.status === "booked") {
         summary.autoBooked += 1;
         const when = outcome.startsAt.toLocaleString("uk-UA", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-        await notify(row.userId, "Автозапис: ви записані", `${outcome.serviceName}, ${when}, майстер ${outcome.masterName}`);
-        if (link) await send(link.chatId, `Автозапис: записала вас на ${outcome.serviceName}\n${when}\nМайстер: ${outcome.masterName}\nСкасувати можна в кабінеті в розділі «Мої записи».`);
+        await notify(row.userId, "Автозапис: ви записані", `${outcome.serviceName}, ${when}, майстер ${outcome.masterName}. Скасувати можна в кабінеті в розділі «Мої записи».`, {
+          link: "/dashboard/appointments",
+          linkLabel: "Мої записи",
+          channels: { telegram: send },
+        });
       } else if (outcome.status === "no_slot" || outcome.status === "failed") {
         summary.autoFailed += 1;
         const reason = outcome.status === "failed" ? outcome.reason : "немає вільних вікон біля бажаного часу";
         if (await claimReminder(`auto-fail:${row.userId}:${toDateKey(now)}`)) {
-          await notify(row.userId, "Автозапис не спрацював", `Причина: ${reason}. Спробуємо ще раз завтра.`);
-          if (link) await send(link.chatId, `Автозапис не спрацював: ${reason}. Спробую ще раз завтра.`);
+          await notify(row.userId, "Автозапис не спрацював", `Причина: ${reason}. Спробуємо ще раз завтра.`, { channels: { telegram: send } });
         }
       }
     } catch (error) {

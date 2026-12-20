@@ -1,4 +1,4 @@
-import { Quote, Star } from "lucide-react";
+import { BadgeCheck, Clock, Quote, Star } from "lucide-react";
 import { localeTags } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
@@ -9,6 +9,8 @@ type Review = {
   comment: string | null;
   masterName: string;
   serviceName: string;
+  serviceDescription: string;
+  durationMin: number;
   createdAt: Date;
 };
 type LandingReviewsProps = { reviews: Review[] };
@@ -19,7 +21,7 @@ async function ReviewCard({ review }: { review: Review }) {
   const locale = await getLocale();
   // return
   return (
-    <figure className="flex h-full w-[min(90vw,32rem)] shrink-0 flex-col gap-5 rounded-3xl border border-border bg-surface p-8 shadow-sm">
+    <figure className="flex h-full min-h-[26rem] w-[min(86vw,22rem)] shrink-0 flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-sm">
       <div className="flex items-center justify-between">
         <div
           className="flex gap-0.5"
@@ -30,26 +32,33 @@ async function ReviewCard({ review }: { review: Review }) {
               key={i}
               className={
                 i < review.rating
-                  ? "size-6 fill-warn text-warn"
-                  : "size-6 text-border"
+                  ? "size-5 fill-warn text-warn"
+                  : "size-5 text-border"
               }
             />
           ))}
         </div>
-        <Quote className="size-10 text-brand/25" aria-hidden />
+        <Quote className="size-8 text-brand/25" aria-hidden />
       </div>
-      <blockquote className="flex-1 text-xl leading-relaxed">
+      <blockquote className="text-lg leading-relaxed">
         {t(review.comment ?? "")}
       </blockquote>
-      <p className="text-sm text-muted">
-        {t("Процедура:")} <span className="font-medium text-fg">{t(review.serviceName)}</span>
-      </p>
+      <div className="mt-auto space-y-2 rounded-2xl bg-soft p-4 text-sm">
+        <p className="text-muted">
+          {t("Процедура:")} <span className="font-medium text-fg">{t(review.serviceName)}</span>
+        </p>
+        <p className="line-clamp-3 text-muted">{t(review.serviceDescription)}</p>
+        <p className="flex items-center gap-3 text-xs text-muted">
+          <span className="flex items-center gap-1"><Clock className="size-3.5" /> {review.durationMin} {t("хв")}</span>
+          <span className="flex items-center gap-1 text-brand"><BadgeCheck className="size-3.5" /> {t("Підтверджений візит")}</span>
+        </p>
+      </div>
       <figcaption className="flex items-center gap-3 border-t border-border pt-4 text-sm">
-        <span className="flex size-11 items-center justify-center rounded-full bg-soft text-base font-semibold text-brand">
+        <span className="flex size-10 items-center justify-center rounded-full bg-soft text-base font-semibold text-brand">
           {t(review.masterName).slice(0, 1)}
         </span>
         <span>
-          <span className="block text-base font-medium">
+          <span className="block text-sm font-medium">
             {t("Візит до майстра:")}{" "}{t(review.masterName)}
           </span>
           <span className="block text-xs text-muted">

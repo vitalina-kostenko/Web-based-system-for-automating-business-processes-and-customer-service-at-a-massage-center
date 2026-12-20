@@ -40,7 +40,13 @@ export async function MessagesPage() {
         {conversations.map((c) => (
           <li key={c.id}>
             <Link href={`/dashboard/messages/${c.id}`} className="card flex items-center gap-3 py-3 hover:bg-soft">
-              {c.kind === "support" ? <Headset className="size-5 text-brand" /> : <UserRound className="size-5 text-brand" />}
+              {c.kind === "support" || !c.masterId || user.role !== "client" ? (
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-soft text-brand">
+                  {c.kind === "support" ? <Headset className="size-5" /> : <UserRound className="size-5" />}
+                </span>
+              ) : (
+                <img src={`/api/masters/${c.masterId}/photo`} alt="" className="size-11 shrink-0 rounded-2xl object-cover" />
+              )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">
                   {user.role === "client" ? (c.kind === "support" ? t("Підтримка Calma") : c.masterName) : c.clientName}
@@ -109,7 +115,7 @@ export async function MessagesPage() {
             )}
             {masters.map((m) => (
               <div key={m.masterId} className="card flex flex-col gap-3 sm:flex-row sm:items-center">
-                <UserRound className="size-5 text-brand" />
+                <img src={`/api/masters/${m.masterId}/photo`} alt="" className="size-14 shrink-0 rounded-2xl object-cover" loading="lazy" />
                 <span className="flex-1">
                   <span className="block font-medium">{t(m.masterName)}</span>
                   <span className="block text-xs text-muted">

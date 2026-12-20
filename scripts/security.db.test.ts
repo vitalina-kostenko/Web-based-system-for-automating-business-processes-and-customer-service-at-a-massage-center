@@ -20,7 +20,7 @@ after(async () => {
   await db.delete(user).where(eq(user.id, `x-${tag}`));
 });
 
-test("ліміт у базі: 50 паралельних запитів при ліміті 10 — пропускає рівно 10", async () => {
+test("ліміт у базі: 50 паралельних запитів при ліміті 10 - пропускає рівно 10", async () => {
   const results = await Promise.all(Array.from({ length: 50 }, () => rateLimit(`t:${tag}:a`, 10, 60)));
   assert.equal(results.filter((r) => r.allowed).length, 10);
   assert.ok(results.filter((r) => !r.allowed).every((r) => r.retryAfterSec > 0 && r.retryAfterSec <= 60));

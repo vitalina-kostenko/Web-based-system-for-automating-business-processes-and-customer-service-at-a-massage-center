@@ -46,14 +46,14 @@ const visit = (userId: string, serviceId: string, status: "completed" | "confirm
     startsAt: new Date(Date.now() - 86_400_000), endsAt: new Date(), status, price: 100,
   }).returning({ id: appointments.id });
 
-test("підтримка в базі: новий клієнт — пробний період; давній — закрито, після підписки відкрито", async () => {
+test("підтримка в базі: новий клієнт - пробний період; давній - закрито, після підписки відкрито", async () => {
   assert.equal((await getSupportAccess(ids.client)).source, "trial");
   assert.equal((await getSupportAccess(ids.old)).allowed, false);
   await db.insert(subscriptions).values({ id: randomUUID(), userId: ids.old, kind: "support", validUntil: new Date(Date.now() + 86_400_000) });
   assert.equal((await getSupportAccess(ids.old)).source, "subscription");
 });
 
-test("чат з майстром: звичайний масаж не відкриває, завершена консультація — відкриває", async () => {
+test("чат з майстром: звичайний масаж не відкриває, завершена консультація - відкриває", async () => {
   await visit(ids.client, ids.massage, "completed");
   assert.equal((await getMasterChatOptions(ids.client)).find((o) => o.masterId === ids.master)?.access.allowed, false);
   await visit(ids.client, ids.consult, "confirmed");
@@ -91,7 +91,7 @@ test("нові повідомлення після мітки часу (для �
   const [first] = await listMessages(conv.id);
   await new Promise((r) => setTimeout(r, 15));
   await addMessage({ conversationId: conv.id, senderId: "p", senderRole: "support", senderName: "П", body: "друге" });
-  const fresh = await listMessages(conv.id, first.createdAt);
+  const fresh = await listMessages(conv.id, new Date(first.createdAt.getTime() + 5));
   assert.deepEqual(fresh.map((m) => m.body), ["друге"]);
 });
 

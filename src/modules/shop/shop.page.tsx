@@ -12,7 +12,7 @@ import {
   type ProductCategory,
 } from "@/entities/shop";
 import { getBalance } from "@/entities/wallet";
-import { BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect } from "@/features/shop";
+import { buildProductDetails, BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect, ProductBrowser, ProductDetailsButton } from "@/features/shop";
 import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
@@ -82,11 +82,14 @@ export async function ShopPage({ category }: { category?: string }) {
         ))}
       </nav>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {rows.map(({ product, partnerName }) => {
+      <ProductBrowser
+        listClassName="sm:grid-cols-2 xl:grid-cols-3"
+        items={rows.map(({ product, partnerName }) => {
           const url = safePartnerUrl(product.partnerUrl);
-          return (
-            <article key={product.id} className="card flex flex-col gap-3">
+          return {
+            data: buildProductDetails(product, partnerName, formatPrice(product.price), t),
+            node: (
+            <article className="card flex h-full flex-col gap-3">
               <div className="relative">
                 <ProductVisual category={product.category} productId={product.id} className="h-44 w-full" />
                 {product.usedInSessions && (
@@ -109,6 +112,7 @@ export async function ShopPage({ category }: { category?: string }) {
                     </span>
                   </p>
                 )}
+                <ProductDetailsButton productId={product.id} label={t("Докладніше про товар")} className="block text-sm font-medium text-brand hover:underline" />
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
                     {t("На сайті партнера")}{" "}<ExternalLink className="size-3" />
@@ -118,9 +122,10 @@ export async function ShopPage({ category }: { category?: string }) {
               <p className="text-lg font-semibold">{formatPrice(product.price)}</p>
               <BuyProductButtons productId={product.id} price={product.price} stock={product.stock} walletBalance={balance} />
             </article>
-          );
+            ),
+          };
         })}
-      </div>
+      />
 
       <section className="card space-y-3">
         <h2 className="flex items-center gap-2 font-medium">

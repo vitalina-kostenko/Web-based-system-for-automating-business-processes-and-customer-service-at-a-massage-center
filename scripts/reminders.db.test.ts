@@ -100,7 +100,7 @@ test("бот: /auto керує автозаписом, некоректні зн
   assert.equal(await getLink(ids.u1), null);
 });
 
-test("автозапис: дата ще далеко — нічого не робить", async () => {
+test("автозапис: дата ще далеко - нічого не робить", async () => {
   await saveAutoBooking({ userId: ids.u2, enabled: true, everyDays: 20, timeOfDay: "18:00", serviceId: ids.service, masterId: null, nextDate: day(30) });
   const row = (await getAutoBooking(ids.u2))!;
   assert.equal((await runAutoBooking(row)).status, "not_due");
@@ -120,13 +120,13 @@ test("автозапис: бронює найближче до бажаного 
   assert.equal(mine.length, 1);
 });
 
-test("автозапис: якщо потрібного вікна нема, бере наступний день; якщо вікон нема взагалі — no_slot", async () => {
+test("автозапис: якщо потрібного вікна нема, бере наступний день; якщо вікон нема взагалі - no_slot", async () => {
   await saveAutoBooking({ userId: ids.u3, enabled: true, everyDays: 5, timeOfDay: "03:00", serviceId: ids.service, masterId: ids.master, nextDate: day(2) });
   assert.equal((await runAutoBooking((await getAutoBooking(ids.u3))!)).status, "no_slot");
   assert.match((await getAutoBooking(ids.u3))!.lastResult, /вікон/);
 });
 
-test("автозапис: клієнт уже записаний на цей день — розклад зсувається без дубля", async () => {
+test("автозапис: клієнт уже записаний на цей день - розклад зсувається без дубля", async () => {
   await saveAutoBooking({ userId: ids.u1, enabled: true, everyDays: 7, timeOfDay: "12:00", serviceId: ids.service, masterId: ids.master, nextDate: day(4) });
   const start = new Date(`${day(4)}T10:00:00`);
   await db.insert(appointments).values({ id: `ra-${tag}`, userId: ids.u1, masterId: ids.master, serviceId: ids.service, startsAt: start, endsAt: new Date(start.getTime() + 3_600_000), status: "confirmed", price: 500, clientName: "T", clientEmail: "t@test.local" });

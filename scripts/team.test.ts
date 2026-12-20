@@ -8,7 +8,7 @@ import { decideSignUpRole } from "../src/shared/services/auth/sign-up-role.util"
 const now = new Date("2026-12-19T10:00:00Z");
 const base = { hasOwner: false, invite: null, email: "a@b.c", now };
 
-test("реєстрація: особистий акаунт — клієнт", () => {
+test("реєстрація: особистий акаунт - клієнт", () => {
   assert.deepEqual(decideSignUpRole({ ...base, accountType: "personal" }), { ok: true, role: "client" });
 });
 
@@ -17,7 +17,7 @@ test("реєстрація: бізнес-акаунт стає власнико�
   assert.equal(decideSignUpRole({ ...base, accountType: "business", hasOwner: true }).ok, false);
 });
 
-test("реєстрація: працівник — лише за чинним запрошенням на свою пошту", () => {
+test("реєстрація: працівник - лише за чинним запрошенням на свою пошту", () => {
   const invite = { email: "a@b.c", expiresAt: new Date("2026-12-20T00:00:00Z"), acceptedAt: null };
   assert.deepEqual(decideSignUpRole({ ...base, accountType: "personal", invite }), { ok: true, role: "staff" });
   assert.equal(decideSignUpRole({ ...base, accountType: "personal", invite, email: "x@y.z" }).ok, false);

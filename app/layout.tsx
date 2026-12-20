@@ -12,7 +12,7 @@ const heading = Lora({ variable: "--font-heading", subsets: ["latin", "cyrillic"
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: t("Calma — масажний центр"),
+    title: t("Calma - масажний центр"),
     description: t("Онлайн-запис та керування масажним центром"),
   };
 }

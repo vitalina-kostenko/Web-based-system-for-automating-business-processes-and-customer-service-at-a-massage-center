@@ -228,7 +228,7 @@ async function StaffOverview({ user }: { user: SessionUser }) {
     <>
       <DashboardHeader
         name={user.name}
-        subtitle={master ? `${master.name} · ${t(master.specialty)}` : t("Акаунт ще не прив'язаний до майстра — зверніться до власника")}
+        subtitle={master ? `${master.name} · ${t(master.specialty)}` : t("Акаунт ще не прив'язаний до майстра - зверніться до власника")}
         actions={[
           { href: "/dashboard/staff/clients", label: t("Мої клієнти"), icon: Users },
           { href: "/dashboard/staff/appointments", label: t("Мої сеанси"), icon: CalendarCheck, primary: true },

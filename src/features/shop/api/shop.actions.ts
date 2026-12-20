@@ -34,6 +34,13 @@ export async function buyProductAction(input: z.infer<typeof buySchema>): Promis
   const parsed = buySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: `Кількість від 1 до ${MAX_ORDER_QTY}` };
   const result = await placeOrder(user.id, { ...parsed.data, pickupLocationId: await pickupLocation(user.id) });
+  // A card order is announced after the payment settles, a wallet order right away.
+  if (result.ok && !result.redirect) {
+    await notify(user.id, "Замовлення оформлено", "Оплачено з гаманця. Заберіть його в центрі під час візиту, ми повідомимо, коли воно буде готове.", {
+      link: "/dashboard/shop",
+      linkLabel: "Мої замовлення",
+    });
+  }
   revalidatePath("/dashboard", "layout");
   return result;
 }
@@ -51,6 +58,12 @@ export async function claimGiftAction(input: { milestone: number; productId: str
 export async function cancelOrderAction(input: { orderId: string }): Promise<ShopResult> {
   const user = await requireUser();
   const result = await cancelOrder(user.id, input.orderId);
+  if (result.ok) {
+    await notify(user.id, "Замовлення скасовано", "Якщо замовлення було оплачено з гаманця, кошти вже повернуто на гаманець.", {
+      link: "/dashboard/wallet",
+      linkLabel: "Відкрити гаманець",
+    });
+  }
   revalidatePath("/dashboard", "layout");
   return result;
 }

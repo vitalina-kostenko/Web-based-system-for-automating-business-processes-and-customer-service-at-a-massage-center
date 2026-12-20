@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   ArrowRight,
   Ban,
@@ -96,9 +96,14 @@ export function ServiceDetailsPanel({
   onClose: () => void;
 }) {
   const t = useT();
+  const panelRef = useRef<HTMLElement>(null);
   const details = serviceDetails[service.name] ?? genericDetails;
   const aftercare = details.aftercare ?? serviceAftercare[service.name] ?? genericAftercare;
   const routine = routineFor(service.name);
+  // Bring the opened card into view, so it is not left below the fold on long lists and small screens.
+  useEffect(() => {
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [service.id]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -118,8 +123,9 @@ export function ServiceDetailsPanel({
   // return
   return (
     <aside
+      ref={panelRef}
       aria-label={t("Деталі: {name}", { name: service.name })}
-      className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
+      className="card scroll-mt-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
     >
       <div className="relative shrink-0">
         <div className="relative h-64 overflow-hidden rounded-t-3xl bg-soft">
