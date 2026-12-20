@@ -14,7 +14,7 @@ import {
 } from "../src/entities/chat";
 import { getClientRatingSummaries, saveClientRating } from "../src/entities/client-rating";
 
-process.env.DATA_ENCRYPTION_KEY ??= "d".repeat(64);
+process.env.DATA_ENCRYPTION_KEY ??= "d41f8a2c6e0b9375a1c4e7f20b8d63a5c9e1f4072b6d8a3c5e7f9012b4d6e8a1";
 const tag = randomUUID().slice(0, 8);
 const ids = { client: `cl-${tag}`, old: `old-${tag}`, master: `m-${tag}`, consult: `sc-${tag}`, massage: `sm-${tag}` };
 
@@ -69,7 +69,7 @@ test("розмова: одна на пару, повідомлення заши�
   await addMessage({ conversationId: a.id, senderId: ids.client, senderRole: "client", senderName: "К", body: "болить поперек після тренування" });
   await addMessage({ conversationId: a.id, senderId: "staff-user", senderRole: "staff", senderName: "М", body: "Тепла ванна і розтяжка" });
   const [raw] = await db.select({ body: messages.body }).from(messages).where(eq(messages.conversationId, a.id)).limit(1);
-  assert.ok(raw.body.startsWith("enc:v1:"));
+  assert.ok(raw.body.startsWith("enc:v2:"));
   assert.equal((await listMessages(a.id))[0].body, "болить поперек після тренування");
 
   const clientView = await listConversations({ id: ids.client, role: "client" });

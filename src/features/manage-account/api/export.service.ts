@@ -53,9 +53,9 @@ export async function buildPersonalExport(userId: string) {
   ]);
   return {
     exportedAt: new Date().toISOString(),
-    profile: profile ? { ...profile, phone: decryptField(profile.phone) } : null,
+    profile: profile ? { ...profile, phone: decryptField(profile.phone, "user.phone") } : null,
     preferences: prefs[0] ?? null,
-    appointments: visits.map((v) => ({ ...v, notes: decryptField(v.notes) })),
+    appointments: visits.map((v) => ({ ...v, notes: decryptField(v.notes, "appointment.notes") })),
     wallet: wallet,
     packages: packs,
     payments: myPayments,

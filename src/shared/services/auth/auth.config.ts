@@ -129,7 +129,7 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (newUser, context) => {
-          if (!context) return { data: { ...newUser, phone: encryptField((newUser as { phone?: string }).phone) } };
+          if (!context) return { data: { ...newUser, phone: encryptField((newUser as { phone?: string }).phone, "user.phone") } };
           const { accountType, inviteToken, acceptTerms } = readBody(context);
           if (!acceptTerms) {
             throw new APIError("BAD_REQUEST", { message: "Потрібна згода на обробку персональних даних" });
@@ -148,7 +148,7 @@ export const auth = betterAuth({
           });
           if (!decision.ok) throw new APIError("BAD_REQUEST", { message: decision.error });
           return {
-            data: { ...newUser, role: decision.role, phone: encryptField((newUser as { phone?: string }).phone) },
+            data: { ...newUser, role: decision.role, phone: encryptField((newUser as { phone?: string }).phone, "user.phone") },
           };
         },
         after: async (createdUser, context) => {
@@ -179,7 +179,7 @@ export const auth = betterAuth({
             }
           }
           if (typeof (data as { phone?: unknown }).phone !== "string") return;
-          return { data: { ...data, phone: encryptField((data as { phone: string }).phone) } };
+          return { data: { ...data, phone: encryptField((data as { phone: string }).phone, "user.phone") } };
         },
       },
     },

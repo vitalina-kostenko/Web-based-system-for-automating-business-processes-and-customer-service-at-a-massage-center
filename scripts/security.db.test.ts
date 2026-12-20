@@ -8,7 +8,7 @@ import { audit } from "../src/shared/services/audit/audit.service";
 import { encryptField } from "../src/shared/services/crypto/field-crypto.util";
 import { buildPersonalExport } from "../src/features/manage-account/api/export.service";
 
-process.env.DATA_ENCRYPTION_KEY ??= "c".repeat(64);
+process.env.DATA_ENCRYPTION_KEY ??= "3c9e71b2a4d85f06e1b7c3a90d2f4e68b1a5c7d9e3f20416a8b6c4d2e0f1a3b5";
 const tag = randomUUID().slice(0, 8);
 
 after(async () => {
@@ -42,18 +42,18 @@ test("журнал у базі: запис без секретів і з авт�
 });
 
 test("експорт: телефон і побажання розшифровані, секретів немає", async () => {
-  await db.insert(user).values({ id: `x-${tag}`, name: "Експорт", email: `${tag}@x.test`, phone: encryptField("+380501112233") });
+  await db.insert(user).values({ id: `x-${tag}`, name: "Експорт", email: `${tag}@x.test`, phone: encryptField("+380501112233", "user.phone") });
   await db.insert(services).values({ id: `s-${tag}`, name: "S", durationMin: 60, price: 100 });
   await db.insert(masters).values({ id: `m-${tag}`, name: "M", specialty: "s" });
   await db.insert(appointments).values({
     id: randomUUID(), userId: `x-${tag}`, clientName: "Експорт", clientEmail: `${tag}@x.test`, serviceId: `s-${tag}`, masterId: `m-${tag}`,
-    startsAt: new Date(), endsAt: new Date(), price: 100, notes: encryptField("болить шия"),
+    startsAt: new Date(), endsAt: new Date(), price: 100, notes: encryptField("болить шия", "appointment.notes"),
   });
   const data = await buildPersonalExport(`x-${tag}`);
   assert.equal(data.profile?.phone, "+380501112233");
   assert.equal(data.appointments[0].notes, "болить шия");
   const text = JSON.stringify(data);
-  assert.ok(!text.includes("enc:v1:"));
+  assert.ok(!text.includes("enc:v"));
   assert.ok(!/password|secret|backupCodes|token/i.test(Object.keys(data.profile ?? {}).join(",")));
 });
 
