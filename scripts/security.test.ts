@@ -58,6 +58,8 @@ test("журнал: кожна дія, що пишеться в коді, має
 
 test("пошта: без RESEND_API_KEY лист іде в журнал розробника", async () => {
   delete process.env.RESEND_API_KEY;
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_PASSWORD;
   assert.equal(isMailConfigured(), false);
   const result = await sendMail(actionMail("a@b.c", "Тест", "Привіт", "https://x/reset?token=1", "Відкрити"));
   assert.equal(result.dev, true);
@@ -65,6 +67,15 @@ test("пошта: без RESEND_API_KEY лист іде в журнал розр
   assert.equal(last.to, "a@b.c");
   assert.match(last.text, /https:\/\/x\/reset\?token=1/);
   assert.match(last.html ?? "", /<a href="https:\/\/x\/reset\?token=1"/);
+});
+
+test("пошта: SMTP (Gmail) вважається налаштованою поштою", () => {
+  process.env.SMTP_USER = "calma@example.com";
+  process.env.SMTP_PASSWORD = "app-password";
+  assert.equal(isMailConfigured(), true);
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_PASSWORD;
+  assert.equal(isMailConfigured(), false);
 });
 
 test("пошта: журнал розробника не росте понад 50 листів", async () => {
