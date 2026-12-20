@@ -4,6 +4,7 @@ import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/features/toggle-theme";
 import { getT } from "@/shared/i18n/get-t.server";
+import { LanguageSwitcher } from "@/shared/i18n";
 
 const navLinks = [
   { href: "/#services", label: "Послуги" },
@@ -42,6 +43,7 @@ export async function LandingHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
           {user ? (
             <Link href="/dashboard" className="btn-primary">

@@ -150,7 +150,7 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
         {t("Запис створюється, лише якщо є вільне вікно не далі ніж за годину від бажаного часу. Оплата: спершу з пакета, далі з гаманця, інакше на місці. Скасувати запис можна безкоштовно за правилами центру.")}</p>
       {initial && (
         <p className="text-sm text-muted">
-          {t("Зараз:")}{" "}{describeSchedule(initial.everyDays, initial.time)}{t(". Наступний візит планується на")}{" "}{t(initial.nextDate)}.{initial.lastResult ? t(" Останній результат: {lastResult}.", { lastResult: initial.lastResult }) : ""}
+          {t("Зараз:")}{" "}{t(describeSchedule(initial.everyDays, initial.time))}{t(". Наступний візит планується на")}{" "}{t(initial.nextDate)}.{initial.lastResult ? t(" Останній результат: {lastResult}.", { lastResult: initial.lastResult }) : ""}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">

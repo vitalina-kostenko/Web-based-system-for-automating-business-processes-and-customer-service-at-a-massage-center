@@ -5,7 +5,7 @@ import { Lock, SendHorizontal } from "lucide-react";
 import { MESSAGE_MAX } from "@/entities/chat/client";
 import { cn } from "@/shared/utils/cn.util";
 import { sendMessageAction } from "../api/chat.actions";
-import { useT } from "@/shared/i18n";
+import { localeTags, useLocale, useT } from "@/shared/i18n";
 
 // interface
 export type ChatMessage = { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string };
@@ -13,13 +13,14 @@ type ChatThreadProps = { conversationId: string; meId: string; initial: ChatMess
 
 const roleNames: Record<string, string> = { staff: "Майстер", support: "Підтримка", admin: "Адміністратор", client: "Клієнт", bot: "Автовідповідь" };
 
-function time(iso: string) {
-  return new Date(iso).toLocaleString("uk-UA", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+function time(iso: string, tag: string) {
+  return new Date(iso).toLocaleString(tag, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 // component
 export function ChatThread({ conversationId, meId, initial, lockedReason, children }: ChatThreadProps) {
   const t = useT();
+  const locale = useLocale();
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -101,7 +102,7 @@ export function ChatThread({ conversationId, meId, initial, lockedReason, childr
                   </p>
                 )}
                 <p className="whitespace-pre-wrap break-words text-sm">{message.body}</p>
-                <p className={cn("text-right text-[10px]", mine ? "opacity-80" : "text-muted")}>{time(message.createdAt)}</p>
+                <p className={cn("text-right text-[10px]", mine ? "opacity-80" : "text-muted")}>{time(message.createdAt, localeTags[locale])}</p>
               </div>
             </div>
           );

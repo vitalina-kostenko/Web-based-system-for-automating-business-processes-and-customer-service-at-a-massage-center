@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CircleCheck, Gem, MessageCircleQuestion, UserRound } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import type { TFunction } from "@/shared/i18n";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 export type InboxItem = { id: string; clientName: string; unread: number; preview: string; at: Date | null };
@@ -18,18 +20,19 @@ const tips = [
   "Якщо питання про здоров’я, радьте консультацію з майстром, а не ставте діагноз.",
 ];
 
-function ago(date: Date | null) {
+function ago(date: Date | null, t: TFunction, tag: string) {
   if (!date) return "";
   const minutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
-  if (minutes < 1) return "щойно";
-  if (minutes < 60) return `${minutes} хв тому`;
-  if (minutes < 1440) return `${Math.round(minutes / 60)} год тому`;
-  return date.toLocaleDateString("uk-UA", { day: "numeric", month: "short" });
+  if (minutes < 1) return t("щойно");
+  if (minutes < 60) return t("{n} хв тому", { n: minutes });
+  if (minutes < 1440) return t("{n} год тому", { n: Math.round(minutes / 60) });
+  return date.toLocaleDateString(tag, { day: "numeric", month: "short" });
 }
 
 // component
 export async function SupportInbox({ items }: { items: InboxItem[] }) {
   const t = await getT();
+  const locale = await getLocale();
   // return
   return (
     <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
@@ -55,7 +58,7 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className={cn("truncate text-sm", item.unread > 0 ? "font-semibold" : "font-medium")}>{t(item.clientName)}</span>
-                      <span className="shrink-0 text-xs text-muted">{ago(item.at)}</span>
+                      <span className="shrink-0 text-xs text-muted">{ago(item.at, t, localeTags[locale])}</span>
                     </span>
                     <span className="block truncate text-sm text-muted">{t(item.preview || "Без повідомлень")}</span>
                   </span>

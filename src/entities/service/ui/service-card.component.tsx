@@ -1,8 +1,10 @@
+"use client";
+
 import { Clock, Star } from "lucide-react";
 import { formatPrice } from "@/shared/utils/format.util";
 import { Badge } from "@/shared/ui";
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { useT } from "@/shared/i18n";
 
 // interface
 type ServiceCardProps = {
@@ -17,8 +19,8 @@ type ServiceCardProps = {
 };
 
 // component
-export async function ServiceCard({ name, description, category, durationMin, price, rating, selected, onSelect }: ServiceCardProps) {
-  const t = await getT();
+export function ServiceCard({ name, description, category, durationMin, price, rating, selected, onSelect }: ServiceCardProps) {
+  const t = useT();
   const body = (
     <>
       <span className="flex items-center justify-between">

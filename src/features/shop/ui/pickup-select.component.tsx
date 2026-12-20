@@ -25,7 +25,7 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
       <MapPin className="size-5 text-brand" />
       <div className="min-w-0 flex-1">
         <p className="text-base font-medium">{t("Де забрати замовлення")}</p>
-        <p className="text-sm text-muted">{place ? `${place.city}, ${place.address}` : t("Оберіть центр")}</p>
+        <p className="text-sm text-muted">{place ? `${t(place.city)}, ${t(place.address)}` : t("Оберіть центр")}</p>
       </div>
       <select
         className="input h-10 w-auto"

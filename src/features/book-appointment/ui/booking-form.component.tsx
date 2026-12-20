@@ -180,8 +180,8 @@ export function BookingForm({
             }}
             options={visibleServices.map((s) => ({
               id: s.id,
-              title: s.name,
-              hint: t("{durationMin} хв · {v2} · {v3}", { durationMin: s.durationMin, v2: formatPrice(s.price), v3: s.rating ? `★ ${s.rating.toFixed(1)}` : "☆ ще без оцінок" }),
+              title: t(s.name),
+              hint: t("{durationMin} хв · {v2} · {v3}", { durationMin: s.durationMin, v2: formatPrice(s.price), v3: s.rating ? `★ ${s.rating.toFixed(1)}` : t("☆ ще без оцінок") }),
             }))}
           />
         </section>
@@ -195,7 +195,7 @@ export function BookingForm({
                 setSlot("");
                 setSlots([]);
               }}
-              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: t("{specialty} · {v2}", { specialty: m.specialty, v2: m.rating ? `★ ${m.rating}` : "☆ ще без оцінок" }) }))}
+              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: t("{specialty} · {v2}", { specialty: t(m.specialty), v2: m.rating ? `★ ${m.rating}` : t("☆ ще без оцінок") }) }))}
             />
           </section>
         )}

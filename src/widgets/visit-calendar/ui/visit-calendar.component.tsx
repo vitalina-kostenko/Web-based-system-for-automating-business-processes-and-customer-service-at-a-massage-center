@@ -101,7 +101,7 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
                     {items.slice(0, 2).map((item) => (
                       <span key={item.id} className={cn("flex items-center gap-1 truncate rounded-md px-1 text-xs", pillByStatus[item.status])}>
                         <span className={cn("size-1.5 shrink-0 rounded-full", dotByStatus[item.status])} />
-                        <span className="hidden truncate sm:block">{formatTime(item.startsAt)}</span>
+                        <span className="hidden truncate sm:block">{formatTime(item.startsAt, localeTags[locale])}</span>
                       </span>
                     ))}
                     {items.length > 2 && <span className="px-1 text-xs text-muted">+{items.length - 2}</span>}
@@ -157,7 +157,7 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
               <StatusBadge status={item.status} />
             </div>
             <p className="text-sm text-muted">
-              {formatDateTime(item.startsAt)} · {t(item.masterName)}
+              {formatDateTime(item.startsAt, localeTags[locale])} · {t(item.masterName)}
             </p>
             {item.startsAt > new Date() && item.status !== "cancelled" && (
               <div className="flex flex-wrap gap-2 border-t border-border pt-3">

@@ -122,7 +122,7 @@ export async function ShopPage({ category }: { category?: string }) {
             {orders.slice(0, 12).map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div>
-                  <p className="font-medium">{o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}</p>
+                  <p className="font-medium">{o.items.map((i) => `${t(i.name)} ×${i.quantity}`).join(", ")}</p>
                   <p className="text-xs text-muted">
                     {o.createdAt.toLocaleDateString(localeTags[locale])} · {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)}
                     {o.city && (

@@ -13,6 +13,7 @@ import { NotificationBell } from "@/widgets/notification-bell";
 import { SidebarNav } from "./sidebar-nav.component";
 import { PageBand } from "./page-band.component";
 import { getT } from "@/shared/i18n/get-t.server";
+import { LanguageSwitcher } from "@/shared/i18n";
 
 // interface
 type AppShellProps = {
@@ -62,7 +63,8 @@ export async function AppShell({ user, children }: AppShellProps) {
           </Link>
           <div className="flex items-center gap-1">
             <NotificationBell userId={user.id} />
-            <ThemeToggle />
+            <LanguageSwitcher />
+          <ThemeToggle />
             <SignOutButton />
           </div>
         </header>

@@ -1,7 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { applyDiscount } from "@/entities/loyalty/client";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { useT, useLocale, localeTags } from "@/shared/i18n";
 
 // interface
 type BookingSummaryProps = {
@@ -14,13 +16,14 @@ type BookingSummaryProps = {
 };
 
 // component
-export async function BookingSummary({ service, masterName, slot, discountPercent = 0, finalPrice, children }: BookingSummaryProps) {
-  const t = await getT();
+export function BookingSummary({ service, masterName, slot, discountPercent = 0, finalPrice, children }: BookingSummaryProps) {
+  const locale = useLocale();
+  const t = useT();
   const rows = [
     [t("Послуга"), service?.name],
     [t("Тривалість"), service && t("{durationMin} хв", { durationMin: service.durationMin })],
     [t("Майстер"), masterName],
-    [t("Час"), slot && formatDateTime(new Date(slot))],
+    [t("Час"), slot && formatDateTime(new Date(slot), localeTags[locale])],
     [t("Знижка лояльності"), `${discountPercent}%`],
   ];
   // return

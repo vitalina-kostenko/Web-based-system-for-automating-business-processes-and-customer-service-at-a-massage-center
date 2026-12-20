@@ -3,6 +3,7 @@ import { AuthForm } from "@/features/auth";
 import { ThemeToggle } from "@/features/toggle-theme";
 import { Logo } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
+import { LanguageSwitcher } from "@/shared/i18n";
 
 // interface
 type AuthPageProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
@@ -14,8 +15,9 @@ export async function AuthPage({ mode, inviteToken }: AuthPageProps) {
   // return
   return (
     <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center gap-6 p-4">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <LanguageSwitcher />
+          <ThemeToggle />
       </div>
       <Link href="/">
         <Logo />

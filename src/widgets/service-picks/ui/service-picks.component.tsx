@@ -33,7 +33,7 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
               <p className="text-sm text-muted">{t(service.description)}</p>
               <p className="flex-1 text-sm">
                 <span className="text-muted">{t("Підходить, щоб:")}{" "}</span>
-                {matchedGoals.map((goal) => goalLabels[goal].toLowerCase()).join(", ")}
+                {matchedGoals.map((goal) => t(goalLabels[goal]).toLowerCase()).join(", ")}
               </p>
               <div className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-1.5 text-muted">

@@ -47,7 +47,7 @@ export async function MessagesPage() {
                 </span>
                 <span className="block text-xs text-muted">
                   {c.kind === "support" ? t("Підтримка") : t("Майстер {v1}", { v1: c.masterName ?? "" })}
-                  {c.lastMessageAt && ` · ${formatDateTime(c.lastMessageAt)}`}
+                  {c.lastMessageAt && ` · ${formatDateTime(c.lastMessageAt, localeTags[locale])}`}
                 </span>
               </span>
               {c.unread > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-white dark:text-bg">{c.unread}</span>}
@@ -85,7 +85,7 @@ export async function MessagesPage() {
                 <h2 className="font-semibold">{t("Підтримка Calma")}</h2>
                 <p className="text-sm text-muted">
                   {support.allowed && support.source
-                    ? t("Доступна до {v1} ({v2}).", { v1: support.until!.toLocaleDateString(localeTags[locale]), v2: sourceLabels[support.source] })
+                    ? t("Доступна до {v1} ({v2}).", { v1: support.until!.toLocaleDateString(localeTags[locale]), v2: t(sourceLabels[support.source]) })
                     : t("Перші {FREE_SUPPORT_DAYS} дні після реєстрації безкоштовно, далі {SUPPORT_PRICE} ₴ за {SUPPORT_DAYS} днів або в будь-якому пакеті.", { FREE_SUPPORT_DAYS, SUPPORT_PRICE, SUPPORT_DAYS })}
                 </p>
               </div>

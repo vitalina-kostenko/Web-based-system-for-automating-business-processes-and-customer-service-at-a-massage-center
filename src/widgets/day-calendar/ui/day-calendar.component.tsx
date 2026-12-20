@@ -1,7 +1,8 @@
 import type { AppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type DayCalendarProps = {
@@ -30,6 +31,7 @@ function minutesOfDay(date: Date) {
 
 // component
 export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
+  const locale = await getLocale();
   const t = await getT();
   const height = px(END_MIN);
   // return
@@ -99,7 +101,7 @@ export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
                   >
                     <p className="truncate font-medium">{t(item.serviceName)}</p>
                     <p className="truncate text-muted">
-                      {formatTime(item.startsAt)} · {t(item.clientName)}
+                      {formatTime(item.startsAt, localeTags[locale])} · {t(item.clientName)}
                     </p>
                   </div>
                 ))}

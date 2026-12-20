@@ -1,5 +1,7 @@
+"use client";
+
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { useT } from "@/shared/i18n";
 
 // interface
 type Option = { id: string; title: string; hint?: string };
@@ -11,8 +13,8 @@ type OptionListProps = {
 };
 
 // component
-export async function OptionList({ options, value, onChange }: OptionListProps) {
-  const t = await getT();
+export function OptionList({ options, value, onChange }: OptionListProps) {
+  const t = useT();
   // return
   return (
     <div className="grid gap-2 sm:grid-cols-2">

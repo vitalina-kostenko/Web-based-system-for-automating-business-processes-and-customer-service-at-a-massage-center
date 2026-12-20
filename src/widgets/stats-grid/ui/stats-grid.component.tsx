@@ -15,7 +15,6 @@ export async function StatsGrid({ stats }: { stats: Stat[] }) {
       {stats.map(({ label, value, icon: Icon, hint, info, accent }) => (
         <div
           key={label}
-          title={t(info)}
           className={cn("card flex flex-col gap-3 p-4", accent && "border-brand/40 bg-soft")}
         >
           <div className="flex items-center justify-between">

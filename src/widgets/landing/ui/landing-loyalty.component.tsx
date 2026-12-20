@@ -88,7 +88,7 @@ export async function LandingLoyalty() {
                       ? t("Одразу після реєстрації")
                       : t("від {min} балів", { min: tier.min })}
                   </p>
-                  <p className="mt-1 text-xs opacity-75">{look.note}</p>
+                  <p className="mt-1 text-xs opacity-75">{t(look.note)}</p>
                 </div>
               </li>
             );

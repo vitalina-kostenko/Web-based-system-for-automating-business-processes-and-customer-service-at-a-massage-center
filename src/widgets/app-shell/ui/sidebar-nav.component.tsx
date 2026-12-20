@@ -65,7 +65,7 @@ export function SidebarNav({ role, variant }: SidebarNavProps) {
               {t(navGroupLabels[group])}
             </p>
           )}
-          <ol className="relative ml-[11px] border-l-[1.5px] border-border">
+          <ol className="relative ml-[11px] space-y-1 border-l-[1.5px] border-border">
             {groupItems.map(({ href, label, icon: Icon }) => {
               const active = isActive(pathname, href);
               return (

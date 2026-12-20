@@ -1,4 +1,6 @@
-import { getT } from "@/shared/i18n/get-t.server";// interface
+"use client";
+
+import { useT } from "@/shared/i18n";// interface
 type PromoInputProps = {
   code: string;
   onCode: (value: string) => void;
@@ -9,8 +11,8 @@ type PromoInputProps = {
 };
 
 // component
-export async function PromoInput({ code, onCode, onApply, applied, error, disabled }: PromoInputProps) {
-  const t = await getT();
+export function PromoInput({ code, onCode, onApply, applied, error, disabled }: PromoInputProps) {
+  const t = useT();
   // return
   return (
     <div className="space-y-2">

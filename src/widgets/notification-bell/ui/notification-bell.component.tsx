@@ -31,7 +31,7 @@ export async function NotificationBell({ userId }: { userId: string }) {
           {items.map((item) => (
             <li key={item.id} className={cn("rounded-xl p-3 text-sm", item.read ? "" : "bg-soft")}>
               <p className="font-medium">{t(item.title)}</p>
-              {item.body && <p className="text-muted">{item.body}</p>}
+              {item.body && <p className="text-muted">{t(item.body)}</p>}
               <p className="mt-1 text-xs text-muted">
                 {item.createdAt.toLocaleString(localeTags[locale], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
               </p>

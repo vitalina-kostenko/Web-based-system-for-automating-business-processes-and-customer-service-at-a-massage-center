@@ -29,7 +29,7 @@ export async function Reminders({ items }: RemindersProps) {
             <Icon className={cn("size-5 shrink-0", tone.iconClass)} />
             <div className="flex-1">
               <p className="font-medium">{t(item.title)}</p>
-              <p className="text-sm text-muted">{item.body}</p>
+              <p className="text-sm text-muted">{t(item.body)}</p>
             </div>
             {item.href &&
               (external ? (

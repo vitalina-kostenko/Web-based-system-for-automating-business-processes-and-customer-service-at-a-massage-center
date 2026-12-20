@@ -75,7 +75,7 @@ export async function WalletPage() {
                     {tx.amount >= 0 ? <ArrowDownLeft className="size-4 text-brand" /> : <ArrowUpRight className="size-4 text-muted" />}
                     <span className="flex-1">
                       <span className="block text-sm">{t(tx.description)}</span>
-                      <span className="block text-xs text-muted">{formatDateTime(tx.createdAt)}</span>
+                      <span className="block text-xs text-muted">{formatDateTime(tx.createdAt, localeTags[locale])}</span>
                     </span>
                     <span className={cn("font-medium", tx.amount >= 0 ? "text-brand" : tx.kind === "penalty" && "text-danger")}>
                       {tx.amount >= 0 ? "+" : "−"}

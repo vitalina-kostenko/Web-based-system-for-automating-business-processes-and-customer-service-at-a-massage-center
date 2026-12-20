@@ -7,7 +7,8 @@ import type { ClientRatingSummary } from "@/entities/client-rating";
 import { ClientRatingBadge } from "./client-rating-badge.component";
 import { ReschedulePanel } from "@/features/reschedule-appointment";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type AppointmentsListProps = {
@@ -20,6 +21,7 @@ type AppointmentsListProps = {
 
 // component
 export async function AppointmentsList({ items, manage = false, reviewedIds = [], clientRatings, ratedIds = [] }: AppointmentsListProps) {
+  const locale = await getLocale();
   const t = await getT();
   const now = new Date();
   if (items.length === 0) {
@@ -39,7 +41,7 @@ export async function AppointmentsList({ items, manage = false, reviewedIds = []
                   <StatusBadge status={item.status} />
                 </div>
                 <p className="text-sm text-muted">
-                  {formatDateTime(item.startsAt)} · {t(item.masterName)}
+                  {formatDateTime(item.startsAt, localeTags[locale])} · {t(item.masterName)}
                   {manage && ` · ${item.clientName}`}
                 </p>
                 {manage && <ClientRatingBadge summary={clientRatings?.get(item.clientId)} />}

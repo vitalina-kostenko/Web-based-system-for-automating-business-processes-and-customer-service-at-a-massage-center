@@ -28,7 +28,7 @@ export async function AdminShopPage() {
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <div>
                   <p className="font-medium">
-                    {t(o.client)} · {o.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}
+                    {t(o.client)} · {o.items.map((i) => `${t(i.name)} ×${i.quantity}`).join(", ")}
                   </p>
                   <p className="text-xs text-muted">
                     {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)} · {t(o.city ?? "місто не обрано")} · {t(orderStatusLabels[o.status])}

@@ -74,7 +74,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
       <ServicePicks picks={picks} />
       {masterPicks.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? t(" у місті {cityName}", { cityName }) : ""}</h2>
+          <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? t(" у місті {cityName}", { cityName: t(cityName) }) : ""}</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {masterPicks.map((m) => (
               <article key={m.id} className="card flex gap-3">
@@ -87,7 +87,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
                     {t(m.specialty)}
                     {ratings.get(m.id) ? ` · ★ ${ratings.get(m.id)!.average.toFixed(1)}` : ""}
                   </p>
-                  <p className="text-xs">{m.painFocus.slice(0, 2).map((f) => painFocusLabels[f as PainFocus] ?? f).join(", ")}</p>
+                  <p className="text-xs">{m.painFocus.slice(0, 2).map((f) => t(painFocusLabels[f as PainFocus] ?? f)).join(", ")}</p>
                   <Link href={`/dashboard/book?master=${m.id}`} className="text-sm font-medium text-brand">
                     {t("Записатися →")}</Link>
                 </div>

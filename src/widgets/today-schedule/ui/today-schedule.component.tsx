@@ -3,7 +3,8 @@ import { CalendarX2 } from "lucide-react";
 import { StatusBadge, type AppointmentView } from "@/entities/appointment";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type TodayScheduleProps = {
@@ -15,6 +16,7 @@ type TodayScheduleProps = {
 
 // component
 export async function TodaySchedule({ title = "Розклад на сьогодні", items, showMaster = false, moreHref }: TodayScheduleProps) {
+  const locale = await getLocale();
   const t = await getT();
   const now = new Date();
   // return
@@ -39,7 +41,7 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
             return (
               <li key={item.id} className="relative flex items-start gap-4">
                 <span className={cn("w-11 shrink-0 pt-0.5 text-right text-sm font-medium tabular-nums", isDone && "text-muted")}>
-                  {formatTime(item.startsAt)}
+                  {formatTime(item.startsAt, localeTags[locale])}
                 </span>
                 <span
                   className={cn(
@@ -53,7 +55,7 @@ export async function TodaySchedule({ title = "Розклад на сьогод�
                     <StatusBadge status={item.status} />
                   </div>
                   <p className="truncate text-xs text-muted">
-                    {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt)}
+                    {t(item.serviceName)} {t("· до")}{" "}{formatTime(item.endsAt, localeTags[locale])}
                     {showMaster && ` · ${item.masterName}`}
                   </p>
                 </div>

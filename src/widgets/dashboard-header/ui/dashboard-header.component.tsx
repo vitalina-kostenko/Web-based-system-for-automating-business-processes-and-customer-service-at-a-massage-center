@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { formatLongDate } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import type { TFunction } from "@/shared/i18n";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type DashboardHeaderProps = {
@@ -15,11 +17,11 @@ type DashboardHeaderProps = {
   }[];
 };
 
-function greeting(hour: number) {
-  if (hour < 5) return "Доброї ночі";
-  if (hour < 12) return "Доброго ранку";
-  if (hour < 18) return "Доброго дня";
-  return "Доброго вечора";
+function greeting(hour: number, t: TFunction) {
+  if (hour < 5) return t("Доброї ночі");
+  if (hour < 12) return t("Доброго ранку");
+  if (hour < 18) return t("Доброго дня");
+  return t("Доброго вечора");
 }
 
 // component
@@ -28,6 +30,7 @@ export async function DashboardHeader({
   subtitle,
   actions = [],
 }: DashboardHeaderProps) {
+  const locale = await getLocale();
   const t = await getT();
   const now = new Date();
   const firstName = name.split(/\s+/)[0] || name;
@@ -49,10 +52,10 @@ export async function DashboardHeader({
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm capitalize text-white/60">
-            {formatLongDate(now)}
+            {formatLongDate(now, localeTags[locale])}
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            {greeting(now.getHours())},{" "}
+            {greeting(now.getHours(), t)},{" "}
             <span className="text-[#f2c9a5]">{t(firstName)}</span>
           </h1>
           <p className="max-w-xl text-white/75">{t(subtitle)}</p>

@@ -1,6 +1,8 @@
+"use client";
+
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { useT } from "@/shared/i18n";
 
 // interface
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -8,8 +10,8 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 // component
-export async function Field({ label, className, ...props }: FieldProps) {
-  const t = await getT();
+export function Field({ label, className, ...props }: FieldProps) {
+  const t = useT();
   // return
   return (
     <label className="block space-y-1.5">

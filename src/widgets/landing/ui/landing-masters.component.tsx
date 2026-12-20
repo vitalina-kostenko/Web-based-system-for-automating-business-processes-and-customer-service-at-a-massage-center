@@ -32,7 +32,7 @@ export async function LandingMasters({
         <div>
           <h2 className="page-title mb-2">{t("Ваш майстер")}</h2>
           <p className="text-sm text-muted">
-            {total} {t("майстрів у")}{" "}{cities.length} {t("містах:")}{" "}{cities.join(", ")}{t(". У кожного відкриті освіта, сертифікати й те, з якими болями він працює.")}</p>
+            {total} {t("майстрів у")}{" "}{cities.length} {t("містах:")}{" "}{cities.map((c) => t(c)).join(", ")}{t(". У кожного відкриті освіта, сертифікати й те, з якими болями він працює.")}</p>
         </div>
         <Link href="/masters" className="btn-outline shrink-0">
           {t("Усі майстри")}{" "}<ArrowRight className="size-4" />

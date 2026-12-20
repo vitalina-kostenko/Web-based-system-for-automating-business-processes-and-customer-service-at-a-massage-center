@@ -11,16 +11,17 @@ import { formatPrice } from "@/shared/utils/format.util";
 import { LandingFooter, LandingHeader } from "@/widgets/landing";
 import { localeTags } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import type { TFunction } from "@/shared/i18n";
 
 // interface
 type DirectoryProps = { city?: string; focus?: string; page?: string };
 
 const PAGE = 12;
 
-function years(n: number) {
+function years(n: number, t: TFunction) {
   const last = n % 10;
   const teen = n % 100 >= 11 && n % 100 <= 14;
-  return `${n} ${teen ? "років" : last === 1 ? "рік" : last >= 2 && last <= 4 ? "роки" : "років"}`;
+  return `${n} ${t(teen ? "років" : last === 1 ? "рік" : last >= 2 && last <= 4 ? "роки" : "років")}`;
 }
 
 // component
@@ -91,7 +92,7 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
                             <MapPin className="size-3" /> {t(m.city)}
                           </span>
                         )}
-                        {m.experienceYears > 0 && <span>{years(m.experienceYears)} {t("досвіду")}</span>}
+                        {m.experienceYears > 0 && <span>{years(m.experienceYears, t)} {t("досвіду")}</span>}
                         {rating && (
                           <span className="flex items-center gap-1 text-fg">
                             <Star className="size-3 fill-warn text-warn" /> {rating.average.toFixed(1)}
@@ -127,9 +128,9 @@ export async function MastersDirectoryPage({ city, focus, page }: DirectoryProps
   );
 }
 
-function dayChip(date: string) {
+function dayChip(date: string, tag: string) {
   const d = new Date(`${date}T12:00:00`);
-  return { weekday: d.toLocaleDateString("uk-UA", { weekday: "short" }), day: d.getDate(), month: d.toLocaleDateString("uk-UA", { month: "short" }) };
+  return { weekday: d.toLocaleDateString(tag, { weekday: "short" }), day: d.getDate(), month: d.toLocaleDateString(tag, { month: "short" }) };
 }
 
 const firstVisit = [
@@ -148,7 +149,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
   const days = mainService ? (await listAvailableDays({ masterId: id, serviceId: mainService.id })).filter((d) => d.free > 0).slice(0, 7) : [];
   const firstName = master.name.split(" ")[0];
   const stats = [
-    { icon: BadgeCheck, value: master.experienceYears > 0 ? years(master.experienceYears) : "—", label: t("досвіду") },
+    { icon: BadgeCheck, value: master.experienceYears > 0 ? years(master.experienceYears, t) : "—", label: t("досвіду") },
     { icon: Star, value: rating ? rating.average.toFixed(1) : t("нові"), label: rating ? t("{total} відгуків", { total: rating.total }) : t("відгуків ще немає") },
     { icon: Users, value: String(master.services.length), label: t("процедур") },
     { icon: Award, value: String(master.certificates.length), label: t("сертифікатів") },
@@ -216,7 +217,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
               ) : (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {days.map(({ date, free }) => {
-                    const chip = dayChip(date);
+                    const chip = dayChip(date, localeTags[locale]);
                     return (
                       <Link
                         key={date}

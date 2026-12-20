@@ -4,11 +4,12 @@ import { AddHabitForm, CheckinButton, RemoveHabitButton } from "@/features/habit
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
+import type { TFunction } from "@/shared/i18n";
 
-function daysWord(n: number) {
+function daysWord(n: number, t: TFunction) {
   const last = n % 10;
   const teen = n % 100 >= 11 && n % 100 <= 14;
-  return teen ? "днів" : last === 1 ? "день" : last >= 2 && last <= 4 ? "дні" : "днів";
+  return t(teen ? "днів" : last === 1 ? "день" : last >= 2 && last <= 4 ? "дні" : "днів");
 }
 
 // component
@@ -30,7 +31,7 @@ export async function HabitsPage() {
           <Flame className={cn("size-10", board.streak > 0 ? "text-warn" : "text-muted")} />
           <div>
             <p className="text-3xl font-semibold">
-              {board.streak} <span className="text-base font-normal text-muted">{daysWord(board.streak)} {t("поспіль")}</span>
+              {board.streak} <span className="text-base font-normal text-muted">{daysWord(board.streak, t)} {t("поспіль")}</span>
             </p>
             <p className="text-sm text-muted">{board.doneToday ? t("Сьогодні вже відмічено") : board.streak ? t("Відмітьте сьогодні, щоб не втратити серію") : t("Почніть серію сьогодні")}</p>
           </div>
@@ -42,7 +43,7 @@ export async function HabitsPage() {
           <div className="h-2 rounded-full bg-soft">
             <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-xs text-muted">{board.next ? t("{streak} з {days} днів", { streak: board.streak, days: board.next.days }) : t("Рекорд: {best} {v2}", { best: board.best, v2: daysWord(board.best) })}</p>
+          <p className="text-xs text-muted">{board.next ? t("{streak} з {days} днів", { streak: board.streak, days: board.next.days }) : t("Рекорд: {best} {v2}", { best: board.best, v2: daysWord(board.best, t) })}</p>
         </section>
         <section className="card space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
@@ -57,7 +58,7 @@ export async function HabitsPage() {
               );
             })}
           </ul>
-          <p className="text-xs text-muted">{t("Рекорд:")}{" "}{board.best} {daysWord(board.best)}</p>
+          <p className="text-xs text-muted">{t("Рекорд:")}{" "}{board.best} {daysWord(board.best, t)}</p>
         </section>
       </div>
 

@@ -24,16 +24,17 @@ import { SupportInbox } from "@/widgets/support-inbox";
 import { AutoRefresh } from "@/shared/ui";
 import { StatsGrid } from "@/widgets/stats-grid";
 import { TodaySchedule } from "@/widgets/today-schedule";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
-function revenueByDay(items: AppointmentView[], now: Date) {
+function revenueByDay(items: AppointmentView[], now: Date, tag: string) {
   return Array.from({ length: 7 }, (_, index) => {
     const day = new Date(now);
     day.setDate(now.getDate() - (6 - index));
     const value = items
       .filter((i) => i.status === "completed" && i.startsAt.toDateString() === day.toDateString())
       .reduce((sum, i) => sum + i.price, 0);
-    return { label: day.toLocaleDateString("uk-UA", { weekday: "short" }), value };
+    return { label: day.toLocaleDateString(tag, { weekday: "short" }), value };
   });
 }
 
@@ -142,7 +143,7 @@ async function ClientOverview({ user }: { user: SessionUser }) {
                     info: t("Бонусний баланс: ним можна оплатити частину записів. Поповнюється за звички, відгуки й візити."),
                     value: formatPrice(balance),
                     icon: Wallet,
-                    hint: t("Рейтинг {score}: {v2}", { score: reliability.score, v2: reliabilityLabels[reliability.tier].title.toLowerCase() }),
+                    hint: t("Рейтинг {score}: {v2}", { score: reliability.score, v2: t(reliabilityLabels[reliability.tier].title).toLowerCase() }),
                   },
                   { label: t("Знижка"), info: t("Постійна знижка залежить від кількості завершених візитів: що більше ходите, то вона вища."), value: `${loyalty.discountPercent}%`, icon: Gem, hint: t("Рівень {tier}", { tier: loyalty.tier }), accent: true },
                 ]}
@@ -213,7 +214,7 @@ async function StaffOverview({ user }: { user: SessionUser }) {
     <>
       <DashboardHeader
         name={user.name}
-        subtitle={master ? `${master.name} · ${master.specialty}` : t("Акаунт ще не прив'язаний до майстра — зверніться до власника")}
+        subtitle={master ? `${master.name} · ${t(master.specialty)}` : t("Акаунт ще не прив'язаний до майстра — зверніться до власника")}
         actions={[
           { href: "/dashboard/staff/clients", label: t("Мої клієнти"), icon: Users },
           { href: "/dashboard/staff/appointments", label: t("Мої сеанси"), icon: CalendarCheck, primary: true },
@@ -240,6 +241,7 @@ async function StaffOverview({ user }: { user: SessionUser }) {
 
 async function AdminOverview({ user }: { user: SessionUser }) {
   const t = await getT();
+  const locale = await getLocale();
   const items = await listAppointments();
   const now = new Date();
   const { today } = splitByDay(items, now);
@@ -265,7 +267,7 @@ async function AdminOverview({ user }: { user: SessionUser }) {
         ]}
       />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <RevenueChart data={revenueByDay(items, now)} />
+        <RevenueChart data={revenueByDay(items, now, localeTags[locale])} />
         <TodaySchedule items={today} showMaster moreHref="/dashboard/admin/calendar" />
       </div>
       <section className="space-y-3">

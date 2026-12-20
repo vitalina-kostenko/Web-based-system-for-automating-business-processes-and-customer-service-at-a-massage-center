@@ -38,7 +38,7 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
     startTransition(async () => {
       const result = await rescheduleAppointmentAction({ id, date, startsAt: selected });
       if (result.ok) {
-        setDone(t("Запис перенесено на {v1}, {v2}", { v1: new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }), v2: formatTime(new Date(selected)) }));
+        setDone(t("Запис перенесено на {v1}, {v2}", { v1: new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }), v2: formatTime(new Date(selected), localeTags[locale]) }));
         setSelected("");
         setOpen(false);
       } else setError(result.error ?? t("Помилка"));
@@ -81,14 +81,14 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
                   selected === iso ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
                 )}
               >
-                {formatTime(new Date(iso))}
+                {formatTime(new Date(iso), localeTags[locale])}
               </button>
             ))}
           </div>
           {selected && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-soft p-2.5">
               <span>
-                {t("Нова дата:")}{" "}<b>{new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" })}, {formatTime(new Date(selected))}</b>
+                {t("Нова дата:")}{" "}<b>{new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" })}, {formatTime(new Date(selected), localeTags[locale])}</b>
               </span>
               <button className="btn-primary h-9 px-4 text-sm" disabled={pending} onClick={confirm}>
                 {pending ? t("Переносимо…") : t("Підтвердити перенесення")}

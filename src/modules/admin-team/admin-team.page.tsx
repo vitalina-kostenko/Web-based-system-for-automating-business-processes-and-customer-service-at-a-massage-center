@@ -3,10 +3,12 @@ import { listSupportTeam, listTeam } from "@/entities/master";
 import { InviteStaffForm, TeamMemberActions } from "@/features/manage-team";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatDateTime, initials } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // component
 export async function AdminTeamPage() {
+  const locale = await getLocale();
   const t = await getT();
   await requireAdmin();
   const [team, support] = await Promise.all([listTeam(), listSupportTeam()]);
@@ -35,7 +37,7 @@ export async function AdminTeamPage() {
                 </p>
               ) : member.invite ? (
                 <p className="flex items-center gap-1.5 truncate text-xs text-warn">
-                  <Mail className="size-3.5" /> {t("Запрошено")}{" "}{member.invite.email} {t("· до")}{" "}{formatDateTime(member.invite.expiresAt)}
+                  <Mail className="size-3.5" /> {t("Запрошено")}{" "}{member.invite.email} {t("· до")}{" "}{formatDateTime(member.invite.expiresAt, localeTags[locale])}
                 </p>
               ) : (
                 <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -64,7 +66,7 @@ export async function AdminTeamPage() {
           ))}
           {support.invites.map((invite) => (
             <li key={invite.id} className="card flex items-center gap-2 text-sm text-muted">
-              <Mail className="size-4" /> {t("Запрошено")}{" "}{invite.email} {t("· до")}{" "}{formatDateTime(invite.expiresAt)}
+              <Mail className="size-4" /> {t("Запрошено")}{" "}{invite.email} {t("· до")}{" "}{formatDateTime(invite.expiresAt, localeTags[locale])}
             </li>
           ))}
         </ul>

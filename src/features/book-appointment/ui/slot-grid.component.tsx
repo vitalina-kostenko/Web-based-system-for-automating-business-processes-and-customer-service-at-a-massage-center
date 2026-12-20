@@ -1,6 +1,8 @@
+"use client";
+
 import { cn } from "@/shared/utils/cn.util";
 import { formatTime } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { useT, useLocale, localeTags } from "@/shared/i18n";
 
 // interface
 type SlotGridProps = {
@@ -10,8 +12,9 @@ type SlotGridProps = {
 };
 
 // component
-export async function SlotGrid({ slots, value, onChange }: SlotGridProps) {
-  const t = await getT();
+export function SlotGrid({ slots, value, onChange }: SlotGridProps) {
+  const locale = useLocale();
+  const t = useT();
   if (slots.length === 0) {
     return <p className="text-sm text-muted">{t("Немає вільного часу на цю дату")}</p>;
   }
@@ -28,7 +31,7 @@ export async function SlotGrid({ slots, value, onChange }: SlotGridProps) {
             value === iso ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
           )}
         >
-          {formatTime(new Date(iso))}
+          {formatTime(new Date(iso), localeTags[locale])}
         </button>
       ))}
     </div>

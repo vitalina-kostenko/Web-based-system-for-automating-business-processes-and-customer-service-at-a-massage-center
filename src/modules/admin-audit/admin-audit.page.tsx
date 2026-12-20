@@ -4,7 +4,8 @@ import { requireAdmin } from "@/shared/services/auth/session.service";
 import { roleLabels, toRole } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type AdminAuditPageProps = { action?: string };
@@ -27,6 +28,7 @@ function describe(details: Record<string, unknown>) {
 
 // component
 export async function AdminAuditPage({ action }: AdminAuditPageProps) {
+  const locale = await getLocale();
   const t = await getT();
   await requireAdmin();
   const prefix = groups.find((g) => g.prefix === action)?.prefix ?? "";
@@ -66,7 +68,7 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
             <tbody className="divide-y divide-border">
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDateTime(row.createdAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDateTime(row.createdAt, localeTags[locale])}</td>
                   <td className="px-4 py-2.5">
                     {t(row.actorName || "Система")}
                     {row.actorRole && <span className="block text-xs text-muted">{t(roleLabels[toRole(row.actorRole)])}</span>}

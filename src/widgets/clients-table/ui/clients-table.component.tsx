@@ -4,13 +4,15 @@ import { Badge } from "@/shared/ui";
 import type { ClientRatingSummary } from "@/entities/client-rating";
 import { Star, TriangleAlert } from "lucide-react";
 import { formatDateTime, formatPrice, initials } from "@/shared/utils/format.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type ClientsTableProps = { clients: ClientSummary[]; ratings?: Map<string, ClientRatingSummary> };
 
 // component
 export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
+  const locale = await getLocale();
   const t = await getT();
   if (clients.length === 0) {
     // return
@@ -74,8 +76,8 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
                 })()}
               </td>
               <td className="px-4 py-3 tabular-nums">{client.visits}</td>
-              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit) : "—"}</td>
-              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit) : <span className="text-muted">—</span>}</td>
+              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit, localeTags[locale]) : "—"}</td>
+              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit, localeTags[locale]) : <span className="text-muted">—</span>}</td>
               <td className="px-4 py-3 text-right font-medium tabular-nums">{formatPrice(client.spent)}</td>
             </tr>
           ))}
