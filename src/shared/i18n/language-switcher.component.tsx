@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { Languages } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Check, ChevronDown, Languages } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { setLocale } from "./set-locale.action";
 import { localeNames, locales, type Locale } from "./locales.constants";
@@ -14,8 +14,27 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
   const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   function choose(next: Locale) {
+    setOpen(false);
     if (next === locale) return;
     startTransition(async () => {
       await setLocale(next);
@@ -25,39 +44,44 @@ export function LanguageSwitcher({ className, tone = "default" }: { className?: 
 
   // return
   return (
-    <div
-      role="group"
-      aria-label={t("Мова інтерфейсу")}
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-full border p-0.5 text-xs font-semibold transition-opacity",
-        tone === "light" ? "border-white/30 bg-white/10 text-white" : "border-border bg-surface text-muted",
-        pending && "opacity-60",
-        className,
-      )}
-    >
-      <Languages className="ml-1.5 size-3.5 shrink-0" aria-hidden />
-      {locales.map((code) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          title={t(localeNames[code].full)}
-          aria-pressed={code === locale}
-          onClick={() => choose(code)}
-          className={cn(
-            "rounded-full px-2 py-1 transition-colors",
-            code === locale
-              ? tone === "light"
-                ? "bg-white text-[#1d4a3e]"
-                : "bg-brand text-white"
-              : tone === "light"
-                ? "text-white/80 hover:bg-white/15"
-                : "hover:bg-soft hover:text-fg",
-          )}
+    <div ref={root} className={cn("relative", className)}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={t("Мова інтерфейсу")}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40",
+          tone === "light" ? "border-white/30 bg-white/10 text-white hover:bg-white/20" : "border-border bg-surface text-fg hover:bg-soft",
+          pending && "opacity-60",
+        )}
+      >
+        <Languages className="size-4 shrink-0" aria-hidden />
+        {t(localeNames[locale].short)}
+        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label={t("Мова інтерфейсу")}
+          className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-surface p-1 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]"
         >
-          {t(localeNames[code].short)}
-        </button>
-      ))}
+          {locales.map((code) => (
+            <li key={code} role="option" aria-selected={code === locale}>
+              <button
+                type="button"
+                lang={code}
+                onClick={() => choose(code)}
+                className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition hover:bg-soft", code === locale && "font-semibold text-brand")}
+              >
+                {localeNames[code].full}
+                {code === locale && <Check className="size-4" aria-hidden />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
