@@ -3,7 +3,7 @@ import { db } from "@/shared/models";
 import { getSessionUser } from "@/shared/services/auth/session.service";
 
 // interface
-export type LimitResult = { allowed: boolean; retryAfterSec: number };
+export interface ILimitResult { allowed: boolean; retryAfterSec: number }
 
 export function decideWindow(state: { windowStart: number; count: number } | null, limit: number, windowMs: number, now: number) {
   if (!state || now - state.windowStart >= windowMs) return { allowed: true, next: { windowStart: now, count: 1 } };
@@ -13,7 +13,7 @@ export function decideWindow(state: { windowStart: number; count: number } | nul
   return { allowed: true, next: { windowStart: state.windowStart, count: state.count + 1 } };
 }
 
-export async function rateLimit(key: string, limit: number, windowSec: number, now = Date.now()): Promise<LimitResult> {
+export async function rateLimit(key: string, limit: number, windowSec: number, now = Date.now()): Promise<ILimitResult> {
   const windowMs = windowSec * 1000;
   const result = await db.execute(sql`
     insert into action_limits (key, window_start, count) values (${key}, ${now}, 1)
@@ -29,7 +29,7 @@ export async function rateLimit(key: string, limit: number, windowSec: number, n
   return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((start + windowMs - now) / 1000)) };
 }
 
-export function limitMessage(result: LimitResult) {
+export function limitMessage(result: ILimitResult) {
   return `Забагато спроб. Спробуйте через ${result.retryAfterSec} с.`;
 }
 

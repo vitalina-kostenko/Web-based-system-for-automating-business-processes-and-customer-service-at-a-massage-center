@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
-import { cancelPackageAction } from "../api/purchase.actions";
+import { cancelPackageAction } from "@/features/purchase/api/purchase.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type CancelPackageButtonProps = { clientPackageId: string; refund: number; used: number; total: number };
+interface IProps { clientPackageId: string; refund: number; used: number; total: number }
 
 // component
-export function CancelPackageButton({ clientPackageId, refund, used, total }: CancelPackageButtonProps) {
+function CancelPackageButtonComponent({ clientPackageId, refund, used, total }: IProps) {
   const t = useT();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -61,3 +61,5 @@ export function CancelPackageButton({ clientPackageId, refund, used, total }: Ca
     </div>
   );
 }
+
+export default CancelPackageButtonComponent;

@@ -1,6 +1,6 @@
-import { enDictionary } from "./dictionaries/en.dictionary";
-import { ruDictionary } from "./dictionaries/ru.dictionary";
-import type { Locale } from "./locales.constants";
+import { EN_DICTIONARY } from "@/shared/i18n/dictionaries/en.dictionary";
+import { RU_DICTIONARY } from "@/shared/i18n/dictionaries/ru.dictionary";
+import type { Locale } from "@/shared/i18n/locales.constants";
 
 export type TranslateVars = Record<string, string | number>;
 
@@ -14,7 +14,7 @@ interface Pattern {
 }
 
 // constant
-const dictionaries: Record<Locale, Record<string, string>> = { en: enDictionary, uk: {}, ru: ruDictionary };
+const DICTIONARIES: Record<Locale, Record<string, string>> = { en: EN_DICTIONARY, uk: {}, ru: RU_DICTIONARY };
 
 const placeholder = /\{(\w+)\}/g;
 
@@ -32,7 +32,7 @@ function patternsFor(locale: Locale) {
   const cached = patternCache.get(locale);
   if (cached) return cached;
   const list: Pattern[] = [];
-  for (const [source, target] of Object.entries(dictionaries[locale])) {
+  for (const [source, target] of Object.entries(DICTIONARIES[locale])) {
     if (!placeholder.test(source)) continue;
     placeholder.lastIndex = 0;
     const names: string[] = [];
@@ -55,7 +55,7 @@ function fill(text: string, vars?: TranslateVars) {
 export function translate(locale: Locale, text: string | null | undefined, vars?: TranslateVars) {
   if (!text) return "";
   if (locale === "uk") return fill(text, vars);
-  const dictionary = dictionaries[locale];
+  const dictionary = DICTIONARIES[locale];
   const exact = dictionary[text] ?? dictionary[normalize(text)];
   if (exact !== undefined) return fill(exact, vars);
   for (const pattern of patternsFor(locale)) {

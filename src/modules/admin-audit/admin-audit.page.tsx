@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { auditLabels, listAudit } from "@/entities/audit";
+import { AUDIT_LABELS, listAudit } from "@/entities/audit";
 import { requireAdmin } from "@/shared/services/auth/session.service";
-import { roleLabels, toRole } from "@/shared/constants/roles.constants";
+import { ROLE_LABELS, toRole } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
+import { Card, TableHead, PageTitle } from "@/shared/ui";
+import { EmptyStateComponent } from "@/shared/components";
+import { AUDIT_COLUMNS } from "@/modules/admin-audit/admin-audit.constants";
 
 // interface
-type AdminAuditPageProps = { action?: string };
+interface IProps { action?: string }
 
-const groups: { label: string; prefix: string }[] = [
+const GROUPS: { label: string; prefix: string }[] = [
   { label: "Усі", prefix: "" },
   { label: "Записи", prefix: "appointment." },
   { label: "Гроші", prefix: "payment." },
@@ -27,22 +30,22 @@ function describe(details: Record<string, unknown>) {
 }
 
 // component
-export async function AdminAuditPage({ action }: AdminAuditPageProps) {
+async function AdminAuditPageComponent({ action }: IProps) {
   const locale = await getLocale();
   const t = await getT();
   await requireAdmin();
-  const prefix = groups.find((g) => g.prefix === action)?.prefix ?? "";
+  const prefix = GROUPS.find((g) => g.prefix === action)?.prefix ?? "";
   const rows = (await listAudit({ sinceDays: 90, limit: 500 })).filter((row) => row.action.startsWith(prefix));
   // return
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="page-title">{t("Журнал дій")}</h1>
+        <PageTitle>{t("Журнал дій")}</PageTitle>
         <p className="text-sm text-muted">
           {t("Хто й коли змінював записи, гроші, команду, послуги та налаштування безпеки. Зберігається 90 днів, змінити записи не можна.")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {groups.map((group) => (
+        {GROUPS.map((group) => (
           <Link
             key={group.label}
             href={group.prefix ? `/dashboard/admin/audit?action=${group.prefix}` : "/dashboard/admin/audit"}
@@ -53,34 +56,29 @@ export async function AdminAuditPage({ action }: AdminAuditPageProps) {
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="card text-sm text-muted">{t("Подій поки немає.")}</p>
+        <EmptyStateComponent>{t("Подій поки немає.")}</EmptyStateComponent>
       ) : (
-        <div className="card overflow-x-auto p-0">
+        <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">{t("Коли")}</th>
-                <th className="px-4 py-3 font-medium">{t("Хто")}</th>
-                <th className="px-4 py-3 font-medium">{t("Дія")}</th>
-                <th className="px-4 py-3 font-medium">{t("Подробиці")}</th>
-              </tr>
-            </thead>
+            <TableHead columns={AUDIT_COLUMNS.map((label) => ({ label: t(label) }))} />
             <tbody className="divide-y divide-border">
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDateTime(row.createdAt, localeTags[locale])}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDateTime(row.createdAt, LOCALE_TAGS[locale])}</td>
                   <td className="px-4 py-2.5">
                     {t(row.actorName || "Система")}
-                    {row.actorRole && <span className="block text-xs text-muted">{t(roleLabels[toRole(row.actorRole)])}</span>}
+                    {row.actorRole && <span className="block text-xs text-muted">{t(ROLE_LABELS[toRole(row.actorRole)])}</span>}
                   </td>
-                  <td className="px-4 py-2.5 font-medium">{t(auditLabels[row.action] ?? row.action)}</td>
+                  <td className="px-4 py-2.5 font-medium">{t(AUDIT_LABELS[row.action] ?? row.action)}</td>
                   <td className="max-w-md px-4 py-2.5 text-xs text-muted">{describe(row.details)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
     </div>
   );
 }
+
+export default AdminAuditPageComponent;

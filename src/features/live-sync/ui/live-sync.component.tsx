@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 // interface
-type LiveSyncProps = { intervalMs?: number };
+interface IProps { intervalMs?: number }
 
 const CHANNEL = "calma-sync";
 
-export function LiveSync({ intervalMs = 15_000 }: LiveSyncProps) {
+// component
+function LiveSyncComponent({ intervalMs = 15_000 }: IProps) {
   const router = useRouter();
   const version = useRef<string | null>(null);
 
@@ -28,7 +29,7 @@ export function LiveSync({ intervalMs = 15_000 }: LiveSyncProps) {
         }
         version.current = next;
       } catch {
-        // офлайн: спробуємо наступного разу
+        return;
       }
     }
 
@@ -56,3 +57,5 @@ export function LiveSync({ intervalMs = 15_000 }: LiveSyncProps) {
 
   return null;
 }
+
+export default LiveSyncComponent;

@@ -3,16 +3,16 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
-import { painFocusLabels, painFocusOptions, type PainFocus } from "@/shared/constants/wellness.constants";
+import { PAIN_FOCUS_LABELS, PAIN_FOCUS_OPTIONS, type PainFocus } from "@/shared/constants/wellness.constants";
 import { cn } from "@/shared/utils/cn.util";
-import { Select, toast } from "@/shared/ui";
-import { PhotoUploader } from "./photo-uploader.component";
-import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "../api/master-profile.actions";
+import { Select, toast, Card } from "@/shared/ui";
+import PhotoUploaderComponent, { } from "@/features/edit-master-profile/ui/photo-uploader.component";
+import { removeMasterPhotoAction, saveMasterProfileAction, uploadMasterPhotoAction } from "@/features/edit-master-profile/api/master-profile.actions";
 import { useT } from "@/shared/i18n";
+import type { ICertificate } from "@/shared/interfaces";
 
 // interface
-type Certificate = { title: string; issuer: string; year: number };
-type MasterProfileFormProps = {
+interface IProps {
   master: {
     id: string;
     name: string;
@@ -22,12 +22,12 @@ type MasterProfileFormProps = {
     experienceYears: number;
     painFocus: string[];
     diploma: { title: string; institution: string; year: number } | null;
-    certificates: Certificate[];
+    certificates: ICertificate[];
     hasPhoto: boolean;
     locationId: string | null;
   };
   locations?: { id: string; city: string }[];
-};
+}
 
 const thisYear = new Date().getFullYear();
 
@@ -42,7 +42,7 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 // component
-export function MasterProfileForm({ master, locations }: MasterProfileFormProps) {
+function MasterProfileFormComponent({ master, locations }: IProps) {
   const t = useT();
   const router = useRouter();
   const [specialty, setSpecialty] = useState(master.specialty);
@@ -52,7 +52,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
   const [focus, setFocus] = useState<PainFocus[]>(master.painFocus as PainFocus[]);
   const [diploma, setDiploma] = useState(master.diploma ?? { title: "", institution: "", year: thisYear });
   const [hasDiploma, setHasDiploma] = useState(Boolean(master.diploma));
-  const [certificates, setCertificates] = useState<Certificate[]>(master.certificates);
+  const [certificates, setCertificates] = useState<ICertificate[]>(master.certificates);
   const [locationId, setLocationId] = useState(master.locationId ?? "");
   const [photoKey, setPhotoKey] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -94,8 +94,8 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
   // return
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
-      <section className="card space-y-3 text-center">
-        <PhotoUploader
+      <Card as="section" className="space-y-3 text-center">
+        <PhotoUploaderComponent
           src={`/api/masters/${master.id}/photo?v=${photoKey}`}
           name={master.name}
           hasPhoto={master.hasPhoto}
@@ -111,9 +111,9 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         />
         <p className="text-lg font-semibold">{t(master.name)}</p>
         <p className="text-sm text-muted">{t("Справжнє фото підвищує довіру клієнтів.")}</p>
-      </section>
+      </Card>
 
-      <section className="card space-y-5">
+      <Card as="section" className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">{t("Спеціалізація")}</span>
@@ -146,7 +146,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("З якими болями й станами працюєте (до 6)")}</p>
           <div className="flex flex-wrap gap-2">
-            {painFocusOptions.map((option) => {
+            {PAIN_FOCUS_OPTIONS.map((option) => {
               const active = focus.includes(option);
               return (
                 <button
@@ -155,7 +155,7 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
                   onClick={() => setFocus((f) => (active ? f.filter((x) => x !== option) : f.length < 6 ? [...f, option] : f))}
                   className={cn("rounded-full border px-3 py-1 text-sm", active ? "border-brand bg-brand/10 text-brand" : "border-border hover:bg-soft")}
                 >
-                  {t(painFocusLabels[option])}
+                  {t(PAIN_FOCUS_LABELS[option])}
                 </button>
               );
             })}
@@ -200,7 +200,9 @@ export function MasterProfileForm({ master, locations }: MasterProfileFormProps)
         <button className="btn-primary" disabled={pending} onClick={save}>
           {pending ? t("Зберігаємо…") : t("Зберегти профіль")}
         </button>
-      </section>
+      </Card>
     </div>
   );
 }
+
+export default MasterProfileFormComponent;

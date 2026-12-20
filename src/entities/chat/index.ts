@@ -8,14 +8,14 @@ export {
   listMessages,
   markRead,
   unreadTotal,
-} from "./api/chat.queries";
+} from "@/entities/chat/api/chat.queries";
 export {
   canAccessConversation,
   masterChatAccess,
   MESSAGE_MAX,
   normalizeMessage,
   supportAccess,
-  type ConversationRef,
-  type SupportAccess,
-  type Viewer,
-} from "./lib/access.util";
+  type IConversationRef,
+  type ISupportAccess,
+  type IViewer,
+} from "@/entities/chat/lib/access.util";

@@ -1,4 +1,4 @@
-export const auditLabels: Record<string, string> = {
+export const AUDIT_LABELS: Record<string, string> = {
   "appointment.status": "Зміна статусу запису",
   "order.placed": "Замовлення в магазині",
   "order.gift": "Подарунок від партнера",

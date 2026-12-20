@@ -1,6 +1,12 @@
-import { CalendarPage } from "@/modules/calendar";
+import { CalendarPageComponent } from "@/modules/calendar";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ month?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { month } = await searchParams;
-  return <CalendarPage month={month} />;
+  return <CalendarPageComponent month={month} />;
 }

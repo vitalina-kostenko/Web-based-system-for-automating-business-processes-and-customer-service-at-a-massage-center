@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import nextConfig from "../next.config";
-import { enDictionary as en } from "../src/shared/i18n/dictionaries/en.dictionary";
-import { ruDictionary as ru } from "../src/shared/i18n/dictionaries/ru.dictionary";
+import { EN_DICTIONARY as en } from "@/shared/i18n/dictionaries/en.dictionary";
+import { RU_DICTIONARY as ru } from "@/shared/i18n/dictionaries/ru.dictionary";
 
 async function headersOf(source: string) {
   const rules = (await nextConfig.headers?.()) ?? [];

@@ -3,14 +3,15 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, FlaskConical } from "lucide-react";
-import { mockPayAction } from "../api/checkout.actions";
+import { mockPayAction } from "@/features/checkout/api/checkout.actions";
 import { useT } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
 // interface
-type MockCheckoutProps = { paymentId: string; amountLabel: string; title: string };
+interface IProps { paymentId: string; amountLabel: string; title: string }
 
 // component
-export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProps) {
+function MockCheckoutComponent({ paymentId, amountLabel, title }: IProps) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -29,7 +30,7 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
 
   // return
   return (
-    <section className="card mx-auto max-w-md space-y-5">
+    <Card as="section" className="mx-auto max-w-md space-y-5">
       <p className="flex items-center gap-2 rounded-xl bg-warn/15 p-3 text-sm text-warn">
         <FlaskConical className="size-4 shrink-0" /> {t("Тестовий режим: гроші не списуються, дані картки не вводяться.")}</p>
       <div className="space-y-1 text-center">
@@ -46,6 +47,8 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
           {t("Скасувати")}</button>
       </div>
       {error && <p className="text-sm text-danger">{t(error)}</p>}
-    </section>
+    </Card>
   );
 }
+
+export default MockCheckoutComponent;

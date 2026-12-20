@@ -1,1 +1,1 @@
-export { getPreferences, savePreferences, type ClientPreferences } from "./api/preference.queries";
+export { getPreferences, savePreferences, type IClientPreferences } from "@/entities/preference/api/preference.queries";

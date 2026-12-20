@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { listLocations } from "@/entities/location";
 import { listMastersWithSchedule } from "@/entities/master";
-import { ScheduleForm } from "@/features/manage-schedule";
+import { ScheduleFormComponent } from "@/features/manage-schedule";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
-import { summarizeSchedule } from "./schedule-summary.util";
+import { summarizeSchedule } from "@/modules/admin-masters/schedule-summary.util";
+import { Card, PageTitle } from "@/shared/ui";
+
+// interface
+interface IProps { city?: string; master?: string }
 
 // component
-export async function AdminMastersPage({ city, master: masterId }: { city?: string; master?: string } = {}) {
+async function AdminMastersPageComponent({ city, master: masterId }: IProps = {}) {
   const t = await getT();
   await requireAdmin();
   const [all, locations] = await Promise.all([listMastersWithSchedule(), listLocations()]);
@@ -19,7 +23,7 @@ export async function AdminMastersPage({ city, master: masterId }: { city?: stri
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Майстри та графік роботи")}</h1>
+      <PageTitle>{t("Майстри та графік роботи")}</PageTitle>
       {locations.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {locations.map((l) => (
@@ -30,7 +34,7 @@ export async function AdminMastersPage({ city, master: masterId }: { city?: stri
         </div>
       )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <ul className="card space-y-1 p-2" aria-label={t("Майстри")}>
+        <Card as="ul" className="space-y-1 p-2" aria-label={t("Майстри")}>
           {masters.map((master) => {
             const summary = summarizeSchedule(master.schedule);
             const active = master.id === selected?.id;
@@ -57,9 +61,9 @@ export async function AdminMastersPage({ city, master: masterId }: { city?: stri
               </li>
             );
           })}
-        </ul>
+        </Card>
         {selected && (
-          <section key={selected.id} className="card space-y-5 lg:sticky lg:top-6">
+          <Card as="section" className="space-y-5 lg:sticky lg:top-6" key={selected.id}>
             <div className="flex items-center gap-3">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand/15 text-lg font-semibold text-brand">
                 {selected.name.trim().charAt(0).toUpperCase()}
@@ -73,11 +77,13 @@ export async function AdminMastersPage({ city, master: masterId }: { city?: stri
               {t("Профіль, фото, сертифікати →")}</Link>
             <div className="border-t border-border pt-4">
               <h3 className="mb-3 text-sm font-medium text-muted">{t("Робочі дні та години")}</h3>
-              <ScheduleForm masterId={selected.id} schedule={selected.schedule} />
+              <ScheduleFormComponent masterId={selected.id} schedule={selected.schedule} />
             </div>
-          </section>
+          </Card>
         )}
       </div>
     </div>
   );
 }
+
+export default AdminMastersPageComponent;

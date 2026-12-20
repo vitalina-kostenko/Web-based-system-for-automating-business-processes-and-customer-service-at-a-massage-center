@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, locations, masters } from "@/shared/models";
-import { listAppointments, planNextVisit } from "@/entities/appointment";
+import { listAppointments, planNextVisit, toDateKey } from "@/entities/appointment";
 import { getPreferences } from "@/entities/preference";
 import { listEnabledAutoBookings } from "@/entities/auto-booking";
 import { notify } from "@/entities/notification";
@@ -14,17 +14,16 @@ import {
   visitsToRemind,
   visitText,
 } from "@/entities/telegram";
-import { toDateKey } from "@/entities/appointment";
-import { escapeHtml, sendTelegram, type SendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
-import { defaultLocale, isLocale, localeTags, makeT } from "@/shared/i18n";
-import { siteConfig } from "@/shared/constants/site.constants";
-import { runAutoBooking } from "./auto-booking.service";
+import { escapeHtml, sendTelegram, type ISendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
+import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS, makeT } from "@/shared/i18n";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
+import { runAutoBooking } from "@/features/reminders/api/auto-booking.service";
 
-export type DailySummary = { visitReminders: number; bookReminders: number; autoBooked: number; autoFailed: number; unlinked: number };
+export interface IDailySummary { visitReminders: number; bookReminders: number; autoBooked: number; autoFailed: number; unlinked: number }
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "";
 
-async function sendOnce(key: string, userId: string, chatId: string, text: string, send: Sender, summary: DailySummary, options: SendOptions = { html: true }) {
+async function sendOnce(key: string, userId: string, chatId: string, text: string, send: Sender, summary: IDailySummary, options: ISendOptions = { html: true }) {
   if (!(await claimReminder(key))) return false;
   const result = await send(chatId, text, options);
   if (result.ok) return true;
@@ -36,8 +35,8 @@ async function sendOnce(key: string, userId: string, chatId: string, text: strin
   return false;
 }
 
-export async function runDaily(now = new Date(), send: Sender = sendTelegram): Promise<DailySummary> {
-  const summary: DailySummary = { visitReminders: 0, bookReminders: 0, autoBooked: 0, autoFailed: 0, unlinked: 0 };
+export async function runDaily(now = new Date(), send: Sender = sendTelegram): Promise<IDailySummary> {
+  const summary: IDailySummary = { visitReminders: 0, bookReminders: 0, autoBooked: 0, autoFailed: 0, unlinked: 0 };
 
   for (const row of await listEnabledAutoBookings()) {
     try {
@@ -65,7 +64,7 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
 
   const autoUsers = new Set((await listEnabledAutoBookings()).map((r) => r.userId));
   for (const link of await listLinks()) {
-    const locale = isLocale(link.locale) ? link.locale : defaultLocale;
+    const locale = isLocale(link.locale) ? link.locale : DEFAULT_LOCALE;
     const t = makeT(locale);
     const visits = await listAppointments({ userId: link.userId });
     if (link.remindVisits) {
@@ -77,7 +76,7 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
           .leftJoin(locations, eq(locations.id, masters.locationId))
           .where(eq(masters.id, visit.masterId));
         const calendar = googleCalendarUrl({
-          title: `${visit.serviceName} · ${siteConfig.name}`,
+          title: `${visit.serviceName} · ${SITE_CONFIG.name}`,
           startsAt: visit.startsAt,
           endsAt: visit.endsAt,
           details: `${t("Майстер")}: ${t(row?.master ?? "")}`,
@@ -106,7 +105,7 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
       if (!reminder) continue;
       const text =
         reminder.kind === "soon"
-          ? `💆 <b>${t("Скоро час для масажу")}</b>\n\n${t("Рекомендована дата")}: ${escapeHtml(plan.dueDate.toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }))}. ${t("Запишіться заздалегідь, поки є вільні вікна.")}`
+          ? `💆 <b>${t("Скоро час для масажу")}</b>\n\n${t("Рекомендована дата")}: ${escapeHtml(plan.dueDate.toLocaleDateString(LOCALE_TAGS[locale], { day: "numeric", month: "long" }))}. ${t("Запишіться заздалегідь, поки є вільні вікна.")}`
           : `💆 <b>${t("Час записатись на масаж")}</b>\n\n${t("Регулярність дає результат. Оберіть зручний день, а я нагадаю про візит.")}`;
       const buttons = appUrl().startsWith("https://") ? [[{ text: `🌿 ${t("Записатись")}`, url: `${appUrl()}/dashboard/book` }]] : [];
       if (await sendOnce(reminder.key, link.userId, link.chatId, text, send, summary, { html: true, buttons })) summary.bookReminders += 1;
@@ -114,4 +113,3 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
   }
   return summary;
 }
-

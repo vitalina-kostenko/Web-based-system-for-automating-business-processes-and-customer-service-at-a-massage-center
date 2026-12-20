@@ -4,16 +4,16 @@ import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type Option = { id: string; title: string; hint?: string };
+interface IOption { id: string; title: string; hint?: string }
 
-type OptionListProps = {
-  options: Option[];
+interface IProps {
+  options: IOption[];
   value: string;
   onChange: (id: string) => void;
-};
+}
 
 // component
-export function OptionList({ options, value, onChange }: OptionListProps) {
+function OptionListComponent({ options, value, onChange }: IProps) {
   const t = useT();
   // return
   return (
@@ -35,3 +35,5 @@ export function OptionList({ options, value, onChange }: OptionListProps) {
     </div>
   );
 }
+
+export default OptionListComponent;

@@ -7,7 +7,6 @@ import { useT } from "@/shared/i18n";
 type CountUpProps = { to: number; suffix?: string; durationMs?: number };
 
 // component
-// Counts from 0 to `to` the first time it becomes visible.
 export function CountUp({ to, suffix = "", durationMs = 1200 }: CountUpProps) {
   const t = useT();
   const ref = useRef<HTMLSpanElement>(null);

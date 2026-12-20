@@ -1,0 +1,14 @@
+export { default as DashboardAppointmentsComponent } from "@/modules/dashboard/elements/dashboard-appointments.component";
+export { default as AfterCareComponent } from "@/modules/dashboard/elements/after-care.component";
+export { default as DashboardGreetingComponent } from "@/modules/dashboard/elements/dashboard-greeting.component";
+export { default as LoyaltyCardComponent } from "@/modules/dashboard/elements/loyalty-card.component";
+export { default as NextVisitComponent } from "@/modules/dashboard/elements/next-visit.component";
+export { default as RemindersComponent } from "@/modules/dashboard/elements/reminders.component";
+export { default as RevenueChartComponent } from "@/modules/dashboard/elements/revenue-chart.component";
+export { default as SupportInboxComponent } from "@/modules/dashboard/elements/support-inbox.component";
+export { type IInboxItem } from "@/modules/dashboard/elements/support-inbox.component";
+export { default as TodayScheduleComponent } from "@/modules/dashboard/elements/today-schedule.component";
+export { default as AdminOverviewComponent } from "@/modules/dashboard/elements/admin-overview.component";
+export { default as ClientOverviewComponent } from "@/modules/dashboard/elements/client-overview.component";
+export { default as StaffOverviewComponent } from "@/modules/dashboard/elements/staff-overview.component";
+export { default as SupportOverviewComponent } from "@/modules/dashboard/elements/support-overview.component";

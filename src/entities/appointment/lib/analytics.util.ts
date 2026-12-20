@@ -1,20 +1,20 @@
-import type { AppointmentView } from "../model/appointment.types";
+import type { IAppointmentView } from "@/entities/appointment/model/appointment.types";
 
 // interface
-export type MasterShifts = {
+export interface IMasterShifts {
   id: string;
   name: string;
   schedule: { weekday: number; startMin: number; endMin: number }[];
-};
+}
 
 const DAY_MS = 24 * 60 * 60_000;
 
-export function inLastDays(items: AppointmentView[], days: number, now = new Date()) {
+export function inLastDays(items: IAppointmentView[], days: number, now = new Date()) {
   const from = now.getTime() - days * DAY_MS;
   return items.filter((item) => item.status !== "cancelled" && item.startsAt.getTime() >= from && item.startsAt <= now);
 }
 
-export function topServices(items: AppointmentView[], limit = 5) {
+export function topServices(items: IAppointmentView[], limit = 5) {
   const stats = new Map<string, { name: string; count: number; revenue: number }>();
   for (const item of items) {
     const entry = stats.get(item.serviceId) ?? { name: item.serviceName, count: 0, revenue: 0 };
@@ -25,7 +25,7 @@ export function topServices(items: AppointmentView[], limit = 5) {
   return [...stats.values()].sort((a, b) => b.count - a.count).slice(0, limit);
 }
 
-export function masterUtilization(items: AppointmentView[], masters: MasterShifts[], days: number, now = new Date()) {
+export function masterUtilization(items: IAppointmentView[], masters: IMasterShifts[], days: number, now = new Date()) {
   return masters.map((master) => {
     let capacity = 0;
     for (let offset = 0; offset < days; offset++) {

@@ -3,14 +3,15 @@ import { inLastDays, listAppointments, masterUtilization, topServices } from "@/
 import { listMastersWithSchedule } from "@/entities/master";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatPrice } from "@/shared/utils/format.util";
-import { AnalyticsBars } from "@/widgets/analytics-bars";
-import { StatsGrid } from "@/widgets/stats-grid";
+import { AnalyticsBarsComponent } from "@/modules/admin-analytics/elements";
+import { StatsGridComponent } from "@/shared/components";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 const PERIOD_DAYS = 30;
 
 // component
-export async function AdminAnalyticsPage() {
+async function AdminAnalyticsPageComponent() {
   const t = await getT();
   await requireAdmin();
   const [all, masters] = await Promise.all([listAppointments(), listMastersWithSchedule()]);
@@ -25,8 +26,8 @@ export async function AdminAnalyticsPage() {
   // return
   return (
     <div className="space-y-6">
-      <h1 className="page-title">{t("Аналітика за")}{" "}{PERIOD_DAYS} {t("днів")}</h1>
-      <StatsGrid
+      <PageTitle>{t("Аналітика за")}{" "}{PERIOD_DAYS} {t("днів")}</PageTitle>
+      <StatsGridComponent
         stats={[
           { label: t("Візитів"), info: t("Кількість візитів за обраний період."), value: items.length, icon: CalendarCheck },
           { label: t("Дохід"), info: t("Сума завершених візитів за період."), value: formatPrice(revenue), icon: Wallet },
@@ -35,11 +36,11 @@ export async function AdminAnalyticsPage() {
         ]}
       />
       <div className="grid gap-4 lg:grid-cols-2">
-        <AnalyticsBars
+        <AnalyticsBarsComponent
           title={t("Популярні послуги")}
           rows={popular.map((s) => ({ label: s.name, value: s.count, caption: `${s.count} · ${formatPrice(s.revenue)}` }))}
         />
-        <AnalyticsBars
+        <AnalyticsBarsComponent
           title={t("Завантаження майстрів")}
           rows={utilization.map((u) => ({ label: u.name, value: u.percent, caption: `${u.percent}%` }))}
         />
@@ -47,3 +48,5 @@ export async function AdminAnalyticsPage() {
     </div>
   );
 }
+
+export default AdminAnalyticsPageComponent;

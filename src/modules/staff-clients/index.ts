@@ -1,1 +1,1 @@
-export * from "./staff-clients.page";
+export { default as StaffClientsPageComponent } from "@/modules/staff-clients/staff-clients.page";

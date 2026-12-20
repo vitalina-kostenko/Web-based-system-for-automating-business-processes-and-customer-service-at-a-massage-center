@@ -1,2 +1,2 @@
-export { PromoForm } from "./ui/promo-form.component";
-export { PromoToggle } from "./ui/promo-toggle.component";
+export { default as PromoFormComponent } from "@/features/manage-promo/ui/promo-form.component";
+export { default as PromoToggleComponent } from "@/features/manage-promo/ui/promo-toggle.component";

@@ -1,15 +1,11 @@
-
 export type SendResult = { ok: true; mocked?: boolean } | { ok: false; error: string; blocked?: boolean };
-/** An inline button under a message: either a callback the bot handles or a link. */
-export type Button = { text: string; data?: string; url?: string };
-export type SendOptions = {
-  /** The text uses Telegram HTML (<b>, <i>, <a>); dynamic values must be escaped with escapeHtml. */
+export interface IButton { text: string; data?: string; url?: string }
+export interface ISendOptions {
   html?: boolean;
-  buttons?: Button[][];
-  /** Edit this message instead of sending a new one (used while a person taps through a menu). */
+  buttons?: IButton[][];
   edit?: number;
-};
-export type Sender = (chatId: string, text: string, options?: SendOptions) => Promise<SendResult>;
+}
+export type Sender = (chatId: string, text: string, options?: ISendOptions) => Promise<SendResult>;
 export type Answerer = (callbackId: string, text?: string) => Promise<void>;
 
 export const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -18,13 +14,13 @@ const mock = () => process.env.TELEGRAM_MOCK === "1" || (process.env.NODE_ENV !=
 export const isTelegramConfigured = () => Boolean(process.env.TELEGRAM_BOT_TOKEN) || mock();
 export const botUsername = () => (process.env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, "");
 
-export const outbox: { chatId: string; text: string; buttons?: Button[][] }[] = [];
+export const OUTBOX: { chatId: string; text: string; buttons?: IButton[][] }[] = [];
 
 export const sendTelegram: Sender = async (chatId, text, options = {}) => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || process.env.TELEGRAM_MOCK === "1") {
     if (!mock()) return { ok: false, error: "TELEGRAM_BOT_TOKEN не налаштовано" };
-    outbox.push({ chatId, text, ...(options.buttons ? { buttons: options.buttons } : {}) });
+    OUTBOX.push({ chatId, text, ...(options.buttons ? { buttons: options.buttons } : {}) });
     console.log(`[telegram] -> ${chatId}: ${text.replace(/\n/g, " | ")}`);
     return { ok: true, mocked: true };
   }
@@ -52,7 +48,6 @@ export const sendTelegram: Sender = async (chatId, text, options = {}) => {
   }
 };
 
-/** Stops the loading spinner on a tapped inline button. */
 export const answerCallback: Answerer = async (callbackId, text) => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || process.env.TELEGRAM_MOCK === "1") return;
@@ -64,6 +59,6 @@ export const answerCallback: Answerer = async (callbackId, text) => {
       signal: AbortSignal.timeout(5000),
     });
   } catch {
-    // The spinner stops by itself after a few seconds.
+    return;
   }
 };

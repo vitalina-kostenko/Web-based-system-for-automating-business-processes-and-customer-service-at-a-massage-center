@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { summarizeRatings } from "../src/entities/review/lib/rating.util";
+import { summarizeRatings } from "@/entities/review/lib/rating.util";
 
 test("summarizeRatings: порожній список - без середнього", () => {
   assert.deepEqual(summarizeRatings([]), { total: 0, average: null });

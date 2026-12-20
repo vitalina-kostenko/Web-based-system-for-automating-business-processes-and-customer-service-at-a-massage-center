@@ -1,7 +1,7 @@
 import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { buildIcs, getAppointmentWithAccess } from "@/entities/appointment";
 import { getSessionUser } from "@/shared/services/auth/session.service";
-import { siteConfig } from "@/shared/constants/site.constants";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
 
 export const GET = withErrorHandling(async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const user = await getSessionUser();
@@ -13,9 +13,9 @@ export const GET = withErrorHandling(async (_request: Request, { params }: { par
 
   const body = buildIcs({
     id: item.id,
-    title: `${item.serviceName} · ${siteConfig.name}`,
+    title: `${item.serviceName} · ${SITE_CONFIG.name}`,
     description: `Майстер: ${item.masterName}`,
-    location: siteConfig.name,
+    location: SITE_CONFIG.name,
     startsAt: item.startsAt,
     endsAt: item.endsAt,
   });

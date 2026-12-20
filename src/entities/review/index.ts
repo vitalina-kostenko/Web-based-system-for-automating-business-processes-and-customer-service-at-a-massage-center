@@ -1,2 +1,2 @@
-export { listReviewedAppointmentIds, getMasterRatings, getServiceRatings, listLatestReviews, listMasterReviews } from "./api/review.queries";
-export { summarizeRatings, type MasterRating } from "./lib/rating.util";
+export { listReviewedAppointmentIds, getMasterRatings, getServiceRatings, listLatestReviews, listMasterReviews } from "@/entities/review/api/review.queries";
+export { summarizeRatings, type IMasterRating } from "@/entities/review/lib/rating.util";

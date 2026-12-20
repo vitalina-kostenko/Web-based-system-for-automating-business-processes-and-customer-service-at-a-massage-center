@@ -5,14 +5,14 @@ import { CalendarClock } from "lucide-react";
 import { DatePicker } from "@/shared/ui";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
-import { getRescheduleSlotsAction, rescheduleAppointmentAction } from "../api/reschedule-appointment.actions";
-import { useT, useLocale, localeTags } from "@/shared/i18n";
+import { getRescheduleSlotsAction, rescheduleAppointmentAction } from "@/features/reschedule-appointment/api/reschedule-appointment.actions";
+import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
 
 // interface
-type ReschedulePanelProps = { id: string };
+interface IProps { id: string }
 
 // component
-export function ReschedulePanel({ id }: ReschedulePanelProps) {
+function ReschedulePanelComponent({ id }: IProps) {
   const t = useT();
   const locale = useLocale();
   const today = new Date().toISOString().slice(0, 10);
@@ -60,8 +60,8 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
       {done && (
         <p className="mt-2 rounded-xl bg-brand/10 p-2.5 text-sm text-brand">
           {t("Запис перенесено на {v1}, {v2}", {
-            v1: new Date(`${done.date}T00:00:00`).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }),
-            v2: formatTime(new Date(done.time), localeTags[locale]),
+            v1: new Date(`${done.date}T00:00:00`).toLocaleDateString(LOCALE_TAGS[locale], { day: "numeric", month: "long" }),
+            v2: formatTime(new Date(done.time), LOCALE_TAGS[locale]),
           })}
           {t(". Новий час очікує підтвердження.")}
         </p>
@@ -89,14 +89,14 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
                   selected === iso ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
                 )}
               >
-                {formatTime(new Date(iso), localeTags[locale])}
+                {formatTime(new Date(iso), LOCALE_TAGS[locale])}
               </button>
             ))}
           </div>
           {selected && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-soft p-2.5">
               <span>
-                {t("Нова дата:")}{" "}<b>{new Date(date).toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" })}, {formatTime(new Date(selected), localeTags[locale])}</b>
+                {t("Нова дата:")}{" "}<b>{new Date(date).toLocaleDateString(LOCALE_TAGS[locale], { day: "numeric", month: "long" })}, {formatTime(new Date(selected), LOCALE_TAGS[locale])}</b>
               </span>
               <button className="btn-primary h-9 px-4 text-sm" disabled={pending} onClick={confirm}>
                 {pending ? t("Переносимо…") : t("Підтвердити перенесення")}
@@ -109,3 +109,5 @@ export function ReschedulePanel({ id }: ReschedulePanelProps) {
     </div>
   );
 }
+
+export default ReschedulePanelComponent;

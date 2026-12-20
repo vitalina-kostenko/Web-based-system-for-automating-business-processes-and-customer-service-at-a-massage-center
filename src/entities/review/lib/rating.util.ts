@@ -1,7 +1,7 @@
 // interface
-export type MasterRating = { average: number; total: number };
+export interface IMasterRating { average: number; total: number }
 
-export function summarizeRatings(ratings: Iterable<MasterRating>) {
+export function summarizeRatings(ratings: Iterable<IMasterRating>) {
   let sum = 0;
   let total = 0;
   for (const { average, total: count } of ratings) {

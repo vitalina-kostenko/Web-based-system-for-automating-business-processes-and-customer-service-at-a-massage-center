@@ -1,3 +1,3 @@
-import { AdminTeamPage } from "@/modules/admin-team";
+import { AdminTeamPageComponent } from "@/modules/admin-team";
 
-export default AdminTeamPage;
+export default AdminTeamPageComponent;

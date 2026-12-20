@@ -8,9 +8,11 @@ import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { getOrder, MAX_ORDER_QTY, updatePartner, updateProduct } from "@/entities/shop";
 import { audit } from "@/shared/services/audit/audit.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { advanceOrder, cancelOrder, claimGift, placeOrder, type ShopResult } from "./shop.service";
+import { advanceOrder, cancelOrder, claimGift, placeOrder, type ShopResult } from "@/features/shop/api/shop.service";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Plain = { ok: true; message?: string } | { ok: false; error: string };
+// interface
+type ShopActionResult = ActionResult<{ message?: string }>;
 
 const buySchema = z.object({
   productId: z.string().min(1),
@@ -34,7 +36,6 @@ export async function buyProductAction(input: z.infer<typeof buySchema>): Promis
   const parsed = buySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: `Кількість від 1 до ${MAX_ORDER_QTY}` };
   const result = await placeOrder(user.id, { ...parsed.data, pickupLocationId: await pickupLocation(user.id) });
-  // A card order is announced after the payment settles, a wallet order right away.
   if (result.ok && !result.redirect) {
     await notify(user.id, "Замовлення оформлено", "Оплачено з гаманця. Заберіть його в центрі під час візиту, ми повідомимо, коли воно буде готове.", {
       link: "/dashboard/shop",
@@ -68,7 +69,7 @@ export async function cancelOrderAction(input: { orderId: string }): Promise<Sho
   return result;
 }
 
-export async function advanceOrderAction(input: { orderId: string; to: "ready" | "completed" }): Promise<Plain> {
+export async function advanceOrderAction(input: { orderId: string; to: "ready" | "completed" }): Promise<ShopActionResult> {
   const admin = await requireAdmin();
   const moved = await advanceOrder({ id: admin.id, name: admin.name, role: admin.role }, input.orderId, input.to);
   if (!moved) return { ok: false, error: "Статус уже змінено" };
@@ -90,7 +91,7 @@ const productSchema = z.object({
   usedInSessions: z.boolean(),
 });
 
-export async function updateProductAction(input: z.infer<typeof productSchema>): Promise<Plain> {
+export async function updateProductAction(input: z.infer<typeof productSchema>): Promise<ShopActionResult> {
   const admin = await requireAdmin();
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Перевірте ціну, залишок і посилання (лише https://)" };
@@ -109,7 +110,7 @@ const partnerSchema = z.object({
   isOfficial: z.boolean(),
 });
 
-export async function updatePartnerAction(input: z.infer<typeof partnerSchema>): Promise<Plain> {
+export async function updatePartnerAction(input: z.infer<typeof partnerSchema>): Promise<ShopActionResult> {
   const admin = await requireAdmin();
   const parsed = partnerSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Назва 2–80 символів, сайт лише https://" };

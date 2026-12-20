@@ -1,7 +1,7 @@
 // interface
-export type Tier = { name: string; min: number; discount: number };
+export interface ITier { name: string; min: number; discount: number }
 
-export const tiers: Tier[] = [
+export const TIERS: ITier[] = [
   { name: "Bronze", min: 0, discount: 0 },
   { name: "Silver", min: 300, discount: 5 },
   { name: "Gold", min: 800, discount: 10 },
@@ -16,9 +16,9 @@ export function applyDiscount(price: number, percent: number) {
 }
 
 export function getLoyalty(points: number) {
-  const index = tiers.reduce((found, tier, i) => (points >= tier.min ? i : found), 0);
-  const current = tiers[index];
-  const next = tiers[index + 1];
+  const index = TIERS.reduce((found, tier, i) => (points >= tier.min ? i : found), 0);
+  const current = TIERS[index];
+  const next = TIERS[index + 1];
   return {
     points,
     tier: current.name,

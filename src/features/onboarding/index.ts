@@ -1,1 +1,1 @@
-export { OnboardingForm } from "./ui/onboarding-form.component";
+export { default as OnboardingFormComponent } from "@/features/onboarding/ui/onboarding-form.component";

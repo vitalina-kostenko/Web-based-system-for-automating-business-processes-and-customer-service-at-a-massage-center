@@ -1,7 +1,7 @@
 import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { NextResponse } from "next/server";
 import { secretsMatch } from "@/entities/telegram";
-import { handleUpdate, type TelegramUpdate } from "@/features/reminders";
+import { handleUpdate, type ITelegramUpdate } from "@/features/reminders";
 import { sendTelegram } from "@/shared/services/telegram/telegram.service";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +10,9 @@ export const POST = withErrorHandling(async (request: Request) => {
   if (!secretsMatch(request.headers.get("x-telegram-bot-api-secret-token"), process.env.TELEGRAM_WEBHOOK_SECRET)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
-  let update: TelegramUpdate;
+  let update: ITelegramUpdate;
   try {
-    update = (await request.json()) as TelegramUpdate;
+    update = (await request.json()) as ITelegramUpdate;
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }

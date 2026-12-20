@@ -1,14 +1,14 @@
 "use client";
 
 import { useTransition } from "react";
-import { removeStaffAction, revokeInviteAction } from "../api/manage-team.actions";
+import { removeStaffAction, revokeInviteAction } from "@/features/manage-team/api/manage-team.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type TeamMemberActionsProps = { masterId: string; inviteId?: string; hasAccount: boolean };
+interface IProps { masterId: string; inviteId?: string; hasAccount: boolean }
 
 // component
-export function TeamMemberActions({ masterId, inviteId, hasAccount }: TeamMemberActionsProps) {
+function TeamMemberActionsComponent({ masterId, inviteId, hasAccount }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   if (hasAccount) {
@@ -33,3 +33,5 @@ export function TeamMemberActions({ masterId, inviteId, hasAccount }: TeamMember
       {t("Відкликати")}</button>
   );
 }
+
+export default TeamMemberActionsComponent;

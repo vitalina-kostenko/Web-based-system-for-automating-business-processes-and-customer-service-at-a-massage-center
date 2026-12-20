@@ -1,5 +1,6 @@
+import { googleCalendarUrl } from "@/shared/utils/calendar-link.util";
 
-import { localeTags, type Locale, type TFunction } from "@/shared/i18n";
+import { LOCALE_TAGS, type Locale, type TFunction } from "@/shared/i18n";
 
 export type BotCommand =
   | { cmd: "start"; token?: string }
@@ -29,21 +30,9 @@ export function parseCommand(text: string): BotCommand {
   return { cmd: "unknown" };
 }
 
-export function googleCalendarUrl(event: { title: string; startsAt: Date; endsAt: Date; details?: string; location?: string }) {
-  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: event.title,
-    dates: `${stamp(event.startsAt)}/${stamp(event.endsAt)}`,
-  });
-  if (event.details) params.set("details", event.details);
-  if (event.location) params.set("location", event.location);
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
+interface IVisit { id: string; startsAt: Date; status: string }
 
-type Visit = { id: string; startsAt: Date; status: string };
-
-export function visitsToRemind<T extends Visit>(visits: T[], now: Date, alreadySent: Set<string>, windowHours = 36) {
+export function visitsToRemind<T extends IVisit>(visits: T[], now: Date, alreadySent: Set<string>, windowHours = 36) {
   const until = now.getTime() + windowHours * 3_600_000;
   return visits
     .filter((v) => v.status !== "cancelled" && v.status !== "completed" && v.status !== "no_show")
@@ -63,10 +52,9 @@ export function bookReminderKey(input: { userId: string; daysLeft: number; hasUp
 export const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function formatWhen(date: Date, withWeekday = true, locale: Locale = "uk") {
-  return date.toLocaleString(localeTags[locale], { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString(LOCALE_TAGS[locale], { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
-/** Telegram HTML for the reminder about a visit; every dynamic value is escaped. */
 export function visitText(visit: { serviceName: string; startsAt: Date; master?: string }, t: TFunction, locale: Locale = "uk") {
   return [
     `🔔 <b>${t("Нагадування про візит")}</b>`,
@@ -124,3 +112,5 @@ export const botTexts = (t: TFunction) => ({
   language: `🌐 <b>${t("Оберіть мову бота")}</b>`,
   languageSet: `✅ ${t("Мову змінено.")}`,
 });
+
+export { googleCalendarUrl };

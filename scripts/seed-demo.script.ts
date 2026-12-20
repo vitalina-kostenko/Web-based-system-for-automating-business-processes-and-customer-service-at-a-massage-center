@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { applyDiscount } from "../src/entities/loyalty/lib/loyalty.util";
+import { applyDiscount } from "@/entities/loyalty/lib/loyalty.util";
 import {
   appointments,
   db,
@@ -12,7 +12,7 @@ import {
   services,
   user,
   waitlist,
-} from "../src/shared/models";
+} from "@/shared/models";
 
 const email = process.argv[2];
 

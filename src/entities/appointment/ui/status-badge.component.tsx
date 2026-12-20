@@ -1,9 +1,9 @@
 import { Badge } from "@/shared/ui";
-import { statusLabels, type AppointmentStatus } from "../model/appointment.types";
+import { STATUS_LABELS, type AppointmentStatus } from "@/entities/appointment/model/appointment.types";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
-const tones = {
+const TONES = {
   pending: "warn",
   confirmed: "success",
   completed: "neutral",
@@ -11,9 +11,14 @@ const tones = {
   no_show: "danger",
 } as const;
 
+// interface
+interface IProps { status: AppointmentStatus }
+
 // component
-export async function StatusBadge({ status }: { status: AppointmentStatus }) {
+async function StatusBadgeComponent({ status }: IProps) {
   const t = await getT();
   // return
-  return <Badge tone={tones[status]}>{t(statusLabels[status])}</Badge>;
+  return <Badge tone={TONES[status]}>{t(STATUS_LABELS[status])}</Badge>;
 }
+
+export default StatusBadgeComponent;

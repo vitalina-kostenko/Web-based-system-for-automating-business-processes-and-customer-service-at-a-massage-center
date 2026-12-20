@@ -1,7 +1,7 @@
 export type ProductCategory = "oil" | "candle" | "clothing" | "self_massage" | "care";
 export type OrderStatus = "awaiting_payment" | "paid" | "ready" | "completed" | "cancelled";
 
-export const categoryLabels: Record<ProductCategory, string> = {
+export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   oil: "Масла",
   candle: "Свічки",
   clothing: "Одяг",
@@ -9,7 +9,7 @@ export const categoryLabels: Record<ProductCategory, string> = {
   care: "Догляд",
 };
 
-export const orderStatusLabels: Record<OrderStatus, string> = {
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   awaiting_payment: "Очікує оплату",
   paid: "Оплачено, збираємо",
   ready: "Готово до видачі",
@@ -30,9 +30,9 @@ export function cancelOutcome(status: OrderStatus, paidWith: "wallet" | "card" |
   return { allowed: true as const, refund: paid && paidWith !== "gift" };
 }
 
-const nextStatus: Partial<Record<OrderStatus, OrderStatus>> = { paid: "ready", ready: "completed" };
+const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = { paid: "ready", ready: "completed" };
 export function canAdvance(from: OrderStatus, to: OrderStatus) {
-  return nextStatus[from] === to;
+  return NEXT_STATUS[from] === to;
 }
 
 export function safePartnerUrl(url: string | null | undefined) {

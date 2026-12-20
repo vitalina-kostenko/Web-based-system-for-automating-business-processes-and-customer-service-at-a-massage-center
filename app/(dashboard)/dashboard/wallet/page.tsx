@@ -1,5 +1,6 @@
-import { WalletPage } from "@/modules/wallet";
+import { WalletPageComponent } from "@/modules/wallet";
 
+// page
 export default function Page() {
-  return <WalletPage />;
+  return <WalletPageComponent />;
 }

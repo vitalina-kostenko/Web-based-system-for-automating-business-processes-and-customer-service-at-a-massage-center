@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { escapeHtml, renderEmail, safeUrl } from "../src/shared/services/notify/email-template.util";
-import { emailFor, telegramText } from "../src/shared/services/notify/deliver.service";
-import { absoluteLink } from "../src/shared/services/notify/app-url.util";
-import { settlementNotice } from "../src/features/checkout/lib/settlement-notice.util";
-import { actionMail } from "../src/shared/services/mail/mail.service";
+import { escapeHtml, renderEmail, safeUrl } from "@/shared/services/notify/email-template.util";
+import { emailFor, telegramText } from "@/shared/services/notify/deliver.service";
+import { absoluteLink } from "@/shared/services/notify/app-url.util";
+import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util";
+import { actionMail } from "@/shared/services/mail/mail.service";
 
 const withEnv = (env: Record<string, string | undefined>, run: () => void) => {
   const saved = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));

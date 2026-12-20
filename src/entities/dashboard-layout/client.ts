@@ -1,1 +1,1 @@
-export * from "./lib/layout.util";
+export * from "@/entities/dashboard-layout/lib/layout.util";

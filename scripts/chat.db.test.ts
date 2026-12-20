@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { eq, like, sql } from "drizzle-orm";
-import { appointments, clientRatings, conversations, db, masters, messages, services, subscriptions, user } from "../src/shared/models";
+import { appointments, clientRatings, conversations, db, masters, messages, services, subscriptions, user } from "@/shared/models";
 import {
   addMessage,
   findOrCreateConversation,
@@ -11,8 +11,8 @@ import {
   listConversations,
   listMessages,
   markRead,
-} from "../src/entities/chat";
-import { getClientRatingSummaries, saveClientRating } from "../src/entities/client-rating";
+} from "@/entities/chat";
+import { getClientRatingSummaries, saveClientRating } from "@/entities/client-rating";
 
 process.env.DATA_ENCRYPTION_KEY ??= "d41f8a2c6e0b9375a1c4e7f20b8d63a5c9e1f4072b6d8a3c5e7f9012b4d6e8a1";
 const tag = randomUUID().slice(0, 8);

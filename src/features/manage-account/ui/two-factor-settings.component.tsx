@@ -9,14 +9,14 @@ import { Field } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 // interface
-type TwoFactorSettingsProps = { enabled: boolean; required?: boolean };
-type Setup = { qr: string; secret: string; backupCodes: string[] };
+interface IProps { enabled: boolean; required?: boolean }
+interface ISetup { qr: string; secret: string; backupCodes: string[] }
 
 // component
-export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps) {
+function TwoFactorSettingsComponent({ enabled, required }: IProps) {
   const t = useT();
   const router = useRouter();
-  const [setup, setSetup] = useState<Setup>();
+  const [setup, setSetup] = useState<ISetup>();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -121,3 +121,5 @@ export function TwoFactorSettings({ enabled, required }: TwoFactorSettingsProps)
     </section>
   );
 }
+
+export default TwoFactorSettingsComponent;

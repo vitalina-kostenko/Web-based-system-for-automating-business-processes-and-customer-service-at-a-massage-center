@@ -6,7 +6,7 @@ import { authClient } from "@/shared/services/auth/auth.client";
 import { useT } from "@/shared/i18n";
 
 // component
-export function SignOutButton() {
+function SignOutButtonComponent() {
   const t = useT();
   const router = useRouter();
 
@@ -23,3 +23,5 @@ export function SignOutButton() {
     </button>
   );
 }
+
+export default SignOutButtonComponent;

@@ -1,3 +1,3 @@
-export { MockCheckout } from "./ui/mock-checkout.component";
-export { settlePayment } from "./api/settle.service";
-export { PaymentResult } from "./ui/payment-result.component";
+export { default as MockCheckoutComponent } from "@/features/checkout/ui/mock-checkout.component";
+export { settlePayment } from "@/features/checkout/api/settle.service";
+export { default as PaymentResultComponent } from "@/features/checkout/ui/payment-result.component";

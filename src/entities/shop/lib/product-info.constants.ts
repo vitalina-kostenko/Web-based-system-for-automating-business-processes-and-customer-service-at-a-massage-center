@@ -1,8 +1,7 @@
 // constant
-export type ProductInfo = { composition: string; origin: string; usage: string; caution?: string };
+export interface IProductInfo { composition: string; origin: string; usage: string; caution?: string }
 
-// Demo data for the demo sponsor's catalogue: composition, origin and use of each product.
-export const productInfo: Record<string, ProductInfo> = {
+export const PRODUCT_INFO: Record<string, IProductInfo> = {
   "p-oil-almond": {
     "composition": "100% солодка мигдалева олія холодного віджиму.",
     "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",

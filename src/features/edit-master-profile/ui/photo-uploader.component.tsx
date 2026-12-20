@@ -6,17 +6,17 @@ import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type PhotoUploaderProps = {
+interface IProps {
   src: string;
   name: string;
   hasPhoto: boolean;
   pending: boolean;
   onFile: (file: File | undefined) => void;
   onRemove: () => void;
-};
+}
 
 // component
-export function PhotoUploader({ src, name, hasPhoto, pending, onFile, onRemove }: PhotoUploaderProps) {
+function PhotoUploaderComponent({ src, name, hasPhoto, pending, onFile, onRemove }: IProps) {
   const t = useT();
   const [dragging, setDragging] = useState(false);
   // return
@@ -71,3 +71,5 @@ export function PhotoUploader({ src, name, hasPhoto, pending, onFile, onRemove }
     </div>
   );
 }
+
+export default PhotoUploaderComponent;

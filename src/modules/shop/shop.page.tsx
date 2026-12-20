@@ -1,30 +1,24 @@
 import Link from "next/link";
 import { ExternalLink, Gift, Handshake, Leaf, MapPin, ShoppingBag } from "lucide-react";
 import { givenMilestones } from "@/entities/habit";
-import {
-  categoryLabels,
-  claimedGiftMilestones,
-  listOrders,
-  listProducts,
-  orderStatusLabels,
-  pendingGifts,
-  safePartnerUrl,
-  type ProductCategory,
-} from "@/entities/shop";
+import { CATEGORY_LABELS, claimedGiftMilestones, listOrders, listProducts, ORDER_STATUS_LABELS, pendingGifts, safePartnerUrl, type ProductCategory, ProductVisualComponent } from "@/entities/shop";
 import { getBalance } from "@/entities/wallet";
-import { buildProductDetails, BuyProductButtons, CancelOrderButton, ClaimGiftButton, PickupSelect, ProductBrowser, ProductDetailsButton } from "@/features/shop";
+import { buildProductDetails, BuyProductButtonsComponent, CancelOrderButtonComponent, ClaimGiftButtonComponent, PickupSelectComponent, ProductBrowserComponent, ProductDetailsButtonComponent } from "@/features/shop";
 import { getPreferredLocationId, listLocations } from "@/entities/location";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
-import { ProductVisual } from "@/widgets/product-visual";
-import { localeTags } from "@/shared/i18n";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { Card, PageTitle } from "@/shared/ui";
 
-const categories = Object.keys(categoryLabels) as ProductCategory[];
+const categories = Object.keys(CATEGORY_LABELS) as ProductCategory[];
+
+// interface
+interface IProps { category?: string }
 
 // component
-export async function ShopPage({ category }: { category?: string }) {
+async function ShopPageComponent({ category }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   const user = await requireUser();
@@ -47,29 +41,29 @@ export async function ShopPage({ category }: { category?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="page-title">{t("Магазин партнерів")}</h1>
+          <PageTitle>{t("Магазин партнерів")}</PageTitle>
           <p className="text-sm text-muted">{t("Товари нашого спонсора: те саме, що майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.")}</p>
         </div>
         <Link href="/partners" className="btn-outline text-sm">
           <Leaf className="size-4" /> {t("Що ми використовуємо на сеансах")}</Link>
       </div>
 
-      {locations.length > 0 && <PickupSelect value={pickupId} locations={locations.map((l) => ({ id: l.id, city: l.city, address: l.address }))} />}
+      {locations.length > 0 && <PickupSelectComponent value={pickupId} locations={locations.map((l) => ({ id: l.id, city: l.city, address: l.address }))} />}
 
       {gifts.length > 0 && (
-        <section className="card space-y-4 border-brand/40 bg-brand/5">
+        <Card as="section" className="space-y-4 border-brand/40 bg-brand/5">
           <p className="flex items-center gap-2 font-medium">
             <Gift className="size-5 text-brand" /> {t("Вам подарунок за")}{" "}{gifts[0]} {t("днів звичок поспіль! Оберіть одне:")}</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {giftable.map(({ product }) => (
               <div key={product.id} className="space-y-2 rounded-xl border border-border bg-surface p-3">
-                <ProductVisual category={product.category} productId={product.id} className="h-16 w-full" />
+                <ProductVisualComponent category={product.category} productId={product.id} className="h-16 w-full" />
                 <p className="text-sm font-medium">{t(product.name)}</p>
-                <ClaimGiftButton milestone={gifts[0]} productId={product.id} />
+                <ClaimGiftButtonComponent milestone={gifts[0]} productId={product.id} />
               </div>
             ))}
           </div>
-        </section>
+        </Card>
       )}
 
       <nav className="flex flex-wrap gap-2">
@@ -77,21 +71,21 @@ export async function ShopPage({ category }: { category?: string }) {
           {t("Усе")}</Link>
         {categories.map((c) => (
           <Link key={c} href={`/dashboard/shop?category=${c}`} className={cn("chip-link", active === c && "chip-active")}>
-            {t(categoryLabels[c])}
+            {t(CATEGORY_LABELS[c])}
           </Link>
         ))}
       </nav>
 
-      <ProductBrowser
+      <ProductBrowserComponent
         listClassName="sm:grid-cols-2 xl:grid-cols-3"
         items={rows.map(({ product, partnerName }) => {
           const url = safePartnerUrl(product.partnerUrl);
           return {
             data: buildProductDetails(product, partnerName, formatPrice(product.price), t),
             node: (
-            <article className="card flex h-full flex-col gap-3">
+            <Card as="article" className="flex h-full flex-col gap-3">
               <div className="relative">
-                <ProductVisual category={product.category} productId={product.id} className="h-44 w-full" />
+                <ProductVisualComponent category={product.category} productId={product.id} className="h-44 w-full" />
                 {product.usedInSessions && (
                   <span className="absolute left-2 top-2 rounded-full bg-surface/95 px-2.5 py-1 text-xs font-medium text-brand">{t("На наших сеансах")}</span>
                 )}
@@ -101,7 +95,7 @@ export async function ShopPage({ category }: { category?: string }) {
                   <Handshake className="size-3.5 text-brand" aria-hidden />
                   <span>{t("Від нашого спонсора")}: {t(partnerName)}</span>
                 </p>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">{t(categoryLabels[product.category])}</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">{t(CATEGORY_LABELS[product.category])}</p>
                 <h2 className="font-medium leading-snug">{t(product.name)}</h2>
                 <p className="text-sm text-muted">{t(product.description)}</p>
                 {product.usedInSessions && product.usedFor && (
@@ -112,7 +106,7 @@ export async function ShopPage({ category }: { category?: string }) {
                     </span>
                   </p>
                 )}
-                <ProductDetailsButton productId={product.id} label={t("Докладніше про товар")} className="block text-sm font-medium text-brand hover:underline" />
+                <ProductDetailsButtonComponent productId={product.id} label={t("Докладніше про товар")} className="block text-sm font-medium text-brand hover:underline" />
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
                     {t("На сайті партнера")}{" "}<ExternalLink className="size-3" />
@@ -120,14 +114,14 @@ export async function ShopPage({ category }: { category?: string }) {
                 )}
               </div>
               <p className="text-lg font-semibold">{formatPrice(product.price)}</p>
-              <BuyProductButtons productId={product.id} price={product.price} stock={product.stock} walletBalance={balance} />
-            </article>
+              <BuyProductButtonsComponent productId={product.id} price={product.price} stock={product.stock} walletBalance={balance} />
+            </Card>
             ),
           };
         })}
       />
 
-      <section className="card space-y-3">
+      <Card as="section" className="space-y-3">
         <h2 className="flex items-center gap-2 font-medium">
           <ShoppingBag className="size-4 text-brand" /> {t("Мої замовлення")}</h2>
         {orders.length === 0 ? (
@@ -139,7 +133,7 @@ export async function ShopPage({ category }: { category?: string }) {
                 <div>
                   <p className="font-medium">{o.items.map((i) => `${t(i.name)} ×${i.quantity}`).join(", ")}</p>
                   <p className="text-xs text-muted">
-                    {o.createdAt.toLocaleDateString(localeTags[locale])} · {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)}
+                    {o.createdAt.toLocaleDateString(LOCALE_TAGS[locale])} · {o.paidWith === "gift" ? t("Подарунок") : formatPrice(o.total)}
                     {o.city && (
                       <>
                         {" "}
@@ -150,15 +144,17 @@ export async function ShopPage({ category }: { category?: string }) {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs", o.status === "ready" ? "bg-brand/10 text-brand" : "bg-soft text-muted")}>
-                    {t(orderStatusLabels[o.status])}
+                    {t(ORDER_STATUS_LABELS[o.status])}
                   </span>
-                  {openOrders.some((x) => x.id === o.id) && o.status !== "ready" && <CancelOrderButton orderId={o.id} />}
+                  {openOrders.some((x) => x.id === o.id) && o.status !== "ready" && <CancelOrderButtonComponent orderId={o.id} />}
                 </div>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }
+
+export default ShopPageComponent;

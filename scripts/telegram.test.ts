@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bookReminderKey, googleCalendarUrl, parseCommand, visitsToRemind } from "../src/entities/telegram/lib/telegram.util";
-import { hashToken, newLinkToken, secretsMatch } from "../src/entities/telegram/lib/token.util";
+import { bookReminderKey, googleCalendarUrl, parseCommand, visitsToRemind } from "@/entities/telegram/lib/telegram.util";
+import { hashToken, newLinkToken, secretsMatch } from "@/entities/telegram/lib/token.util";
 import {
   bookingWindow, candidateDates, describeSchedule, initialNextDate, isValidEvery, nextAfterBooking, normalizeTime, parseTimeOfDay, pickSlot,
-} from "../src/entities/auto-booking/lib/auto-booking.util";
+} from "@/entities/auto-booking/lib/auto-booking.util";
 
 const at = (h: number, m = 0, day = 20) => new Date(2026, 11, day, h, m);
 

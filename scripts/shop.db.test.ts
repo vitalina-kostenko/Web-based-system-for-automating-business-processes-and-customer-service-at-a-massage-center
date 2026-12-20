@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { eq } from "drizzle-orm";
-import { db, habitRewards, orders, partners, products, walletTransactions } from "../src/shared/models";
-import { createPayment } from "../src/entities/payment";
-import { getBalance } from "../src/entities/wallet";
-import { advanceOrder, cancelOrder, claimGift, orderStatus, placeOrder, stockOf } from "../src/features/shop/api/shop.service";
-import { settlePayment } from "../src/features/checkout/api/settle.service";
+import { db, habitRewards, orders, partners, products, walletTransactions } from "@/shared/models";
+import { createPayment } from "@/entities/payment";
+import { getBalance } from "@/entities/wallet";
+import { advanceOrder, cancelOrder, claimGift, orderStatus, placeOrder, stockOf } from "@/features/shop/api/shop.service";
+import { settlePayment } from "@/features/checkout/api/settle.service";
 
 const tag = randomUUID().slice(0, 6);
 const partnerId = `tp-${tag}`;

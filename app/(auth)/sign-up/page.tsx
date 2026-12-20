@@ -1,6 +1,12 @@
-import { AuthPage } from "@/modules/auth";
+import { AuthPageComponent } from "@/modules/auth";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ invite?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { invite } = await searchParams;
-  return <AuthPage mode="sign-up" inviteToken={invite} />;
+  return <AuthPageComponent variant="sign-up" inviteToken={invite} />;
 }

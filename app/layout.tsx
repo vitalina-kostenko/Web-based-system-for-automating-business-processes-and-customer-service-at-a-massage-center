@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Lora, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
-import { Providers } from "@/app/providers/providers.component";
-import { I18nProvider } from "@/shared/i18n";
+import ProvidersComponent, { } from "@/app/providers/providers.component";
+import { I18nProviderComponent } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import "@/app/styles/globals.css";
 
@@ -17,14 +17,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+// interface
+interface IProps {
+  children: ReactNode;
+}
+
+// page
+export default async function RootLayout({ children }: IProps) {
   const locale = await getLocale();
   return (
     <html lang={locale} suppressHydrationWarning className={`${body.variable} ${heading.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <I18nProvider locale={locale}>
-          <Providers>{children}</Providers>
-        </I18nProvider>
+        <I18nProviderComponent locale={locale}>
+          <ProvidersComponent>{children}</ProvidersComponent>
+        </I18nProviderComponent>
       </body>
     </html>
   );

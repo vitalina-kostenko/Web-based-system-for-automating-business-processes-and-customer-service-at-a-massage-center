@@ -1,11 +1,11 @@
 "use client";
 
 import { useTransition } from "react";
-import { markAllReadAction } from "../api/read-notifications.actions";
+import { markAllReadAction } from "@/features/read-notifications/api/read-notifications.actions";
 import { useT } from "@/shared/i18n";
 
 // component
-export function MarkReadButton() {
+function MarkReadButtonComponent() {
   const t = useT();
   const [pending, startTransition] = useTransition();
   // return
@@ -18,3 +18,5 @@ export function MarkReadButton() {
       {t("Позначити прочитаними")}</button>
   );
 }
+
+export default MarkReadButtonComponent;

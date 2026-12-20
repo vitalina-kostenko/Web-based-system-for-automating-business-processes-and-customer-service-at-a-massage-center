@@ -1,7 +1,8 @@
 "use client";
 
-import { ErrorPage } from "@/modules/error";
+import { ErrorPageComponent } from "@/modules/error";
 
+// page
 export default function Error(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <ErrorPage {...props} />;
+  return <ErrorPageComponent {...props} />;
 }

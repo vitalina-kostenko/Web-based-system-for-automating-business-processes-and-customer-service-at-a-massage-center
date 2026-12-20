@@ -16,6 +16,7 @@ import { getBalance, chargeWallet } from "@/entities/wallet";
 import { packageCreditsByService, useCredit } from "@/entities/package";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
+import type { ActionResult } from "@/shared/interfaces";
 
 export const MAX_ACTIVE_BOOKINGS = 3;
 
@@ -28,9 +29,9 @@ async function countActiveUpcoming(userId: string) {
 }
 
 // interface
-export type BookingUser = { id: string; name: string; email: string };
+export interface IBookingUser { id: string; name: string; email: string }
 
-export type BookingRequest = {
+export interface IBookingRequest {
   masterId: string;
   serviceId: string;
   date: string;
@@ -38,9 +39,9 @@ export type BookingRequest = {
   notes?: string;
   promoCode?: string;
   paymentMethod?: PaymentMethod;
-};
+}
 
-export type BookingResult = { ok: true; appointmentId: string; price: number; method: PaymentMethod } | { ok: false; error: string };
+export type BookingResult = ActionResult<{ appointmentId: string; price: number; method: PaymentMethod }>;
 
 const bookingFail = (error: string): BookingResult => ({ ok: false, error });
 
@@ -49,7 +50,7 @@ export async function loadBookableService(serviceId: string, executor: DbExecuto
   return service?.active ? service : null;
 }
 
-export async function listSlotsFor(request: Pick<BookingRequest, "masterId" | "serviceId" | "date">) {
+export async function listSlotsFor(request: Pick<IBookingRequest, "masterId" | "serviceId" | "date">) {
   const service = await loadBookableService(request.serviceId);
   if (!service) return [];
   return findFreeSlots({ masterId: request.masterId, date: request.date, durationMin: service.durationMin });
@@ -57,7 +58,7 @@ export async function listSlotsFor(request: Pick<BookingRequest, "masterId" | "s
 
 const AVAILABILITY_DAYS = 21;
 
-export async function listAvailableDays(request: Pick<BookingRequest, "masterId" | "serviceId">) {
+export async function listAvailableDays(request: Pick<IBookingRequest, "masterId" | "serviceId">) {
   const service = await loadBookableService(request.serviceId);
   if (!service) return [];
   const start = new Date();
@@ -89,7 +90,7 @@ async function claimPromo(promoId: string, executor: DbExecutor) {
   return Boolean(claimed);
 }
 
-export async function bookAppointment(user: BookingUser, request: BookingRequest): Promise<BookingResult> {
+export async function bookAppointment(user: IBookingUser, request: IBookingRequest): Promise<BookingResult> {
   const [master] = await db.select().from(masters).where(eq(masters.id, request.masterId));
   if (!master?.active) return bookingFail("Майстра не знайдено");
 

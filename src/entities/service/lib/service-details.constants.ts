@@ -1,16 +1,16 @@
-import { extraServiceDetails } from "./service-care.constants";
+import { EXTRA_SERVICE_DETAILS } from "@/entities/service/lib/service-care.constants";
 
 // constant
-export type ServiceDetails = {
+export interface IServiceDetails {
   goal: string;
   forWhom: string[];
   effects: string[];
   contraindications: string[];
   preparation: string[];
   aftercare?: string[];
-};
+}
 
-export const serviceDetails: Record<string, ServiceDetails> = {
+export const SERVICE_DETAILS: Record<string, IServiceDetails> = {
   "Класичний масаж спини": {
     "goal": "Знімає напругу в м'язах спини, шиї та плечей, покращує поставу й загальне самопочуття.",
     "forWhom": [
@@ -206,7 +206,7 @@ export const serviceDetails: Record<string, ServiceDetails> = {
   },
 };
 
-export const genericDetails: ServiceDetails = {
+export const GENERIC_DETAILS: IServiceDetails = {
   goal: "Деталі процедури уточнюйте в майстра перед записом.",
   forWhom: ["Усім, хто хоче подбати про себе й відновитися"],
   effects: ["Розслаблення та відновлення"],
@@ -214,7 +214,6 @@ export const genericDetails: ServiceDetails = {
   preparation: ["Повідомте майстра про травми, алергії та самопочуття"],
 };
 
-// Services added later keep their details in service-care.constants (merged here so lookups stay in one place).
-Object.assign(serviceDetails, extraServiceDetails);
+Object.assign(SERVICE_DETAILS, EXTRA_SERVICE_DETAILS);
 
 export const MEDICAL_NOTE = "Інформація довідкова й не замінює консультацію лікаря. Якщо сумніваєтесь, чи підходить вам процедура, спершу порадьтесь із лікарем або майстром.";

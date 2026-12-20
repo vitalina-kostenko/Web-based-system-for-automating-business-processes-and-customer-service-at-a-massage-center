@@ -1,4 +1,4 @@
-import { ServicesCatalogPage } from "@/modules/services-catalog";
+import { ServicesCatalogPageComponent } from "@/modules/services-catalog";
 import { getT } from "@/shared/i18n/get-t.server";
 
 export async function generateMetadata() {
@@ -6,7 +6,13 @@ export async function generateMetadata() {
   return { title: t("Усі масажі") };
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ open?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { open } = await searchParams;
-  return <ServicesCatalogPage openId={open} />;
+  return <ServicesCatalogPageComponent openId={open} />;
 }

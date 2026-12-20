@@ -3,11 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { openMasterChatAction, openSupportChatAction } from "../api/chat.actions";
+import { openMasterChatAction, openSupportChatAction } from "@/features/chat/api/chat.actions";
 import { useT } from "@/shared/i18n";
 
+// interface
+interface IProps { target: { kind: "support" } | { kind: "master"; masterId: string }; label?: string }
+
 // component
-export function OpenChatButton({ target, label = "Написати" }: { target: { kind: "support" } | { kind: "master"; masterId: string }; label?: string }) {
+function OpenChatButtonComponent({ target, label = "Написати" }: IProps) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -29,3 +32,5 @@ export function OpenChatButton({ target, label = "Написати" }: { target:
     </div>
   );
 }
+
+export default OpenChatButtonComponent;

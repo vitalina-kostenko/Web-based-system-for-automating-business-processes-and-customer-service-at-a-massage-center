@@ -7,7 +7,7 @@ import { Field } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 // component
-export function TwoFactorForm() {
+function TwoFactorFormComponent() {
   const t = useT();
   const router = useRouter();
   const [backup, setBackup] = useState(false);
@@ -54,3 +54,5 @@ export function TwoFactorForm() {
     </form>
   );
 }
+
+export default TwoFactorFormComponent;

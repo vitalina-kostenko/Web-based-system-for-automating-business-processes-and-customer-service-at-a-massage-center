@@ -1,11 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 
-// Поля, які шифруються. Кожне має власний похідний ключ і власні додаткові дані (AAD),
-// тому шифротекст телефону неможливо підставити замість нотатки чи повідомлення.
 export type FieldPurpose = "user.phone" | "appointment.notes" | "message.body";
 
 // interface
-type MasterKey = { kid: string; key: Buffer };
+interface IMasterKey { kid: string; key: Buffer }
 
 // constant
 const V1 = "enc:v1:";
@@ -24,16 +22,14 @@ function parseKey(hex: string): Buffer {
   return key;
 }
 
-// Ідентифікатор ключа: перші 8 hex SHA-256 від ключа. Не розкриває ключ і не залежить від назви змінної.
 function keyId(key: Buffer) {
   return createHash("sha256").update(key).digest("hex").slice(0, 8);
 }
 
-// Перший ключ активний (ним шифруємо), решта лише для читання старих даних під час ротації
-function readKeyring(): MasterKey[] {
+function readKeyring(): IMasterKey[] {
   const list = (process.env.DATA_ENCRYPTION_KEYS ?? "").split(",").filter((part) => part.trim());
   if (process.env.DATA_ENCRYPTION_KEY) list.push(process.env.DATA_ENCRYPTION_KEY);
-  const ring: MasterKey[] = [];
+  const ring: IMasterKey[] = [];
   for (const hex of list) {
     const key = parseKey(hex);
     const kid = keyId(key);
@@ -51,8 +47,7 @@ function readKeyring(): MasterKey[] {
   return ring;
 }
 
-// HKDF-SHA256: окремий 256-бітний ключ для кожного поля з одного майстер-ключа
-function subkey(master: MasterKey, purpose: FieldPurpose) {
+function subkey(master: IMasterKey, purpose: FieldPurpose) {
   const cacheKey = `${master.kid}:${purpose}`;
   let derived = subkeys.get(cacheKey);
   if (!derived) {
@@ -66,7 +61,6 @@ function aad(kid: string, purpose: FieldPurpose) {
   return Buffer.from(`calma|v2|${kid}|${purpose}`);
 }
 
-// Доповнення до кратного 32 байтам (ISO/IEC 7816-4): довжина шифротексту не видає точну довжину телефону чи тексту
 function pad(data: Buffer) {
   const size = Math.ceil((data.length + 1) / BLOCK) * BLOCK;
   const out = Buffer.alloc(size);
@@ -102,7 +96,7 @@ export function encryptField(value: string | null | undefined, purpose: FieldPur
   return `${V2}${active.kid}:${b64(iv)}:${b64(cipher.getAuthTag())}:${b64(data)}`;
 }
 
-function decryptV2(value: string, purpose: FieldPurpose, ring: MasterKey[]) {
+function decryptV2(value: string, purpose: FieldPurpose, ring: IMasterKey[]) {
   const [kid, ...parts] = value.slice(V2.length).split(":");
   const master = ring.find((entry) => entry.kid === kid);
   if (!master) throw new Error(`Encryption key ${kid} is not configured`);
@@ -113,8 +107,7 @@ function decryptV2(value: string, purpose: FieldPurpose, ring: MasterKey[]) {
   return unpad(Buffer.concat([decipher.update(data), decipher.final()])).toString("utf8");
 }
 
-// Перший формат: AES-256-GCM безпосередньо майстер-ключем, без AAD. Лише читання.
-function decryptV1(value: string, ring: MasterKey[]) {
+function decryptV1(value: string, ring: IMasterKey[]) {
   const [iv, tag, data] = value.slice(V1.length).split(":").map((part) => Buffer.from(part, "base64url"));
   for (const master of ring) {
     try {
@@ -122,7 +115,7 @@ function decryptV1(value: string, ring: MasterKey[]) {
       decipher.setAuthTag(tag);
       return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
     } catch {
-      // наступний ключ
+      continue;
     }
   }
   throw new Error("No configured key can read this value");
@@ -136,7 +129,6 @@ export function decryptField(value: string | null | undefined, purpose: FieldPur
   return value.startsWith(V2) ? decryptV2(value, purpose, ring) : decryptV1(value, ring);
 }
 
-// Чи треба перешифрувати значення: відкритий текст, старий формат або неактивний ключ
 export function needsReencryption(value: string | null | undefined) {
   if (!value) return false;
   if (!value.startsWith(V2)) return true;

@@ -3,14 +3,18 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/shared/ui";
-import { changeEmailAction } from "../api/manage-account.actions";
+import { changeEmailAction } from "@/features/manage-account/api/manage-account.actions";
 import { useT } from "@/shared/i18n";
+import type { ActionMessage } from "@/shared/interfaces";
+
+// interface
+interface IProps { email: string }
 
 // component
-export function ChangeEmailForm({ email }: { email: string }) {
+function ChangeEmailFormComponent({ email }: IProps) {
   const t = useT();
   const router = useRouter();
-  const [message, setMessage] = useState<{ ok: boolean; text: string }>();
+  const [message, setMessage] = useState<ActionMessage>();
   const [pending, startTransition] = useTransition();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -47,3 +51,5 @@ export function ChangeEmailForm({ email }: { email: string }) {
     </form>
   );
 }
+
+export default ChangeEmailFormComponent;

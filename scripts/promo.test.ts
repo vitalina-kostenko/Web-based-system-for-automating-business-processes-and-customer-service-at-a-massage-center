@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyPromo, checkPromo } from "../src/entities/promo/lib/promo.util";
+import { applyPromo, checkPromo } from "@/entities/promo/lib/promo.util";
 
 const base = { kind: "percent" as const, value: 10, expiresAt: null, maxUses: null, usedCount: 0, active: true };
 

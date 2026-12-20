@@ -8,7 +8,6 @@ import { useT } from "@/shared/i18n";
 type InfoTipProps = { text: string; className?: string };
 
 // component
-// Pure-CSS popover: opens on hover and on keyboard focus, so it works without JS and is reachable by Tab.
 export function InfoTip({ text, className }: InfoTipProps) {
   const t = useT();
   // return

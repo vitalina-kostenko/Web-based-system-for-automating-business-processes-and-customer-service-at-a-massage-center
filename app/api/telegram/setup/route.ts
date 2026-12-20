@@ -18,7 +18,6 @@ const BOT_COMMANDS = [
 ];
 const BOT_DESCRIPTION = "Calma - масажний центр. Нагадую про візити, підказую, коли час записатись, і допомагаю перенести запис прямо тут. Щоб підключити, відкрийте в кабінеті «Нагадування».";
 const BOT_SHORT_DESCRIPTION = "Нагадування про візити і перенесення записів Calma";
-// English is the default; Telegram shows uk and ru to users whose app uses those languages.
 const PROFILE_LANGUAGES = [
   { code: undefined, locale: "en" },
   { code: "uk", locale: "uk" },
@@ -46,7 +45,6 @@ async function guard() {
   return null;
 }
 
-/** Shows where the bot webhook points now (admin only; the token and secret are never returned). */
 export const GET = withErrorHandling(async () => {
   const denied = await guard();
   if (denied) return denied;
@@ -55,7 +53,6 @@ export const GET = withErrorHandling(async () => {
   return NextResponse.json({ ok: Boolean(info.ok), url, pending_update_count, last_error_message, last_error_date }, { headers: NO_STORE });
 });
 
-/** Registers the webhook on this site's address using the server-side token and secret (admin only). */
 export const POST = withErrorHandling(async () => {
   const denied = await guard();
   if (denied) return denied;
@@ -69,7 +66,6 @@ export const POST = withErrorHandling(async () => {
     secret_token: process.env.TELEGRAM_WEBHOOK_SECRET,
     allowed_updates: ["message", "callback_query"],
   });
-  // The bot's profile: the command menu and the texts people see before pressing Start.
   const profile = result.ok
     ? await Promise.all([
         ...PROFILE_LANGUAGES.flatMap(({ code, locale }) => {

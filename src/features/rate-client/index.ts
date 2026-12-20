@@ -1,1 +1,1 @@
-export { RateClientForm } from "./ui/rate-client-form.component";
+export { default as RateClientFormComponent } from "@/features/rate-client/ui/rate-client-form.component";

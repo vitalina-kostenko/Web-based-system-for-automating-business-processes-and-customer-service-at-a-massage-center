@@ -1,2 +1,2 @@
-export { ProfileForm } from "./ui/profile-form.component";
-export { PasswordForm } from "./ui/password-form.component";
+export { default as ProfileFormComponent } from "@/features/edit-profile/ui/profile-form.component";
+export { default as PasswordFormComponent } from "@/features/edit-profile/ui/password-form.component";

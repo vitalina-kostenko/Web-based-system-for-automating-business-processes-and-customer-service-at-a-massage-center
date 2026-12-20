@@ -1,3 +1,6 @@
-import { MessagesPage } from "@/modules/messages";
+import { MessagesPageComponent } from "@/modules/messages";
 
-export default MessagesPage;
+// page
+export default function Page() {
+  return <MessagesPageComponent />;
+}

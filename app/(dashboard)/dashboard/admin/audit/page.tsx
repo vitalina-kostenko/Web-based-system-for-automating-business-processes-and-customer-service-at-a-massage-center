@@ -1,6 +1,12 @@
-import { AdminAuditPage } from "@/modules/admin-audit";
+import { AdminAuditPageComponent } from "@/modules/admin-audit";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ action?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { action } = await searchParams;
-  return <AdminAuditPage action={action} />;
+  return <AdminAuditPageComponent action={action} />;
 }

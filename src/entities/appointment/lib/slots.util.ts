@@ -1,24 +1,24 @@
-import { siteConfig } from "@/shared/constants/site.constants";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import type { WorkWindow } from "@/entities/master";
 
 // interface
-export type BusyInterval = { start: Date; end: Date };
+export interface IBusyInterval { start: Date; end: Date }
 
-type SlotParams = {
+interface ISlotParams {
   date: string;
   durationMin: number;
-  busy: BusyInterval[];
+  busy: IBusyInterval[];
   window?: WorkWindow;
   now?: Date;
-};
+}
 
 export function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date) {
   return aStart < bEnd && bStart < aEnd;
 }
 
-export function getFreeSlots({ date, durationMin, busy, window, now = new Date() }: SlotParams): Date[] {
+export function getFreeSlots({ date, durationMin, busy, window, now = new Date() }: ISlotParams): Date[] {
   if (window === null) return [];
-  const { start, end, stepMin } = siteConfig.workHours;
+  const { start, end, stepMin } = SITE_CONFIG.workHours;
   const openMin = window?.startMin ?? start * 60;
   const closeMin = window?.endMin ?? end * 60;
   const dayStart = new Date(`${date}T00:00:00`);

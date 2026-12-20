@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq, like } from "drizzle-orm";
-import { actionLimits, appointments, auditLog, db, masters, services, user } from "../src/shared/models";
-import { rateLimit } from "../src/shared/services/rate-limit/rate-limit.service";
-import { audit } from "../src/shared/services/audit/audit.service";
-import { encryptField } from "../src/shared/services/crypto/field-crypto.util";
-import { buildPersonalExport } from "../src/features/manage-account/api/export.service";
+import { actionLimits, appointments, auditLog, db, masters, services, user } from "@/shared/models";
+import { rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
+import { audit } from "@/shared/services/audit/audit.service";
+import { encryptField } from "@/shared/services/crypto/field-crypto.util";
+import { buildPersonalExport } from "@/features/manage-account/api/export.service";
 
 process.env.DATA_ENCRYPTION_KEY ??= "3c9e71b2a4d85f06e1b7c3a90d2f4e68b1a5c7d9e3f20416a8b6c4d2e0f1a3b5";
 const tag = randomUUID().slice(0, 8);
@@ -58,7 +58,7 @@ test("експорт: телефон і побажання розшифрова�
 });
 
 test("auth: зміна пошти й видалення акаунта напряму через /api/auth заборонені (лише з профілю з паролем)", async () => {
-  const { auth } = await import("../src/shared/services/auth/auth.config");
+  const { auth } = await import("@/shared/services/auth/auth.config");
   const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
   const email = `guard-${tag}@test.local`;
   const signUp = await auth.handler(

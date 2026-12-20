@@ -2,6 +2,70 @@
 
 Last reviewed on 20.12.2026: code, tests and the live site.
 
+## Defense in depth
+
+A request has to pass several independent layers before it can change data. Breaking one layer does not open the data.
+
+```mermaid
+flowchart TB
+  r([Request]) --> h["1. Edge and headers<br/>HTTPS + HSTS, CSP, X-Frame-Options DENY, nosniff"]
+  h --> a["2. Authentication<br/>Better Auth session cookie, 2FA (TOTP), verified email"]
+  a --> l["3. Rate limits<br/>per IP for auth, per user for actions, in Postgres"]
+  l --> z["4. Authorization<br/>requireUser / requireStaff / requireAdmin + record owner check"]
+  z --> v["5. Validation<br/>zod schemas, status machine, booking and money rules"]
+  v --> t["6. Transactions and locks<br/>advisory locks, conditional updates"]
+  t --> e["7. Data at rest<br/>field encryption v2, scrypt password hashes, hashed tokens"]
+  e --> o["8. Observability and recovery<br/>activity log, encrypted daily backup, point-in-time restore"]
+```
+
+## Sign-in with 2FA
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant A as Better Auth
+  participant RL as rate_limit (Postgres)
+  participant DB as Postgres
+  U->>A: email + password
+  A->>RL: sign-in counter for this IP (10/min)
+  alt over the limit
+    A-->>U: 429 too many attempts
+  else
+    A->>DB: scrypt verify
+    alt wrong password
+      A-->>U: 401 Invalid email or password
+    else 2FA enabled
+      A-->>U: ask for the 6-digit code
+      U->>A: TOTP code (or a backup code)
+      A->>RL: 2FA counter (5/min)
+      A->>DB: verify, create session
+      A-->>U: session cookie (httpOnly, secure)
+    else no 2FA
+      A->>DB: create session
+      A-->>U: session cookie
+    end
+  end
+```
+
+The error never says whether the email exists, so the form cannot be used to collect registered addresses.
+
+## Rate limits
+
+| Scope | Limit | Store |
+|---|---|---|
+| Sign-in | 10 per minute per IP | `rate_limit` |
+| Sign-up | 5 per minute per IP | `rate_limit` |
+| Password reset, resend verification | 3 per 5 minutes per IP | `rate_limit` |
+| 2FA code, backup code | 5 per minute per IP | `rate_limit` |
+| Email change, account deletion | 5 per 5 minutes | `rate_limit` |
+| Dashboard actions (payments, rescheduling, reviews, photos, ratings, schedule) | 20 per minute per user | `action_limits` |
+| Booking, payment | 10 per minute per user | `action_limits` |
+| Telegram bot | 20 messages and 40 button presses per minute per chat | `action_limits` |
+| Chat messages | 30 per minute per user | `action_limits` |
+
+Counters live in Postgres, not in memory, because Vercel runs many short-lived server instances that do not share memory.
+
 ## Threats and protections
 | Threat | Protection | Where in code | How it was checked |
 |---|---|---|---|

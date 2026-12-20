@@ -1,6 +1,6 @@
-export type Layout = { order: string[]; hidden: string[] };
+export interface ILayout { order: string[]; hidden: string[] }
 
-export function normalizeLayout(saved: Partial<Layout> | null | undefined, available: string[]): Layout {
+export function normalizeLayout(saved: Partial<ILayout> | null | undefined, available: string[]): ILayout {
   const known = new Set(available);
   const order: string[] = [];
   for (const id of saved?.order ?? []) if (known.has(id) && !order.includes(id)) order.push(id);
@@ -9,9 +9,9 @@ export function normalizeLayout(saved: Partial<Layout> | null | undefined, avail
   return { order, hidden };
 }
 
-export function sanitizeLayout(input: unknown, available: string[]): Layout | null {
+export function sanitizeLayout(input: unknown, available: string[]): ILayout | null {
   if (!input || typeof input !== "object") return null;
-  const { order, hidden } = input as Partial<Layout>;
+  const { order, hidden } = input as Partial<ILayout>;
   if (!Array.isArray(order) || !Array.isArray(hidden)) return null;
   if (![...order, ...hidden].every((x) => typeof x === "string")) return null;
   if (order.length > 50 || hidden.length > 50) return null;
@@ -28,11 +28,11 @@ export function moveItem(order: string[], id: string, to: number) {
   return next;
 }
 
-export function toggleHidden(layout: Layout, id: string): Layout {
+export function toggleHidden(layout: ILayout, id: string): ILayout {
   const hidden = layout.hidden.includes(id) ? layout.hidden.filter((x) => x !== id) : [...layout.hidden, id];
   return { order: layout.order, hidden };
 }
 
-export function visibleOrder(layout: Layout) {
+export function visibleOrder(layout: ILayout) {
   return layout.order.filter((id) => !layout.hidden.includes(id));
 }

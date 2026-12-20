@@ -7,7 +7,6 @@ import { cn } from "@/shared/utils/cn.util";
 type RevealProps = { children: ReactNode; className?: string; delay?: number };
 
 // component
-// Fades and lifts its content in once it scrolls into view (plays only once; respects reduced motion via CSS).
 export function Reveal({ children, className, delay = 0 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);

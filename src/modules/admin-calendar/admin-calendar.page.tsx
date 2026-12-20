@@ -3,18 +3,19 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { listAppointments } from "@/entities/appointment";
 import { listMastersWithSchedule } from "@/entities/master";
 import { requireAdmin } from "@/shared/services/auth/session.service";
-import { DayCalendar } from "@/widgets/day-calendar";
-import { localeTags } from "@/shared/i18n";
+import { DayCalendarComponent } from "@/modules/admin-calendar/elements";
+import { LOCALE_TAGS } from "@/shared/i18n";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // interface
-type AdminCalendarPageProps = { date?: string };
+interface IProps { date?: string }
 
 const toIso = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 // component
-export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
+async function AdminCalendarPageComponent({ date }: IProps) {
   const t = await getT();
   const locale = await getLocale();
   await requireAdmin();
@@ -29,7 +30,7 @@ export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="page-title">{t("Календар")}</h1>
+          <PageTitle>{t("Календар")}</PageTitle>
           <p className="page-lead">{t("Розклад усіх майстрів на обраний день. Кожен стовпець - один майстер, години йдуть згори вниз.")}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -37,7 +38,7 @@ export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
             <ChevronLeft className="size-4" />
           </Link>
           <span className="min-w-40 text-center text-sm font-medium">
-            {day.toLocaleDateString(localeTags[locale], { weekday: "long", day: "numeric", month: "long" })}
+            {day.toLocaleDateString(LOCALE_TAGS[locale], { weekday: "long", day: "numeric", month: "long" })}
           </span>
           <Link href={`?date=${toIso(next)}`} className="btn-outline size-10 px-0" aria-label={t("Наступний день")}>
             <ChevronRight className="size-4" />
@@ -46,7 +47,9 @@ export async function AdminCalendarPage({ date }: AdminCalendarPageProps) {
             {t("Сьогодні")}</Link>
         </div>
       </div>
-      <DayCalendar date={day} masters={masters.filter((m) => m.active)} items={items} />
+      <DayCalendarComponent date={day} masters={masters.filter((m) => m.active)} items={items} />
     </div>
   );
 }
+
+export default AdminCalendarPageComponent;

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchMasters } from "../src/entities/master/lib/match.util";
-import { avatarSvg, initialsOf, sniffImage } from "../src/shared/utils/avatar.util";
+import { matchMasters } from "@/entities/master/lib/match.util";
+import { avatarSvg, initialsOf, sniffImage } from "@/shared/utils/avatar.util";
 import { generateMasters, locationData, profiles } from "./demo-masters.script";
 
 const m = (id: string, painFocus: string[], locationId: string, experienceYears = 5) => ({ id, painFocus, locationId, experienceYears });

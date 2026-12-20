@@ -20,10 +20,12 @@ import { createLinkToken, setLinkOptions, unlinkUser } from "@/entities/telegram
 import { audit } from "@/shared/services/audit/audit.service";
 import { botUsername, isTelegramConfigured } from "@/shared/services/telegram/telegram.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Plain = { ok: true; message?: string; url?: string } | { ok: false; error: string };
+// interface
+type RemindersResult = ActionResult<{ message?: string; url?: string }>;
 
-export async function createTelegramLinkAction(): Promise<Plain> {
+export async function createTelegramLinkAction(): Promise<RemindersResult> {
   const user = await requireUser();
   const limit = await rateLimit(`tg-link:${user.id}`, 5, 300);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -32,7 +34,7 @@ export async function createTelegramLinkAction(): Promise<Plain> {
   return { ok: true, url: `https://t.me/${botUsername()}?start=${token}`, message: "Посилання діє 15 хвилин" };
 }
 
-export async function unlinkTelegramAction(): Promise<Plain> {
+export async function unlinkTelegramAction(): Promise<RemindersResult> {
   const user = await requireUser();
   await unlinkUser(user.id);
   await audit({ id: user.id }, "telegram.unlinked", { type: "user", id: user.id });
@@ -42,7 +44,7 @@ export async function unlinkTelegramAction(): Promise<Plain> {
 
 const optionsSchema = z.object({ remindVisits: z.boolean(), remindToBook: z.boolean() });
 
-export async function saveTelegramOptionsAction(input: z.infer<typeof optionsSchema>): Promise<Plain> {
+export async function saveTelegramOptionsAction(input: z.infer<typeof optionsSchema>): Promise<RemindersResult> {
   const user = await requireUser();
   const parsed = optionsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Некоректні налаштування" };
@@ -59,7 +61,7 @@ const autoSchema = z.object({
   masterId: z.string().nullable(),
 });
 
-export async function saveAutoBookingAction(input: z.infer<typeof autoSchema>): Promise<Plain> {
+export async function saveAutoBookingAction(input: z.infer<typeof autoSchema>): Promise<RemindersResult> {
   const user = await requireUser();
   const limit = await rateLimit(`auto:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -94,7 +96,7 @@ export async function saveAutoBookingAction(input: z.infer<typeof autoSchema>): 
   return { ok: true, message: parsed.data.enabled ? "Автозапис увімкнено" : "Збережено, автозапис вимкнено" };
 }
 
-export async function toggleAutoBookingAction(input: { enabled: boolean }): Promise<Plain> {
+export async function toggleAutoBookingAction(input: { enabled: boolean }): Promise<RemindersResult> {
   const user = await requireUser();
   if (!(await getAutoBooking(user.id))) return { ok: false, error: "Спершу налаштуйте автозапис" };
   await patchAutoBooking(user.id, { enabled: input.enabled });
@@ -102,7 +104,7 @@ export async function toggleAutoBookingAction(input: { enabled: boolean }): Prom
   return { ok: true };
 }
 
-export async function removeAutoBookingAction(): Promise<Plain> {
+export async function removeAutoBookingAction(): Promise<RemindersResult> {
   const user = await requireUser();
   await deleteAutoBooking(user.id);
   revalidatePath("/dashboard", "layout");

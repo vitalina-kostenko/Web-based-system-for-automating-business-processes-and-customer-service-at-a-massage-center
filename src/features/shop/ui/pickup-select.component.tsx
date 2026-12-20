@@ -6,16 +6,16 @@ import { MapPin } from "lucide-react";
 import { setCityAction } from "@/features/select-city";
 import { useT } from "@/shared/i18n";
 
-import { Select } from "@/shared/ui";
+import { Select, Card } from "@/shared/ui";
 
 // interface
-type PickupSelectProps = {
+interface IProps {
   value: string;
   locations: { id: string; city: string; address: string }[];
-};
+}
 
 // component
-export function PickupSelect({ value, locations }: PickupSelectProps) {
+function PickupSelectComponent({ value, locations }: IProps) {
   const t = useT();
   const router = useRouter();
   const [current, setCurrent] = useState(value);
@@ -23,7 +23,7 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
   const place = locations.find((l) => l.id === current);
   // return
   return (
-    <section className="card flex flex-wrap items-center gap-3">
+    <Card as="section" className="flex flex-wrap items-center gap-3">
       <MapPin className="size-5 text-brand" />
       <div className="min-w-0 flex-1">
         <p className="text-base font-medium">{t("Де забрати замовлення")}</p>
@@ -48,6 +48,8 @@ export function PickupSelect({ value, locations }: PickupSelectProps) {
           </option>
         ))}
       </Select>
-    </section>
+    </Card>
   );
 }
+
+export default PickupSelectComponent;

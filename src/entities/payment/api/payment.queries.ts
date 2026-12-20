@@ -6,11 +6,11 @@ import { db, payments, type DbExecutor } from "@/shared/models";
 export type PaymentPurpose = (typeof payments.$inferInsert)["purpose"];
 export type PaymentRow = typeof payments.$inferSelect;
 
-export const paymentProvider = process.env.PAYMENT_PROVIDER ?? "mock";
+export const PAYMENT_PROVIDER = process.env.PAYMENT_PROVIDER ?? "mock";
 
 export async function createPayment(input: { userId: string; purpose: PaymentPurpose; amount: number; refId?: string }) {
   const id = randomUUID();
-  await db.insert(payments).values({ id, provider: paymentProvider, ...input });
+  await db.insert(payments).values({ id, provider: PAYMENT_PROVIDER, ...input });
   return id;
 }
 

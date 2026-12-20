@@ -7,8 +7,7 @@ import { requireUser } from "@/shared/services/auth/session.service";
 import { audit } from "@/entities/audit";
 import { sendMail } from "@/shared/services/mail/mail.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-
-type Result = { ok: true } | { ok: false; error: string };
+import type { ActionResult } from "@/shared/interfaces";
 
 function messageOf(error: unknown, fallback: string) {
   const message = (error as { body?: { message?: string }; message?: string })?.body?.message ?? (error as Error)?.message;
@@ -22,7 +21,7 @@ async function checkPassword(password: string) {
 
 const emailSchema = z.object({ newEmail: z.string().trim().toLowerCase().email(), password: z.string().min(1) });
 
-export async function changeEmailAction(input: z.infer<typeof emailSchema>): Promise<Result> {
+export async function changeEmailAction(input: z.infer<typeof emailSchema>): Promise<ActionResult> {
   const user = await requireUser();
   const limit = await rateLimit(`account:${user.id}`, 5, 300);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -48,7 +47,7 @@ export async function changeEmailAction(input: z.infer<typeof emailSchema>): Pro
 
 const deleteSchema = z.object({ password: z.string().min(1), confirm: z.string().transform((v) => v.trim().toUpperCase()).pipe(z.enum(["ВИДАЛИТИ", "DELETE", "УДАЛИТЬ"])) });
 
-export async function deleteAccountAction(input: { password: string; confirm: string }): Promise<Result> {
+export async function deleteAccountAction(input: { password: string; confirm: string }): Promise<ActionResult> {
   const user = await requireUser();
   const limit = await rateLimit(`account:${user.id}`, 5, 300);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };

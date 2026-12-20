@@ -7,18 +7,20 @@ import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
-import { clientCanWrite, viewerFor } from "./chat.service";
+import { clientCanWrite, viewerFor } from "@/features/chat/api/chat.service";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Result = { ok: true; id?: string } | { ok: false; error: string };
+// interface
+type ChatResult = ActionResult<{ id?: string }>;
 
-export async function openSupportChatAction(): Promise<Result> {
+export async function openSupportChatAction(): Promise<ChatResult> {
   const user = await requireUser();
   if (user.role !== "client") return { ok: false, error: "Чат підтримки доступний клієнтам" };
   const conversation = await findOrCreateConversation(user.id, "support", null);
   return { ok: true, id: conversation.id };
 }
 
-export async function openMasterChatAction(input: { masterId: string }): Promise<Result> {
+export async function openMasterChatAction(input: { masterId: string }): Promise<ChatResult> {
   const user = await requireUser();
   if (user.role !== "client") return { ok: false, error: "Лише для клієнтів" };
   const check = await clientCanWrite(user.id, "master", input.masterId);
@@ -29,7 +31,7 @@ export async function openMasterChatAction(input: { masterId: string }): Promise
 
 const sendSchema = z.object({ conversationId: z.string().min(1), body: z.string().min(1).max(4000) });
 
-export async function sendMessageAction(input: z.infer<typeof sendSchema>): Promise<Result> {
+export async function sendMessageAction(input: z.infer<typeof sendSchema>): Promise<ChatResult> {
   const user = await requireUser();
   const parsed = sendSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Порожнє повідомлення" };

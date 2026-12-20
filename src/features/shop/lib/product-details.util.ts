@@ -1,7 +1,7 @@
-import { categoryLabels, productInfo, productPhoto, type ProductCategory } from "@/entities/shop/client";
+import { CATEGORY_LABELS, PRODUCT_INFO, productPhoto, type ProductCategory } from "@/entities/shop/client";
 
 // interface
-export type ProductDetailsData = {
+export interface IProductDetailsData {
   id: string;
   name: string;
   category: string;
@@ -15,18 +15,17 @@ export type ProductDetailsData = {
   usage: string;
   caution: string;
   buyHref?: string;
-};
+}
 
-type Source = { id: string; name: string; category: ProductCategory; description: string; usedInSessions: boolean; usedFor: string };
+interface ISource { id: string; name: string; category: ProductCategory; description: string; usedInSessions: boolean; usedFor: string }
 
 // utils
-// Collects everything the details dialog shows, already translated, so the dialog itself can stay a small client component.
-export function buildProductDetails(product: Source, partnerName: string, price: string, t: (text: string) => string, buyHref?: string): ProductDetailsData {
-  const info = productInfo[product.id];
+export function buildProductDetails(product: ISource, partnerName: string, price: string, t: (text: string) => string, buyHref?: string): IProductDetailsData {
+  const info = PRODUCT_INFO[product.id];
   return {
     id: product.id,
     name: t(product.name),
-    category: t(categoryLabels[product.category]),
+    category: t(CATEGORY_LABELS[product.category]),
     partner: t(partnerName),
     price,
     description: t(product.description),

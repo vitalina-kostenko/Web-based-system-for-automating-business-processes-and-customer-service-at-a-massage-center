@@ -1,24 +1,24 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { siteConfig } from "@/shared/constants/site.constants";
+import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import { toRole, type Role } from "@/shared/constants/roles.constants";
-import { auth } from "./auth.config";
+import { auth } from "@/shared/services/auth/auth.config";
 
 // interface
-export type SessionUser = {
+export interface ISessionUser {
   id: string;
   name: string;
   email: string;
   role: Role;
-};
+}
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export async function getSessionUser(): Promise<ISessionUser | null> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) {
     const role = toRole((session.user as { role?: string }).role);
     return { id: session.user.id, name: session.user.name, email: session.user.email, role };
   }
-  if (!siteConfig.isClerkEnabled) return null;
+  if (!SITE_CONFIG.isClerkEnabled) return null;
   const { auth: clerkAuth, currentUser } = await import("@clerk/nextjs/server");
   const { userId } = await clerkAuth();
   if (!userId) return null;

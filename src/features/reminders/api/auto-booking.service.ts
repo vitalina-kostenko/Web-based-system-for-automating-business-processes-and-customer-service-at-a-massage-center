@@ -84,4 +84,3 @@ export async function runAutoBooking(row: AutoBookingRow, now = new Date()): Pro
   await patchAutoBooking(row.userId, { lastResult: reason });
   return lastError ? { status: "failed", reason } : { status: "no_slot" };
 }
-

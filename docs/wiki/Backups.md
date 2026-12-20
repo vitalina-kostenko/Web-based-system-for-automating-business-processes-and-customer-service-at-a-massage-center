@@ -9,6 +9,16 @@ Data is protected on two levels.
 
 Encrypted fields stay encrypted inside the backup: restoring it also needs the field encryption key, see [Encryption](Encryption).
 
+```mermaid
+flowchart LR
+  neon[(Neon Postgres)] -->|continuous| pitr[Point-in-time history]
+  sched[[GitHub Actions<br/>daily 03:17 Kyiv]] --> dump[pg_dump]
+  neon --> dump
+  dump --> gz[gzip] --> enc["openssl AES-256-CBC<br/>PBKDF2, 200 000 iterations"]
+  enc --> art[Run artifact, kept 14 days]
+  art -.restore.-> branch[(New Neon branch)]
+```
+
 ## Setup (once)
 1. GitHub → repository → Settings → Secrets and variables → Actions → New repository secret:
    - `DATABASE_URL`: Neon connection string (the same as in Vercel);

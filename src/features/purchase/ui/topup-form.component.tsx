@@ -4,13 +4,14 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/shared/utils/cn.util";
 import { TOPUP_BONUS_FROM, TOPUP_BONUS_PERCENT, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
-import { topUpAction } from "../api/purchase.actions";
+import { topUpAction } from "@/features/purchase/api/purchase.actions";
 import { useT } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
-const presets = [500, 1000, 3000, 5000];
+const PRESETS = [500, 1000, 3000, 5000];
 
 // component
-export function TopUpForm() {
+function TopUpFormComponent() {
   const t = useT();
   const router = useRouter();
   const [amount, setAmount] = useState(1000);
@@ -29,14 +30,14 @@ export function TopUpForm() {
 
   // return
   return (
-    <section className="card space-y-4">
+    <Card as="section" className="space-y-4">
       <div>
         <h2 className="font-semibold">{t("Поповнити гаманець")}</h2>
         <p className="text-sm text-muted">
           {t("Від")}{" "}{TOPUP_BONUS_FROM} {t("₴ нараховуємо +")}{TOPUP_BONUS_PERCENT}{t("% бонусом. Гаманцем можна оплачувати процедури й пакети.")}</p>
       </div>
       <div className="grid grid-cols-4 gap-2">
-        {presets.map((value) => (
+        {PRESETS.map((value) => (
           <button
             key={value}
             type="button"
@@ -65,6 +66,8 @@ export function TopUpForm() {
       <button className="btn-primary w-full" disabled={pending || amount < TOPUP_MIN || amount > TOPUP_MAX} onClick={submit}>
         {t("Поповнити на")}{" "}{amount} ₴
       </button>
-    </section>
+    </Card>
   );
 }
+
+export default TopUpFormComponent;

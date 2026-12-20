@@ -6,19 +6,22 @@ import { z } from "zod";
 import { db, subscriptions } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getPackage, grantPackage } from "@/entities/package";
-import { cancelPackageWithRefund } from "./cancel-package.service";
+import { cancelPackageWithRefund } from "@/features/purchase/api/cancel-package.service";
 import { notify } from "@/entities/notification";
 import { createPayment } from "@/entities/payment";
 import { chargeWallet } from "@/entities/wallet";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { SUPPORT_DAYS, SUPPORT_PRICE, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Result = { ok: true; redirect?: string; message?: string } | { ok: false; error: string };
+// interface
+type PurchaseResult = ActionResult<{ redirect?: string; message?: string }>;
+
 const DAY = 86_400_000;
 
 const topupSchema = z.object({ amount: z.number().int().min(TOPUP_MIN).max(TOPUP_MAX) });
 
-export async function topUpAction(input: z.infer<typeof topupSchema>): Promise<Result> {
+export async function topUpAction(input: z.infer<typeof topupSchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -30,7 +33,7 @@ export async function topUpAction(input: z.infer<typeof topupSchema>): Promise<R
 
 const buySchema = z.object({ packageId: z.string().min(1), method: z.enum(["wallet", "card"]) });
 
-export async function buyPackageAction(input: z.infer<typeof buySchema>): Promise<Result> {
+export async function buyPackageAction(input: z.infer<typeof buySchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -70,7 +73,7 @@ export async function buyPackageAction(input: z.infer<typeof buySchema>): Promis
 
 const supportSchema = z.object({ method: z.enum(["wallet", "card"]) });
 
-export async function buySupportAction(input: z.infer<typeof supportSchema>): Promise<Result> {
+export async function buySupportAction(input: z.infer<typeof supportSchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
@@ -105,7 +108,7 @@ export async function buySupportAction(input: z.infer<typeof supportSchema>): Pr
 
 const cancelSchema = z.object({ clientPackageId: z.string().min(1) });
 
-export async function cancelPackageAction(input: z.infer<typeof cancelSchema>): Promise<Result> {
+export async function cancelPackageAction(input: z.infer<typeof cancelSchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };

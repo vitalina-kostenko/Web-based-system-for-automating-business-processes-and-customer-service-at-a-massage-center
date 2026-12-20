@@ -2,20 +2,20 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { Check, Copy, UserPlus } from "lucide-react";
-import { inviteStaffAction } from "../api/manage-team.actions";
+import { inviteStaffAction } from "@/features/manage-team/api/manage-team.actions";
 import { useT } from "@/shared/i18n";
 
-import { Select } from "@/shared/ui";
+import { Select, Card } from "@/shared/ui";
 
 // interface
-type InviteStaffFormProps = {
+interface IProps {
   masters: { id: string; name: string }[];
-};
+}
 
 const NEW = "__new";
 
 // component
-export function InviteStaffForm({ masters }: InviteStaffFormProps) {
+function InviteStaffFormComponent({ masters }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   const [masterId, setMasterId] = useState(masters[0]?.id ?? NEW);
@@ -50,7 +50,7 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
 
   // return
   return (
-    <form onSubmit={onSubmit} className="card space-y-4">
+    <Card as="form" className="space-y-4" onSubmit={onSubmit}>
       <div className="flex items-center gap-2 font-semibold">
         <UserPlus className="size-5 text-brand" /> {t("Запросити працівника")}</div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -107,6 +107,8 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
       <button className="btn-primary" disabled={pending}>
         {pending ? t("Створюємо…") : t("Створити запрошення")}
       </button>
-    </form>
+    </Card>
   );
 }
+
+export default InviteStaffFormComponent;

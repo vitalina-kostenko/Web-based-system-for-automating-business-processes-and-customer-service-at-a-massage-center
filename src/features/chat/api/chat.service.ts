@@ -1,9 +1,8 @@
-import { getMasterChatOptions, getSupportAccess, type Viewer } from "@/entities/chat";
+import { getMasterChatOptions, getSupportAccess, type IViewer } from "@/entities/chat";
 import { getMasterByUserId } from "@/entities/master";
-import type { SessionUser } from "@/shared/services/auth/session.service";
+import type { ISessionUser } from "@/shared/services/auth/session.service";
 
-
-export async function viewerFor(user: SessionUser): Promise<Viewer> {
+export async function viewerFor(user: ISessionUser): Promise<IViewer> {
   const master = user.role === "staff" ? await getMasterByUserId(user.id) : null;
   return { id: user.id, role: user.role, masterId: master?.id ?? null };
 }
@@ -18,4 +17,3 @@ export async function clientCanWrite(clientId: string, kind: "master" | "support
     ? { ok: true as const }
     : { ok: false as const, error: "Чат із майстром відкривається після оплаченої консультації або з активним пакетом." };
 }
-

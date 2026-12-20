@@ -8,13 +8,12 @@ import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
 import { SUPPORT_DAYS } from "@/shared/constants/wellness.constants";
 import { audit } from "@/shared/services/audit/audit.service";
 import { notify } from "@/entities/notification";
-import { settlementNotice } from "../lib/settlement-notice.util";
+import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util";
 
 const DAY = 86_400_000;
 
 export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
   const payment = await settleInTransaction(paymentId, outcome);
-  // Told only after the commit, so nobody gets a letter about money that was rolled back.
   if (payment) {
     const notice = settlementNotice(payment.purpose, outcome, payment.amount);
     await notify(payment.userId, notice.title, notice.body, { link: notice.link, linkLabel: notice.linkLabel, rows: notice.rows }).catch(() => undefined);
@@ -79,7 +78,7 @@ async function settleInTransaction(paymentId: string, outcome: "paid" | "failed"
   });
 }
 
-export const returnPathByPurpose: Record<PaymentRow["purpose"], string> = {
+export const RETURN_PATH_BY_PURPOSE: Record<PaymentRow["purpose"], string> = {
   topup: "/dashboard/wallet",
   appointment: "/dashboard/appointments",
   package: "/dashboard/wallet",

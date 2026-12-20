@@ -7,7 +7,7 @@ import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type ServiceCardProps = {
+interface IProps {
   name: string;
   description: string;
   category: string;
@@ -16,10 +16,10 @@ type ServiceCardProps = {
   rating?: { average: number; total: number };
   selected?: boolean;
   onSelect?: () => void;
-};
+}
 
 // component
-export function ServiceCard({ name, description, category, durationMin, price, rating, selected, onSelect }: ServiceCardProps) {
+function ServiceCardComponent({ name, description, category, durationMin, price, rating, selected, onSelect }: IProps) {
   const t = useT();
   const body = (
     <>
@@ -51,3 +51,5 @@ export function ServiceCard({ name, description, category, durationMin, price, r
     </button>
   );
 }
+
+export default ServiceCardComponent;

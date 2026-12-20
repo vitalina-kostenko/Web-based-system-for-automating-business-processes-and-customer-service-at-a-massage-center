@@ -2,21 +2,21 @@
 
 import { useState, useTransition } from "react";
 import type { AppointmentStatus } from "@/entities/appointment/client";
-import { toggleLateArrivalAction, updateStatusAction } from "../api/manage-appointment.actions";
+import { toggleLateArrivalAction, updateStatusAction } from "@/features/manage-appointment/api/manage-appointment.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type StatusActionsProps = {
+interface IProps {
   id: string;
   status: AppointmentStatus;
   canManage: boolean;
   startsAt?: Date;
   arrivedLate?: boolean;
   started?: boolean;
-};
+}
 
 // component
-export function StatusActions({ id, status, canManage, startsAt, arrivedLate, started = false }: StatusActionsProps) {
+function StatusActionsComponent({ id, status, canManage, startsAt, arrivedLate, started = false }: IProps) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -71,3 +71,5 @@ export function StatusActions({ id, status, canManage, startsAt, arrivedLate, st
     </div>
   );
 }
+
+export default StatusActionsComponent;

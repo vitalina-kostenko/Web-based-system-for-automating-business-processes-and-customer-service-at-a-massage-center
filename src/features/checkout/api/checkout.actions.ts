@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getPayment } from "@/entities/payment";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { returnPathByPurpose, settlePayment } from "./settle.service";
+import { RETURN_PATH_BY_PURPOSE, settlePayment } from "@/features/checkout/api/settle.service";
 
 const schema = z.object({ paymentId: z.string().min(1), outcome: z.enum(["paid", "failed", "cancelled"]) });
 
@@ -20,5 +20,5 @@ export async function mockPayAction(input: z.infer<typeof schema>) {
   if (payment.provider !== "mock") return { ok: false as const, error: "Цей платіж обробляє банк" };
   await settlePayment(payment.id, parsed.data.outcome);
   revalidatePath("/dashboard", "layout");
-  return { ok: true as const, next: returnPathByPurpose[payment.purpose], purpose: payment.purpose, amount: payment.amount };
+  return { ok: true as const, next: RETURN_PATH_BY_PURPOSE[payment.purpose], purpose: payment.purpose, amount: payment.amount };
 }

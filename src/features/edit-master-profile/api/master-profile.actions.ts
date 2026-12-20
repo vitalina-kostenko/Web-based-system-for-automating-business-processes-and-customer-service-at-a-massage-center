@@ -7,8 +7,9 @@ import { z } from "zod";
 import { db, masterPhotos, masters } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { sniffImage } from "@/shared/utils/avatar.util";
-import { painFocusOptions } from "@/shared/constants/wellness.constants";
+import { PAIN_FOCUS_OPTIONS } from "@/shared/constants/wellness.constants";
 import { audit } from "@/entities/audit";
+import type { ActionResult } from "@/shared/interfaces";
 
 const year = z.number().int().min(1970).max(new Date().getFullYear());
 const schema = z.object({
@@ -17,13 +18,11 @@ const schema = z.object({
   bio: z.string().trim().max(1200),
   education: z.string().trim().max(300),
   experienceYears: z.number().int().min(0).max(60),
-  painFocus: z.array(z.enum(painFocusOptions)).max(6),
+  painFocus: z.array(z.enum(PAIN_FOCUS_OPTIONS)).max(6),
   diploma: z.object({ title: z.string().trim().min(2).max(160), institution: z.string().trim().min(2).max(160), year }).nullable(),
   certificates: z.array(z.object({ title: z.string().trim().min(2).max(160), issuer: z.string().trim().min(2).max(160), year })).max(12),
   locationId: z.string().nullable().optional(),
 });
-
-type Result = { ok: true } | { ok: false; error: string };
 
 async function canEdit(masterId: string) {
   const user = await requireUser();
@@ -33,7 +32,7 @@ async function canEdit(masterId: string) {
   return { user, master, allowed };
 }
 
-export async function saveMasterProfileAction(input: z.infer<typeof schema>): Promise<Result> {
+export async function saveMasterProfileAction(input: z.infer<typeof schema>): Promise<ActionResult> {
   const limited = await actionLimit("saveMasterProfileAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const parsed = schema.safeParse(input);
@@ -52,7 +51,7 @@ export async function saveMasterProfileAction(input: z.infer<typeof schema>): Pr
 
 const MAX_PHOTO = 300 * 1024;
 
-export async function uploadMasterPhotoAction(formData: FormData): Promise<Result> {
+export async function uploadMasterPhotoAction(formData: FormData): Promise<ActionResult> {
   const limited = await actionLimit("uploadMasterPhotoAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const masterId = String(formData.get("masterId") ?? "");
@@ -74,7 +73,7 @@ export async function uploadMasterPhotoAction(formData: FormData): Promise<Resul
   return { ok: true };
 }
 
-export async function removeMasterPhotoAction(input: { masterId: string }): Promise<Result> {
+export async function removeMasterPhotoAction(input: { masterId: string }): Promise<ActionResult> {
   const { user, master, allowed } = await canEdit(input.masterId);
   if (!master || !allowed) return { ok: false, error: "Недостатньо прав" };
   await db.delete(masterPhotos).where(eq(masterPhotos.masterId, input.masterId));

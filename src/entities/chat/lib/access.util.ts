@@ -3,22 +3,22 @@ import { FREE_SUPPORT_DAYS } from "@/shared/constants/wellness.constants";
 const DAY = 86_400_000;
 
 // interface
-export type SupportAccess = {
+export interface ISupportAccess {
   allowed: boolean;
   until: Date | null;
   source: "trial" | "package" | "subscription" | null;
-};
-export type Viewer = { id: string; role: "client" | "staff" | "admin" | "support"; masterId?: string | null };
-export type ConversationRef = { clientId: string; kind: "master" | "support"; masterId: string | null };
+}
+export interface IViewer { id: string; role: "client" | "staff" | "admin" | "support"; masterId?: string | null }
+export interface IConversationRef { clientId: string; kind: "master" | "support"; masterId: string | null }
 
 export function supportAccess(input: {
   userCreatedAt: Date;
   packageSupportUntil?: Date | null;
   subscriptionUntil?: Date | null;
   now?: Date;
-}): SupportAccess {
+}): ISupportAccess {
   const now = input.now ?? new Date();
-  const candidates: { source: SupportAccess["source"]; until: Date }[] = [
+  const candidates: { source: ISupportAccess["source"]; until: Date }[] = [
     { source: "trial", until: new Date(input.userCreatedAt.getTime() + FREE_SUPPORT_DAYS * DAY) },
   ];
   if (input.packageSupportUntil) candidates.push({ source: "package", until: input.packageSupportUntil });
@@ -33,7 +33,7 @@ export function masterChatAccess(input: { completedConsultation: boolean; active
   return { allowed: false as const, reason: input.visitedMaster ? ("needs_paid" as const) : ("never_visited" as const) };
 }
 
-export function canAccessConversation(conversation: ConversationRef, viewer: Viewer) {
+export function canAccessConversation(conversation: IConversationRef, viewer: IViewer) {
   if (viewer.role === "admin") return true;
   if (viewer.role === "client") return conversation.clientId === viewer.id;
   if (viewer.role === "support") return conversation.kind === "support";

@@ -1,23 +1,23 @@
-import { eq } from "drizzle-orm";
 import { Download, KeyRound, ShieldCheck, ShieldOff, UserRound, Database } from "lucide-react";
-import { PasswordForm, ProfileForm } from "@/features/edit-profile";
-import { ChangeEmailForm, DeleteAccountForm, TwoFactorSettings } from "@/features/manage-account";
-import { ProfileTabs } from "@/widgets/profile-tabs";
-import { roleLabels } from "@/shared/constants/roles.constants";
+import { PasswordFormComponent, ProfileFormComponent } from "@/features/edit-profile";
+import { ChangeEmailFormComponent, DeleteAccountFormComponent, TwoFactorSettingsComponent } from "@/features/manage-account";
+import { ProfileTabsComponent } from "@/modules/profile/elements";
+import { ROLE_LABELS } from "@/shared/constants/roles.constants";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { decryptField } from "@/shared/services/crypto/field-crypto.util";
-import { db, user as userTable } from "@/shared/models";
 import { initials } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
+import { getUserProfile } from "@/entities/user";
+import { Card } from "@/shared/ui";
+import { EmptyStateComponent } from "@/shared/components";
 
 // component
-export async function ProfilePage() {
+async function ProfilePageComponent() {
   const t = await getT();
   const user = await requireUser();
-  const [row] = await db.select().from(userTable).where(eq(userTable.id, user.id));
-  if (!row) return <p className="card text-sm text-muted">{t("Профіль керується через Clerk.")}</p>;
+  const row = await getUserProfile(user.id);
+  if (!row) return <EmptyStateComponent>{t("Профіль керується через Clerk.")}</EmptyStateComponent>;
 
-  const phone = decryptField(row.phone, "user.phone") ?? "";
+  const phone = row.phone;
   const twoFactor = Boolean(row.twoFactorEnabled);
 
   // return
@@ -33,7 +33,7 @@ export async function ProfilePage() {
             <h1 className="truncate text-2xl font-semibold tracking-tight">{t(row.name)}</h1>
             <p className="truncate text-sm text-muted">{row.email}</p>
             <div className="flex flex-wrap gap-2 pt-2">
-              <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium ring-1 ring-border">{t(roleLabels[user.role])}</span>
+              <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium ring-1 ring-border">{t(ROLE_LABELS[user.role])}</span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
                   twoFactor ? "bg-surface text-brand ring-brand/30" : "bg-surface text-warn ring-warn/30"
@@ -48,7 +48,7 @@ export async function ProfilePage() {
         </div>
       </section>
 
-      <ProfileTabs
+      <ProfileTabsComponent
         tabs={[
           {
             id: "personal",
@@ -56,10 +56,10 @@ export async function ProfilePage() {
             hint: t("Ім'я, телефон, email"),
             icon: <UserRound className="size-[18px]" />,
             content: (
-              <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
-                <ProfileForm name={row.name} email={row.email} phone={phone} />
-                <ChangeEmailForm email={row.email} />
-              </div>
+              <Card className="divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+                <ProfileFormComponent name={row.name} email={row.email} phone={phone} />
+                <ChangeEmailFormComponent email={row.email} />
+              </Card>
             ),
           },
           {
@@ -68,10 +68,10 @@ export async function ProfilePage() {
             hint: t("Пароль і двофакторний вхід"),
             icon: <KeyRound className="size-[18px]" />,
             content: (
-              <div className="card divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
-                <PasswordForm />
-                <TwoFactorSettings enabled={twoFactor} required={user.role !== "client"} />
-              </div>
+              <Card className="divide-y divide-border [&>*]:py-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+                <PasswordFormComponent />
+                <TwoFactorSettingsComponent enabled={twoFactor} required={user.role !== "client"} />
+              </Card>
             ),
           },
           {
@@ -81,15 +81,15 @@ export async function ProfilePage() {
             icon: <Database className="size-[18px]" />,
             content: (
               <div className="space-y-5">
-                <section className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <Card as="section" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="font-semibold">{t("Мої дані")}</h2>
                     <p className="text-sm text-muted">{t("Завантажте все, що ми зберігаємо про вас, одним файлом JSON.")}</p>
                   </div>
                   <a href="/api/me/export" className="btn-outline shrink-0">
                     <Download className="size-4" /> {t("Завантажити")}</a>
-                </section>
-                <DeleteAccountForm
+                </Card>
+                <DeleteAccountFormComponent
                   disabledReason={
                     user.role === "admin" ? t("Акаунт власника центру видаляється лише разом із центром. Зверніться до розробника.") : undefined
                   }
@@ -102,3 +102,5 @@ export async function ProfilePage() {
     </div>
   );
 }
+
+export default ProfilePageComponent;

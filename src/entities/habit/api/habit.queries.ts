@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, gte } from "drizzle-orm";
 import { db, habitCheckins, habitRewards, habits, type DbExecutor } from "@/shared/models";
-import { bestStreak, currentStreak, dayKey, lastDays, nextMilestone, shiftDay } from "../lib/streak.util";
+import { bestStreak, currentStreak, dayKey, lastDays, nextMilestone, shiftDay } from "@/entities/habit/lib/streak.util";
 
 export const MAX_ACTIVE_HABITS = 8;
 

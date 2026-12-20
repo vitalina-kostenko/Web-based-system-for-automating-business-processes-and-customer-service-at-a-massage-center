@@ -1,6 +1,6 @@
 import { and, eq, gt, inArray, lt } from "drizzle-orm";
 import { db, reminderLog, telegramLinks, telegramLinkTokens, type DbExecutor } from "@/shared/models";
-import { hashToken, LINK_TOKEN_TTL_MS, newLinkToken } from "../lib/token.util";
+import { hashToken, LINK_TOKEN_TTL_MS, newLinkToken } from "@/entities/telegram/lib/token.util";
 
 export type TelegramLink = typeof telegramLinks.$inferSelect;
 

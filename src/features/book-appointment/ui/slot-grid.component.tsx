@@ -2,17 +2,17 @@
 
 import { cn } from "@/shared/utils/cn.util";
 import { formatTime } from "@/shared/utils/format.util";
-import { useT, useLocale, localeTags } from "@/shared/i18n";
+import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
 
 // interface
-type SlotGridProps = {
+interface IProps {
   slots: string[];
   value: string;
   onChange: (iso: string) => void;
-};
+}
 
 // component
-export function SlotGrid({ slots, value, onChange }: SlotGridProps) {
+function SlotGridComponent({ slots, value, onChange }: IProps) {
   const locale = useLocale();
   const t = useT();
   if (slots.length === 0) {
@@ -31,9 +31,11 @@ export function SlotGrid({ slots, value, onChange }: SlotGridProps) {
             value === iso ? "border-brand bg-brand text-white dark:text-bg" : "border-border hover:bg-soft",
           )}
         >
-          {formatTime(new Date(iso), localeTags[locale])}
+          {formatTime(new Date(iso), LOCALE_TAGS[locale])}
         </button>
       ))}
     </div>
   );
 }
+
+export default SlotGridComponent;

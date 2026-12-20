@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { appointments, db, masters } from "@/shared/models";
-import { fail } from "@/shared/interfaces/action-result.types";
+import { fail } from "@/shared/interfaces";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getAppointmentView, isEditable, listRescheduleSlots, rescheduleAppointment, rescheduleNotice } from "@/entities/appointment";
 import { notify } from "@/entities/notification";

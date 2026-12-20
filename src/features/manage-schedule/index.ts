@@ -1,1 +1,1 @@
-export { ScheduleForm } from "./ui/schedule-form.component";
+export { default as ScheduleFormComponent } from "@/features/manage-schedule/ui/schedule-form.component";

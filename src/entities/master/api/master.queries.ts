@@ -12,7 +12,7 @@ import {
   type DbExecutor,
 } from "@/shared/models";
 import { hashInviteToken } from "@/shared/services/auth/invite-token.util";
-import type { WorkWindow } from "../model/master.types";
+import type { WorkWindow } from "@/entities/master/model/master.types";
 
 export async function listMastersWithSchedule() {
   const [masterRows, scheduleRows] = await Promise.all([
@@ -76,7 +76,6 @@ export async function listTeam() {
   }));
 }
 
-
 export async function getMasterProfile(id: string) {
   const [row] = await db
     .select({ master: masters, city: locations.city, address: locations.address })
@@ -123,7 +122,6 @@ export async function getMasterPhoto(id: string) {
   return row ?? null;
 }
 
-// Пошта з чинного запрошення: за нею форма реєстрації підставляє адресу сама
 export async function findOpenInviteEmail(token: string) {
   const [invite] = await db
     .select({ email: staffInvites.email, expiresAt: staffInvites.expiresAt, acceptedAt: staffInvites.acceptedAt })
@@ -131,4 +129,19 @@ export async function findOpenInviteEmail(token: string) {
     .where(eq(staffInvites.tokenHash, hashInviteToken(token)));
   if (!invite || invite.acceptedAt || invite.expiresAt <= new Date()) return null;
   return invite.email;
+}
+
+export async function listActiveMastersWithServices() {
+  const rows = await db
+    .select({ id: masters.id, name: masters.name, serviceId: masterServices.serviceId })
+    .from(masters)
+    .innerJoin(masterServices, eq(masterServices.masterId, masters.id))
+    .where(eq(masters.active, true));
+  const grouped = new Map<string, { id: string; name: string; serviceIds: string[] }>();
+  for (const row of rows) {
+    const entry = grouped.get(row.id) ?? { id: row.id, name: row.name, serviceIds: [] };
+    entry.serviceIds.push(row.serviceId);
+    grouped.set(row.id, entry);
+  }
+  return [...grouped.values()];
 }

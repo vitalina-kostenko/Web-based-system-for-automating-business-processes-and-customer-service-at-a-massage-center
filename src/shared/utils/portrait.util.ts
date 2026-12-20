@@ -10,7 +10,6 @@ export function isFemaleName(fullName: string) {
   return /[ая]$/.test(first);
 }
 
-// Stable stock portrait for masters without an uploaded photo; gender is taken from the first name.
 export function stockPortraitPath(id: string, fullName: string) {
   let hash = 0;
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;

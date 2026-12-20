@@ -4,18 +4,19 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreditCard, Wallet } from "lucide-react";
-import { buyPackageAction, buySupportAction } from "../api/purchase.actions";
+import { buyPackageAction, buySupportAction } from "@/features/purchase/api/purchase.actions";
 import { useT } from "@/shared/i18n";
+import type { ActionMessage } from "@/shared/interfaces";
 
 // interface
-type BuyButtonsProps = { target: { kind: "package"; packageId: string } | { kind: "support" }; walletBalance: number; price: number };
+interface IProps { target: { kind: "package"; packageId: string } | { kind: "support" }; walletBalance: number; price: number }
 
 // component
-export function BuyButtons({ target, walletBalance, price }: BuyButtonsProps) {
+function BuyButtonsComponent({ target, walletBalance, price }: IProps) {
   const t = useT();
   const walletEnough = walletBalance >= price;
   const router = useRouter();
-  const [message, setMessage] = useState<{ ok: boolean; text: string }>();
+  const [message, setMessage] = useState<ActionMessage>();
   const [pending, startTransition] = useTransition();
 
   function buy(method: "wallet" | "card") {
@@ -57,3 +58,5 @@ export function BuyButtons({ target, walletBalance, price }: BuyButtonsProps) {
     </div>
   );
 }
+
+export default BuyButtonsComponent;

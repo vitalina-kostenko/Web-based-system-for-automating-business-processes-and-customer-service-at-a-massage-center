@@ -1,6 +1,6 @@
 import { inferAdditionalFields, twoFactorClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import type { auth } from "./auth.config";
+import type { auth } from "@/shared/services/auth/auth.config";
 
 export const authClient = createAuthClient({
   plugins: [

@@ -1,17 +1,17 @@
 "use client";
 
 import { useT } from "@/shared/i18n";// interface
-type PromoInputProps = {
+interface IProps {
   code: string;
   onCode: (value: string) => void;
   onApply: () => void;
   applied: boolean;
   error: string;
   disabled: boolean;
-};
+}
 
 // component
-export function PromoInput({ code, onCode, onApply, applied, error, disabled }: PromoInputProps) {
+function PromoInputComponent({ code, onCode, onApply, applied, error, disabled }: IProps) {
   const t = useT();
   // return
   return (
@@ -31,3 +31,5 @@ export function PromoInput({ code, onCode, onApply, applied, error, disabled }: 
     </div>
   );
 }
+
+export default PromoInputComponent;

@@ -1,15 +1,11 @@
 // interface
-export type EmailContent = {
-  /** Heading inside the letter. */
+export interface IEmailContent {
   title: string;
-  /** Main paragraph. Plain text: it is escaped here. */
   intro: string;
-  /** Key facts shown as a small table (amount, date, package...). */
   rows?: { label: string; value: string }[];
   button?: { label: string; url: string };
-  /** Extra small print under the button, before the standard anti-phishing footer. */
   note?: string;
-};
+}
 
 // constant
 const BRAND = "#1d4a3e";
@@ -20,7 +16,6 @@ export function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-/** Only http(s) links may become buttons, so a template can never carry a javascript: URL. */
 export function safeUrl(url: string) {
   return /^https?:\/\//i.test(url) ? url : null;
 }
@@ -28,7 +23,7 @@ export function safeUrl(url: string) {
 const PHISHING_NOTE =
   "Calma ніколи не просить у листах пароль, код підтвердження чи дані банківської картки. Перш ніж натиснути кнопку, перевірте адресу сайту. Якщо лист здається підозрілим, просто проігноруйте його й напишіть нам.";
 
-export function renderEmail(content: EmailContent, siteName = "Calma") {
+export function renderEmail(content: IEmailContent, siteName = "Calma") {
   const url = content.button ? safeUrl(content.button.url) : null;
   const rows = (content.rows ?? [])
     .map(

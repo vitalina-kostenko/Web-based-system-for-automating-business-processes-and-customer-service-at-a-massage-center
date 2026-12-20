@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { BellRing } from "lucide-react";
-import { joinWaitlistAction } from "../api/join-waitlist.actions";
+import { joinWaitlistAction } from "@/features/join-waitlist/api/join-waitlist.actions";
 import { useT } from "@/shared/i18n";
 
 // interface
-type WaitlistButtonProps = { serviceId: string; masterId: string; date: string };
+interface IProps { serviceId: string; masterId: string; date: string }
 
 // component
-export function WaitlistButton({ serviceId, masterId, date }: WaitlistButtonProps) {
+function WaitlistButtonComponent({ serviceId, masterId, date }: IProps) {
   const t = useT();
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -27,3 +27,5 @@ export function WaitlistButton({ serviceId, masterId, date }: WaitlistButtonProp
     </div>
   );
 }
+
+export default WaitlistButtonComponent;

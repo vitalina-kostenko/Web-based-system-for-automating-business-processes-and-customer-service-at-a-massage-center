@@ -1,13 +1,13 @@
-import { Field, Select } from "@/shared/ui";
-import { createPromoAction } from "../api/manage-promo.actions";
+import { Field, Select, Card } from "@/shared/ui";
+import { createPromoAction } from "@/features/manage-promo/api/manage-promo.actions";
 import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export async function PromoForm() {
+async function PromoFormComponent() {
   const t = await getT();
   // return
   return (
-    <form action={createPromoAction} className="card grid gap-4 sm:grid-cols-2">
+    <Card as="form" className="grid gap-4 sm:grid-cols-2" action={createPromoAction}>
       <Field label={t("Код")} name="code" required minLength={3} maxLength={20} placeholder="SPRING10" />
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">{t("Тип знижки")}</span>
@@ -22,6 +22,8 @@ export async function PromoForm() {
       <div className="flex items-end">
         <button className="btn-primary">{t("Створити промокод")}</button>
       </div>
-    </form>
+    </Card>
   );
 }
+
+export default PromoFormComponent;

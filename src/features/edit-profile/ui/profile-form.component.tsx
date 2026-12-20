@@ -7,14 +7,14 @@ import { Field } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 // interface
-type ProfileFormProps = {
+interface IProps {
   name: string;
   email: string;
   phone: string;
-};
+}
 
 // component
-export function ProfileForm({ name, email, phone }: ProfileFormProps) {
+function ProfileFormComponent({ name, email, phone }: IProps) {
   const t = useT();
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -51,3 +51,5 @@ export function ProfileForm({ name, email, phone }: ProfileFormProps) {
     </form>
   );
 }
+
+export default ProfileFormComponent;

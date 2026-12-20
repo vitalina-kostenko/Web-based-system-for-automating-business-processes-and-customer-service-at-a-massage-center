@@ -1,4 +1,3 @@
-
 export const TIME_ZONE = "Europe/Kyiv";
 
 export function dayKey(date: Date, timeZone = TIME_ZONE) {
@@ -35,25 +34,25 @@ export function bestStreak(dates: Iterable<string>) {
   return best;
 }
 
-export const milestones = [
+export const MILESTONES = [
   { days: 7, amount: 50, title: "Тиждень поспіль" },
   { days: 30, amount: 300, title: "Місяць поспіль" },
   { days: 100, amount: 1000, title: "100 днів поспіль" },
 ] as const;
 
 export function newMilestones(streak: number, alreadyGiven: number[]) {
-  return milestones.filter((m) => streak >= m.days && !alreadyGiven.includes(m.days));
+  return MILESTONES.filter((m) => streak >= m.days && !alreadyGiven.includes(m.days));
 }
 
 export function nextMilestone(streak: number) {
-  return milestones.find((m) => streak < m.days) ?? null;
+  return MILESTONES.find((m) => streak < m.days) ?? null;
 }
 
 export function lastDays(today: string, count: number) {
   return Array.from({ length: count }, (_, i) => shiftDay(today, i - count + 1));
 }
 
-export const habitTemplates = [
+export const HABIT_TEMPLATES = [
   { key: "yoga", title: "Йога 15 хвилин", days: null },
   { key: "stretch_neck", title: "Розтяжка шиї й плечей", days: null },
   { key: "walk", title: "Прогулянка 30 хвилин", days: null },
@@ -64,4 +63,4 @@ export const habitTemplates = [
   { key: "after_water", title: "Після масажу: більше води", days: 2 },
   { key: "after_warm", title: "Після масажу: тепло, без протягів", days: 2 },
 ] as const;
-export type HabitTemplate = (typeof habitTemplates)[number]["key"];
+export type HabitTemplate = (typeof HABIT_TEMPLATES)[number]["key"];

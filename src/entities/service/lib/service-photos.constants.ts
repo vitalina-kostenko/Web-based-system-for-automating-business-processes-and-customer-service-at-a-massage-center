@@ -1,6 +1,5 @@
 // constant
-// Thematic stock photo per service (public/photos/services). Keyed by service name, with a neutral fallback.
-export const servicePhotos: Record<string, string> = {
+export const SERVICE_PHOTOS: Record<string, string> = {
   "Масаж обличчя": "face",
   "Класичний масаж спини": "back",
   "Консультація з майстром": "consult",
@@ -20,5 +19,5 @@ export const servicePhotos: Record<string, string> = {
 };
 
 export function servicePhoto(name: string) {
-  return `/photos/services/${servicePhotos[name] ?? "back"}.jpg`;
+  return `/photos/services/${SERVICE_PHOTOS[name] ?? "back"}.jpg`;
 }

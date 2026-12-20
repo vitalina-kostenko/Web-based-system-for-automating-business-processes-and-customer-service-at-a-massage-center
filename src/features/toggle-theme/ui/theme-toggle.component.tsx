@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import { useT } from "@/shared/i18n";
 
 // component
-export function ThemeToggle() {
+function ThemeToggleComponent() {
   const t = useT();
   const { resolvedTheme, setTheme } = useTheme();
   // return
@@ -21,3 +21,5 @@ export function ThemeToggle() {
     </button>
   );
 }
+
+export default ThemeToggleComponent;

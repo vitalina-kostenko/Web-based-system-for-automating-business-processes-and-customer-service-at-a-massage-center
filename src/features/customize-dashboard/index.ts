@@ -1,2 +1,2 @@
-export { DashboardGrid } from "./ui/dashboard-grid.component";
-export { clientWidgets, clientWidgetIds } from "./model/widgets.config";
+export { default as DashboardGridComponent } from "@/features/customize-dashboard/ui/dashboard-grid.component";
+export { CLIENT_WIDGETS, clientWidgetIds } from "@/features/customize-dashboard/model/widgets.config";

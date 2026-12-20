@@ -1,1 +1,1 @@
-export { ReschedulePanel } from "./ui/reschedule-panel.component";
+export { default as ReschedulePanelComponent } from "@/features/reschedule-appointment/ui/reschedule-panel.component";

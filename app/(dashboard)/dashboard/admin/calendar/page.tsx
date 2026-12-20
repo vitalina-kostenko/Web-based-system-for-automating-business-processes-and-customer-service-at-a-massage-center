@@ -1,6 +1,12 @@
-import { AdminCalendarPage } from "@/modules/admin-calendar";
+import { AdminCalendarPageComponent } from "@/modules/admin-calendar";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+// interface
+interface IProps {
+  searchParams: Promise<{ date?: string }>;
+}
+
+// page
+export default async function Page({ searchParams }: IProps) {
   const { date } = await searchParams;
-  return <AdminCalendarPage date={date} />;
+  return <AdminCalendarPageComponent date={date} />;
 }

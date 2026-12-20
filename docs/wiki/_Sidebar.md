@@ -4,6 +4,8 @@
 - [Features](Features)
 - [Roles and Access](Roles-and-Access)
 - [Architecture](Architecture)
+- [Booking Flow](Booking-Flow)
+- [Payments and Wallet](Payments-and-Wallet)
 - [Database](Database)
 - [Security](Security)
 - [Encryption](Encryption)

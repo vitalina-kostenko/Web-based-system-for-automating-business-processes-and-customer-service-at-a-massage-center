@@ -1,1 +1,1 @@
-export * from "./admin-team.page";
+export { default as AdminTeamPageComponent } from "@/modules/admin-team/admin-team.page";

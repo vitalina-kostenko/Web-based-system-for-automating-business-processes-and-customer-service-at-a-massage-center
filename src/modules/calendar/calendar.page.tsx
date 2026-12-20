@@ -1,12 +1,13 @@
 import { listAppointments, planNextVisit } from "@/entities/appointment";
 import { getPreferences } from "@/entities/preference";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { frequencyLabels, type VisitFrequency } from "@/shared/constants/wellness.constants";
-import { VisitCalendar } from "@/widgets/visit-calendar";
+import { FREQUENCY_LABELS, type VisitFrequency } from "@/shared/constants/wellness.constants";
+import { VisitCalendarComponent } from "@/modules/calendar/elements";
 import { getT } from "@/shared/i18n/get-t.server";
+import { PageTitle } from "@/shared/ui";
 
 // interface
-type CalendarPageProps = { month?: string };
+interface IProps { month?: string }
 
 function parseMonth(value?: string) {
   const match = value?.match(/^(\d{4})-(\d{2})$/);
@@ -17,7 +18,7 @@ function parseMonth(value?: string) {
 }
 
 // component
-export async function CalendarPage({ month }: CalendarPageProps) {
+async function CalendarPageComponent({ month }: IProps) {
   const t = await getT();
   const user = await requireUser();
   const [items, preferences] = await Promise.all([listAppointments({ userId: user.id }), getPreferences(user.id)]);
@@ -27,14 +28,14 @@ export async function CalendarPage({ month }: CalendarPageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">{t("Мій календар")}</h1>
+        <PageTitle>{t("Мій календар")}</PageTitle>
         <p className="text-sm text-muted">
           {preferences
-            ? t("Ваш графік: {v1}. Пунктиром позначено, коли варто прийти знову.", { v1: t(frequencyLabels[preferences.frequencyDays as VisitFrequency] ?? `кожні ${preferences.frequencyDays} дн.`).toLowerCase() })
+            ? t("Ваш графік: {v1}. Пунктиром позначено, коли варто прийти знову.", { v1: t(FREQUENCY_LABELS[preferences.frequencyDays as VisitFrequency] ?? `кожні ${preferences.frequencyDays} дн.`).toLowerCase() })
             : t("Пройдіть підбір масажу, і ми позначимо в календарі, коли варто прийти знову.")}
         </p>
       </div>
-      <VisitCalendar
+      <VisitCalendarComponent
         year={year}
         month={monthIndex}
         appointments={items}
@@ -44,3 +45,5 @@ export async function CalendarPage({ month }: CalendarPageProps) {
     </div>
   );
 }
+
+export default CalendarPageComponent;

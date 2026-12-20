@@ -5,27 +5,28 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import {
-  frequencyLabels,
-  goalLabels,
-  intensities,
-  intensityLabels,
+  FREQUENCY_LABELS,
+  GOAL_LABELS,
+  INTENSITIES,
+  INTENSITY_LABELS,
   MAX_GOALS,
-  timeOfDayLabels,
-  timesOfDay,
-  visitFrequencies,
-  wellnessGoals,
+  TIME_OF_DAY_LABELS,
+  TIMES_OF_DAY,
+  VISIT_FREQUENCIES,
+  WELLNESS_GOALS,
   type Intensity,
   type TimeOfDay,
   type WellnessGoal,
 } from "@/shared/constants/wellness.constants";
-import { saveOnboardingAction, type OnboardingInput } from "../api/onboarding.actions";
+import { saveOnboardingAction, type OnboardingInput } from "@/features/onboarding/api/onboarding.actions";
 import { useT } from "@/shared/i18n";
+import { Card } from "@/shared/ui";
 
 // interface
-type OnboardingFormProps = { initial?: OnboardingInput | null; cities?: { id: string; city: string }[]; initialCity?: string | null };
-type Option<T> = { value: T; label: string; hint?: string };
+interface IProps { initial?: OnboardingInput | null; cities?: { id: string; city: string }[]; initialCity?: string | null }
+interface IOption<T> { value: T; label: string; hint?: string }
 
-const steps = [
+const STEPS = [
   { title: "У якому місті вам зручно?", hint: "Покажемо майстрів і вільний час саме там" },
   { title: "Що ви чекаєте від масажу?", hint: `Оберіть до ${MAX_GOALS} варіантів` },
   { title: "Яку інтенсивність любите?", hint: "Майстер завжди підлаштує тиск на місці" },
@@ -34,14 +35,14 @@ const steps = [
   { title: "Нагадувати про наступний сеанс?", hint: "Нагадування з'являться в огляді та календарі" },
 ] as const;
 
-const intensityHints: Record<Intensity, string> = {
+const INTENSITY_HINTS: Record<Intensity, string> = {
   soft: "Погладжування, розслаблення",
   medium: "Класичне опрацювання м'язів",
   strong: "Глибоке опрацювання, спорт",
 };
 
 // component
-export function OnboardingForm({ initial, cities = [], initialCity = null }: OnboardingFormProps) {
+function OnboardingFormComponent({ initial, cities = [], initialCity = null }: IProps) {
   const t = useT();
   const router = useRouter();
   const [step, setStep] = useState(cities.length ? 0 : 1);
@@ -55,7 +56,7 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
   const [pending, startTransition] = useTransition();
 
   const answered = [!!city, goals.length > 0, !!intensity, !!frequencyDays, !!timeOfDay, true][step];
-  const last = step === steps.length - 1;
+  const last = step === STEPS.length - 1;
 
   function toggleGoal(goal: WellnessGoal) {
     setGoals((current) =>
@@ -82,7 +83,7 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
   }
 
   function choices<T extends string | number | boolean>(
-    options: Option<T>[],
+    options: IOption<T>[],
     isActive: (value: T) => boolean,
     onPick: (value: T) => void,
   ) {
@@ -122,23 +123,23 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
 
   // return
   return (
-    <section className="card space-y-6">
+    <Card as="section" className="space-y-6">
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm text-muted">
           <span>
-            {t("Крок")}{" "}{step + 1} {t("з")}{" "}{steps.length}
+            {t("Крок")}{" "}{step + 1} {t("з")}{" "}{STEPS.length}
           </span>
           <span className="flex items-center gap-1.5">
             <Sparkles className="size-4" /> {t("Безкоштовно")}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-soft">
-          <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
         </div>
       </div>
 
       <div>
-        <h2 className="text-xl font-semibold">{t(steps[step].title)}</h2>
-        <p className="text-sm text-muted">{t(steps[step].hint)}</p>
+        <h2 className="text-xl font-semibold">{t(STEPS[step].title)}</h2>
+        <p className="text-sm text-muted">{t(STEPS[step].hint)}</p>
       </div>
 
       {step === 0 &&
@@ -149,25 +150,25 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
         )}
       {step === 1 &&
         choices(
-          wellnessGoals.map((value) => ({ value, label: goalLabels[value] })),
+          WELLNESS_GOALS.map((value) => ({ value, label: GOAL_LABELS[value] })),
           (value) => goals.includes(value),
           toggleGoal,
         )}
       {step === 2 &&
         choices(
-          intensities.map((value) => ({ value, label: intensityLabels[value], hint: intensityHints[value] })),
+          INTENSITIES.map((value) => ({ value, label: INTENSITY_LABELS[value], hint: INTENSITY_HINTS[value] })),
           (value) => value === intensity,
           setIntensity,
         )}
       {step === 3 &&
         choices(
-          visitFrequencies.map((value) => ({ value, label: frequencyLabels[value] })),
+          VISIT_FREQUENCIES.map((value) => ({ value, label: FREQUENCY_LABELS[value] })),
           (value) => value === frequencyDays,
           setFrequency,
         )}
       {step === 4 &&
         choices(
-          timesOfDay.map((value) => ({ value, label: timeOfDayLabels[value] })),
+          TIMES_OF_DAY.map((value) => ({ value, label: TIME_OF_DAY_LABELS[value] })),
           (value) => value === timeOfDay,
           setTimeOfDay,
         )}
@@ -196,6 +197,8 @@ export function OnboardingForm({ initial, cities = [], initialCity = null }: Onb
           </button>
         )}
       </div>
-    </section>
+    </Card>
   );
 }
+
+export default OnboardingFormComponent;

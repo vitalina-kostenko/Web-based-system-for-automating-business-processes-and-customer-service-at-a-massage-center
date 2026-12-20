@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canChangeStatus, isEditable } from "../src/entities/appointment/lib/status.util";
+import { canChangeStatus, isEditable } from "@/entities/appointment/lib/status.util";
 
 const admin = { role: "admin", isOwner: false } as const;
 const owner = { role: "client", isOwner: true } as const;

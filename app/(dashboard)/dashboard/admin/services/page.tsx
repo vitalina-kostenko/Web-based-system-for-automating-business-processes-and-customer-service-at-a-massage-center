@@ -1,3 +1,3 @@
-import { AdminServicesPage } from "@/modules/admin-services";
+import { AdminServicesPageComponent } from "@/modules/admin-services";
 
-export default AdminServicesPage;
+export default AdminServicesPageComponent;
