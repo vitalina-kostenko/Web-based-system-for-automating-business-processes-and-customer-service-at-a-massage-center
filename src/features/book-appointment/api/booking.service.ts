@@ -181,7 +181,7 @@ export async function bookAppointment(user: BookingUser, request: BookingRequest
       discountPercent,
       promoCode: promoApplied ? promo?.code : undefined,
       promoDiscount,
-      notes: encryptField(request.notes),
+      notes: encryptField(request.notes, "appointment.notes"),
     });
     return { ok: true, appointmentId: id, price, method } as BookingResult;
   });

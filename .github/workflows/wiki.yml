@@ -20,12 +20,12 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if ! git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
-            echo "::error::Вікі ще не створено. Відкрийте вкладку Wiki, натисніть Create the first page і збережіть сторінку, потім перезапустіть цей workflow."
+            echo "::error::The wiki does not exist yet. Open the Wiki tab, click Create the first page, save it and rerun this workflow."
             exit 1
           fi
           rsync -a --delete --exclude .git docs/wiki/ wiki/
           cd wiki
           git add -A
-          if git diff --cached --quiet; then echo "Вікі вже актуальна"; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Wiki: оновлення з docs/wiki (${GITHUB_SHA::7})"
+          if git diff --cached --quiet; then echo "Wiki is up to date"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Wiki: update from docs/wiki (${GITHUB_SHA::7})"
           git push -q

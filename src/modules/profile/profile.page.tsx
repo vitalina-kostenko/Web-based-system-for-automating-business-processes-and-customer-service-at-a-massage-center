@@ -17,7 +17,7 @@ export async function ProfilePage() {
   const [row] = await db.select().from(userTable).where(eq(userTable.id, user.id));
   if (!row) return <p className="card text-sm text-muted">{t("Профіль керується через Clerk.")}</p>;
 
-  const phone = decryptField(row.phone) ?? "";
+  const phone = decryptField(row.phone, "user.phone") ?? "";
   const twoFactor = Boolean(row.twoFactorEnabled);
 
   // return
