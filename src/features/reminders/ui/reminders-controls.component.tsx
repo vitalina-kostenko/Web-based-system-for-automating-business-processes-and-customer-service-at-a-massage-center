@@ -59,24 +59,26 @@ export function TelegramCard({ linked, username, configured, remindVisits, remin
         <>
           <p className="text-sm text-muted">{t("Нагадування про візити й підказки «час записатись» прийдуть у Telegram. Керувати автозаписом можна командами прямо в чаті.")}</p>
           {!configured && <p className="text-sm text-warn">{t("Бот ще не підключено: власник центру має додати TELEGRAM_BOT_TOKEN (див. docs/telegram.md).")}</p>}
-          <button
-            className="btn-primary"
-            disabled={pending || !configured}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await createTelegramLinkAction();
-                if (!result.ok) return setMessage({ ok: false, text: result.error });
-                setUrl(result.url ?? "");
-                setMessage({ ok: true, text: result.message ?? "" });
-              })
-            }
-          >
-            <Send className="size-4" /> {t("Підключити Telegram")}</button>
-          {url && (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand">
-              {t("Відкрити бота й натиснути «Старт»")}{" "}<ExternalLink className="size-3.5" />
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+            <button
+              className="btn-primary"
+              disabled={pending || !configured}
+              onClick={() =>
+                startTransition(async () => {
+                  const result = await createTelegramLinkAction();
+                  if (!result.ok) return setMessage({ ok: false, text: result.error });
+                  setUrl(result.url ?? "");
+                  setMessage({ ok: true, text: result.message ?? "" });
+                })
+              }
+            >
+              <Send className="size-4" /> {t("Підключити Telegram")}</button>
+            {url && (
+              <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand">
+                {t("Відкрити бота й натиснути «Старт»")}{" "}<ExternalLink className="size-3.5" />
+              </a>
+            )}
+          </div>
         </>
       )}
       {note(message)}
