@@ -48,9 +48,11 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
     setPending(false);
     if (result.error) {
       setError(
-        result.error.status === 403
-          ? t("Підтвердіть пошту: ми надіслали лист із посиланням. Не прийшов? Спробуйте увійти ще раз через кілька хвилин.")
-          : result.error.status === 429
+        result.error.code === "INVALID_ORIGIN"
+          ? t("Увійти можна лише з основної адреси сайту. Відкрийте Calma за посиланням з вашого запрошення або закладки.")
+          : result.error.status === 403
+            ? t("Підтвердіть пошту: ми надіслали лист із посиланням. Не прийшов? Спробуйте увійти ще раз через кілька хвилин.")
+            : result.error.status === 429
             ? t("Забагато спроб. Зачекайте хвилину.")
             : result.error.status === 401
               ? t("Неправильна пошта або пароль")
