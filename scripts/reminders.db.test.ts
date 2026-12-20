@@ -5,7 +5,7 @@ import { eq, inArray, like } from "drizzle-orm";
 import {
   appointments, autoBookings, db, masters, masterSchedules, masterServices, notifications, reminderLog, services, telegramLinks, telegramLinkTokens, user,
 } from "../src/shared/models";
-import { claimReminder, consumeLinkToken, createLinkToken, getLink } from "../src/entities/telegram";
+import { claimReminder, consumeLinkToken, createLinkToken, getLink, setLinkLocale } from "../src/entities/telegram";
 import { getAutoBooking, saveAutoBooking } from "../src/entities/auto-booking";
 import { dayKey, shiftDay } from "../src/entities/habit";
 import { runAutoBooking } from "../src/features/reminders/api/auto-booking.service";
@@ -141,6 +141,8 @@ test("автозапис: клієнт уже записаний на цей д�
 test("щоденний прохід: нагадування про візит надсилається один раз, без повторів", async () => {
   const token = await createLinkToken(ids.u1);
   await handleUpdate({ message: { text: `/start ${token}`, chat: { id: chat("5"), type: "private" } } }, send);
+  assert.equal((await getLink(ids.u1))?.locale, "en", "мова бота за замовчуванням англійська");
+  await setLinkLocale(ids.u1, "uk");
   const soon = new Date(Date.now() + 20 * 3_600_000);
   await db.insert(appointments).values({ id: `rb-${tag}`, userId: ids.u1, masterId: ids.master, serviceId: ids.service, startsAt: soon, endsAt: new Date(soon.getTime() + 3_600_000), status: "confirmed", price: 500, clientName: "T", clientEmail: "t@test.local" });
   sent.length = 0;
@@ -208,6 +210,26 @@ test("бот: перенесення запису через кнопки, ли�
   assert.equal(await tap(`ms:${target}:abc`), "ignored");
   assert.equal(await tap(`md:${target}:not-a-date`), "ignored");
   assert.equal(await tap("zz:1:2"), "move-unavailable");
+});
+
+test("бот: мова за замовчуванням англійська, /language перемикає на лету", async () => {
+  const chatId = chat("5");
+  const tap = (data: string) => handleUpdate({ callback_query: { id: `lg-${data}`, data, message: { message_id: 3, chat: { id: chatId, type: "private" } } } }, send, new Date(), answer);
+  await setLinkLocale(ids.u1, "en");
+  sent.length = 0;
+  assert.equal(await handleUpdate({ message: { text: "/help", chat: { id: chatId, type: "private" } } }, send), "help");
+  assert.match(sent.at(-1)!.text, /upcoming visits/);
+  assert.equal(await handleUpdate({ message: { text: "/language", chat: { id: chatId, type: "private" } } }, send), "language");
+  const buttons = (sent.at(-1)!.options?.buttons ?? []).flat();
+  assert.deepEqual(buttons.map((button) => button.data), ["lg:en", "lg:uk", "lg:ru"]);
+  assert.equal(await tap("lg:uk"), "language-set");
+  assert.equal((await getLink(ids.u1))?.locale, "uk");
+  assert.match(sent.at(-1)!.text, /найближчі візити/);
+  assert.equal(await tap("lg:xx"), "ignored");
+  assert.equal((await getLink(ids.u1))?.locale, "uk", "невідома мова не міняє налаштування");
+  assert.equal(await tap("lg:ru"), "language-set");
+  assert.match(sent.at(-1)!.text, /ближайшие визиты/);
+  await setLinkLocale(ids.u1, "uk");
 });
 
 test("бот: чужий чат без прив'язки не може натискати кнопки", async () => {

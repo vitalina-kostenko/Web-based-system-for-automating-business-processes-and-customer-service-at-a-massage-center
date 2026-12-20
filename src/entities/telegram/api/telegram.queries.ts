@@ -67,3 +67,7 @@ export async function sentKeys(keys: string[]) {
   const rows = await db.select({ key: reminderLog.key }).from(reminderLog).where(inArray(reminderLog.key, keys));
   return new Set(rows.map((r) => r.key));
 }
+
+export async function setLinkLocale(userId: string, locale: string) {
+  await db.update(telegramLinks).set({ locale }).where(eq(telegramLinks.userId, userId));
+}

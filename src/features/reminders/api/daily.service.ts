@@ -16,6 +16,7 @@ import {
 } from "@/entities/telegram";
 import { toDateKey } from "@/entities/appointment";
 import { escapeHtml, sendTelegram, type SendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
+import { defaultLocale, isLocale, localeTags, makeT } from "@/shared/i18n";
 import { siteConfig } from "@/shared/constants/site.constants";
 import { runAutoBooking } from "./auto-booking.service";
 
@@ -64,6 +65,8 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
 
   const autoUsers = new Set((await listEnabledAutoBookings()).map((r) => r.userId));
   for (const link of await listLinks()) {
+    const locale = isLocale(link.locale) ? link.locale : defaultLocale;
+    const t = makeT(locale);
     const visits = await listAppointments({ userId: link.userId });
     if (link.remindVisits) {
       const due = visitsToRemind(visits, now, new Set());
@@ -77,14 +80,14 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
           title: `${visit.serviceName} · ${siteConfig.name}`,
           startsAt: visit.startsAt,
           endsAt: visit.endsAt,
-          details: `Майстер: ${row?.master ?? ""}`,
+          details: `${t("Майстер")}: ${t(row?.master ?? "")}`,
           location: row?.city ?? undefined,
         });
-        const text = visitText({ serviceName: visit.serviceName, startsAt: visit.startsAt, master: row?.master });
+        const text = visitText({ serviceName: visit.serviceName, startsAt: visit.startsAt, master: row?.master }, t, locale);
         const buttons = [
-          [{ text: "🔁 Перенести запис", data: `mv:${visit.id}` }],
-          [{ text: "📅 Додати в Google Календар", url: calendar }],
-          ...(appUrl().startsWith("https://") ? [[{ text: "📋 Мої записи", url: `${appUrl()}/dashboard/appointments` }]] : []),
+          [{ text: `🔁 ${t("Перенести запис")}`, data: `mv:${visit.id}` }],
+          [{ text: `📅 ${t("Додати в Google Календар")}`, url: calendar }],
+          ...(appUrl().startsWith("https://") ? [[{ text: `📋 ${t("Мої записи")}`, url: `${appUrl()}/dashboard/appointments` }]] : []),
         ];
         if (await sendOnce(`visit:${visit.id}`, link.userId, link.chatId, text, send, summary, { html: true, buttons })) summary.visitReminders += 1;
       }
@@ -103,9 +106,9 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
       if (!reminder) continue;
       const text =
         reminder.kind === "soon"
-          ? `💆 <b>Скоро час для масажу</b>\n\nРекомендована дата: ${escapeHtml(plan.dueDate.toLocaleDateString("uk-UA", { day: "numeric", month: "long" }))}. Запишіться заздалегідь, поки є вільні вікна.`
-          : "💆 <b>Час записатись на масаж</b>\n\nРегулярність дає результат. Оберіть зручний день, а я нагадаю про візит.";
-      const buttons = appUrl().startsWith("https://") ? [[{ text: "🌿 Записатись", url: `${appUrl()}/dashboard/book` }]] : [];
+          ? `💆 <b>${t("Скоро час для масажу")}</b>\n\n${t("Рекомендована дата")}: ${escapeHtml(plan.dueDate.toLocaleDateString(localeTags[locale], { day: "numeric", month: "long" }))}. ${t("Запишіться заздалегідь, поки є вільні вікна.")}`
+          : `💆 <b>${t("Час записатись на масаж")}</b>\n\n${t("Регулярність дає результат. Оберіть зручний день, а я нагадаю про візит.")}`;
+      const buttons = appUrl().startsWith("https://") ? [[{ text: `🌿 ${t("Записатись")}`, url: `${appUrl()}/dashboard/book` }]] : [];
       if (await sendOnce(reminder.key, link.userId, link.chatId, text, send, summary, { html: true, buttons })) summary.bookReminders += 1;
     }
   }
