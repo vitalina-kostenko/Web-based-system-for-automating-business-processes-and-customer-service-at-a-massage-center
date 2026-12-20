@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
@@ -61,6 +61,9 @@ async function findInvite(token: string | null) {
   const [invite] = await db.select().from(staffInvites).where(eq(staffInvites.tokenHash, hashInviteToken(token)));
   return invite ?? null;
 }
+
+// constant
+const SERVER_ONLY_PATHS = new Set(["/change-email", "/delete-user"]);
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -182,6 +185,15 @@ export const auth = betterAuth({
     },
   },
   session: { expiresIn: 60 * 60 * 24 * 7 },
+  hooks: {
+    // Email change and account deletion go only through our server actions, which check the password and
+    // send the warning letter. Direct HTTP calls would let a stolen session skip both, so they are refused.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.request && SERVER_ONLY_PATHS.has(ctx.path)) {
+        throw new APIError("FORBIDDEN", { message: "Ця дія доступна лише з профілю" });
+      }
+    }),
+  },
   plugins: [
     twoFactor({ issuer: "Calma", backupCodeOptions: { amount: 8, length: 10 } }),
     nextCookies(),
