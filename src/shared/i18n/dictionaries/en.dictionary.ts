@@ -1871,4 +1871,8 @@ export const enDictionary: Record<string, string> = {
   "Останні використання": "Recent uses",
   "Промокодами ще ніхто не користувався": "Nobody has used promo codes yet",
   "використано": "used",
+  "Початок": "Start",
+  "Кінець": "End",
+  "Графік не заповнено": "Schedule not set",
+  "Робочі дні та години": "Working days and hours",
 };
