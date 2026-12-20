@@ -1785,4 +1785,5 @@ export const enDictionary: Record<string, string> = {
   "Оберіть пакет": "Choose a package",
   "Перед входом перевірте адресу сайту у вікні браузера. Calma ніколи не просить пароль чи код у листах або месенджерах.": "Before signing in, check the site address in your browser. Calma never asks for a password or code in emails or messengers.",
   "Скасування пакета, повернення коштів": "Package cancelled, refund",
+  "Увійти можна лише з основної адреси сайту. Відкрийте Calma за посиланням з вашого запрошення або закладки.": "You can sign in only from the main site address. Open Calma from your invitation link or bookmark.",
 };
