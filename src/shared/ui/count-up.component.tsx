@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/shared/i18n";
 
 // interface
 type CountUpProps = { to: number; suffix?: string; durationMs?: number };
@@ -8,6 +9,7 @@ type CountUpProps = { to: number; suffix?: string; durationMs?: number };
 // component
 // Counts from 0 to `to` the first time it becomes visible.
 export function CountUp({ to, suffix = "", durationMs = 1200 }: CountUpProps) {
+  const t = useT();
   const ref = useRef<HTMLSpanElement>(null);
   const [value, setValue] = useState(0);
   // hook
@@ -40,7 +42,7 @@ export function CountUp({ to, suffix = "", durationMs = 1200 }: CountUpProps) {
   return (
     <span ref={ref}>
       {value}
-      {suffix}
+      {t(suffix)}
     </span>
   );
 }

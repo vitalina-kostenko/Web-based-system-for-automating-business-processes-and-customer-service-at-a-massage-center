@@ -2,9 +2,13 @@ import { Bell } from "lucide-react";
 import { getNotifications } from "@/entities/notification";
 import { MarkReadButton } from "@/features/read-notifications";
 import { cn } from "@/shared/utils/cn.util";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 // component
 export async function NotificationBell({ userId }: { userId: string }) {
+  const t = await getT();
+  const locale = await getLocale();
   const { items, unread } = await getNotifications(userId);
   // return
   return (
@@ -19,17 +23,17 @@ export async function NotificationBell({ userId }: { userId: string }) {
       </summary>
       <div className="absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-lg">
         <div className="flex items-center justify-between">
-          <p className="font-semibold">Сповіщення</p>
+          <p className="font-semibold">{t("Сповіщення")}</p>
           {unread > 0 && <MarkReadButton />}
         </div>
-        {items.length === 0 && <p className="text-sm text-muted">Поки нічого немає</p>}
+        {items.length === 0 && <p className="text-sm text-muted">{t("Поки нічого немає")}</p>}
         <ul className="max-h-80 space-y-2 overflow-y-auto">
           {items.map((item) => (
             <li key={item.id} className={cn("rounded-xl p-3 text-sm", item.read ? "" : "bg-soft")}>
-              <p className="font-medium">{item.title}</p>
-              {item.body && <p className="text-muted">{item.body}</p>}
+              <p className="font-medium">{t(item.title)}</p>
+              {item.body && <p className="text-muted">{t(item.body)}</p>}
               <p className="mt-1 text-xs text-muted">
-                {item.createdAt.toLocaleString("uk-UA", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                {item.createdAt.toLocaleString(localeTags[locale], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
               </p>
             </li>
           ))}

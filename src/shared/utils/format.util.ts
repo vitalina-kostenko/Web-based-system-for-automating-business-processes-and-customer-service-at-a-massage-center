@@ -2,8 +2,8 @@ export function formatPrice(value: number) {
   return `${value.toLocaleString("uk-UA")} ₴`;
 }
 
-export function formatDateTime(date: Date) {
-  return date.toLocaleString("uk-UA", {
+export function formatDateTime(date: Date, tag = "uk-UA") {
+  return date.toLocaleString(tag, {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -11,8 +11,8 @@ export function formatDateTime(date: Date) {
   });
 }
 
-export function formatTime(date: Date) {
-  return date.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+export function formatTime(date: Date, tag = "uk-UA") {
+  return date.toLocaleTimeString(tag, { hour: "2-digit", minute: "2-digit" });
 }
 
 export function initials(name: string) {
@@ -27,6 +27,6 @@ export function initials(name: string) {
   );
 }
 
-export function formatLongDate(date: Date) {
-  return date.toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" });
+export function formatLongDate(date: Date, tag = "uk-UA") {
+  return date.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "long" });
 }

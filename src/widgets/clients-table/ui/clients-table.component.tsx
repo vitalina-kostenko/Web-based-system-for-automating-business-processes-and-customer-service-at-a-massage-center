@@ -4,19 +4,22 @@ import { Badge } from "@/shared/ui";
 import type { ClientRatingSummary } from "@/entities/client-rating";
 import { Star, TriangleAlert } from "lucide-react";
 import { formatDateTime, formatPrice, initials } from "@/shared/utils/format.util";
+import { getT, getLocale } from "@/shared/i18n/get-t.server";
+import { localeTags } from "@/shared/i18n";
 
 // interface
 type ClientsTableProps = { clients: ClientSummary[]; ratings?: Map<string, ClientRatingSummary> };
 
 // component
-export function ClientsTable({ clients, ratings }: ClientsTableProps) {
+export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
+  const locale = await getLocale();
+  const t = await getT();
   if (clients.length === 0) {
     // return
     return (
       <div className="card flex flex-col items-center gap-2 py-10 text-center text-sm text-muted">
         <Users className="size-8 text-border" />
-        Клієнтів поки немає. Вони з&apos;являться після першого запису.
-      </div>
+        {t("Клієнтів поки немає. Вони з'являться після першого запису.")}</div>
     );
   }
   // return
@@ -25,13 +28,13 @@ export function ClientsTable({ clients, ratings }: ClientsTableProps) {
       <table className="w-full min-w-[560px] text-sm">
         <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
           <tr>
-            <th className="px-4 py-3 font-medium">Клієнт</th>
-            <th className="px-4 py-3 font-medium">Надійність</th>
-            <th className="px-4 py-3 font-medium">Оцінка майстрів</th>
-            <th className="px-4 py-3 font-medium">Візити</th>
-            <th className="px-4 py-3 font-medium">Останній</th>
-            <th className="px-4 py-3 font-medium">Наступний</th>
-            <th className="px-4 py-3 text-right font-medium">Сума</th>
+            <th className="px-4 py-3 font-medium">{t("Клієнт")}</th>
+            <th className="px-4 py-3 font-medium">{t("Надійність")}</th>
+            <th className="px-4 py-3 font-medium">{t("Оцінка майстрів")}</th>
+            <th className="px-4 py-3 font-medium">{t("Візити")}</th>
+            <th className="px-4 py-3 font-medium">{t("Останній")}</th>
+            <th className="px-4 py-3 font-medium">{t("Наступний")}</th>
+            <th className="px-4 py-3 text-right font-medium">{t("Сума")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -48,13 +51,13 @@ export function ClientsTable({ clients, ratings }: ClientsTableProps) {
                   </div>
                 </div>
               </td>
-              <td className="px-4 py-3" title={reliabilityLabels[client.reliability.tier].hint}>
+              <td className="px-4 py-3" title={t(reliabilityLabels[client.reliability.tier].hint)}>
                 <Badge
                   tone={
                     client.reliability.tier === "top" ? "success" : client.reliability.tier === "prepay" ? "danger" : client.reliability.tier === "regular" ? "warn" : "neutral"
                   }
                 >
-                  {reliabilityLabels[client.reliability.tier].title} · {client.reliability.score}
+                  {t(reliabilityLabels[client.reliability.tier].title)} · {client.reliability.score}
                 </Badge>
               </td>
               <td className="px-4 py-3">
@@ -64,7 +67,7 @@ export function ClientsTable({ clients, ratings }: ClientsTableProps) {
                   return (
                     <span
                       className={r.attention ? "flex items-center gap-1 text-warn" : "flex items-center gap-1"}
-                      title={`Пунктуальність ${r.punctuality} · Ввічливість ${r.politeness} · Рекомендації ${r.followsAdvice}`}
+                      title={t("Пунктуальність {punctuality} · Ввічливість {politeness} · Рекомендації {followsAdvice}", { punctuality: r.punctuality, politeness: r.politeness, followsAdvice: r.followsAdvice })}
                     >
                       {r.attention ? <TriangleAlert className="size-3.5" /> : <Star className="size-3.5 fill-warn text-warn" />}
                       {r.average} <span className="text-xs text-muted">({r.count})</span>
@@ -73,8 +76,8 @@ export function ClientsTable({ clients, ratings }: ClientsTableProps) {
                 })()}
               </td>
               <td className="px-4 py-3 tabular-nums">{client.visits}</td>
-              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit) : "—"}</td>
-              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit) : <span className="text-muted">—</span>}</td>
+              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit, localeTags[locale]) : "—"}</td>
+              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit, localeTags[locale]) : <span className="text-muted">—</span>}</td>
               <td className="px-4 py-3 text-right font-medium tabular-nums">{formatPrice(client.spent)}</td>
             </tr>
           ))}

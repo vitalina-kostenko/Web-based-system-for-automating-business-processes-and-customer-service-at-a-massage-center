@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, FlaskConical } from "lucide-react";
 import { mockPayAction } from "../api/checkout.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type MockCheckoutProps = { paymentId: string; amountLabel: string; title: string };
 
 // component
 export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProps) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -29,25 +31,21 @@ export function MockCheckout({ paymentId, amountLabel, title }: MockCheckoutProp
   return (
     <section className="card mx-auto max-w-md space-y-5">
       <p className="flex items-center gap-2 rounded-xl bg-warn/15 p-3 text-sm text-warn">
-        <FlaskConical className="size-4 shrink-0" /> Тестовий режим: гроші не списуються, дані картки не вводяться.
-      </p>
+        <FlaskConical className="size-4 shrink-0" /> {t("Тестовий режим: гроші не списуються, дані картки не вводяться.")}</p>
       <div className="space-y-1 text-center">
         <CreditCard className="mx-auto size-8 text-brand" />
-        <p className="text-sm text-muted">{title}</p>
-        <p className="text-3xl font-semibold">{amountLabel}</p>
+        <p className="text-sm text-muted">{t(title)}</p>
+        <p className="text-3xl font-semibold">{t(amountLabel)}</p>
       </div>
       <div className="grid gap-2">
         <button className="btn-primary" disabled={pending} onClick={() => finish("paid")}>
-          Оплата пройшла
-        </button>
+          {t("Оплата пройшла")}</button>
         <button className="btn-outline" disabled={pending} onClick={() => finish("failed")}>
-          Банк відхилив платіж
-        </button>
+          {t("Банк відхилив платіж")}</button>
         <button className="btn-ghost" disabled={pending} onClick={() => finish("cancelled")}>
-          Скасувати
-        </button>
+          {t("Скасувати")}</button>
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{t(error)}</p>}
     </section>
   );
 }

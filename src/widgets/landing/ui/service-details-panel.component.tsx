@@ -22,6 +22,7 @@ import {
   servicePhoto,
 } from "@/entities/service/client";
 import { formatPrice } from "@/shared/utils/format.util";
+import { useT } from "@/shared/i18n";
 
 // interface
 export type PanelService = {
@@ -45,6 +46,7 @@ function Section({
   items: string[];
   tone?: "warn";
 }) {
+  const t = useT();
   // return
   return (
     <section
@@ -58,7 +60,7 @@ function Section({
         <Icon
           className={tone === "warn" ? "size-5 text-warn" : "size-5 text-brand"}
         />{" "}
-        {title}
+        {t(title)}
       </h4>
       <ul className="mt-3 space-y-2 text-sm text-muted">
         {items.map((item) => (
@@ -70,7 +72,7 @@ function Section({
                   : "mt-2 size-1.5 shrink-0 rounded-full bg-brand"
               }
             />
-            {item}
+            {t(item)}
           </li>
         ))}
       </ul>
@@ -86,6 +88,7 @@ export function ServiceDetailsPanel({
   service: PanelService;
   onClose: () => void;
 }) {
+  const t = useT();
   const details = serviceDetails[service.name] ?? genericDetails;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -93,20 +96,20 @@ export function ServiceDetailsPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   const facts = [
-    { icon: Clock, label: "Тривалість", value: `${service.durationMin} хв` },
-    { icon: Wallet, label: "Вартість", value: formatPrice(service.price) },
+    { icon: Clock, label: t("Тривалість"), value: `${service.durationMin} хв` },
+    { icon: Wallet, label: t("Вартість"), value: formatPrice(service.price) },
     {
       icon: Star,
-      label: "Оцінка клієнтів",
+      label: t("Оцінка клієнтів"),
       value: service.rating
         ? `${service.rating.average.toFixed(1)} · ${service.rating.total}`
-        : "Ще без відгуків",
+        : t("Ще без відгуків"),
     },
   ];
   // return
   return (
     <aside
-      aria-label={`Деталі: ${service.name}`}
+      aria-label={t("Деталі: {name}", { name: service.name })}
       className="card flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24"
     >
       <div className="relative shrink-0">
@@ -121,11 +124,11 @@ export function ServiceDetailsPanel({
             aria-hidden
           />
           <span className="absolute left-5 top-5 rounded-full bg-[#1d4a3e] px-3.5 py-1.5 text-xs font-medium text-white">
-            {service.category}
+            {t(service.category)}
           </span>
           <button
             type="button"
-            aria-label="Закрити деталі"
+            aria-label={t("Закрити деталі")}
             onClick={onClose}
             className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-fg transition hover:bg-white"
           >
@@ -135,10 +138,9 @@ export function ServiceDetailsPanel({
         <div className="relative z-10 -mt-12 flex items-end justify-between gap-3 px-5">
           <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface px-5 py-4 shadow-[0_12px_28px_-14px_rgb(20_50_44/0.35)]">
             <p className="text-xs font-medium uppercase tracking-wider text-brand">
-              Процедура Calma
-            </p>
+              {t("Процедура Calma")}</p>
             <h3 className="mt-1 font-display text-3xl font-semibold leading-tight">
-              {service.name}
+              {t(service.name)}
             </h3>
           </div>
           <div className="float-slow flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-4 border-surface bg-[#1d4a3e] text-center text-white shadow-[0_12px_28px_-12px_rgb(20_50_44/0.5)]">
@@ -146,8 +148,7 @@ export function ServiceDetailsPanel({
               {formatPrice(service.price)}
             </span>
             <span className="mt-1 text-[11px] text-white/70">
-              {service.durationMin} хв
-            </span>
+              {service.durationMin} {t("хв")}</span>
           </div>
         </div>
       </div>
@@ -157,40 +158,40 @@ export function ServiceDetailsPanel({
             <div key={label} className="rounded-2xl border border-border p-3.5">
               <Icon className="size-4 text-brand" />
               <dd className="mt-1.5 text-lg font-semibold leading-tight">
-                {value}
+                {t(value)}
               </dd>
-              <dt className="text-xs text-muted">{label}</dt>
+              <dt className="text-xs text-muted">{t(label)}</dt>
             </div>
           ))}
         </dl>
-        <p className="text-base leading-relaxed">{details.goal}</p>
+        <p className="text-base leading-relaxed">{t(details.goal)}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <Section icon={Users} title="Кому підійде" items={details.forWhom} />
+          <Section icon={Users} title={t("Кому підійде")} items={details.forWhom} />
           <Section
             icon={Sparkles}
-            title="Що ви отримаєте"
+            title={t("Що ви отримаєте")}
             items={details.effects}
           />
           <Section
             icon={Ban}
-            title="Протипоказання"
+            title={t("Протипоказання")}
             items={details.contraindications}
             tone="warn"
           />
           <Section
             icon={ListChecks}
-            title="Як підготуватися"
+            title={t("Як підготуватися")}
             items={details.preparation}
           />
         </div>
         <p className="flex gap-2 rounded-2xl bg-soft p-3.5 text-xs text-muted">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {MEDICAL_NOTE}
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {t(MEDICAL_NOTE)}
         </p>
         <Link
           href={`/dashboard/book?service=${service.id}`}
           className="btn-primary h-12 justify-center text-base"
         >
-          <CalendarCheck className="size-5" /> Записатися на цю процедуру{" "}
+          <CalendarCheck className="size-5" /> {t("Записатися на цю процедуру")}{" "}
           <ArrowRight className="size-4" />
         </Link>
       </div>

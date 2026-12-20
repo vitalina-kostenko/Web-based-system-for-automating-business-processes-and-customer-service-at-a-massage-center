@@ -1,4 +1,5 @@
 import { saveScheduleAction } from "../api/manage-schedule.actions";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type ScheduleFormProps = {
@@ -14,7 +15,8 @@ function toTime(minutes: number) {
 }
 
 // component
-export function ScheduleForm({ masterId, schedule }: ScheduleFormProps) {
+export async function ScheduleForm({ masterId, schedule }: ScheduleFormProps) {
+  const t = await getT();
   // return
   return (
     <form action={saveScheduleAction.bind(null, masterId)} className="space-y-3">
@@ -25,16 +27,16 @@ export function ScheduleForm({ masterId, schedule }: ScheduleFormProps) {
             <div key={weekday} className="flex items-center gap-2 text-sm">
               <label className="flex w-14 items-center gap-2">
                 <input type="checkbox" name={`day${weekday}`} defaultChecked={Boolean(row)} className="accent-brand" />
-                {days[weekday]}
+                {t(days[weekday])}
               </label>
               <input type="time" name={`start${weekday}`} defaultValue={toTime(row?.startMin ?? 540)} className="input w-28" />
-              <span className="text-muted">до</span>
+              <span className="text-muted">{t("до")}</span>
               <input type="time" name={`end${weekday}`} defaultValue={toTime(row?.endMin ?? 1080)} className="input w-28" />
             </div>
           );
         })}
       </div>
-      <button className="btn-primary">Зберегти графік</button>
+      <button className="btn-primary">{t("Зберегти графік")}</button>
     </form>
   );
 }

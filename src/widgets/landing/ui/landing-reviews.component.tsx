@@ -1,4 +1,6 @@
 import { Quote, Star } from "lucide-react";
+import { localeTags } from "@/shared/i18n";
+import { getLocale, getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type Review = {
@@ -11,14 +13,16 @@ type Review = {
 type LandingReviewsProps = { reviews: Review[] };
 
 // component
-function ReviewCard({ review }: { review: Review }) {
+async function ReviewCard({ review }: { review: Review }) {
+  const t = await getT();
+  const locale = await getLocale();
   // return
   return (
     <figure className="flex h-full w-[min(86vw,24rem)] shrink-0 flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-sm">
       <div className="flex items-center justify-between">
         <div
           className="flex gap-0.5"
-          aria-label={`Оцінка ${review.rating} з 5`}
+          aria-label={t("Оцінка {rating} з 5", { rating: review.rating })}
         >
           {Array.from({ length: 5 }, (_, i) => (
             <Star
@@ -42,10 +46,10 @@ function ReviewCard({ review }: { review: Review }) {
         </span>
         <span>
           <span className="block font-medium">
-            Візит до майстра: {review.masterName}
+            {t("Візит до майстра:")}{" "}{t(review.masterName)}
           </span>
           <span className="block text-xs text-muted">
-            {review.createdAt.toLocaleDateString("uk-UA", {
+            {review.createdAt.toLocaleDateString(localeTags[locale], {
               month: "long",
               year: "numeric",
             })}
@@ -56,7 +60,8 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
-export function LandingReviews({ reviews }: LandingReviewsProps) {
+export async function LandingReviews({ reviews }: LandingReviewsProps) {
+  const t = await getT();
   const withText = reviews.filter((r) => r.comment);
   if (withText.length === 0) return null;
   // Repeat the list so one half of the track is always wider than the screen, then render it twice for a seamless loop.
@@ -68,11 +73,9 @@ export function LandingReviews({ reviews }: LandingReviewsProps) {
   return (
     <section id="reviews" className="py-12">
       <div className="mx-auto max-w-6xl px-4">
-        <h2 className="page-title mb-2">Відгуки клієнтів</h2>
+        <h2 className="page-title mb-2">{t("Відгуки клієнтів")}</h2>
         <p className="mb-8 text-sm text-muted">
-          Відгук можна залишити лише після завершеного візиту. Наведіть курсор,
-          щоб зупинити стрічку.
-        </p>
+          {t("Відгук можна залишити лише після завершеного візиту. Наведіть курсор, щоб зупинити стрічку.")}</p>
       </div>
       <div className="marquee group overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
         <div className="marquee-track flex w-max gap-5 py-2 group-hover:[animation-play-state:paused]">

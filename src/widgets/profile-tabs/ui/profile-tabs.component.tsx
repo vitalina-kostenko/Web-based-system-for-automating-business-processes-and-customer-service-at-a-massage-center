@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
+import { useT } from "@/shared/i18n";
 
 // interface
 type Tab = { id: string; label: string; hint: string; icon: ReactNode; content: ReactNode };
@@ -15,13 +16,14 @@ const readHash = () => window.location.hash.slice(1);
 const serverHash = () => "";
 
 export function ProfileTabs({ tabs }: ProfileTabsProps) {
+  const t = useT();
   const hash = useSyncExternalStore(subscribe, readHash, serverHash);
   const current = tabs.find((tab) => tab.id === hash) ?? tabs[0];
 
   // return
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[17rem_1fr]">
-      <nav aria-label="Розділи профілю" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+      <nav aria-label={t("Розділи профілю")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {tabs.map((tab) => {
           const isActive = tab.id === current?.id;
           return (
@@ -35,8 +37,8 @@ export function ProfileTabs({ tabs }: ProfileTabsProps) {
             >
               <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${isActive ? "bg-brand text-white dark:text-bg" : "bg-soft text-brand"}`}>{tab.icon}</span>
               <span className="min-w-0">
-                <span className="block text-sm font-medium">{tab.label}</span>
-                <span className="hidden truncate text-xs text-muted lg:block">{tab.hint}</span>
+                <span className="block text-sm font-medium">{t(tab.label)}</span>
+                <span className="hidden truncate text-xs text-muted lg:block">{t(tab.hint)}</span>
               </span>
             </a>
           );

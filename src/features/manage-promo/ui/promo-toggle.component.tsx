@@ -2,12 +2,14 @@
 
 import { useTransition } from "react";
 import { togglePromoAction } from "../api/manage-promo.actions";
+import { useT } from "@/shared/i18n";
 
 // interface
 type PromoToggleProps = { id: string; active: boolean };
 
 // component
 export function PromoToggle({ id, active }: PromoToggleProps) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   // return
   return (
@@ -16,7 +18,7 @@ export function PromoToggle({ id, active }: PromoToggleProps) {
       disabled={pending}
       onClick={() => startTransition(() => togglePromoAction(id, !active))}
     >
-      {active ? "Вимкнути" : "Увімкнути"}
+      {active ? t("Вимкнути") : t("Увімкнути")}
     </button>
   );
 }

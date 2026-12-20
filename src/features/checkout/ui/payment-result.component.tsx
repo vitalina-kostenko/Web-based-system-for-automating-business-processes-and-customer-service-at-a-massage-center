@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { formatPrice } from "@/shared/utils/format.util";
+import { useT } from "@/shared/i18n";
 
 const paidText: Record<string, string> = {
   topup: "Гаманець поповнено. Гроші вже на балансі.",
@@ -15,6 +16,7 @@ const paidText: Record<string, string> = {
 
 // component
 export function PaymentResult() {
+  const t = useT();
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -26,7 +28,7 @@ export function PaymentResult() {
   const sum = Number(params.get("sum"));
 
   if (closedKey === key || (!paid && !failed)) return null;
-  const amount = Number.isFinite(sum) && sum > 0 ? ` на суму ${formatPrice(sum)}` : "";
+  const amount = Number.isFinite(sum) && sum > 0 ? t(" на суму {v1}", { v1: formatPrice(sum) }) : "";
   // return
   return (
     <div
@@ -36,12 +38,12 @@ export function PaymentResult() {
       {paid ? <CircleCheck className="mt-0.5 size-5 shrink-0" /> : <CircleAlert className="mt-0.5 size-5 shrink-0" />}
       <div className="flex-1">
         <p className="text-base font-semibold">
-          {paid ? `Оплата пройшла успішно${amount}` : failed === "failed" ? "Банк відхилив платіж" : "Оплату скасовано"}
+          {paid ? t("Оплата пройшла успішно{amount}", { amount }) : failed === "failed" ? t("Банк відхилив платіж") : t("Оплату скасовано")}
         </p>
-        <p>{paid ? (paidText[purpose] ?? "Платіж зараховано.") : "Гроші не списано. Можна спробувати ще раз."}</p>
+        <p>{paid ? (paidText[purpose] ?? t("Платіж зараховано.")) : t("Гроші не списано. Можна спробувати ще раз.")}</p>
       </div>
       <button
-        aria-label="Закрити"
+        aria-label={t("Закрити")}
         className="rounded-full p-1 hover:bg-black/5"
         onClick={() => {
           setClosedKey(key);

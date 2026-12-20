@@ -12,6 +12,8 @@ import { LiveSync } from "@/features/live-sync";
 import { NotificationBell } from "@/widgets/notification-bell";
 import { SidebarNav } from "./sidebar-nav.component";
 import { PageBand } from "./page-band.component";
+import { getT } from "@/shared/i18n/get-t.server";
+import { LanguageSwitcher } from "@/shared/i18n";
 
 // interface
 type AppShellProps = {
@@ -20,13 +22,14 @@ type AppShellProps = {
 };
 
 // component
-export function AppShell({ user, children }: AppShellProps) {
+export async function AppShell({ user, children }: AppShellProps) {
+  const t = await getT();
   // return
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
       <LiveSync />
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-border bg-surface p-4 md:flex">
-        <Link href="/dashboard" aria-label="До дашборду" className="px-2 pt-1">
+        <Link href="/dashboard" aria-label={t("До дашборду")} className="px-2 pt-1">
           <Logo />
         </Link>
         <div className="flex-1 overflow-y-auto">
@@ -44,7 +47,7 @@ export function AppShell({ user, children }: AppShellProps) {
               {user.name}
             </span>
             <span className="block truncate text-xs text-muted">
-              {roleLabels[user.role]}
+              {t(roleLabels[user.role])}
             </span>
           </span>
         </Link>
@@ -53,14 +56,15 @@ export function AppShell({ user, children }: AppShellProps) {
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur md:justify-end md:px-8">
           <Link
             href="/dashboard"
-            aria-label="До дашборду"
+            aria-label={t("До дашборду")}
             className="md:hidden"
           >
             <Logo />
           </Link>
           <div className="flex items-center gap-1">
             <NotificationBell userId={user.id} />
-            <ThemeToggle />
+            <LanguageSwitcher />
+          <ThemeToggle />
             <SignOutButton />
           </div>
         </header>

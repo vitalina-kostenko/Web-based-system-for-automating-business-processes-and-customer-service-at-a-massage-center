@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export function LandingCta() {
+export async function LandingCta() {
+  const t = await getT();
   // return
   return (
     <section className="relative mt-12 overflow-hidden bg-brand text-white dark:text-bg">
@@ -17,17 +19,15 @@ export function LandingCta() {
       <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-4 py-9 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            Час подбати про себе
-          </h2>
+            {t("Час подбати про себе")}</h2>
           <p className="text-sm opacity-90">
-            Створіть акаунт і запишіться на масаж за хвилину.
-          </p>
+            {t("Створіть акаунт і запишіться на масаж за хвилину.")}</p>
         </div>
         <Link
           href="/sign-up"
           className="btn h-12 shrink-0 bg-surface px-6 text-fg hover:opacity-90"
         >
-          Записатись <ArrowRight className="size-4" />
+          {t("Записатись")}{" "}<ArrowRight className="size-4" />
         </Link>
       </div>
     </section>

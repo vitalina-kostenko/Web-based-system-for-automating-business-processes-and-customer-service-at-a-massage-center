@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, MapPin, Star } from "lucide-react";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type LandingMastersProps = {
@@ -17,26 +18,24 @@ type LandingMastersProps = {
 };
 
 // component
-export function LandingMasters({
+export async function LandingMasters({
   masters,
   total,
   cities,
 }: LandingMastersProps) {
+  const t = await getT();
   if (masters.length === 0) return null;
   // return
   return (
     <section id="masters" className="mx-auto max-w-6xl px-4 py-12">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="page-title mb-2">Ваш майстер</h2>
+          <h2 className="page-title mb-2">{t("Ваш майстер")}</h2>
           <p className="text-sm text-muted">
-            {total} майстрів у {cities.length} містах: {cities.join(", ")}. У
-            кожного відкриті освіта, сертифікати й те, з якими болями він
-            працює.
-          </p>
+            {total} {t("майстрів у")}{" "}{cities.length} {t("містах:")}{" "}{cities.map((c) => t(c)).join(", ")}{t(". У кожного відкриті освіта, сертифікати й те, з якими болями він працює.")}</p>
         </div>
         <Link href="/masters" className="btn-outline shrink-0">
-          Усі майстри <ArrowRight className="size-4" />
+          {t("Усі майстри")}{" "}<ArrowRight className="size-4" />
         </Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,11 +53,11 @@ export function LandingMasters({
             />
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold">{master.name}</h3>
-              <p className="text-sm text-muted">{master.specialty}</p>
+              <p className="text-sm text-muted">{t(master.specialty)}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
                 {master.city && (
                   <span className="flex items-center gap-1">
-                    <MapPin className="size-3" /> {master.city}
+                    <MapPin className="size-3" /> {t(master.city)}
                   </span>
                 )}
                 {master.rating ? (
@@ -67,7 +66,7 @@ export function LandingMasters({
                     {master.rating.toFixed(1)} · {master.reviews}
                   </span>
                 ) : master.experienceYears ? (
-                  <span>{master.experienceYears} р. досвіду</span>
+                  <span>{master.experienceYears} {t("р. досвіду")}</span>
                 ) : null}
               </p>
             </div>

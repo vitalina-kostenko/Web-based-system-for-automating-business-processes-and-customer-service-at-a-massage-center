@@ -1,4 +1,4 @@
-// constant
+import { getT } from "@/shared/i18n/get-t.server";// constant
 const tiles = [
   {
     src: "/photos/ritual-1.jpg",
@@ -23,19 +23,17 @@ const tiles = [
 ];
 
 // component
-export function LandingRituals() {
+export async function LandingRituals() {
+  const t = await getT();
   // return
   return (
     <section className="mx-auto max-w-6xl px-4 py-14">
       <div className="max-w-2xl space-y-3">
-        <p className="text-sm font-medium text-brand">Атмосфера</p>
+        <p className="text-sm font-medium text-brand">{t("Атмосфера")}</p>
         <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          Місце, куди хочеться повертатися
-        </h2>
+          {t("Місце, куди хочеться повертатися")}</h2>
         <p className="text-muted">
-          Кожен візит — це невеликий ритуал: світло, аромат, тепло рук і час
-          лише для вас.
-        </p>
+          {t("Кожен візит — це невеликий ритуал: світло, аромат, тепло рук і час лише для вас.")}</p>
       </div>
       <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => (
@@ -45,14 +43,14 @@ export function LandingRituals() {
           >
             <img
               src={tile.src}
-              alt={tile.title}
+              alt={t(tile.title)}
               loading="lazy"
               className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110"
             />
             <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/92 p-3.5 text-fg shadow-sm backdrop-blur-sm transition duration-500 group-hover:-translate-y-1">
-              <p className="text-sm font-semibold">{tile.title}</p>
+              <p className="text-sm font-semibold">{t(tile.title)}</p>
               <p className="mt-0.5 hidden text-xs text-muted sm:block">
-                {tile.text}
+                {t(tile.text)}
               </p>
             </div>
           </li>

@@ -3,9 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/shared/services/auth/auth.client";
 import { Field } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 // component
 export function PasswordForm() {
+  const t = useT();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -20,8 +22,8 @@ export function PasswordForm() {
       revokeOtherSessions: true,
     });
     setPending(false);
-    if (result.error) return setMessage(result.error.message ?? "Помилка");
-    setMessage("Пароль змінено");
+    if (result.error) return setMessage(result.error.message ?? t("Помилка"));
+    setMessage(t("Пароль змінено"));
     formElement.reset();
   }
 
@@ -29,17 +31,16 @@ export function PasswordForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
-        <h2 className="font-semibold">Зміна пароля</h2>
-        <p className="text-sm text-muted">Після зміни ми вийдемо з інших пристроїв. Мінімум 10 символів.</p>
+        <h2 className="font-semibold">{t("Зміна пароля")}</h2>
+        <p className="text-sm text-muted">{t("Після зміни ми вийдемо з інших пристроїв. Мінімум 10 символів.")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Поточний пароль" placeholder="Ваш поточний пароль" name="current" type="password" required autoComplete="current-password" />
-        <Field label="Новий пароль" placeholder="Мінімум 10 символів" name="next" type="password" required minLength={10} autoComplete="new-password" />
+        <Field label={t("Поточний пароль")} placeholder={t("Ваш поточний пароль")} name="current" type="password" required autoComplete="current-password" />
+        <Field label={t("Новий пароль")} placeholder={t("Мінімум 10 символів")} name="next" type="password" required minLength={10} autoComplete="new-password" />
       </div>
-      {message && <p className="text-sm text-muted">{message}</p>}
+      {message && <p className="text-sm text-muted">{t(message)}</p>}
       <button className="btn-primary" disabled={pending}>
-        Змінити пароль
-      </button>
+        {t("Змінити пароль")}</button>
     </form>
   );
 }

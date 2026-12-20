@@ -1,11 +1,13 @@
 import { Gem } from "lucide-react";
 import type { getLoyalty } from "@/entities/loyalty";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type LoyaltyCardProps = { loyalty: ReturnType<typeof getLoyalty> };
 
 // component
-export function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
+export async function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
+  const t = await getT();
   // return
   return (
     <section className="card space-y-4">
@@ -15,19 +17,19 @@ export function LoyaltyCard({ loyalty }: LoyaltyCardProps) {
             <Gem className="size-5" />
           </span>
           <div>
-            <p className="font-semibold">Рівень {loyalty.tier}</p>
-            <p className="text-sm text-muted">{loyalty.points} балів</p>
+            <p className="font-semibold">{t("Рівень")}{" "}{t(loyalty.tier)}</p>
+            <p className="text-sm text-muted">{loyalty.points} {t("балів")}</p>
           </div>
         </div>
-        <span className="badge bg-brand/15 text-brand">Знижка {loyalty.discountPercent}%</span>
+        <span className="badge bg-brand/15 text-brand">{t("Знижка")}{" "}{loyalty.discountPercent}%</span>
       </div>
       <div className="h-2 rounded-full bg-soft">
         <div className="h-2 rounded-full bg-brand" style={{ width: `${loyalty.progress}%` }} />
       </div>
       <p className="text-sm text-muted">
         {loyalty.next
-          ? `До рівня ${loyalty.next.name} (знижка ${loyalty.next.discount}%) лишилось ${loyalty.next.pointsToGo} балів`
-          : "Ви досягли найвищого рівня"}
+          ? t("До рівня {name} (знижка {discount}%) лишилось {pointsToGo} балів", { name: loyalty.next.name, discount: loyalty.next.discount, pointsToGo: loyalty.next.pointsToGo })
+          : t("Ви досягли найвищого рівня")}
       </p>
     </section>
   );

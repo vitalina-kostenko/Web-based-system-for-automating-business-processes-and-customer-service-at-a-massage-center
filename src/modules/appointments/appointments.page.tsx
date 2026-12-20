@@ -9,6 +9,7 @@ import {
   EmptyAppointments,
   type AppointmentTab,
 } from "@/widgets/appointments-list";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type AppointmentsPageProps = {
@@ -21,6 +22,7 @@ const paths = { mine: "/dashboard/appointments", all: "/dashboard/admin/appointm
 
 // component
 export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
+  const t = await getT();
   const user = await requireUser();
   const view = scope === "all" && user.role === "admin" ? "all" : scope === "master" && user.role === "staff" ? "master" : "mine";
   const manage = view !== "mine";
@@ -51,7 +53,7 @@ export async function AppointmentsPage({ scope, tab }: AppointmentsPageProps) {
   // return
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <h1 className="page-title">{titles[view]}</h1>
+      <h1 className="page-title">{t(titles[view])}</h1>
       <AppointmentTabs active={active} basePath={paths[view]} />
       {items.length ? (
         <AppointmentsList items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />

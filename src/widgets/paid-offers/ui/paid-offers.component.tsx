@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClipboardList, HeartPulse, MessagesSquare } from "lucide-react";
 import { paidOffers, type PaidOfferId } from "@/shared/constants/wellness.constants";
 import { Badge } from "@/shared/ui";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // interface
 type PaidOffersProps = { consultationServiceId?: string };
@@ -13,15 +14,15 @@ const icons: Record<PaidOfferId, typeof ClipboardList> = {
 };
 
 // component
-export function PaidOffers({ consultationServiceId }: PaidOffersProps) {
+export async function PaidOffers({ consultationServiceId }: PaidOffersProps) {
+  const t = await getT();
   // return
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="font-semibold">Індивідуальний супровід</h2>
+        <h2 className="font-semibold">{t("Індивідуальний супровід")}</h2>
         <p className="text-sm text-muted">
-          Опитування, підбір, нагадування й календар безкоштовні. Платні лише послуги нижче.
-        </p>
+          {t("Опитування, підбір, нагадування й календар безкоштовні. Платні лише послуги нижче.")}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {paidOffers.map((offer) => {
@@ -31,18 +32,17 @@ export function PaidOffers({ consultationServiceId }: PaidOffersProps) {
             <article key={offer.id} className="card flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <Icon className="size-5 text-brand" />
-                {offer.available ? <Badge tone="success">Доступно</Badge> : <Badge>Скоро</Badge>}
+                {offer.available ? <Badge tone="success">{t("Доступно")}</Badge> : <Badge>{t("Скоро")}</Badge>}
               </div>
-              <h3 className="font-semibold">{offer.title}</h3>
-              <p className="flex-1 text-sm text-muted">{offer.description}</p>
+              <h3 className="font-semibold">{t(offer.title)}</h3>
+              <p className="flex-1 text-sm text-muted">{t(offer.description)}</p>
               <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold">{offer.price}</span>
+                <span className="font-semibold">{t(offer.price)}</span>
                 {bookable ? (
                   <Link href={`/dashboard/book?service=${consultationServiceId}`} className="btn-outline">
-                    Записатись
-                  </Link>
+                    {t("Записатись")}</Link>
                 ) : (
-                  <span className="text-xs text-muted">Після консультації</span>
+                  <span className="text-xs text-muted">{t("Після консультації")}</span>
                 )}
               </div>
             </article>

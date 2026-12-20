@@ -46,7 +46,7 @@ export async function changeEmailAction(input: z.infer<typeof emailSchema>): Pro
   return { ok: true };
 }
 
-const deleteSchema = z.object({ password: z.string().min(1), confirm: z.literal("ВИДАЛИТИ") });
+const deleteSchema = z.object({ password: z.string().min(1), confirm: z.string().transform((v) => v.trim().toUpperCase()).pipe(z.enum(["ВИДАЛИТИ", "DELETE", "УДАЛИТЬ"])) });
 
 export async function deleteAccountAction(input: { password: string; confirm: string }): Promise<Result> {
   const user = await requireUser();

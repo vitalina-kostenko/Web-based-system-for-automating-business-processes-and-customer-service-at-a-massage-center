@@ -3,9 +3,11 @@
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/shared/services/auth/auth.client";
+import { useT } from "@/shared/i18n";
 
 // component
 export function SignOutButton() {
+  const t = useT();
   const router = useRouter();
 
   async function onClick() {
@@ -16,7 +18,7 @@ export function SignOutButton() {
 
   // return
   return (
-    <button type="button" aria-label="Вийти" className="btn-ghost size-10 px-0" onClick={onClick}>
+    <button type="button" aria-label={t("Вийти")} className="btn-ghost size-10 px-0" onClick={onClick}>
       <LogOut className="size-5" />
     </button>
   );

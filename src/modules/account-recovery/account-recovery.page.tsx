@@ -1,29 +1,33 @@
 import { ForgotPasswordForm, ResetPasswordForm, TwoFactorForm } from "@/features/auth";
 import { AuthShell } from "@/widgets/auth-shell";
+import { getT } from "@/shared/i18n/get-t.server";
 
 // component
-export function ForgotPasswordPage() {
+export async function ForgotPasswordPage() {
+  const t = await getT();
   // return
   return (
-    <AuthShell title="Відновлення пароля" subtitle="Вкажіть пошту, і ми надішлемо посилання для нового пароля">
+    <AuthShell title={t("Відновлення пароля")} subtitle={t("Вкажіть пошту, і ми надішлемо посилання для нового пароля")}>
       <ForgotPasswordForm />
     </AuthShell>
   );
 }
 
-export function ResetPasswordPage({ token, error }: { token?: string; error?: string }) {
+export async function ResetPasswordPage({ token, error }: { token?: string; error?: string }) {
+  const t = await getT();
   // return
   return (
-    <AuthShell title="Новий пароль" subtitle="Щонайменше 10 символів">
+    <AuthShell title={t("Новий пароль")} subtitle={t("Щонайменше 10 символів")}>
       <ResetPasswordForm token={token} invalid={Boolean(error)} />
     </AuthShell>
   );
 }
 
-export function TwoFactorPage() {
+export async function TwoFactorPage() {
+  const t = await getT();
   // return
   return (
-    <AuthShell title="Підтвердження входу" subtitle="Введіть 6-значний код із Google Authenticator або іншого застосунку">
+    <AuthShell title={t("Підтвердження входу")} subtitle={t("Введіть 6-значний код із Google Authenticator або іншого застосунку")}>
       <TwoFactorForm />
     </AuthShell>
   );

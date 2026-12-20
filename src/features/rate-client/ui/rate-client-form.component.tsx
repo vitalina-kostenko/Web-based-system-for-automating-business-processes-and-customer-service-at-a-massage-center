@@ -5,6 +5,7 @@ import { Star } from "lucide-react";
 import { clientRatingTagLabels, clientRatingTags, type ClientRatingTag } from "@/entities/client-rating/client";
 import { cn } from "@/shared/utils/cn.util";
 import { rateClientAction } from "../api/rate-client.actions";
+import { useT } from "@/shared/i18n";
 
 const criteria = [
   { key: "punctuality", label: "Пунктуальність" },
@@ -14,6 +15,7 @@ const criteria = [
 
 // component
 export function RateClientForm({ appointmentId }: { appointmentId: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [scores, setScores] = useState({ punctuality: 0, politeness: 0, followsAdvice: 0 });
   const [tags, setTags] = useState<ClientRatingTag[]>([]);
@@ -21,23 +23,22 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  if (done) return <p className="text-xs text-brand">Оцінку клієнта збережено</p>;
+  if (done) return <p className="text-xs text-brand">{t("Оцінку клієнта збережено")}</p>;
   if (!open) {
     // return
     return (
       <button className="btn-ghost h-8 px-3 text-xs" onClick={() => setOpen(true)}>
-        Оцінити клієнта
-      </button>
+        {t("Оцінити клієнта")}</button>
     );
   }
   const complete = Object.values(scores).every((v) => v > 0);
   // return
   return (
     <div className="w-full space-y-3 rounded-xl border border-border p-3">
-      <p className="text-xs text-muted">Оцінку бачать лише майстри й адміністратор. Вільного тексту немає, щоб оцінки лишались коректними.</p>
+      <p className="text-xs text-muted">{t("Оцінку бачать лише майстри й адміністратор. Вільного тексту немає, щоб оцінки лишались коректними.")}</p>
       {criteria.map(({ key, label }) => (
         <div key={key} className="flex items-center justify-between gap-3 text-sm">
-          <span>{label}</span>
+          <span>{t(label)}</span>
           <span className="flex gap-0.5">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" aria-label={`${label}: ${n}`} onClick={() => setScores((s) => ({ ...s, [key]: n }))}>
@@ -57,12 +58,12 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
               onClick={() => setTags((t) => (active ? t.filter((x) => x !== tag) : [...t, tag]))}
               className={cn("rounded-full border px-2.5 py-1 text-xs", active ? "border-brand bg-brand/10 text-brand" : "border-border")}
             >
-              {clientRatingTagLabels[tag]}
+              {t(clientRatingTagLabels[tag])}
             </button>
           );
         })}
       </div>
-      {message && <p className="text-xs text-danger">{message}</p>}
+      {message && <p className="text-xs text-danger">{t(message)}</p>}
       <button
         className="btn-primary h-8 px-3"
         disabled={!complete || pending}
@@ -74,8 +75,7 @@ export function RateClientForm({ appointmentId }: { appointmentId: string }) {
           })
         }
       >
-        Зберегти оцінку
-      </button>
+        {t("Зберегти оцінку")}</button>
     </div>
   );
 }

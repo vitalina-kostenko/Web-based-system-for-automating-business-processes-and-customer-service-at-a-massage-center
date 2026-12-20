@@ -3,6 +3,8 @@ import { LayoutDashboard } from "lucide-react";
 import { getSessionUser } from "@/shared/services/auth/session.service";
 import { Logo } from "@/shared/ui";
 import { ThemeToggle } from "@/features/toggle-theme";
+import { getT } from "@/shared/i18n/get-t.server";
+import { LanguageSwitcher } from "@/shared/i18n";
 
 const navLinks = [
   { href: "/#services", label: "Послуги" },
@@ -14,6 +16,7 @@ const navLinks = [
 
 // component
 export async function LandingHeader() {
+  const t = await getT();
   const user = await getSessionUser();
   // return
   return (
@@ -21,12 +24,12 @@ export async function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link
           href={user ? "/dashboard" : "/"}
-          aria-label={user ? "До дашборду" : "На головну"}
+          aria-label={user ? t("До дашборду") : t("На головну")}
         >
           <Logo />
         </Link>
         <nav
-          aria-label="Розділи сторінки"
+          aria-label={t("Розділи сторінки")}
           className="hidden items-center gap-1 text-sm text-muted md:flex"
         >
           {navLinks.map(({ href, label }) => (
@@ -35,24 +38,22 @@ export async function LandingHeader() {
               href={href}
               className="rounded-lg px-3 py-2 transition-colors hover:bg-soft hover:text-fg"
             >
-              {label}
+              {t(label)}
             </a>
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
           {user ? (
             <Link href="/dashboard" className="btn-primary">
-              <LayoutDashboard className="size-4" /> Дашборд
-            </Link>
+              <LayoutDashboard className="size-4" /> {t("Дашборд")}</Link>
           ) : (
             <>
               <Link href="/sign-in" className="btn-ghost hidden sm:inline-flex">
-                Увійти
-              </Link>
+                {t("Увійти")}</Link>
               <Link href="/sign-up" className="btn-primary">
-                Записатись
-              </Link>
+                {t("Записатись")}</Link>
             </>
           )}
         </div>
