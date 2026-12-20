@@ -54,19 +54,19 @@ export async function AppointmentsList({ items, manage = false, reviewedIds = []
                   {item.paymentStatus === "refunded"
                     ? t("Повернено")
                     : item.paymentStatus === "paid"
-                      ? item.paymentMethod === "onsite" ? t("Оплачено") : paymentLabels[item.paymentMethod]
+                      ? item.paymentMethod === "onsite" ? t("Оплачено") : t(paymentLabels[item.paymentMethod])
                       : item.paymentMethod === "card" ? t("Очікує оплати") : t("Оплата на місці")}
                 </span>
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-sm">
+            <div className="flex flex-wrap items-start gap-2 border-t border-border pt-3 text-sm">
               {canReschedule && <ReschedulePanel id={item.id} />}
-              {!manage && item.startsAt > now && item.status !== "cancelled" && (
+              {!manage && item.startsAt > now && (item.status === "pending" || item.status === "confirmed") && (
                 <a
                   href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-ghost h-8 px-3 text-sm"
+                  className="btn-outline btn-sm"
                   title={t("Додати в Google Календар")}
                 >
                   {t("Google Календар")}</a>

@@ -159,16 +159,16 @@ export async function VisitCalendar({ year, month, appointments, dueDate, basePa
             <p className="text-sm text-muted">
               {formatDateTime(item.startsAt, localeTags[locale])} · {t(item.masterName)}
             </p>
-            {item.startsAt > new Date() && item.status !== "cancelled" && (
+            {item.startsAt > new Date() && (item.status === "pending" || item.status === "confirmed") && (
               <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                 <a
                   href={googleCalendarUrl({ title: `${item.serviceName} · Calma`, startsAt: item.startsAt, endsAt: item.endsAt, details: `Майстер: ${item.masterName}` })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-outline h-8 px-3 text-sm"
+                  className="btn-outline btn-sm"
                 >
                   {t("Google Календар")}</a>
-                <a href={`/api/appointments/${item.id}/ics`} className="btn-outline h-8 px-3 text-sm" title={t("Файл для Apple/Outlook (.ics)")}>
+                <a href={`/api/appointments/${item.id}/ics`} className="btn-outline btn-sm" title={t("Файл для Apple/Outlook (.ics)")}>
                   <Download className="size-4" /> .ics
                 </a>
               </div>

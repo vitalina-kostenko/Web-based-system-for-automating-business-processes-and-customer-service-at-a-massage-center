@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
@@ -61,7 +62,9 @@ export function BookingForm({
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
   const [serviceId, setServiceId] = useState(initialServiceId ?? "");
-  const [masterId, setMasterId] = useState("");
+  const [masterId, setMasterId] = useState(
+    initialMasterId && initialServiceId && (masters[initialServiceId] ?? []).some((m) => m.id === initialMasterId) ? initialMasterId : "",
+  );
   const [date, setDate] = useState(initialDate ?? today);
   const [slots, setSlots] = useState<string[]>([]);
   const [slot, setSlot] = useState("");
@@ -78,6 +81,7 @@ export function BookingForm({
   const service = services.find((s) => s.id === serviceId);
   const cityMasters = (masters[serviceId] ?? []).filter((m) => !city || !cities.length || m.locationId === city);
   const master = cityMasters.find((m) => m.id === masterId);
+  const fixedMaster = initialMasterId ? Object.values(masters).flat().find((m) => m.id === initialMasterId) : undefined;
   const visibleServices = initialMasterId ? services.filter((s) => (masters[s.id] ?? []).some((m) => m.id === initialMasterId)) : services;
   const freeFirst = freeFirstServiceIds.includes(serviceId);
   const price = service ? (freeFirst ? 0 : (promoPrice ?? applyDiscount(service.price, discountPercent))) : 0;
@@ -171,6 +175,14 @@ export function BookingForm({
             </div>
           )}
           <h2 className="font-semibold">{t("1. Послуга")}</h2>
+          {fixedMaster && (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-soft px-3 py-2 text-sm">
+              <span>{t("Масажі, які виконує {name}", { name: t(fixedMaster.name) })}</span>
+              <Link href="/dashboard/book" className="font-medium text-brand">
+                {t("Показати всіх майстрів")}
+              </Link>
+            </p>
+          )}
           <OptionList
             value={serviceId}
             onChange={(id) => {

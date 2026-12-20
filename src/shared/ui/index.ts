@@ -7,3 +7,4 @@ export { InfoTip } from "./info-tip.component";
 export { Reveal } from "./reveal.component";
 export { CountUp } from "./count-up.component";
 export { Select } from "./select.component";
+export { DatePicker } from "./date-picker.component";
