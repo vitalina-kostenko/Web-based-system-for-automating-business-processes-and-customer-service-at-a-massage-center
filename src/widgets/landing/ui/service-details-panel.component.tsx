@@ -7,7 +7,11 @@ import {
   Ban,
   CalendarCheck,
   Clock,
+  HeartHandshake,
   ListChecks,
+  Moon,
+  ShoppingBag,
+  Sun,
   Sparkles,
   Star,
   TriangleAlert,
@@ -16,8 +20,11 @@ import {
   X,
 } from "lucide-react";
 import {
+  genericAftercare,
   genericDetails,
   MEDICAL_NOTE,
+  routineFor,
+  serviceAftercare,
   serviceDetails,
   servicePhoto,
 } from "@/entities/service/client";
@@ -90,6 +97,8 @@ export function ServiceDetailsPanel({
 }) {
   const t = useT();
   const details = serviceDetails[service.name] ?? genericDetails;
+  const aftercare = details.aftercare ?? serviceAftercare[service.name] ?? genericAftercare;
+  const routine = routineFor(service.name);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -180,10 +189,61 @@ export function ServiceDetailsPanel({
           />
           <Section
             icon={ListChecks}
-            title={t("Як підготуватися")}
+            title={t("Що зробити перед масажем")}
             items={details.preparation}
           />
+          <Section
+            icon={HeartHandshake}
+            title={t("Що робити після масажу")}
+            items={aftercare}
+          />
         </div>
+        {routine && (
+          <section className="space-y-4 rounded-2xl border border-border p-5">
+            <h4 className="text-base font-semibold">{t(routine.title)}</h4>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="rounded-xl bg-soft p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <Sun className="size-4 text-brand" /> {t("Вранці")}
+                </p>
+                <ul className="mt-2 space-y-1.5 text-sm text-muted">
+                  {routine.morning.map((item) => (
+                    <li key={item}>{t(item)}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl bg-soft p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <Moon className="size-4 text-brand" /> {t("Ввечері")}
+                </p>
+                <ul className="mt-2 space-y-1.5 text-sm text-muted">
+                  {routine.evening.map((item) => (
+                    <li key={item}>{t(item)}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            {routine.howTo && routine.howToTitle && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">{t(routine.howToTitle)}</p>
+                <ol className="space-y-2 text-sm text-muted">
+                  {routine.howTo.map((step, index) => (
+                    <li key={step} className="flex gap-3">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">
+                        {index + 1}
+                      </span>
+                      <span className="pt-0.5">{t(step)}</span>
+                    </li>
+                  ))}
+                </ol>
+                {routine.howToNote && <p className="text-xs text-muted">{t(routine.howToNote)}</p>}
+              </div>
+            )}
+            <Link href={`/dashboard/shop?category=${routine.shop}`} className="btn-outline text-sm">
+              <ShoppingBag className="size-4" /> {t("Підібрати в магазині")}
+            </Link>
+          </section>
+        )}
         <p className="flex gap-2 rounded-2xl bg-soft p-3.5 text-xs text-muted">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {t(MEDICAL_NOTE)}
         </p>

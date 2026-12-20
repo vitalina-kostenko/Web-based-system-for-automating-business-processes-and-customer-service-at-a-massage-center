@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, Gift, Leaf, MapPin, ShoppingBag } from "lucide-react";
+import { ExternalLink, Gift, Handshake, Leaf, MapPin, ShoppingBag } from "lucide-react";
 import { givenMilestones } from "@/entities/habit";
 import {
   categoryLabels,
@@ -48,7 +48,7 @@ export async function ShopPage({ category }: { category?: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">{t("Магазин партнерів")}</h1>
-          <p className="text-sm text-muted">{t("Те саме, що наші майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.")}</p>
+          <p className="text-sm text-muted">{t("Товари нашого спонсора: те саме, що майстри використовують на сеансах, для догляду вдома. Забираєте в центрі під час візиту.")}</p>
         </div>
         <Link href="/partners" className="btn-outline text-sm">
           <Leaf className="size-4" /> {t("Що ми використовуємо на сеансах")}</Link>
@@ -63,7 +63,7 @@ export async function ShopPage({ category }: { category?: string }) {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {giftable.map(({ product }) => (
               <div key={product.id} className="space-y-2 rounded-xl border border-border bg-surface p-3">
-                <ProductVisual category={product.category} className="h-16" />
+                <ProductVisual category={product.category} productId={product.id} className="h-16 w-full" />
                 <p className="text-sm font-medium">{t(product.name)}</p>
                 <ClaimGiftButton milestone={gifts[0]} productId={product.id} />
               </div>
@@ -88,17 +88,27 @@ export async function ShopPage({ category }: { category?: string }) {
           return (
             <article key={product.id} className="card flex flex-col gap-3">
               <div className="relative">
-                <ProductVisual category={product.category} className="h-28" />
+                <ProductVisual category={product.category} productId={product.id} className="h-44 w-full" />
                 {product.usedInSessions && (
-                  <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-medium text-brand">{t("На наших сеансах")}</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-surface/95 px-2.5 py-1 text-xs font-medium text-brand">{t("На наших сеансах")}</span>
                 )}
               </div>
               <div className="flex-1 space-y-1">
-                <p className="text-xs text-muted">
-                  {t(categoryLabels[product.category])} · {t(partnerName)}
+                <p className="flex items-center gap-1.5 text-xs text-muted">
+                  <Handshake className="size-3.5 text-brand" aria-hidden />
+                  <span>{t("Від нашого спонсора")}: {t(partnerName)}</span>
                 </p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">{t(categoryLabels[product.category])}</p>
                 <h2 className="font-medium leading-snug">{t(product.name)}</h2>
                 <p className="text-sm text-muted">{t(product.description)}</p>
+                {product.usedInSessions && product.usedFor && (
+                  <p className="flex gap-2 rounded-xl bg-soft px-3 py-2 text-xs">
+                    <Leaf className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden />
+                    <span>
+                      <span className="font-medium">{t("Використовуємо під час масажу:")}</span> {t(product.usedFor)}
+                    </span>
+                  </p>
+                )}
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex items-center gap-1 text-xs text-brand">
                     {t("На сайті партнера")}{" "}<ExternalLink className="size-3" />
