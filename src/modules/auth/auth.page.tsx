@@ -37,6 +37,9 @@ export async function AuthPage({ mode, inviteToken }: AuthPageProps) {
         </div>
         <AuthForm mode={mode} inviteToken={inviteToken} />
       </div>
+      <p className="max-w-md text-center text-xs text-muted">
+        {t("Перед входом перевірте адресу сайту у вікні браузера. Calma ніколи не просить пароль чи код у листах або месенджерах.")}
+      </p>
     </div>
   );
 }

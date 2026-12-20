@@ -3,6 +3,7 @@ export const auditLabels: Record<string, string> = {
   "order.placed": "Замовлення в магазині",
   "order.gift": "Подарунок від партнера",
   "order.cancelled": "Скасування замовлення",
+  "package.cancelled": "Скасування пакета, повернення коштів",
   "order.status": "Зміна статусу замовлення",
   "shop.product": "Зміна товару",
   "shop.partner": "Зміна партнера",

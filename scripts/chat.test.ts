@@ -20,7 +20,7 @@ test("підтримка: після 3 днів без оплати закрит
   assert.equal(a.source, null);
 });
 
-test("підтримка: рівно 3 дні — вже закрито (межа не включно)", () => {
+test("підтримка: рівно 3 дні - вже закрито (межа не включно)", () => {
   assert.equal(supportAccess({ userCreatedAt: days(-3), now }).allowed, false);
 });
 
@@ -38,7 +38,7 @@ test("підтримка: прострочені пакет і підписка 
   assert.equal(supportAccess({ userCreatedAt: days(-30), packageSupportUntil: days(-1), subscriptionUntil: days(-2), now }).allowed, false);
 });
 
-test("майстер: після завершеної консультації — відкрито", () => {
+test("майстер: після завершеної консультації - відкрито", () => {
   assert.deepEqual(masterChatAccess({ completedConsultation: true, activePackage: false, visitedMaster: true }), { allowed: true, reason: "consultation" });
 });
 
@@ -47,7 +47,7 @@ test("майстер: пакет відкриває чат лише з майс�
   assert.equal(masterChatAccess({ completedConsultation: false, activePackage: true, visitedMaster: false }).allowed, false);
 });
 
-test("майстер: звичайний візит без консультації чи пакета — закрито", () => {
+test("майстер: звичайний візит без консультації чи пакета - закрито", () => {
   assert.deepEqual(masterChatAccess({ completedConsultation: false, activePackage: false, visitedMaster: true }), { allowed: false, reason: "needs_paid" });
 });
 
@@ -59,14 +59,14 @@ test("доступ: клієнт бачить лише свої розмови",
   assert.equal(canAccessConversation(masterConv, { id: "c2", role: "client" }), false);
 });
 
-test("доступ: майстер — лише свої розмови з клієнтами, не підтримку", () => {
+test("доступ: майстер - лише свої розмови з клієнтами, не підтримку", () => {
   assert.equal(canAccessConversation(masterConv, { id: "s", role: "staff", masterId: "m1" }), true);
   assert.equal(canAccessConversation(masterConv, { id: "s", role: "staff", masterId: "m2" }), false);
   assert.equal(canAccessConversation(supportConv, { id: "s", role: "staff", masterId: "m1" }), false);
   assert.equal(canAccessConversation(masterConv, { id: "s", role: "staff", masterId: null }), false);
 });
 
-test("доступ: підтримка — лише звернення в підтримку; власник — усе", () => {
+test("доступ: підтримка - лише звернення в підтримку; власник - усе", () => {
   assert.equal(canAccessConversation(supportConv, { id: "p", role: "support" }), true);
   assert.equal(canAccessConversation(masterConv, { id: "p", role: "support" }), false);
   assert.equal(canAccessConversation(masterConv, { id: "a", role: "admin" }), true);
@@ -100,7 +100,7 @@ test("оцінка клієнта: «потребує уваги» при сер
   );
 });
 
-test("оцінка клієнта: невідомі позначки ігноруються, без оцінок — null", () => {
+test("оцінка клієнта: невідомі позначки ігноруються, без оцінок - null", () => {
   assert.deepEqual(summarizeClientRatings([{ punctuality: 4, politeness: 4, followsAdvice: 4, tags: ["хамло", "late"] }])!.tags, { late: 1 });
   assert.equal(summarizeClientRatings([]), null);
 });

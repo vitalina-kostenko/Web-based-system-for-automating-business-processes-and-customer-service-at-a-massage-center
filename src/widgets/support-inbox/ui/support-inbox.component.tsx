@@ -10,13 +10,13 @@ export type InboxItem = { id: string; clientName: string; unread: number; previe
 
 const helpLinks = [
   { href: "/#services", label: "Каталог процедур", hint: "Ціни, тривалість, протипоказання", icon: BookOpen },
-  { href: "/masters", label: "Майстри", hint: "Спеціалізація й рейтинг — для порад", icon: UserRound },
+  { href: "/masters", label: "Майстри", hint: "Спеціалізація й рейтинг - для порад", icon: UserRound },
   { href: "/#packages", label: "Пакети й лояльність", hint: "Знижки, підтримка, бонуси", icon: Gem },
 ];
 
 const tips = [
   "Спершу уточніть, що турбує клієнта: біль, стрес чи просто відпочинок.",
-  "Порадьте 1–2 варіанти замість довгого списку — так легше обрати.",
+  "Порадьте 1–2 варіанти замість довгого списку - так легше обрати.",
   "Якщо питання про здоров’я, радьте консультацію з майстром, а не ставте діагноз.",
 ];
 
@@ -47,7 +47,7 @@ export async function SupportInbox({ items }: { items: InboxItem[] }) {
           <div className="mt-6 flex flex-col items-center gap-2 rounded-2xl bg-soft px-4 py-10 text-center">
             <CircleCheck className="size-8 text-brand" />
             <p className="font-medium">{t("Усі звернення опрацьовано")}</p>
-            <p className="max-w-xs text-sm text-muted">{t("Нові повідомлення клієнтів з'являться тут автоматично — сторінка оновлюється сама.")}</p>
+            <p className="max-w-xs text-sm text-muted">{t("Нові повідомлення клієнтів з'являться тут автоматично - сторінка оновлюється сама.")}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-border">

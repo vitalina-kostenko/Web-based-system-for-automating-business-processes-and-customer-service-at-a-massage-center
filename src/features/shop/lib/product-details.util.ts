@@ -14,13 +14,14 @@ export type ProductDetailsData = {
   origin: string;
   usage: string;
   caution: string;
+  buyHref?: string;
 };
 
 type Source = { id: string; name: string; category: ProductCategory; description: string; usedInSessions: boolean; usedFor: string };
 
 // utils
 // Collects everything the details dialog shows, already translated, so the dialog itself can stay a small client component.
-export function buildProductDetails(product: Source, partnerName: string, price: string, t: (text: string) => string): ProductDetailsData {
+export function buildProductDetails(product: Source, partnerName: string, price: string, t: (text: string) => string, buyHref?: string): ProductDetailsData {
   const info = productInfo[product.id];
   return {
     id: product.id,
@@ -35,5 +36,6 @@ export function buildProductDetails(product: Source, partnerName: string, price:
     origin: info ? t(info.origin) : "",
     usage: info ? t(info.usage) : "",
     caution: info?.caution ? t(info.caution) : "",
+    buyHref,
   };
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Package, Wallet } from "lucide-react";
 import { listClientPackages } from "@/entities/package";
 import { getBalance, listTransactions } from "@/entities/wallet";
-import { TopUpForm } from "@/features/purchase";
+import { CancelPackageButton, TopUpForm } from "@/features/purchase";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
@@ -62,6 +62,12 @@ export async function WalletPage() {
                     </div>
                   </div>
                 ))}
+                <CancelPackageButton
+                  clientPackageId={pack.id}
+                  refund={pack.refund}
+                  used={pack.credits.reduce((sum, c) => sum + c.used, 0)}
+                  total={pack.credits.reduce((sum, c) => sum + c.total, 0)}
+                />
               </div>
             ))}
           </section>

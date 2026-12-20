@@ -1,0 +1,4 @@
+Contact: mailto:kostenko.vitalina1123@vu.cdu.edu.ua
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: uk, en
+Policy: /privacy

@@ -1,3 +1,4 @@
+import { renderEmail } from "../notify/email-template.util";
 
 // interface
 export type Mail = { to: string; subject: string; text: string; html?: string };
@@ -30,10 +31,6 @@ export async function sendMail(mail: Mail) {
 }
 
 export function actionMail(to: string, subject: string, intro: string, url: string, button: string): Mail {
-  return {
-    to,
-    subject,
-    text: `${intro}\n\n${button}: ${url}\n\nЯкщо це були не ви, просто проігноруйте лист.`,
-    html: `<div style="font-family:sans-serif;max-width:480px"><p>${intro}</p><p><a href="${url}" style="display:inline-block;background:#2f7d6a;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none">${button}</a></p><p style="color:#777;font-size:13px">Якщо це були не ви, просто проігноруйте лист.</p></div>`,
-  };
+  const { html, text } = renderEmail({ title: subject, intro, button: { label: button, url }, note: "Якщо це були не ви, просто проігноруйте лист." });
+  return { to, subject, text, html };
 }

@@ -63,7 +63,7 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
               <td className="px-4 py-3">
                 {(() => {
                   const r = ratings?.get(client.clientId);
-                  if (!r) return <span className="text-xs text-muted">—</span>;
+                  if (!r) return <span className="text-xs text-muted">-</span>;
                   return (
                     <span
                       className={r.attention ? "flex items-center gap-1 text-warn" : "flex items-center gap-1"}
@@ -76,8 +76,8 @@ export async function ClientsTable({ clients, ratings }: ClientsTableProps) {
                 })()}
               </td>
               <td className="px-4 py-3 tabular-nums">{client.visits}</td>
-              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit, localeTags[locale]) : "—"}</td>
-              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit, localeTags[locale]) : <span className="text-muted">—</span>}</td>
+              <td className="px-4 py-3 text-muted">{client.lastVisit ? formatDateTime(client.lastVisit, localeTags[locale]) : "-"}</td>
+              <td className="px-4 py-3">{client.nextVisit ? formatDateTime(client.nextVisit, localeTags[locale]) : <span className="text-muted">-</span>}</td>
               <td className="px-4 py-3 text-right font-medium tabular-nums">{formatPrice(client.spent)}</td>
             </tr>
           ))}

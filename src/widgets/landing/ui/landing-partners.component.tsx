@@ -27,7 +27,7 @@ export async function LandingPartners({ partners, products }: LandingPartnersPro
           <p className="text-sm font-medium text-brand">{t("Відкрито про склад")}</p>
           <h2 className="page-title">{t("Ви знаєте, що на вашій шкірі")}</h2>
           <p className="text-muted">
-            {t("Публікуємо повний список масел і засобів, які використовують майстри. Сподобалось на сеансі — заберіть додому.")}</p>
+            {t("Публікуємо повний список масел і засобів, які використовують майстри. Сподобалось на сеансі - заберіть додому.")}</p>
           {partners.map((p) => (
             <div key={p.id} className="rounded-2xl bg-soft p-4">
               <p className="flex items-start gap-2 font-medium">

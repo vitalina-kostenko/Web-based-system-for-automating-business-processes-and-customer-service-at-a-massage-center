@@ -18,7 +18,7 @@ test("підбір майстрів: при рівному збігу вище �
   assert.deepEqual(matchMasters(list, { goals: ["sleep"], locationId: "k", ratings }).map((x) => x.id), ["c", "b", "a"]);
 });
 
-test("підбір майстрів: без міста — усі міста; ліміт 3; без збігів порожньо", () => {
+test("підбір майстрів: без міста - усі міста; ліміт 3; без збігів порожньо", () => {
   const list = Array.from({ length: 6 }, (_, i) => m(String(i), ["sports"], i % 2 ? "a" : "b"));
   assert.equal(matchMasters(list, { goals: ["recovery"], locationId: null }).length, 3);
   assert.equal(matchMasters(list, { goals: ["skin"], locationId: null }).length, 0);
