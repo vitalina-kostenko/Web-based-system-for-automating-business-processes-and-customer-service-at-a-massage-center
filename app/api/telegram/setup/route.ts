@@ -1,12 +1,29 @@
 import { withErrorHandling } from "@/shared/utils/route-handler.util";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/shared/services/auth/session.service";
+import { makeT } from "@/shared/i18n/translate.util";
 import { appUrl } from "@/shared/services/notify/app-url.util";
 
 export const dynamic = "force-dynamic";
 
 // constant
 const NO_STORE = { "Cache-Control": "no-store" };
+const BOT_COMMANDS = [
+  { command: "visits", description: "📅 Найближчі візити" },
+  { command: "move", description: "🔁 Перенести запис" },
+  { command: "auto", description: "🤖 Автозапис" },
+  { command: "language", description: "🌐 Мова бота" },
+  { command: "help", description: "❓ Усі команди" },
+  { command: "stop", description: "🛑 Відключити Telegram" },
+];
+const BOT_DESCRIPTION = "Calma - масажний центр. Нагадую про візити, підказую, коли час записатись, і допомагаю перенести запис прямо тут. Щоб підключити, відкрийте в кабінеті «Нагадування».";
+const BOT_SHORT_DESCRIPTION = "Нагадування про візити і перенесення записів Calma";
+// English is the default; Telegram shows uk and ru to users whose app uses those languages.
+const PROFILE_LANGUAGES = [
+  { code: undefined, locale: "en" },
+  { code: "uk", locale: "uk" },
+  { code: "ru", locale: "ru" },
+] as const;
 
 // utils
 async function callTelegram(method: string, body?: Record<string, unknown>) {
@@ -50,8 +67,25 @@ export const POST = withErrorHandling(async () => {
   const result = await callTelegram("setWebhook", {
     url,
     secret_token: process.env.TELEGRAM_WEBHOOK_SECRET,
-    
-    allowed_updates: ["message"],
+    allowed_updates: ["message", "callback_query"],
   });
-  return NextResponse.json({ ok: Boolean(result.ok), url, description: result.description }, { status: result.ok ? 200 : 502, headers: NO_STORE });
+  // The bot's profile: the command menu and the texts people see before pressing Start.
+  const profile = result.ok
+    ? await Promise.all([
+        ...PROFILE_LANGUAGES.flatMap(({ code, locale }) => {
+          const t = makeT(locale);
+          const extra = code ? { language_code: code } : {};
+          return [
+            callTelegram("setMyCommands", { commands: BOT_COMMANDS.map((c) => ({ ...c, description: t(c.description) })), ...extra }),
+            callTelegram("setMyDescription", { description: t(BOT_DESCRIPTION), ...extra }),
+            callTelegram("setMyShortDescription", { short_description: t(BOT_SHORT_DESCRIPTION), ...extra }),
+          ];
+        }),
+        callTelegram("setChatMenuButton", { menu_button: { type: "commands" } }),
+      ])
+    : [];
+  return NextResponse.json(
+    { ok: Boolean(result.ok), url, description: result.description, profile: profile.map((step) => Boolean(step.ok)) },
+    { status: result.ok ? 200 : 502, headers: NO_STORE },
+  );
 });

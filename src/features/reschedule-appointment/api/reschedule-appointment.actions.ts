@@ -7,10 +7,9 @@ import { z } from "zod";
 import { appointments, db, masters } from "@/shared/models";
 import { fail } from "@/shared/interfaces/action-result.types";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { isEditable } from "@/entities/appointment";
+import { getAppointmentView, isEditable, listRescheduleSlots, rescheduleAppointment, rescheduleNotice } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
-import { listRescheduleSlots, rescheduleAppointment } from "./reschedule.service";
 
 const slotsSchema = z.object({
   id: z.string().min(1),
@@ -49,10 +48,15 @@ export async function rescheduleAppointmentAction(input: z.infer<typeof reschedu
   const appointment = await loadEditable(parsed.data.id);
   if (!appointment) return fail("Запис не можна перенести");
 
+  const before = await getAppointmentView(appointment.id);
   const result = await rescheduleAppointment(appointment, parsed.data.date, parsed.data.startsAt);
   if (!result.ok) return result;
   await notifyWaitlist(appointment.masterId, appointment.startsAt);
-  await notify(appointment.userId, "Запис перенесено", "Новий час очікує підтвердження.");
+  const notice = rescheduleNotice(
+    { serviceName: before?.serviceName ?? "Візит", masterName: before?.masterName ?? "", startsAt: appointment.startsAt },
+    new Date(parsed.data.startsAt),
+  );
+  await notify(appointment.userId, notice.title, notice.body, { link: "/dashboard/appointments", linkLabel: "Мої записи", rows: notice.rows });
   revalidatePath("/dashboard", "layout");
   return result;
 }

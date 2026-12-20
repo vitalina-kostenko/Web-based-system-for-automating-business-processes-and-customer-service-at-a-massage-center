@@ -454,6 +454,7 @@ export const telegramLinks = pgTable("telegram_links", {
   username: text("username").notNull().default(""),
   remindVisits: boolean("remind_visits").notNull().default(true),
   remindToBook: boolean("remind_to_book").notNull().default(true),
+  locale: text("locale").notNull().default("en"),
   createdAt: createdAt(),
 });
 

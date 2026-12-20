@@ -1,8 +1,10 @@
 export { getFreeSlots, overlaps } from "./lib/slots.util";
 export { canChangeStatus, isEditable, statusTransitions, type Actor } from "./lib/status.util";
 export { findFreeSlots, isSlotFree, withMasterLock } from "./api/availability.service";
+export { listRescheduleSlots, rescheduleAppointment, type AppointmentRow } from "./api/reschedule.service";
+export { rescheduleNotice, type RescheduleNotice } from "./lib/reschedule-notice.util";
 export { inLastDays, topServices, masterUtilization, type MasterShifts } from "./lib/analytics.util";
-export { getAppointmentWithAccess, listAppointments, listBusyIntervals, type AppointmentFilter } from "./api/appointment.queries";
+export { getAppointmentView, getAppointmentWithAccess, listAppointments, listBusyIntervals, type AppointmentFilter } from "./api/appointment.queries";
 export { StatusBadge } from "./ui/status-badge.component";
 export { paymentLabels, statusLabels } from "./model/appointment.types";
 export type { AppointmentView, AppointmentStatus, PaymentMethod, PaymentStatus } from "./model/appointment.types";
