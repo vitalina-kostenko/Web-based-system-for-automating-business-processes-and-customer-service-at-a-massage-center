@@ -12,6 +12,39 @@ Calma encrypts personal data at the application level, before it reaches the dat
 
 Other secrets are protected by the libraries that own them: passwords are hashed with scrypt (Better Auth), the 2FA secret is encrypted by the `twoFactor` plugin, staff invite tokens are stored as SHA-256 hashes, and database backups are encrypted with AES-256 (see [Backups](Backups)).
 
+## How a value is encrypted
+
+```mermaid
+flowchart LR
+  pt["Plain text<br/>+380 67 123 45 67"] --> pad["Pad to 32-byte blocks<br/>0x80 then zeros"]
+  mk[("DATA_ENCRYPTION_KEY<br/>master key, 256 bit")] --> hkdf["HKDF-SHA256<br/>info = calma:field:user.phone"]
+  hkdf --> sk["Field subkey<br/>256 bit, cached per process"]
+  iv["Random 96-bit nonce"] --> gcm
+  pad --> gcm["AES-256-GCM"]
+  sk --> gcm
+  aad["AAD<br/>calma|v2|kid|user.phone"] --> gcm
+  gcm --> ct["ciphertext + 128-bit tag"]
+  ct --> out["enc:v2:kid:nonce:tag:ciphertext"]
+```
+
+## How a value is read
+
+```mermaid
+flowchart TD
+  v([Stored value]) --> p{Prefix}
+  p -- none --> plain[Plain text left from before encryption:<br/>returned as is, marked for re-encryption]
+  p -- enc:v1 --> v1[Try every configured master key<br/>directly, AES-256-GCM without AAD]
+  p -- enc:v2 --> kid{Key id in the keyring?}
+  kid -- no --> err1[Error: key not configured]
+  kid -- yes --> d[Derive the field subkey,<br/>rebuild the AAD for the expected field]
+  d --> tag{GCM tag valid?}
+  tag -- no --> err2[Error: tampered, wrong field or wrong key]
+  tag -- yes --> unpad[Remove padding] --> ok([Plain text])
+  v1 --> ok
+```
+
+The caller always says which field it expects (`decryptField(value, "user.phone")`). If somebody copies a chat message ciphertext into the phone column, the AAD differs and the tag check fails.
+
 ## Scheme (format v2)
 
 | Layer | Choice | Why |
@@ -51,6 +84,26 @@ Values written before this change use `enc:v1:` (AES-256-GCM with the raw master
 `DATA_ENCRYPTION_KEY` is always added to the keyring for reading. In production the app refuses to start writing personal data when no key is set. In development without a key, fields are stored as plain text and a warning is printed once.
 
 Rotation without downtime:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Owner
+  participant V as Vercel
+  participant App as Calma
+  participant DB as Postgres
+  O->>V: DATA_ENCRYPTION_KEYS = new key (old key stays in DATA_ENCRYPTION_KEY)
+  O->>V: Redeploy
+  App->>DB: new values written with the new key id
+  App->>DB: old values still read with the old key
+  O->>App: npm run db:reencrypt (dry run, counts rows)
+  O->>App: reencrypt --apply
+  App->>DB: UPDATE ... WHERE id = ? AND value = old (row by row)
+  O->>App: dry run again: 0 rows left
+  O->>V: DATA_ENCRYPTION_KEY = new key, remove DATA_ENCRYPTION_KEYS, Redeploy
+```
+
+Steps:
 
 1. Generate a new key: `openssl rand -hex 32`. Save it in a password manager.
 2. In Vercel set `DATA_ENCRYPTION_KEYS=<new key>` and keep the old `DATA_ENCRYPTION_KEY`. Redeploy. New data is now written with the new key, old data still reads.
