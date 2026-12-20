@@ -5,6 +5,8 @@ import { Check, Copy, UserPlus } from "lucide-react";
 import { inviteStaffAction } from "../api/manage-team.actions";
 import { useT } from "@/shared/i18n";
 
+import { Select } from "@/shared/ui";
+
 // interface
 type InviteStaffFormProps = {
   masters: { id: string; name: string }[];
@@ -58,22 +60,22 @@ export function InviteStaffForm({ masters }: InviteStaffFormProps) {
         </label>
         <label className="space-y-1.5 text-sm">
           <span className="font-medium">{t("Роль")}</span>
-          <select className="input" value={role} onChange={(event) => setRole(event.target.value as "staff" | "support")}>
+          <Select value={role} onValueChange={(v) => setRole(v as "staff" | "support")}>
             <option value="staff">{t("Майстер: свої сеанси й клієнти")}</option>
             <option value="support">{t("Підтримка: допомагає обрати процедуру й майстра")}</option>
-          </select>
+          </Select>
         </label>
         {role === "staff" && (
         <label className="space-y-1.5 text-sm">
           <span className="font-medium">{t("Майстер")}</span>
-          <select className="input" value={masterId} onChange={(event) => setMasterId(event.target.value)}>
+          <Select value={masterId} onValueChange={setMasterId}>
             {masters.map((master) => (
               <option key={master.id} value={master.id}>
-                {master.name}
+                {t(master.name)}
               </option>
             ))}
             <option value={NEW}>{t("+ Новий майстер")}</option>
-          </select>
+          </Select>
         </label>
         )}
         {role === "staff" && masterId === NEW && (

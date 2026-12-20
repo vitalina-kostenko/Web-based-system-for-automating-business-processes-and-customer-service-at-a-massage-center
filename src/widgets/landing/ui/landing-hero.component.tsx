@@ -79,23 +79,23 @@ export async function LandingHero({
         </div>
         <div
           className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4 pb-6"
-          aria-label={t("Інтер'єр центру")}
+          aria-label={t("Процедури в центрі")}
         >
           <PhotoTile
             name="hero-1.jpg"
-            alt={t("Масажний кабінет")}
+            alt={t("Масаж спини")}
             priority
             className="row-span-2 min-h-[26rem] !rounded-b-3xl !rounded-t-[999px]"
           />
           <PhotoTile
             name="hero-2.jpg"
-            alt={t("Зона відпочинку")}
+            alt={t("Масаж плечей")}
             priority
             className="mt-10 min-h-[11rem] !rounded-3xl"
           />
           <PhotoTile
             name="hero-3.jpg"
-            alt={t("Рецепція")}
+            alt={t("Масажна олія")}
             priority
             className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl"
           />

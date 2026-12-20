@@ -67,7 +67,7 @@ export async function DayCalendar({ date, masters, items }: DayCalendarProps) {
           return (
             <div key={master.id} className="min-w-0 flex-1 border-r border-border last:border-r-0">
               <div className="flex h-10 items-center justify-center border-b border-border text-sm font-medium">
-                {master.name}
+                {t(master.name)}
               </div>
               <div className="relative" style={{ height }}>
                 {hours.map((hour) => (

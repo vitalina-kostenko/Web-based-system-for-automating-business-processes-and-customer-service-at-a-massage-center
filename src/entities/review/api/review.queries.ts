@@ -1,5 +1,5 @@
 import { avg, count, desc, eq, isNotNull } from "drizzle-orm";
-import { appointments, db, masters, reviews } from "@/shared/models";
+import { appointments, db, masters, reviews, services } from "@/shared/models";
 
 export async function listReviewedAppointmentIds(userId: string) {
   const rows = await db.select({ id: reviews.appointmentId }).from(reviews).where(eq(reviews.userId, userId));
@@ -31,9 +31,12 @@ export async function listLatestReviews(limit = 3) {
       comment: reviews.comment,
       createdAt: reviews.createdAt,
       masterName: masters.name,
+      serviceName: services.name,
     })
     .from(reviews)
     .innerJoin(masters, eq(reviews.masterId, masters.id))
+    .innerJoin(appointments, eq(reviews.appointmentId, appointments.id))
+    .innerJoin(services, eq(appointments.serviceId, services.id))
     .where(isNotNull(reviews.comment))
     .orderBy(desc(reviews.createdAt))
     .limit(limit);

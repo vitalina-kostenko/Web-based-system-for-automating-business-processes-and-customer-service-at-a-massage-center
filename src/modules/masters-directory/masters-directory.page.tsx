@@ -167,7 +167,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
           {t("← Усі майстри")}</Link>
         <section className="grid gap-8 lg:grid-cols-[360px_1fr]">
           <div className="space-y-4">
-            <img src={`/api/masters/${id}/photo`} alt={master.name} className="aspect-[4/5] w-full rounded-3xl object-cover shadow-sm" />
+            <img src={`/api/masters/${id}/photo`} alt={t(master.name)} className="aspect-[4/5] w-full rounded-3xl object-cover shadow-sm" />
             <Link href={`/dashboard/book?master=${id}`} className="btn-primary h-12 w-full justify-center">
               <CalendarPlus className="size-4" /> {t("Записатися до майстра")}</Link>
             {master.city && (
@@ -179,7 +179,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
           <div className="space-y-6">
             <div>
               <p className="text-sm font-medium text-brand">{t(master.specialty)}</p>
-              <h1 className="font-display text-4xl font-semibold tracking-tight">{master.name}</h1>
+              <h1 className="font-display text-4xl font-semibold tracking-tight">{t(master.name)}</h1>
             </div>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {stats.map(({ icon: Icon, value, label }) => (
@@ -215,14 +215,14 @@ export async function MasterPublicPage({ id }: { id: string }) {
               {days.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">{t("Найближчим часом вільних місць немає — перегляньте інших майстрів або зазирніть пізніше.")}</p>
               ) : (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
                   {days.map(({ date, free }) => {
                     const chip = dayChip(date, localeTags[locale]);
                     return (
                       <Link
                         key={date}
                         href={`/dashboard/book?master=${id}&service=${mainService!.id}&date=${date}`}
-                        className="flex w-20 flex-col items-center rounded-2xl border border-border px-2 py-2.5 text-center transition hover:border-brand hover:bg-soft"
+                        className="flex flex-col items-center rounded-2xl border border-border px-2 py-2.5 text-center transition hover:border-brand hover:bg-soft"
                       >
                         <span className="text-xs uppercase text-muted">{t(chip.weekday)}</span>
                         <span className="text-lg font-semibold leading-tight">{chip.day}</span>

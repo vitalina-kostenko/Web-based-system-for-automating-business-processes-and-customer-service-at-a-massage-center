@@ -52,7 +52,7 @@ export async function LandingMasters({
               loading="lazy"
             />
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold">{master.name}</h3>
+              <h3 className="font-semibold">{t(master.name)}</h3>
               <p className="text-sm text-muted">{t(master.specialty)}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
                 {master.city && (

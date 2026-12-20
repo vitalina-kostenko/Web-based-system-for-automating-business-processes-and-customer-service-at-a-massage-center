@@ -8,6 +8,7 @@ type Review = {
   rating: number;
   comment: string | null;
   masterName: string;
+  serviceName: string;
   createdAt: Date;
 };
 type LandingReviewsProps = { reviews: Review[] };
@@ -18,7 +19,7 @@ async function ReviewCard({ review }: { review: Review }) {
   const locale = await getLocale();
   // return
   return (
-    <figure className="flex h-full w-[min(86vw,24rem)] shrink-0 flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-sm">
+    <figure className="flex h-full w-[min(90vw,32rem)] shrink-0 flex-col gap-5 rounded-3xl border border-border bg-surface p-8 shadow-sm">
       <div className="flex items-center justify-between">
         <div
           className="flex gap-0.5"
@@ -29,23 +30,26 @@ async function ReviewCard({ review }: { review: Review }) {
               key={i}
               className={
                 i < review.rating
-                  ? "size-5 fill-warn text-warn"
-                  : "size-5 text-border"
+                  ? "size-6 fill-warn text-warn"
+                  : "size-6 text-border"
               }
             />
           ))}
         </div>
-        <Quote className="size-7 text-brand/25" aria-hidden />
+        <Quote className="size-10 text-brand/25" aria-hidden />
       </div>
-      <blockquote className="flex-1 text-base leading-relaxed">
-        {review.comment}
+      <blockquote className="flex-1 text-xl leading-relaxed">
+        {t(review.comment ?? "")}
       </blockquote>
+      <p className="text-sm text-muted">
+        {t("Процедура:")} <span className="font-medium text-fg">{t(review.serviceName)}</span>
+      </p>
       <figcaption className="flex items-center gap-3 border-t border-border pt-4 text-sm">
-        <span className="flex size-9 items-center justify-center rounded-full bg-soft font-semibold text-brand">
-          {review.masterName.slice(0, 1)}
+        <span className="flex size-11 items-center justify-center rounded-full bg-soft text-base font-semibold text-brand">
+          {t(review.masterName).slice(0, 1)}
         </span>
         <span>
-          <span className="block font-medium">
+          <span className="block text-base font-medium">
             {t("Візит до майстра:")}{" "}{t(review.masterName)}
           </span>
           <span className="block text-xs text-muted">

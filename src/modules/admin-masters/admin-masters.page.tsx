@@ -29,7 +29,7 @@ export async function AdminMastersPage({ city }: { city?: string } = {}) {
         {masters.map((master) => (
           <section key={master.id} className="card space-y-4">
             <div>
-              <h2 className="font-semibold">{master.name}</h2>
+              <h2 className="font-semibold">{t(master.name)}</h2>
               <p className="text-sm text-muted">{t(master.specialty)}</p>
               <Link href={`/dashboard/admin/masters/${master.id}`} className="text-sm text-brand">
                 {t("Профіль, фото, сертифікати →")}</Link>

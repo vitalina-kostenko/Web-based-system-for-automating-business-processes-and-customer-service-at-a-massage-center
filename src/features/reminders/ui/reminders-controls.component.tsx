@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/shared/ui";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Send } from "lucide-react";
@@ -118,23 +119,23 @@ export function AutoBookingForm({ services, masters, initial, defaultServiceId }
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
-          {t("Послуга")}<select className="input mt-1" value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value, masterId: "" })}>
+          {t("Послуга")}<Select className="mt-1" value={form.serviceId} onValueChange={(v) => setForm({ ...form, serviceId: v, masterId: "" })}>
             {services.map((s) => (
               <option key={s.id} value={s.id}>
                 {t(s.name)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="text-sm">
-          {t("Майстер")}<select className="input mt-1" value={form.masterId} onChange={(e) => setForm({ ...form, masterId: e.target.value })}>
+          {t("Майстер")}<Select className="mt-1" value={form.masterId} onValueChange={(v) => setForm({ ...form, masterId: v })}>
             <option value="">{t("Будь-який вільний у моєму місті")}</option>
             {available.map((m) => (
               <option key={m.id} value={m.id}>
                 {t(m.name)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="text-sm">
           {t("Кожні N днів (1–")}{MAX_EVERY_DAYS})

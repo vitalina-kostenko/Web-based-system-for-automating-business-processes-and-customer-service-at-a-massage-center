@@ -38,7 +38,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
   if (!preferences || edit) {
     // return
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="w-full space-y-6">
         <div>
           <h1 className="page-title">{t("Підбір масажу")}</h1>
           <p className="text-sm text-muted">{t("6 коротких питань, менше хвилини. Відповіді можна змінити будь-коли.")}</p>
@@ -74,7 +74,7 @@ export async function OnboardingPage({ edit }: OnboardingPageProps) {
       <ServicePicks picks={picks} />
       {masterPicks.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? t(" у місті {cityName}", { cityName: t(cityName) }) : ""}</h2>
+          <h2 className="font-semibold">{t("Майстри для вас")}{cityName ? ` ${t("у місті {cityName}", { cityName: t(cityName) })}` : ""}</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {masterPicks.map((m) => (
               <article key={m.id} className="card flex gap-3">

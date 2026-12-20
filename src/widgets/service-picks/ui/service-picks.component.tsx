@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Sparkles } from "lucide-react";
 import type { Recommendation } from "@/entities/service";
 import { goalLabels } from "@/shared/constants/wellness.constants";
 import { formatPrice } from "@/shared/utils/format.util";
@@ -16,8 +16,13 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
   // return
   return (
     <section className="space-y-3">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <Sparkles className="size-4 text-brand" /> {t("Підібрано для вас")}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <Sparkles className="size-4 text-brand" /> {t("Підібрано для вас")}</h2>
+        <Link href="/dashboard/services" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
+          {t("Переглянути всі масажі")} <ArrowRight className="size-4" />
+        </Link>
+      </div>
       {picks.length === 0 ? (
         <p className="card text-sm text-muted">
           {t("Під ці відповіді поки немає послуги в каталозі. Запишіться на консультацію, і майстер підбере програму.")}</p>
@@ -42,6 +47,12 @@ export async function ServicePicks({ picks }: ServicePicksProps) {
               </div>
               <Link href={`/dashboard/book?service=${service.id}`} className="btn-primary">
                 {t("Записатись")}</Link>
+              <Link
+                href={`/dashboard/services?open=${service.id}`}
+                className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-brand hover:underline"
+              >
+                {t("Деталі та протипоказання")} <ArrowRight className="size-4" />
+              </Link>
             </article>
           ))}
         </div>
