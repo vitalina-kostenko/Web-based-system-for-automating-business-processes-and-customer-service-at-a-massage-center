@@ -1,5 +1,5 @@
-import { desc, eq } from "drizzle-orm";
-import { db, promoCodes } from "@/shared/models";
+import { desc, eq, isNotNull, sql } from "drizzle-orm";
+import { appointments, db, promoCodes, services } from "@/shared/models";
 
 export async function findPromoByCode(code: string) {
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.code, code.trim().toUpperCase()));
@@ -8,4 +8,75 @@ export async function findPromoByCode(code: string) {
 
 export async function listPromoCodes() {
   return db.select().from(promoCodes).orderBy(desc(promoCodes.createdAt));
+}
+
+// interface
+export type PromoUsage = {
+  code: string;
+  uses: number;
+  people: number;
+  saved: number;
+  revenue: number;
+  lastUsedAt: Date | null;
+};
+
+export type PromoUse = {
+  id: string;
+  code: string;
+  clientName: string;
+  serviceName: string;
+  saved: number;
+  status: string;
+  usedAt: Date;
+};
+
+const NOT_LOST = sql`${appointments.status} not in ('cancelled', 'no_show')`;
+
+// Скасовані записи й неявки не дають ні виручки, ні реально наданої знижки
+export async function promoUsageByCode(): Promise<PromoUsage[]> {
+  const rows = await db
+    .select({
+      code: appointments.promoCode,
+      uses: sql<number>`count(*)::int`,
+      people: sql<number>`count(distinct ${appointments.userId})::int`,
+      saved: sql<number>`coalesce(sum(${appointments.promoDiscount}) filter (where ${NOT_LOST}), 0)::int`,
+      revenue: sql<number>`coalesce(sum(${appointments.price}) filter (where ${NOT_LOST}), 0)::int`,
+      lastUsedAt: sql<Date | null>`max(${appointments.createdAt})`,
+    })
+    .from(appointments)
+    .where(isNotNull(appointments.promoCode))
+    .groupBy(appointments.promoCode);
+  return rows.map((row) => ({ ...row, code: row.code ?? "", lastUsedAt: row.lastUsedAt ? new Date(row.lastUsedAt) : null }));
+}
+
+export async function promoUsageTotals() {
+  const [row] = await db
+    .select({
+      uses: sql<number>`count(*)::int`,
+      people: sql<number>`count(distinct ${appointments.userId})::int`,
+      saved: sql<number>`coalesce(sum(${appointments.promoDiscount}) filter (where ${NOT_LOST}), 0)::int`,
+      revenue: sql<number>`coalesce(sum(${appointments.price}) filter (where ${NOT_LOST}), 0)::int`,
+    })
+    .from(appointments)
+    .where(isNotNull(appointments.promoCode));
+  return row;
+}
+
+export async function recentPromoUses(limit = 8): Promise<PromoUse[]> {
+  const rows = await db
+    .select({
+      id: appointments.id,
+      code: appointments.promoCode,
+      clientName: appointments.clientName,
+      serviceName: services.name,
+      saved: appointments.promoDiscount,
+      status: appointments.status,
+      usedAt: appointments.createdAt,
+    })
+    .from(appointments)
+    .innerJoin(services, eq(appointments.serviceId, services.id))
+    .where(isNotNull(appointments.promoCode))
+    .orderBy(desc(appointments.createdAt))
+    .limit(limit);
+  return rows.map((row) => ({ ...row, code: row.code ?? "" }));
 }

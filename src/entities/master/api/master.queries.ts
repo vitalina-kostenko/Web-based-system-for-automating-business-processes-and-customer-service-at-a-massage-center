@@ -11,6 +11,7 @@ import {
   user,
   type DbExecutor,
 } from "@/shared/models";
+import { hashInviteToken } from "@/shared/services/auth/invite-token.util";
 import type { WorkWindow } from "../model/master.types";
 
 export async function listMastersWithSchedule() {
@@ -120,4 +121,14 @@ export async function listMasterDirectory(filter: { locationId?: string; focus?:
 export async function getMasterPhoto(id: string) {
   const [row] = await db.select().from(masterPhotos).where(eq(masterPhotos.masterId, id));
   return row ?? null;
+}
+
+// Пошта з чинного запрошення: за нею форма реєстрації підставляє адресу сама
+export async function findOpenInviteEmail(token: string) {
+  const [invite] = await db
+    .select({ email: staffInvites.email, expiresAt: staffInvites.expiresAt, acceptedAt: staffInvites.acceptedAt })
+    .from(staffInvites)
+    .where(eq(staffInvites.tokenHash, hashInviteToken(token)));
+  if (!invite || invite.acceptedAt || invite.expiresAt <= new Date()) return null;
+  return invite.email;
 }

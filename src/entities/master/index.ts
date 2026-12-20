@@ -1,4 +1,5 @@
 export {
+  findOpenInviteEmail,
   getMasterById,
   getMasterByUserId,
   getMasterPhoto,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { findOpenInviteEmail } from "@/entities/master";
 import { AuthForm } from "@/features/auth";
 import { ThemeToggle } from "@/features/toggle-theme";
 import { Logo } from "@/shared/ui";
@@ -12,6 +13,7 @@ type AuthPageProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
 export async function AuthPage({ mode, inviteToken }: AuthPageProps) {
   const t = await getT();
   const isSignUp = mode === "sign-up";
+  const inviteEmail = inviteToken ? await findOpenInviteEmail(inviteToken) : null;
   // return
   return (
     <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center gap-6 p-4">
@@ -35,7 +37,7 @@ export async function AuthPage({ mode, inviteToken }: AuthPageProps) {
                 : t("Увійдіть до особистого кабінету")}
           </p>
         </div>
-        <AuthForm mode={mode} inviteToken={inviteToken} />
+        <AuthForm mode={mode} inviteToken={inviteToken} inviteEmail={inviteEmail ?? undefined} />
       </div>
       <p className="max-w-md text-center text-xs text-muted">
         {t("Перед входом перевірте адресу сайту у вікні браузера. Calma ніколи не просить пароль чи код у листах або месенджерах.")}
