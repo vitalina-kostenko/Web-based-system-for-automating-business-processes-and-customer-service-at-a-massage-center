@@ -11,7 +11,7 @@
 ## Налаштування (робить власник один раз)
 1. У Telegram відкрийте **@BotFather** → `/newbot`, збережіть токен і ім'я бота.
 2. У Vercel → Settings → Environment Variables додайте: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET` (див. `.env.example`). Перевипустіть деплой.
-3. Зареєструйте вебхук (одна команда, підставте свої значення):
+3. Зареєструйте вебхук. Найпростіше: увійдіть як адмін і виконайте в консолі браузера на сайті `fetch('/api/telegram/setup',{method:'POST'}).then(r=>r.json()).then(console.log)`. Токен і секрет беруться на сервері й нікуди не повертаються; `GET /api/telegram/setup` показує поточний стан вебхука. Або вручну (підставте свої значення):
    ```
    curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
      -d "url=https://<ваш-домен>/api/telegram/webhook" \
