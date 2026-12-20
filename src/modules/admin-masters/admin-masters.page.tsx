@@ -3,15 +3,19 @@ import { listLocations } from "@/entities/location";
 import { listMastersWithSchedule } from "@/entities/master";
 import { ScheduleForm } from "@/features/manage-schedule";
 import { requireAdmin } from "@/shared/services/auth/session.service";
+import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
+import { summarizeSchedule } from "./schedule-summary.util";
 
 // component
-export async function AdminMastersPage({ city }: { city?: string } = {}) {
+export async function AdminMastersPage({ city, master: masterId }: { city?: string; master?: string } = {}) {
   const t = await getT();
   await requireAdmin();
   const [all, locations] = await Promise.all([listMastersWithSchedule(), listLocations()]);
   const location = locations.find((l) => l.id === city) ?? locations[0];
   const masters = location ? all.filter((m) => m.locationId === location.id || (!m.locationId && location === locations[0])) : all;
+  const selected = masters.find((m) => m.id === masterId) ?? masters[0];
+  const cityQuery = location ? `city=${location.id}&` : "";
   // return
   return (
     <div className="space-y-6">
@@ -25,18 +29,54 @@ export async function AdminMastersPage({ city }: { city?: string } = {}) {
           ))}
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {masters.map((master) => (
-          <section key={master.id} className="card space-y-4">
-            <div>
-              <h2 className="font-semibold">{t(master.name)}</h2>
-              <p className="text-sm text-muted">{t(master.specialty)}</p>
-              <Link href={`/dashboard/admin/masters/${master.id}`} className="text-sm text-brand">
-                {t("Профіль, фото, сертифікати →")}</Link>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <ul className="card space-y-1 p-2" aria-label={t("Майстри")}>
+          {masters.map((master) => {
+            const summary = summarizeSchedule(master.schedule);
+            const active = master.id === selected?.id;
+            return (
+              <li key={master.id}>
+                <Link
+                  href={`/dashboard/admin/masters?${cityQuery}master=${master.id}`}
+                  scroll={false}
+                  aria-current={active ? "true" : undefined}
+                  className={cn("flex items-center gap-3 rounded-xl p-3 transition-colors", active ? "bg-soft" : "hover:bg-soft")}
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15 font-semibold text-brand">
+                    {master.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{t(master.name)}</span>
+                    <span className="block truncate text-sm text-muted">
+                      {summary
+                        ? `${summary.days.map((d) => t(d)).join(summary.isRange ? "-" : ", ")}${summary.hours ? ` · ${summary.hours}` : ""}`
+                        : t("Графік не заповнено")}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {selected && (
+          <section key={selected.id} className="card space-y-5 lg:sticky lg:top-6">
+            <div className="flex items-center gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand/15 text-lg font-semibold text-brand">
+                {selected.name.trim().charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate text-lg font-semibold">{t(selected.name)}</h2>
+                <p className="truncate text-sm text-muted">{t(selected.specialty)}</p>
+              </div>
             </div>
-            <ScheduleForm masterId={master.id} schedule={master.schedule} />
+            <Link href={`/dashboard/admin/masters/${selected.id}`} className="inline-block text-sm text-brand">
+              {t("Профіль, фото, сертифікати →")}</Link>
+            <div className="border-t border-border pt-4">
+              <h3 className="mb-3 text-sm font-medium text-muted">{t("Робочі дні та години")}</h3>
+              <ScheduleForm masterId={selected.id} schedule={selected.schedule} />
+            </div>
           </section>
-        ))}
+        )}
       </div>
     </div>
   );

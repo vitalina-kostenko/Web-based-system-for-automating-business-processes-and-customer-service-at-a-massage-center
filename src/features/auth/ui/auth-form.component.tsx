@@ -12,7 +12,7 @@ import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 
 // interface
-type AuthFormProps = { mode: "sign-in" | "sign-up"; inviteToken?: string };
+type AuthFormProps = { mode: "sign-in" | "sign-up"; inviteToken?: string; inviteEmail?: string };
 
 const accountOptions: { value: AccountType; title: string; text: string; icon: typeof UserRound }[] = [
   { value: "personal", title: "Особистий", text: "Записуюсь на масаж як клієнт", icon: UserRound },
@@ -20,7 +20,7 @@ const accountOptions: { value: AccountType; title: string; text: string; icon: t
 ];
 
 // component
-export function AuthForm({ mode, inviteToken }: AuthFormProps) {
+export function AuthForm({ mode, inviteToken, inviteEmail }: AuthFormProps) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -103,7 +103,16 @@ export function AuthForm({ mode, inviteToken }: AuthFormProps) {
         </fieldset>
       )}
       {isSignUp && <Field label={t("Ім'я")} placeholder={t("Як до вас звертатись")} name="name" required minLength={2} autoComplete="name" />}
-      <Field label="Email" placeholder="name@example.com" name="email" type="email" required autoComplete="email" />
+      <Field
+        label="Email"
+        placeholder="name@example.com"
+        name="email"
+        type="email"
+        required
+        autoComplete="email"
+        defaultValue={inviteEmail}
+        readOnly={Boolean(inviteEmail)}
+      />
       <Field
         label={t("Пароль")}
         placeholder={isSignUp ? t("Мінімум 10 символів") : t("Ваш пароль")}

@@ -180,6 +180,7 @@ export const appointments = pgTable("appointments", {
   price: integer("price").notNull(),
   discountPercent: integer("discount_percent").notNull().default(0),
   promoCode: text("promo_code"),
+  promoDiscount: integer("promo_discount").notNull().default(0),
   notes: text("notes"),
   paymentStatus: text("payment_status", { enum: ["unpaid", "paid", "refunded"] }).notNull().default("unpaid"),
   paymentMethod: text("payment_method", { enum: ["onsite", "wallet", "card", "package"] }).notNull().default("onsite"),
