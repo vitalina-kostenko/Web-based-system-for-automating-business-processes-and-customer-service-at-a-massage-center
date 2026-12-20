@@ -194,7 +194,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
               <blockquote className="relative rounded-3xl bg-soft p-6">
                 <Quote className="absolute right-5 top-5 size-8 text-brand/20" aria-hidden />
                 <p className="text-sm font-medium text-brand">{t("Кілька слів від майстра")}</p>
-                <p className="mt-2 leading-relaxed">{master.bio}</p>
+                <p className="mt-2 leading-relaxed">{t(master.bio)}</p>
               </blockquote>
             )}
             {master.painFocus.length > 0 && (
@@ -211,7 +211,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
               </div>
             )}
             <section className="rounded-3xl border border-border bg-surface p-5">
-              <h2 className="font-semibold">{t("Найближчі вільні дні")}{mainService ? ` · ${mainService.name}` : ""}</h2>
+              <h2 className="font-semibold">{t("Найближчі вільні дні")}{mainService ? ` · ${t(mainService.name)}` : ""}</h2>
               {days.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">{t("Найближчим часом вільних місць немає — перегляньте інших майстрів або зазирніть пізніше.")}</p>
               ) : (
@@ -266,7 +266,7 @@ export async function MasterPublicPage({ id }: { id: string }) {
                     {item.year} · {t(item.kind)}
                   </p>
                   <p className="text-sm font-medium">{t(item.title)}</p>
-                  <p className="text-xs text-muted">{item.note}</p>
+                  <p className="text-xs text-muted">{t(item.note)}</p>
                 </li>
               ))}
             </ul>

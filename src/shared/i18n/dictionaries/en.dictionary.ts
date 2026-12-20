@@ -1401,4 +1401,11 @@ export const enDictionary: Record<string, string> = {
   "кожні {v0} дні о {v1}": "every {v0} days at {v1}",
   "кожні {v0} день о {v1}": "every {v0} day at {v1}",
   "щодня о {v0}": "every day at {v0}",
+  "Працюю {v0} р. з болем у спині й шиї в людей, які багато сидять. Поєдную глибоке опрацювання м'язів із простими вправами на вдома.": "I have worked for {v0} years with back and neck pain in people who sit a lot. I combine deep muscle work with simple exercises to do at home.",
+  "{v0} р. працюю з бігунами, футболістами й відвідувачами залу. Допомагаю швидше відновлюватися і зменшити ризик перевантажень.": "For {v0} years I have worked with runners, footballers and gym-goers. I help them recover faster and reduce the risk of overload.",
+  "Створюю спокійний простір, де можна видихнути. {v0} р. досвіду з клієнтами, які мають стрес, безсоння і втому.": "I create a calm space where you can exhale. {v0} years of experience with clients who have stress, insomnia and fatigue.",
+  "{v0} р. працюю з тонусом шкіри й набряками. Підбираю курс, а не разові процедури, бо результат накопичується.": "For {v0} years I have worked with skin tone and swelling. I choose a course rather than one-off treatments, because the result accumulates.",
+  "Фізичний терапевт із досвідом {v0} р. Оцінюю поставу й рухливість, пояснюю причину болю і складаю план: масаж, вправи, режим.": "A physical therapist with {v0} years of experience. I assess posture and mobility, explain the cause of pain and build a plan: massage, exercises, routine.",
+  "{v0} р. працюю з вагітними (з другого триместру й лише з дозволу лікаря) та з тими, хто хоче м'якого розслаблення.": "For {v0} years I have worked with pregnant women (from the second trimester and only with a doctor's permission) and with those who want gentle relaxation.",
+  "Дякуємо за відгук!": "Thank you for your review!",
 };

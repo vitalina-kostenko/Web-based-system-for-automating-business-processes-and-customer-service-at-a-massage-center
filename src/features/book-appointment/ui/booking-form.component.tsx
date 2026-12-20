@@ -143,8 +143,8 @@ export function BookingForm({
 
   // return
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
-      <div className="space-y-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div className="min-w-0 space-y-6">
         <section className="card space-y-3">
           {cities.length > 1 && (
             <label className="flex items-center gap-2 text-sm">
