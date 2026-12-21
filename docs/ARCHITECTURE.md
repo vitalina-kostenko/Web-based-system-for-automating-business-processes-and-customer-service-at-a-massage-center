@@ -7,7 +7,7 @@
 app/                 маршрути Next.js; групи (public), (auth), (dashboard) з лейаутами через AppLayout
 src/
   app/               провайдери, глобальні стилі
-  modules/           одна сторінка = один модуль (*.page.tsx) + elements/ для її частин; layout (AppLayout)
+  modules/           одна сторінка = один модуль (*.module.tsx) + elements/ для її частин (форми, кнопки, хуки лише цієї сторінки); layout (AppLayoutModule)
   widgets/           лише header, footer, sidebar
   features/          дії користувача, один компонент на файл (ui/, api/, lib/, model/)
   entities/          предметна область: appointment, master, user, service, wallet, promo, telegram ...
@@ -23,9 +23,10 @@ src/
 Діаграма пакетів і групи вимог: `docs/sprint-1/README.md`.
 
 ## Іменування
-Компоненти `XComponent` з `export default` (в `index.ts`: `export { default as XComponent }`), пропси `interface IProps`, спільні об'єктні типи `interface IName`, хуки `useName` у `*.hook.ts`, константи `UPPER_SNAKE_CASE`. Винятки: примітиви `shared/ui` (`Card`, `Badge`, `Select`). Усі імпорти через `@/`.
-`*.component.tsx`, `*.page.tsx`, `*.actions.ts` (server actions), `*.queries.ts`, `*.types.ts`, `*.util.ts`, `*.config.ts`, `*.service.ts`, `*.client.ts`, `*.schema.ts`.
-Жоден файл не довший за 700 рядків, повторювана розмітка будується через `map` з масиву констант. Коментарі в коді лише маркери `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// return`.
+Кожен компонент у своїй папці з `index.ts` (`export { default as XComponent }`), запис `const X: FC<Readonly<IProps>> = (props) => {...}`, пропси деструктуруються в тілі й передаються явно (без `{...props}`), модулі `XModule` у `*.module.tsx`, `interface IProps`, спільні об'єктні типи `interface IName`, хуки `useName` у `*.hook.ts`, константи `UPPER_SNAKE_CASE`. Винятки: примітиви `shared/ui` (`Card`, `Badge`, `Select`). Усі імпорти через `@/`.
+`*.component.tsx`, `*.module.tsx`, `*.constants.ts` (поряд із компонентом), `*.actions.ts` (server actions), `*.queries.ts`, `*.types.ts`, `*.util.ts`, `*.config.ts`, `*.service.ts`, `*.client.ts`, `*.schema.ts`.
+Жоден файл не довший за 700 рядків, повторювана розмітка будується через `map` з масиву констант. Коментарі в коді лише маркери `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// module`, `// return`; між блоками та перед коментарями порожні рядки.
+Увесь текст у коді англійською (ключі перекладу теж); кирилиця лише в `src/shared/i18n`, це перевіряє ESLint.
 
 ## Автентифікація
 - **Better Auth** — email/пароль, сесії в БД, ролі (`client`/`admin`).

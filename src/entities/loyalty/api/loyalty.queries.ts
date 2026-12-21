@@ -7,5 +7,6 @@ export async function getUserLoyalty(userId: string) {
     .select({ total: sum(appointments.price) })
     .from(appointments)
     .where(and(eq(appointments.userId, userId), eq(appointments.status, "completed")));
+
   return getLoyalty(pointsForPrice(Number(row?.total ?? 0)));
 }

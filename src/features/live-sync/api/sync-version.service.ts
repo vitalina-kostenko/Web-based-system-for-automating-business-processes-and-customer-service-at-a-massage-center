@@ -10,6 +10,7 @@ export async function getSyncVersion(user: ISessionUser) {
       : user.role === "staff"
         ? sql`a.master_id in (select id from masters where user_id = ${user.id})`
         : sql`a.user_id = ${user.id}`;
+
   const result = await db.execute(sql`
     select
       (select coalesce(md5(string_agg(a.id || ':' || a.status || ':' || extract(epoch from a.starts_at)::text, ',' order by a.id)), '')
@@ -18,6 +19,8 @@ export async function getSyncVersion(user: ISessionUser) {
       (select coalesce(extract(epoch from max(updated_at))::text, '') from client_preferences where user_id = ${user.id}) as preferences,
       (select coalesce(extract(epoch from max(updated_at))::text, '') from "user" where id = ${user.id}) as profile
   `);
+
   const row = result.rows[0] ?? {};
+
   return createHash("sha256").update(JSON.stringify(row)).digest("hex").slice(0, 16);
 }

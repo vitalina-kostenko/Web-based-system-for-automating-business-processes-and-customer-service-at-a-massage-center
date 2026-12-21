@@ -1,1 +1,1 @@
-export { default as ServicesCatalogPageComponent } from "@/modules/services-catalog/services-catalog.page";
+export { default as ServicesCatalogModule } from "@/modules/services-catalog/services-catalog.module";

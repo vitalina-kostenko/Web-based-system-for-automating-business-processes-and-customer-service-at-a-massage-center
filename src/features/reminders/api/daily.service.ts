@@ -28,10 +28,12 @@ async function sendOnce(key: string, userId: string, chatId: string, text: strin
   const result = await send(chatId, text, options);
   if (result.ok) return true;
   await releaseReminder(key);
+
   if (!result.ok && result.blocked) {
     await unlinkUser(userId);
     summary.unlinked += 1;
   }
+
   return false;
 }
 
@@ -41,19 +43,22 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
   for (const row of await listEnabledAutoBookings()) {
     try {
       const outcome = await runAutoBooking(row, now);
+
       if (outcome.status === "booked") {
         summary.autoBooked += 1;
         const when = outcome.startsAt.toLocaleString("uk-UA", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-        await notify(row.userId, "Автозапис: ви записані", `${outcome.serviceName}, ${when}, майстер ${outcome.masterName}. Скасувати можна в кабінеті в розділі «Мої записи».`, {
+
+        await notify(row.userId, "Auto-booking: you are booked", `${outcome.serviceName}, ${when}, master ${outcome.masterName}. You can cancel in your account under “My bookings”.`, {
           link: "/dashboard/appointments",
-          linkLabel: "Мої записи",
+          linkLabel: "My bookings",
           channels: { telegram: send },
         });
       } else if (outcome.status === "no_slot" || outcome.status === "failed") {
         summary.autoFailed += 1;
-        const reason = outcome.status === "failed" ? outcome.reason : "немає вільних вікон біля бажаного часу";
+        const reason = outcome.status === "failed" ? outcome.reason : "no free slots near the preferred time";
+
         if (await claimReminder(`auto-fail:${row.userId}:${toDateKey(now)}`)) {
-          await notify(row.userId, "Автозапис не спрацював", `Причина: ${reason}. Спробуємо ще раз завтра.`, { channels: { telegram: send } });
+          await notify(row.userId, "Auto-booking did not work", `Reason: ${reason}. We will try again tomorrow.`, { channels: { telegram: send } });
         }
       }
     } catch (error) {
@@ -63,38 +68,47 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
   }
 
   const autoUsers = new Set((await listEnabledAutoBookings()).map((r) => r.userId));
+
   for (const link of await listLinks()) {
     const locale = isLocale(link.locale) ? link.locale : DEFAULT_LOCALE;
     const t = makeT(locale);
     const visits = await listAppointments({ userId: link.userId });
+
     if (link.remindVisits) {
       const due = visitsToRemind(visits, now, new Set());
+
       for (const visit of due) {
         const [row] = await db
           .select({ master: masters.name, city: locations.city })
           .from(masters)
           .leftJoin(locations, eq(locations.id, masters.locationId))
           .where(eq(masters.id, visit.masterId));
+
         const calendar = googleCalendarUrl({
           title: `${visit.serviceName} · ${SITE_CONFIG.name}`,
           startsAt: visit.startsAt,
           endsAt: visit.endsAt,
-          details: `${t("Майстер")}: ${t(row?.master ?? "")}`,
+          details: `${t("Master")}: ${t(row?.master ?? "")}`,
           location: row?.city ?? undefined,
         });
+
         const text = visitText({ serviceName: visit.serviceName, startsAt: visit.startsAt, master: row?.master }, t, locale);
+
         const buttons = [
-          [{ text: `🔁 ${t("Перенести запис")}`, data: `mv:${visit.id}` }],
-          [{ text: `📅 ${t("Додати в Google Календар")}`, url: calendar }],
-          ...(appUrl().startsWith("https://") ? [[{ text: `📋 ${t("Мої записи")}`, url: `${appUrl()}/dashboard/appointments` }]] : []),
+          [{ text: `🔁 ${t("Move booking")}`, data: `mv:${visit.id}` }],
+          [{ text: `📅 ${t("Add to Google Calendar")}`, url: calendar }],
+          ...(appUrl().startsWith("https://") ? [[{ text: `📋 ${t("My bookings")}`, url: `${appUrl()}/dashboard/appointments` }]] : []),
         ];
+
         if (await sendOnce(`visit:${visit.id}`, link.userId, link.chatId, text, send, summary, { html: true, buttons })) summary.visitReminders += 1;
       }
     }
+
     if (link.remindToBook) {
       const prefs = await getPreferences(link.userId);
       if (!prefs) continue;
       const plan = planNextVisit(visits, prefs.frequencyDays, now);
+
       const reminder = bookReminderKey({
         userId: link.userId,
         daysLeft: plan.daysLeft,
@@ -102,14 +116,18 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
         autoEnabled: autoUsers.has(link.userId),
         dueKey: toDateKey(plan.dueDate),
       });
+
       if (!reminder) continue;
+
       const text =
         reminder.kind === "soon"
-          ? `💆 <b>${t("Скоро час для масажу")}</b>\n\n${t("Рекомендована дата")}: ${escapeHtml(plan.dueDate.toLocaleDateString(LOCALE_TAGS[locale], { day: "numeric", month: "long" }))}. ${t("Запишіться заздалегідь, поки є вільні вікна.")}`
-          : `💆 <b>${t("Час записатись на масаж")}</b>\n\n${t("Регулярність дає результат. Оберіть зручний день, а я нагадаю про візит.")}`;
-      const buttons = appUrl().startsWith("https://") ? [[{ text: `🌿 ${t("Записатись")}`, url: `${appUrl()}/dashboard/book` }]] : [];
+          ? `💆 <b>${t("Massage time is coming up")}</b>\n\n${t("Recommended date")}: ${escapeHtml(plan.dueDate.toLocaleDateString(LOCALE_TAGS[locale], { day: "numeric", month: "long" }))}. ${t("Book ahead while there are free slots.")}`
+          : `💆 <b>${t("Time to book a massage")}</b>\n\n${t("Regular sessions give results. Pick a convenient day and I will remind you about the visit.")}`;
+
+      const buttons = appUrl().startsWith("https://") ? [[{ text: `🌿 ${t("Book now")}`, url: `${appUrl()}/dashboard/book` }]] : [];
       if (await sendOnce(reminder.key, link.userId, link.chatId, text, send, summary, { html: true, buttons })) summary.bookReminders += 1;
     }
   }
+
   return summary;
 }

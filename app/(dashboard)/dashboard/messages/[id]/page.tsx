@@ -1,4 +1,5 @@
-import { MessagesPageComponent } from "@/modules/messages";
+import type { FC } from "react";
+import { MessagesModule } from "@/modules/messages";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ params }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { params } = props;
   const { id } = await params;
-  return <MessagesPageComponent conversationId={id} />;
-}
+
+  return <MessagesModule conversationId={id} />;
+};
+
+export default Page;

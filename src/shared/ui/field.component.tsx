@@ -13,6 +13,7 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 // component
 export function Field({ label, className, ...props }: FieldProps) {
   const t = useT();
+
   if (props.type === "date") {
     return (
       <div className="block space-y-1.5">
@@ -29,6 +30,7 @@ export function Field({ label, className, ...props }: FieldProps) {
       </div>
     );
   }
+
   // return
   return (
     <label className="block space-y-1.5">

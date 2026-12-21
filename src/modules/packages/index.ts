@@ -1,1 +1,1 @@
-export { default as PackagesPageComponent } from "@/modules/packages/packages.page";
+export { default as PackagesModule } from "@/modules/packages/packages.module";

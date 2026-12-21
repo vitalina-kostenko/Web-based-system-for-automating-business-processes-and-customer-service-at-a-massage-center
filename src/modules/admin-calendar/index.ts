@@ -1,1 +1,1 @@
-export { default as AdminCalendarPageComponent } from "@/modules/admin-calendar/admin-calendar.page";
+export { default as AdminCalendarModule } from "@/modules/admin-calendar/admin-calendar.module";

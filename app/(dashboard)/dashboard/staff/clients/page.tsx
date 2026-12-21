@@ -1,3 +1,3 @@
-import { StaffClientsPageComponent } from "@/modules/staff-clients";
+import { StaffClientsModule } from "@/modules/staff-clients";
 
-export default StaffClientsPageComponent;
+export default StaffClientsModule;

@@ -221,8 +221,8 @@ test("оплата карткою: успішне поповнення спов�
   const payment = await createPayment({ userId: user, purpose: "topup", amount: 500 });
   await settlePayment(payment, "paid");
   const titles = (await db.select().from(notifications).where(eq(notifications.userId, user))).map((n) => n.title);
-  assert.deepEqual(titles, ["Оплата пройшла"]);
-  assert.ok(devOutbox().some((mail) => mail.to === `${user}@test.local` && mail.subject === "Оплата пройшла"));
+  assert.deepEqual(titles, ["Payment succeeded"]);
+  assert.ok(devOutbox().some((mail) => mail.to === `${user}@test.local` && mail.subject === "Payment succeeded"));
   assert.ok(OUTBOX.some((message) => message.chatId === `chat-${user}` && message.text.includes("500 ₴")));
 });
 
@@ -238,7 +238,7 @@ test("оплата карткою: відхилена оплата сповіщ�
   const payment = await createPayment({ userId: user, purpose: "topup", amount: 900 });
   await settlePayment(payment, "failed");
   const [saved] = await db.select().from(notifications).where(eq(notifications.userId, user));
-  assert.equal(saved?.title, "Оплата не пройшла");
+  assert.equal(saved?.title, "Payment failed");
   assert.equal(await getBalance(user), 0);
 });
 
@@ -248,5 +248,5 @@ test("оплата карткою: куплений пакет активуєт�
   await settlePayment(payment, "paid");
   assert.equal((await listClientPackages(user)).length, 1);
   const [saved] = await db.select().from(notifications).where(eq(notifications.userId, user));
-  assert.match(saved?.body ?? "", /Покупка пакета/);
+  assert.match(saved?.body ?? "", /Package purchase/);
 });

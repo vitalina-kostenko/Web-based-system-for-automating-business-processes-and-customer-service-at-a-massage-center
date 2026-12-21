@@ -39,14 +39,17 @@ const empty: ToastItem[] = [];
 // component
 export function Toaster() {
   const t = useT();
+
   const list = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
+
       return () => listeners.delete(listener);
     },
     () => items,
     () => empty,
   );
+
   // return
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:px-6">
@@ -61,7 +64,7 @@ export function Toaster() {
         >
           {item.ok ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-brand" /> : <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger" />}
           <p className="flex-1 font-medium">{t(item.text)}</p>
-          <button aria-label={t("Закрити")} className="rounded-full p-0.5 text-muted hover:bg-soft" onClick={() => dismiss(item.id)}>
+          <button aria-label={t("Close")} className="rounded-full p-0.5 text-muted hover:bg-soft" onClick={() => dismiss(item.id)}>
             <X className="size-4" />
           </button>
         </div>

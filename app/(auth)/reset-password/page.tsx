@@ -1,4 +1,5 @@
-import { AuthPageComponent } from "@/modules/auth";
+import type { FC } from "react";
+import { AuthModule } from "@/modules/auth";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { token, error } = await searchParams;
-  return <AuthPageComponent variant="reset-password" token={token} error={error} />;
-}
+
+  return <AuthModule variant="reset-password" token={token} error={error} />;
+};
+
+export default Page;

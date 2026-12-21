@@ -11,5 +11,6 @@ export async function setCityAction(input: { locationId: string }) {
   const exists = (await listLocations()).some((l) => l.id === parsed.data.locationId);
   if (!exists) return { ok: false as const };
   await setPreferredLocation(user.id, parsed.data.locationId);
+
   return { ok: true as const };
 }

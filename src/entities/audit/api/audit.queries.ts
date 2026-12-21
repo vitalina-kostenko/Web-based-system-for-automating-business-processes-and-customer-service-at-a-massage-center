@@ -6,6 +6,7 @@ export async function listAudit(filter: { action?: string; actorId?: string; sin
   if (filter.action) conditions.push(eq(auditLog.action, filter.action));
   if (filter.actorId) conditions.push(eq(auditLog.actorId, filter.actorId));
   if (filter.sinceDays) conditions.push(gte(auditLog.createdAt, new Date(Date.now() - filter.sinceDays * 86_400_000)));
+
   return db
     .select()
     .from(auditLog)

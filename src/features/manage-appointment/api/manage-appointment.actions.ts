@@ -19,21 +19,23 @@ const schema = z.object({
 });
 
 const MESSAGES = {
-  confirmed: ["Запис підтверджено", "Чекаємо на вас у призначений час."],
-  completed: ["Візит завершено", "Дякуємо! Залиште відгук у розділі «Мої записи»."],
-  cancelled: ["Запис скасовано", "Ви можете обрати інший час."],
-  no_show: ["Неявку зафіксовано", ""],
-  pending: ["Запис оновлено", ""],
+  confirmed: ["Booking confirmed", "We are waiting for you at the scheduled time."],
+  completed: ["Visit completed", "Thank you! Leave a review in \"My bookings\"."],
+  cancelled: ["Booking cancelled", "You can choose another time."],
+  no_show: ["No-show recorded", ""],
+  pending: ["Booking updated", ""],
 } as const;
 
 async function loadWithAccess(id: string, userId: string, role: string) {
   const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
   if (!appointment) return null;
   const isOwner = appointment.userId === userId;
+
   const isMaster =
     role === "staff" &&
     (await db.select({ id: masters.id }).from(masters).where(and(eq(masters.id, appointment.masterId), eq(masters.userId, userId))))
       .length > 0;
+
   return { appointment, isOwner, isMaster };
 }
 
@@ -42,17 +44,20 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Некоректний статус" };
+  if (!parsed.success) return { ok: false, error: "Invalid status" };
   const { id, status } = parsed.data;
   const access = await loadWithAccess(id, user.id, user.role);
-  if (!access) return { ok: false, error: "Запис не знайдено" };
+  if (!access) return { ok: false, error: "Booking not found" };
   const { appointment, isOwner, isMaster } = access;
+
   if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner, isMaster })) {
-    return { ok: false, error: "Цю дію виконати не можна" };
+    return { ok: false, error: "This action is not allowed" };
   }
+
   const result = await applyStatusChange(appointment, status, { byOwner: isOwner });
   if (!result.ok) return result;
   const note = result.note;
+
   await audit(user, status === "no_show" ? "appointment.no_show" : "appointment.status", { type: "appointment", id }, {
     from: appointment.status,
     to: status,
@@ -66,8 +71,10 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
   } else if (note) {
     await notify(appointment.userId, MESSAGES[status][0], note.trim());
   }
+
   if (status === "cancelled") await notifyWaitlist(appointment.masterId, appointment.startsAt);
   revalidatePath("/dashboard", "layout");
+
   return { ok: true };
 }
 
@@ -76,11 +83,12 @@ export async function toggleLateArrivalAction(input: { id: string }): Promise<Ac
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const access = await loadWithAccess(input.id, user.id, user.role);
-  if (!access) return { ok: false, error: "Запис не знайдено" };
-  if (!(user.role === "admin" || access.isMaster)) return { ok: false, error: "Недостатньо прав" };
-  if (access.appointment.status !== "completed") return { ok: false, error: "Лише для завершених візитів" };
+  if (!access) return { ok: false, error: "Booking not found" };
+  if (!(user.role === "admin" || access.isMaster)) return { ok: false, error: "Not enough permissions" };
+  if (access.appointment.status !== "completed") return { ok: false, error: "Only for completed visits" };
   await db.update(appointments).set({ arrivedLate: !access.appointment.arrivedLate }).where(eq(appointments.id, input.id));
   await audit(user, "appointment.late_arrival", { type: "appointment", id: input.id }, { arrivedLate: !access.appointment.arrivedLate });
   revalidatePath("/dashboard", "layout");
+
   return { ok: true };
 }

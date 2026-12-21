@@ -1,3 +1,3 @@
-import { DashboardPageComponent } from "@/modules/dashboard";
+import { DashboardModule } from "@/modules/dashboard";
 
-export default DashboardPageComponent;
+export default DashboardModule;

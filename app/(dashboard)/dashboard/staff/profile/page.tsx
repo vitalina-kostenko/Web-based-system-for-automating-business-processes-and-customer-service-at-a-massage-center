@@ -1,6 +1,8 @@
-import { MasterProfileEditPageComponent } from "@/modules/master-profile-edit";
+import { MasterProfileEditModule } from "@/modules/master-profile-edit";
 
 // page
-export default function Page() {
-  return <MasterProfileEditPageComponent variant="own" />;
-}
+const Page = () => {
+  return <MasterProfileEditModule variant="own" />;
+};
+
+export default Page;

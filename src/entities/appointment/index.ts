@@ -5,10 +5,10 @@ export { listRescheduleSlots, rescheduleAppointment, type AppointmentRow } from 
 export { rescheduleNotice, type IRescheduleNotice } from "@/entities/appointment/lib/reschedule-notice.util";
 export { inLastDays, topServices, masterUtilization, type IMasterShifts } from "@/entities/appointment/lib/analytics.util";
 export { getAppointmentView, getAppointmentWithAccess, listAppointments, listBusyIntervals, type IAppointmentFilter } from "@/entities/appointment/api/appointment.queries";
-export { default as StatusBadgeComponent } from "@/entities/appointment/ui/status-badge.component";
 export { PAYMENT_LABELS, STATUS_LABELS } from "@/entities/appointment/model/appointment.types";
 export type { IAppointmentView, AppointmentStatus, PaymentMethod, PaymentStatus } from "@/entities/appointment/model/appointment.types";
 export { summarizeClients, splitByDay, type IClientSummary } from "@/entities/appointment/lib/clients.util";
+
 export {
   addDays,
   buildReminders,
@@ -19,7 +19,9 @@ export {
   type IReminder,
   type IVisitPlan,
 } from "@/entities/appointment/lib/visit-plan.util";
+
 export { buildIcs } from "@/entities/appointment/lib/ics.util";
+
 export {
   computeReliability,
   isLateCancel,
@@ -27,6 +29,7 @@ export {
   type IReliability,
   type ReliabilityTier,
 } from "@/entities/appointment/lib/reliability.util";
+
 export {
   cancellationOutcome,
   FREE_FIRST_TAG,
@@ -35,5 +38,3 @@ export {
   paymentOptions,
   type IMethodOption,
 } from "@/entities/appointment/lib/payment-rules.util";
-export { default as ClientsTableComponent } from "@/entities/appointment/ui/clients-table.component";
-export { default as AppointmentListComponent } from "@/entities/appointment/ui/appointment-list.component";

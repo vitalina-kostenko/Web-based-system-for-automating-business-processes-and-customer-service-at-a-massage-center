@@ -24,10 +24,11 @@ export async function saveOnboardingAction(input: OnboardingInput) {
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Перевірте відповіді" };
+  if (!parsed.success) return { ok: false as const, error: "Check your answers" };
   const { locationId, ...answers } = parsed.data;
   await savePreferences(user.id, { ...answers, goals: [...new Set(answers.goals)] });
   if (locationId && (await listLocations()).some((l) => l.id === locationId)) await setPreferredLocation(user.id, locationId);
   revalidatePath("/dashboard", "layout");
+
   return { ok: true as const };
 }

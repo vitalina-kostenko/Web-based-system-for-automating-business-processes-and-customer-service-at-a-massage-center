@@ -13,6 +13,7 @@ export const GET = withErrorHandling(async () => {
   if (!limit.allowed) return new Response("Too many requests", { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } });
   const data = await buildPersonalExport(user.id);
   await audit(user, "account.export", { type: "user", id: user.id });
+
   return new Response(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",

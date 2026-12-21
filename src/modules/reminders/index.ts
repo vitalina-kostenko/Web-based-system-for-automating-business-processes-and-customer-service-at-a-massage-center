@@ -1,1 +1,1 @@
-export { default as RemindersPageComponent } from "@/modules/reminders/reminders.page";
+export { default as RemindersModule } from "@/modules/reminders/reminders.module";

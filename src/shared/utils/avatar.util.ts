@@ -1,6 +1,7 @@
 function hash(text: string) {
   let h = 0;
   for (const char of text) h = (h * 31 + char.charCodeAt(0)) >>> 0;
+
   return h;
 }
 
@@ -25,14 +26,17 @@ export function initialsOf(name: string) {
 export function avatarSvg(name: string, size = 256) {
   const [from, to] = PALETTES[hash(name) % PALETTES.length];
   const text = initialsOf(name).replace(/[<>&"]/g, "");
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="40" r="17" fill="#ffffff" opacity=".45"/><path d="M18 92c4-18 17-27 32-27s28 9 32 27" fill="#ffffff" opacity=".45"/><text x="50" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#1f3b33" opacity=".75">${text}</text></svg>`;
 }
 
 export function sniffImage(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
     return "image/webp";
   }
+
   return null;
 }

@@ -19,6 +19,7 @@ export function getLoyalty(points: number) {
   const index = TIERS.reduce((found, tier, i) => (points >= tier.min ? i : found), 0);
   const current = TIERS[index];
   const next = TIERS[index + 1];
+
   return {
     points,
     tier: current.name,

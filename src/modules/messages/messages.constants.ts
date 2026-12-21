@@ -1,2 +1,2 @@
 // constant
-export const SUPPORT_SOURCE_LABELS = { trial: "безкоштовний період", package: "входить у пакет", subscription: "підписка" } as const;
+export const SUPPORT_SOURCE_LABELS = { trial: "free period", package: "included in a package", subscription: "subscription" } as const;

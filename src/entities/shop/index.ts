@@ -15,5 +15,5 @@ export {
   type PartnerRow,
   type ProductRow,
 } from "@/entities/shop/api/shop.queries";
+
 export * from "@/entities/shop/lib/shop.util";
-export { default as ProductVisualComponent } from "@/entities/shop/ui/product-visual.component";

@@ -3,6 +3,7 @@ import { appointments, db, promoCodes, services } from "@/shared/models";
 
 export async function findPromoByCode(code: string) {
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.code, code.trim().toUpperCase()));
+
   return promo;
 }
 
@@ -45,6 +46,7 @@ export async function promoUsageByCode(): Promise<IPromoUsage[]> {
     .from(appointments)
     .where(isNotNull(appointments.promoCode))
     .groupBy(appointments.promoCode);
+
   return rows.map((row) => ({ ...row, code: row.code ?? "", lastUsedAt: row.lastUsedAt ? new Date(row.lastUsedAt) : null }));
 }
 
@@ -58,6 +60,7 @@ export async function promoUsageTotals() {
     })
     .from(appointments)
     .where(isNotNull(appointments.promoCode));
+
   return row;
 }
 
@@ -77,5 +80,6 @@ export async function recentPromoUses(limit = 8): Promise<IPromoUse[]> {
     .where(isNotNull(appointments.promoCode))
     .orderBy(desc(appointments.createdAt))
     .limit(limit);
+
   return rows.map((row) => ({ ...row, code: row.code ?? "" }));
 }

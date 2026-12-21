@@ -24,6 +24,7 @@ export async function createPromoAction(formData: FormData) {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return;
   const { code, kind, value, maxUses, expiresAt } = parsed.data;
+
   await db
     .insert(promoCodes)
     .values({
@@ -35,6 +36,7 @@ export async function createPromoAction(formData: FormData) {
       expiresAt: expiresAt ? new Date(`${expiresAt}T23:59:59`) : null,
     })
     .onConflictDoNothing();
+
   await audit(admin, "promo.create", { type: "promo" }, { code: code.toUpperCase(), kind, value });
   revalidatePath("/dashboard", "layout");
 }

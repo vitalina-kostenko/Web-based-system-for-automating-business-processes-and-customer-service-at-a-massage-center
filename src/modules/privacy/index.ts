@@ -1,2 +1,2 @@
-export * from "@/modules/privacy/privacy.page";
-export { default as PrivacyPageComponent } from "@/modules/privacy/privacy.page";
+export * from "@/modules/privacy/privacy.module";
+export { default as PrivacyModule } from "@/modules/privacy/privacy.module";

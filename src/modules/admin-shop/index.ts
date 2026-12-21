@@ -1,1 +1,1 @@
-export { default as AdminShopPageComponent } from "@/modules/admin-shop/admin-shop.page";
+export { default as AdminShopModule } from "@/modules/admin-shop/admin-shop.module";

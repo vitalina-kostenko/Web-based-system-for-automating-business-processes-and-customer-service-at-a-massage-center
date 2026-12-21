@@ -4,6 +4,7 @@ import { makeT, type TFunction } from "@/shared/i18n/translate.util";
 
 export async function getLocale(): Promise<Locale> {
   const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
+
   return isLocale(stored) ? stored : DEFAULT_LOCALE;
 }
 

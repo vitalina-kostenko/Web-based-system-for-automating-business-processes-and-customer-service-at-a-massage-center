@@ -21,13 +21,16 @@ export async function createServiceAction(formData: FormData) {
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return;
   const id = randomUUID();
+
   await db.transaction(async (tx) => {
     await tx.insert(services).values({ id, ...parsed.data });
     const activeMasters = await tx.select({ id: masters.id }).from(masters).where(eq(masters.active, true));
+
     if (activeMasters.length) {
       await tx.insert(masterServices).values(activeMasters.map((m) => ({ masterId: m.id, serviceId: id })));
     }
   });
+
   await audit(admin, "service.create", { type: "service", id }, { name: parsed.data.name, price: parsed.data.price });
   revalidatePath("/dashboard", "layout");
 }

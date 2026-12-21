@@ -11,11 +11,12 @@ export async function saveLayoutAction(input: unknown): Promise<ActionResult> {
   const limited = await actionLimit("saveLayoutAction", 20, 60);
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
-  if (user.role !== "client") return { ok: false, error: "Налаштування огляду доступне клієнтам" };
+  if (user.role !== "client") return { ok: false, error: "Overview settings are available to clients" };
   const layout = sanitizeLayout(input, clientWidgetIds);
-  if (!layout) return { ok: false, error: "Некоректне розташування" };
+  if (!layout) return { ok: false, error: "Invalid layout" };
   await saveLayout(user.id, layout);
   revalidatePath("/dashboard");
+
   return { ok: true };
 }
 
@@ -25,5 +26,6 @@ export async function resetLayoutAction(): Promise<ActionResult> {
   const user = await requireUser();
   await resetLayout(user.id);
   revalidatePath("/dashboard");
+
   return { ok: true };
 }

@@ -12,6 +12,7 @@ export async function getBalance(userId: string, executor: DbExecutor = db) {
     .select({ total: sql<string>`coalesce(sum(${walletTransactions.amount}), 0)` })
     .from(walletTransactions)
     .where(eq(walletTransactions.userId, userId));
+
   return Number(row?.total ?? 0);
 }
 
@@ -39,11 +40,14 @@ export async function chargeWallet(
   if (entry.amount <= 0) return { ok: true };
   await lockWallet(tx, entry.userId);
   const balance = await getBalance(entry.userId, tx);
+
   if (!entry.allowNegative && balance < entry.amount) {
-    return { ok: false, error: `Недостатньо коштів у гаманці: ${balance} ₴ з ${entry.amount} ₴` };
+    return { ok: false, error: `Not enough funds in the wallet: ${balance} ₴ of ${entry.amount} ₴` };
   }
+
   const { allowNegative: _allow, ...rest } = entry;
   void _allow;
   await addEntry(tx, { ...rest, amount: -entry.amount });
+
   return { ok: true };
 }

@@ -1,4 +1,5 @@
-import { MasterDetailsPageComponent } from "@/modules/master-details";
+import type { FC } from "react";
+import { MasterDetailsModule } from "@/modules/master-details";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ params }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { params } = props;
   const { id } = await params;
-  return <MasterDetailsPageComponent id={id} />;
-}
+
+  return <MasterDetailsModule id={id} />;
+};
+
+export default Page;

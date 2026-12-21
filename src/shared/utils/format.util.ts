@@ -1,4 +1,5 @@
 import type { TFunction } from "@/shared/i18n";
+
 export function formatPrice(value: number) {
   return `${value.toLocaleString("uk-UA")} ₴`;
 }
@@ -35,5 +36,6 @@ export function formatLongDate(date: Date, tag = "uk-UA") {
 export function formatYears(n: number, t: TFunction) {
   const last = n % 10;
   const teen = n % 100 >= 11 && n % 100 <= 14;
-  return `${n} ${t(teen ? "років" : last === 1 ? "рік" : last >= 2 && last <= 4 ? "роки" : "років")}`;
+
+  return `${n} ${t(teen ? "years" : last === 1 ? "year" : last >= 2 && last <= 4 ? "years (few)" : "years")}`;
 }

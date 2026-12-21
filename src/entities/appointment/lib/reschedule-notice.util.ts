@@ -7,11 +7,11 @@ const formatWhen = (date: Date) => date.toLocaleString("uk-UA", { weekday: "shor
 
 export function rescheduleNotice(before: IBefore, newStart: Date): IRescheduleNotice {
   return {
-    title: "Запис перенесено",
-    body: `${before.serviceName}, майстер ${before.masterName}. Новий час очікує підтвердження.`,
+    title: "Booking rescheduled",
+    body: `${before.serviceName}, master ${before.masterName}. The new time is awaiting confirmation.`,
     rows: [
-      { label: "Було", value: formatWhen(before.startsAt) },
-      { label: "Стало", value: formatWhen(newStart) },
+      { label: "Was", value: formatWhen(before.startsAt) },
+      { label: "Now", value: formatWhen(newStart) },
     ],
   };
 }

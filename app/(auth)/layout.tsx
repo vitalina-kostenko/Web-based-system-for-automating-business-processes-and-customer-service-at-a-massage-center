@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { AppLayoutComponent } from "@/modules/layout";
+import type { ReactNode, FC } from "react";
+import { AppLayoutModule } from "@/modules/layout";
 
 // interface
 interface IProps {
@@ -7,6 +7,10 @@ interface IProps {
 }
 
 // page
-export default function Layout({ children }: IProps) {
-  return <AppLayoutComponent variant="auth">{children}</AppLayoutComponent>;
-}
+const Layout: FC<Readonly<IProps>> = (props) => {
+  const { children } = props;
+
+  return <AppLayoutModule variant="auth">{children}</AppLayoutModule>;
+};
+
+export default Layout;

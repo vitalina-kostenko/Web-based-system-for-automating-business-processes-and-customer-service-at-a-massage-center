@@ -1,1 +1,1 @@
-export { default as AdminMastersPageComponent } from "@/modules/admin-masters/admin-masters.page";
+export { default as AdminMastersModule } from "@/modules/admin-masters/admin-masters.module";

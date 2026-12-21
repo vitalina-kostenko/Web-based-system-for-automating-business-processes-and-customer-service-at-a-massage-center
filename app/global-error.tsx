@@ -1,15 +1,25 @@
 "use client";
 
-import { ErrorPageComponent } from "@/modules/error";
+import type { FC } from "react";
+
+import { ErrorModule } from "@/modules/error";
 import "@/app/styles/globals.css";
 
+// interface
+interface IProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
+
 // page
-export default function GlobalError(props: { error: Error & { digest?: string }; reset: () => void }) {
+const GlobalError: FC<Readonly<IProps>> = (props) => {
   return (
     <html lang="uk">
       <body>
-        <ErrorPageComponent {...props} />
+        <ErrorModule error={props.error} reset={props.reset} />
       </body>
     </html>
   );
-}
+};
+
+export default GlobalError;

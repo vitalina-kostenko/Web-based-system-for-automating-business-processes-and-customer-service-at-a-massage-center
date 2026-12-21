@@ -1,1 +1,1 @@
-export { default as NotFoundPageComponent } from "@/modules/not-found/not-found.page";
+export { default as NotFoundModule } from "@/modules/not-found/not-found.module";

@@ -13,5 +13,6 @@ export function useLocale(): Locale {
 // hook
 export function useT(): TFunction {
   const locale = useContext(LocaleContext);
+
   return useMemo(() => makeT(locale), [locale]);
 }

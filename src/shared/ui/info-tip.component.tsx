@@ -10,6 +10,7 @@ type InfoTipProps = { text: string; className?: string };
 // component
 export function InfoTip({ text, className }: InfoTipProps) {
   const t = useT();
+
   // return
   return (
     <span className={cn("group/tip relative inline-flex", className)}>

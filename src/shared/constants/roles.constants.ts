@@ -4,10 +4,10 @@ export const ROLES = ["client", "staff", "admin", "support"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  client: "Клієнт",
-  staff: "Майстер",
-  admin: "Адміністратор",
-  support: "Підтримка",
+  client: "Client",
+  staff: "Master",
+  admin: "Administrator",
+  support: "Support",
 };
 
 export const ACCOUNT_TYPES = ["personal", "business"] as const;

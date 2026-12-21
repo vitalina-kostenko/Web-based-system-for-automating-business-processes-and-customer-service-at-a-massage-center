@@ -22,16 +22,16 @@ export interface IAppointmentView {
 }
 
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
-  pending: "Очікує",
-  confirmed: "Підтверджено",
-  completed: "Завершено",
-  cancelled: "Скасовано",
-  no_show: "Не прийшов",
+  pending: "Pending",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
 };
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  onsite: "Оплата на місці",
-  wallet: "Оплачено з гаманця",
-  card: "Оплата карткою",
-  package: "За пакетом",
+  onsite: "Pay on site",
+  wallet: "Paid from wallet",
+  card: "Card payment",
+  package: "From a package",
 };

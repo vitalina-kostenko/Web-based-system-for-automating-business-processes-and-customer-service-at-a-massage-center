@@ -30,10 +30,13 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
   const parsed = parseIso(current);
   const today = todayIso();
   const [open, setOpen] = useState(false);
+
   const [view, setView] = useState(() => {
     const base = parseIso(current) ?? parseIso(today)!;
+
     return { year: base.year, monthIndex: base.monthIndex };
   });
+
   const root = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
@@ -41,20 +44,25 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
     () => new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(view.year, view.monthIndex, 1))),
     [tag, view],
   );
+
   const weekdays = useMemo(
     () => Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + index)))),
     [tag],
   );
+
   const display = parsed
     ? new Intl.DateTimeFormat(tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(parsed.year, parsed.monthIndex, parsed.day)))
     : "";
 
   useEffect(() => {
     if (!open) return;
+
     const onDown = (event: MouseEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
+
     document.addEventListener("mousedown", onDown);
+
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
@@ -69,6 +77,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
       const base = parseIso(current) ?? parseIso(today)!;
       setView({ year: base.year, monthIndex: base.monthIndex });
     }
+
     setOpen((state) => !state);
   }
 
@@ -92,7 +101,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
         onClick={toggle}
         className="input flex w-full items-center justify-between gap-2 text-left disabled:opacity-60"
       >
-        <span className={cn("min-w-0 flex-1 truncate", !display && "text-muted")}>{display || placeholder || t("Оберіть дату")}</span>
+        <span className={cn("min-w-0 flex-1 truncate", !display && "text-muted")}>{display || placeholder || t("Pick a date")}</span>
         <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
       </button>
       {open && (
@@ -103,11 +112,11 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
           className="absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-surface p-3 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]"
         >
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" onClick={() => step(-1)} aria-label={t("Попередній місяць")} className="grid size-8 place-items-center rounded-lg transition hover:bg-soft">
+            <button type="button" onClick={() => step(-1)} aria-label={t("Previous month")} className="grid size-8 place-items-center rounded-lg transition hover:bg-soft">
               <ChevronLeft className="size-4" aria-hidden />
             </button>
             <span className="font-semibold capitalize">{monthLabel}</span>
-            <button type="button" onClick={() => step(1)} aria-label={t("Наступний місяць")} className="grid size-8 place-items-center rounded-lg transition hover:bg-soft">
+            <button type="button" onClick={() => step(1)} aria-label={t("Next month")} className="grid size-8 place-items-center rounded-lg transition hover:bg-soft">
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </div>
@@ -120,6 +129,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
             {monthGrid(view.year, view.monthIndex).map((cell) => {
               const off = isDisabledDay(cell.iso, min, max);
               const selected = cell.iso === current;
+
               return (
                 <button
                   key={cell.iso}
@@ -142,7 +152,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
             <button type="button" onClick={() => commit("")} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-muted transition hover:bg-soft">
-              <X className="size-3.5" aria-hidden /> {t("Очистити")}
+              <X className="size-3.5" aria-hidden /> {t("Clear")}
             </button>
             <button
               type="button"
@@ -150,7 +160,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
               onClick={() => commit(today)}
               className="rounded-lg px-2 py-1 font-medium text-brand transition hover:bg-soft disabled:opacity-40"
             >
-              {t("Сьогодні")}
+              {t("Today")}
             </button>
           </div>
         </div>

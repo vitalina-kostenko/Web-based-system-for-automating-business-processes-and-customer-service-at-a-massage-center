@@ -1,1 +1,1 @@
-export { default as PayPageComponent } from "@/modules/pay/pay.page";
+export { default as PayModule } from "@/modules/pay/pay.module";

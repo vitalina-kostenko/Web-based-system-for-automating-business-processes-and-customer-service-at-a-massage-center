@@ -12,5 +12,6 @@ export {
   unlinkUser,
   type TelegramLink,
 } from "@/entities/telegram/api/telegram.queries";
+
 export * from "@/entities/telegram/lib/telegram.util";
 export { secretsMatch } from "@/entities/telegram/lib/token.util";

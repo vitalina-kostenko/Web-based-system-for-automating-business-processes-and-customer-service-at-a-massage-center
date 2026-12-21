@@ -3,6 +3,7 @@ import { appointments, db, masters, reviews, services } from "@/shared/models";
 
 export async function listReviewedAppointmentIds(userId: string) {
   const rows = await db.select({ id: reviews.appointmentId }).from(reviews).where(eq(reviews.userId, userId));
+
   return rows.map((row) => row.id);
 }
 
@@ -11,6 +12,7 @@ export async function getMasterRatings() {
     .select({ masterId: reviews.masterId, average: avg(reviews.rating), total: count() })
     .from(reviews)
     .groupBy(reviews.masterId);
+
   return new Map(rows.map((row) => [row.masterId, { average: Number(row.average), total: row.total }]));
 }
 
@@ -20,6 +22,7 @@ export async function getServiceRatings() {
     .from(reviews)
     .innerJoin(appointments, eq(reviews.appointmentId, appointments.id))
     .groupBy(appointments.serviceId);
+
   return new Map(rows.map((row) => [row.serviceId, { average: Number(row.average), total: row.total }]));
 }
 

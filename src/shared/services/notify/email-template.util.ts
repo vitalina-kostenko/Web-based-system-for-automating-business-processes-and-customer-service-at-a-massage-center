@@ -20,17 +20,21 @@ export function safeUrl(url: string) {
   return /^https?:\/\//i.test(url) ? url : null;
 }
 
-const PHISHING_NOTE =
-  "Calma ніколи не просить у листах пароль, код підтвердження чи дані банківської картки. Перш ніж натиснути кнопку, перевірте адресу сайту. Якщо лист здається підозрілим, просто проігноруйте його й напишіть нам.";
+const FOOTER_NOTE = "massage centre. A study project.";
 
-export function renderEmail(content: IEmailContent, siteName = "Calma") {
+const PHISHING_NOTE =
+  "Calma never asks for a password, a verification code or bank card details in emails. Check the site address before you press the button. If an email looks suspicious, just ignore it and write to us.";
+
+export function renderEmail(content: IEmailContent, siteName = "Calma", t: (text: string) => string = (text) => text) {
   const url = content.button ? safeUrl(content.button.url) : null;
+
   const rows = (content.rows ?? [])
     .map(
       (row) =>
         `<tr><td style="padding:8px 0;color:#6b7b76;font-size:14px;border-bottom:1px solid #e4ece9">${escapeHtml(row.label)}</td><td style="padding:8px 0;text-align:right;font-weight:600;font-size:14px;border-bottom:1px solid #e4ece9">${escapeHtml(row.value)}</td></tr>`,
     )
     .join("");
+
   const html = `<!doctype html><html lang="uk"><body style="margin:0;background:#eef3f1;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#17332c">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f1;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden">
@@ -41,10 +45,11 @@ export function renderEmail(content: IEmailContent, siteName = "Calma") {
 ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${rows}</table>` : ""}
 ${url ? `<p style="margin:0 0 20px"><a href="${escapeHtml(url)}" style="display:inline-block;background:${ACCENT};color:#ffffff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px">${escapeHtml(content.button!.label)}</a></p><p style="margin:0 0 18px;font-size:12px;color:#6b7b76;word-break:break-all">${escapeHtml(url)}</p>` : ""}
 ${content.note ? `<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#6b7b76">${escapeHtml(content.note)}</p>` : ""}
-<p style="margin:18px 0 0;padding:12px 14px;background:#f2f6f4;border-radius:12px;font-size:12px;line-height:1.5;color:#6b7b76">${escapeHtml(PHISHING_NOTE)}</p>
+<p style="margin:18px 0 0;padding:12px 14px;background:#f2f6f4;border-radius:12px;font-size:12px;line-height:1.5;color:#6b7b76">${escapeHtml(t(PHISHING_NOTE))}</p>
 </td></tr>
-<tr><td style="padding:16px 28px;background:#f7faf9;font-size:12px;color:#8a9a95">${escapeHtml(siteName)}: масажний центр. Навчальний проєкт.</td></tr>
+<tr><td style="padding:16px 28px;background:#f7faf9;font-size:12px;color:#8a9a95">${escapeHtml(siteName)}: ${escapeHtml(t(FOOTER_NOTE))}</td></tr>
 </table></td></tr></table></body></html>`;
+
   const text = [
     content.title,
     "",
@@ -53,7 +58,8 @@ ${content.note ? `<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color
     ...(url ? ["", `${content.button!.label}: ${url}`] : []),
     ...(content.note ? ["", content.note] : []),
     "",
-    PHISHING_NOTE,
+    t(PHISHING_NOTE),
   ].join("\n");
+
   return { html, text };
 }

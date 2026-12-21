@@ -29,9 +29,10 @@ export async function createTelegramLinkAction(): Promise<RemindersResult> {
   const user = await requireUser();
   const limit = await rateLimit(`tg-link:${user.id}`, 5, 300);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
-  if (!isTelegramConfigured() || !botUsername()) return { ok: false, error: "Telegram-бот ще не підключено адміністратором" };
+  if (!isTelegramConfigured() || !botUsername()) return { ok: false, error: "The Telegram bot has not been connected by the administrator yet" };
   const token = await createLinkToken(user.id);
-  return { ok: true, url: `https://t.me/${botUsername()}?start=${token}`, message: "Посилання діє 15 хвилин" };
+
+  return { ok: true, url: `https://t.me/${botUsername()}?start=${token}`, message: "The link is valid for 15 minutes" };
 }
 
 export async function unlinkTelegramAction(): Promise<RemindersResult> {
@@ -39,6 +40,7 @@ export async function unlinkTelegramAction(): Promise<RemindersResult> {
   await unlinkUser(user.id);
   await audit({ id: user.id }, "telegram.unlinked", { type: "user", id: user.id });
   revalidatePath("/dashboard/reminders");
+
   return { ok: true };
 }
 
@@ -47,10 +49,11 @@ const optionsSchema = z.object({ remindVisits: z.boolean(), remindToBook: z.bool
 export async function saveTelegramOptionsAction(input: z.infer<typeof optionsSchema>): Promise<RemindersResult> {
   const user = await requireUser();
   const parsed = optionsSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Некоректні налаштування" };
+  if (!parsed.success) return { ok: false, error: "Invalid settings" };
   await setLinkOptions(user.id, parsed.data);
   revalidatePath("/dashboard/reminders");
-  return { ok: true, message: "Збережено" };
+
+  return { ok: true, message: "Saved" };
 }
 
 const autoSchema = z.object({
@@ -66,22 +69,26 @@ export async function saveAutoBookingAction(input: z.infer<typeof autoSchema>): 
   const limit = await rateLimit(`auto:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = autoSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Перевірте налаштування" };
+  if (!parsed.success) return { ok: false, error: "Check the settings" };
   const time = normalizeTime(parsed.data.time);
-  if (!time) return { ok: false, error: "Час у форматі ГГ:ХХ" };
-  if (!isValidEvery(parsed.data.everyDays)) return { ok: false, error: `Періодичність від 1 до ${MAX_EVERY_DAYS} днів` };
+  if (!time) return { ok: false, error: "Time in HH:MM format" };
+  if (!isValidEvery(parsed.data.everyDays)) return { ok: false, error: `Frequency from 1 to ${MAX_EVERY_DAYS} days` };
   const [service] = await db.select().from(services).where(and(eq(services.id, parsed.data.serviceId), eq(services.active, true)));
-  if (!service) return { ok: false, error: "Послугу не знайдено" };
+  if (!service) return { ok: false, error: "Service not found" };
+
   if (parsed.data.masterId) {
     const [link] = await db
       .select()
       .from(masterServices)
       .where(and(eq(masterServices.masterId, parsed.data.masterId), eq(masterServices.serviceId, service.id)));
-    if (!link) return { ok: false, error: "Цей майстер не надає обрану послугу" };
+
+    if (!link) return { ok: false, error: "This master does not offer the selected service" };
   }
+
   const existing = await getAutoBooking(user.id);
   const history = await listAppointments({ userId: user.id });
   const last = history.filter((a) => a.status === "completed").sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())[0];
+
   await saveAutoBooking({
     userId: user.id,
     enabled: parsed.data.enabled,
@@ -91,16 +98,19 @@ export async function saveAutoBookingAction(input: z.infer<typeof autoSchema>): 
     masterId: parsed.data.masterId,
     nextDate: existing && existing.everyDays === parsed.data.everyDays ? existing.nextDate : initialNextDate(last?.startsAt ?? null, parsed.data.everyDays),
   });
+
   await audit({ id: user.id }, "auto_booking.set", { type: "user", id: user.id }, { everyDays: parsed.data.everyDays, time, enabled: parsed.data.enabled });
   revalidatePath("/dashboard", "layout");
-  return { ok: true, message: parsed.data.enabled ? "Автозапис увімкнено" : "Збережено, автозапис вимкнено" };
+
+  return { ok: true, message: parsed.data.enabled ? "Auto-booking enabled" : "Saved, auto-booking is off" };
 }
 
 export async function toggleAutoBookingAction(input: { enabled: boolean }): Promise<RemindersResult> {
   const user = await requireUser();
-  if (!(await getAutoBooking(user.id))) return { ok: false, error: "Спершу налаштуйте автозапис" };
+  if (!(await getAutoBooking(user.id))) return { ok: false, error: "Set up auto-booking first" };
   await patchAutoBooking(user.id, { enabled: input.enabled });
   revalidatePath("/dashboard", "layout");
+
   return { ok: true };
 }
 
@@ -108,5 +118,6 @@ export async function removeAutoBookingAction(): Promise<RemindersResult> {
   const user = await requireUser();
   await deleteAutoBooking(user.id);
   revalidatePath("/dashboard", "layout");
+
   return { ok: true };
 }

@@ -15,17 +15,19 @@ type ChatResult = ActionResult<{ id?: string }>;
 
 export async function openSupportChatAction(): Promise<ChatResult> {
   const user = await requireUser();
-  if (user.role !== "client") return { ok: false, error: "Чат підтримки доступний клієнтам" };
+  if (user.role !== "client") return { ok: false, error: "Support chat is available to clients" };
   const conversation = await findOrCreateConversation(user.id, "support", null);
+
   return { ok: true, id: conversation.id };
 }
 
 export async function openMasterChatAction(input: { masterId: string }): Promise<ChatResult> {
   const user = await requireUser();
-  if (user.role !== "client") return { ok: false, error: "Лише для клієнтів" };
+  if (user.role !== "client") return { ok: false, error: "Clients only" };
   const check = await clientCanWrite(user.id, "master", input.masterId);
   if (!check.ok) return check;
   const conversation = await findOrCreateConversation(user.id, "master", input.masterId);
+
   return { ok: true, id: conversation.id };
 }
 
@@ -34,17 +36,20 @@ const sendSchema = z.object({ conversationId: z.string().min(1), body: z.string(
 export async function sendMessageAction(input: z.infer<typeof sendSchema>): Promise<ChatResult> {
   const user = await requireUser();
   const parsed = sendSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Порожнє повідомлення" };
+  if (!parsed.success) return { ok: false, error: "Empty message" };
   const body = normalizeMessage(parsed.data.body);
-  if (!body) return { ok: false, error: "Повідомлення до 2000 символів" };
+  if (!body) return { ok: false, error: "Messages up to 2000 characters" };
   const conversation = await getConversation(parsed.data.conversationId);
+
   if (!conversation || !canAccessConversation(conversation, await viewerFor(user))) {
-    return { ok: false, error: "Розмову не знайдено" };
+    return { ok: false, error: "Conversation not found" };
   }
+
   if (user.role === "client") {
     const check = await clientCanWrite(user.id, conversation.kind, conversation.masterId);
     if (!check.ok) return check;
   }
+
   const limit = await rateLimit(`chat:${user.id}`, 30, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
 
@@ -52,10 +57,12 @@ export async function sendMessageAction(input: z.infer<typeof sendSchema>): Prom
 
   if (user.role === "client" && conversation.kind === "master" && conversation.masterId) {
     const master = await getMasterById(conversation.masterId);
-    if (master?.userId) await notify(master.userId, "Нове повідомлення", `${user.name} написав(-ла) у чат.`);
+    if (master?.userId) await notify(master.userId, "New message", `${user.name} wrote in the chat.`);
   } else if (user.role !== "client") {
-    await notify(conversation.clientId, "Нова відповідь у чаті", conversation.kind === "support" ? "Відповіла підтримка Calma." : `Відповів(-ла) ${user.name}.`);
+    await notify(conversation.clientId, "New reply in the chat", conversation.kind === "support" ? "Calma support replied." : `${user.name} replied.`);
   }
+
   revalidatePath("/dashboard/messages");
+
   return { ok: true };
 }

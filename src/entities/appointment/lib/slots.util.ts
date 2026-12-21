@@ -34,5 +34,6 @@ export function getFreeSlots({ date, durationMin, busy, window, now = new Date()
     if (busy.some((b) => overlaps(slotStart, slotEnd, b.start, b.end))) continue;
     slots.push(slotStart);
   }
+
   return slots;
 }

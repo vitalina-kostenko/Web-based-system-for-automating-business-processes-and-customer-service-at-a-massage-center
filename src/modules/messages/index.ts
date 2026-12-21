@@ -1,1 +1,1 @@
-export { default as MessagesPageComponent } from "@/modules/messages/messages.page";
+export { default as MessagesModule } from "@/modules/messages/messages.module";

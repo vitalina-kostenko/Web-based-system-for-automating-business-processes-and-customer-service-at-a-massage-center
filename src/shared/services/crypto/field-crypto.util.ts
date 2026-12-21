@@ -19,6 +19,7 @@ function parseKey(hex: string): Buffer {
   if (!/^[0-9a-fA-F]{64}$/.test(trimmed)) throw new Error("Encryption keys must be 32 bytes in hex (64 characters)");
   const key = Buffer.from(trimmed, "hex");
   if (new Set(key).size < 8) throw new Error("Encryption key is too weak: generate it with `openssl rand -hex 32`");
+
   return key;
 }
 
@@ -30,30 +31,36 @@ function readKeyring(): IMasterKey[] {
   const list = (process.env.DATA_ENCRYPTION_KEYS ?? "").split(",").filter((part) => part.trim());
   if (process.env.DATA_ENCRYPTION_KEY) list.push(process.env.DATA_ENCRYPTION_KEY);
   const ring: IMasterKey[] = [];
+
   for (const hex of list) {
     const key = parseKey(hex);
     const kid = keyId(key);
     if (!ring.some((entry) => entry.kid === kid)) ring.push({ kid, key });
   }
+
   if (!ring.length) {
     if (process.env.NODE_ENV === "production") {
       throw new Error("DATA_ENCRYPTION_KEY is not set: refusing to store personal data unencrypted");
     }
+
     if (!warned) {
       warned = true;
-      console.warn("[crypto] DATA_ENCRYPTION_KEY не задано: у режимі розробки поля зберігаються без шифрування");
+      console.warn("[crypto] DATA_ENCRYPTION_KEY is not set: in development mode fields are stored unencrypted");
     }
   }
+
   return ring;
 }
 
 function subkey(master: IMasterKey, purpose: FieldPurpose) {
   const cacheKey = `${master.kid}:${purpose}`;
   let derived = subkeys.get(cacheKey);
+
   if (!derived) {
     derived = Buffer.from(hkdfSync("sha256", master.key, HKDF_SALT, `calma:field:${purpose}`, 32));
     subkeys.set(cacheKey, derived);
   }
+
   return derived;
 }
 
@@ -66,6 +73,7 @@ function pad(data: Buffer) {
   const out = Buffer.alloc(size);
   data.copy(out);
   out[data.length] = 0x80;
+
   return out;
 }
 
@@ -73,6 +81,7 @@ function unpad(data: Buffer) {
   let end = data.length - 1;
   while (end >= 0 && data[end] === 0) end--;
   if (end < 0 || data[end] !== 0x80) throw new Error("Invalid padding");
+
   return data.subarray(0, end);
 }
 
@@ -93,6 +102,7 @@ export function encryptField(value: string | null | undefined, purpose: FieldPur
   const cipher = createCipheriv("aes-256-gcm", subkey(active, purpose), iv);
   cipher.setAAD(aad(active.kid, purpose));
   const data = Buffer.concat([cipher.update(pad(Buffer.from(value, "utf8"))), cipher.final()]);
+
   return `${V2}${active.kid}:${b64(iv)}:${b64(cipher.getAuthTag())}:${b64(data)}`;
 }
 
@@ -104,20 +114,24 @@ function decryptV2(value: string, purpose: FieldPurpose, ring: IMasterKey[]) {
   const decipher = createDecipheriv("aes-256-gcm", subkey(master, purpose), iv);
   decipher.setAAD(aad(kid, purpose));
   decipher.setAuthTag(tag);
+
   return unpad(Buffer.concat([decipher.update(data), decipher.final()])).toString("utf8");
 }
 
 function decryptV1(value: string, ring: IMasterKey[]) {
   const [iv, tag, data] = value.slice(V1.length).split(":").map((part) => Buffer.from(part, "base64url"));
+
   for (const master of ring) {
     try {
       const decipher = createDecipheriv("aes-256-gcm", master.key, iv);
       decipher.setAuthTag(tag);
+
       return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
     } catch {
       continue;
     }
   }
+
   throw new Error("No configured key can read this value");
 }
 
@@ -126,6 +140,7 @@ export function decryptField(value: string | null | undefined, purpose: FieldPur
   if (!isEncrypted(value)) return value;
   const ring = readKeyring();
   if (!ring.length) throw new Error("DATA_ENCRYPTION_KEY is required to read encrypted data");
+
   return value.startsWith(V2) ? decryptV2(value, purpose, ring) : decryptV1(value, ring);
 }
 
@@ -133,10 +148,12 @@ export function needsReencryption(value: string | null | undefined) {
   if (!value) return false;
   if (!value.startsWith(V2)) return true;
   const [active] = readKeyring();
+
   return Boolean(active) && value.slice(V2.length).split(":")[0] !== active.kid;
 }
 
 export function reencryptField(value: string | null | undefined, purpose: FieldPurpose) {
   if (!needsReencryption(value)) return value ?? null;
+
   return encryptField(decryptField(value, purpose), purpose);
 }

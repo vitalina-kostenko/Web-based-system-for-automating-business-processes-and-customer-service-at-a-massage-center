@@ -3,5 +3,6 @@ export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETT
 
 export function absoluteLink(path: string) {
   const base = appUrl();
+
   return base && path.startsWith("/") && !path.startsWith("//") ? `${base}${path}` : "";
 }

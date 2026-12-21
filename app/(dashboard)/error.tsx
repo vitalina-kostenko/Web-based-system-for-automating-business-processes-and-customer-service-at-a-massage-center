@@ -1,8 +1,18 @@
 "use client";
 
-import { ErrorPageComponent } from "@/modules/error";
+import type { FC } from "react";
+
+import { ErrorModule } from "@/modules/error";
+
+// interface
+interface IProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
 
 // page
-export default function DashboardError(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <ErrorPageComponent {...props} scope="dashboard" />;
-}
+const DashboardError: FC<Readonly<IProps>> = (props) => {
+  return <ErrorModule error={props.error} reset={props.reset} scope="dashboard" />;
+};
+
+export default DashboardError;

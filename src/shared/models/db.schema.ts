@@ -6,6 +6,7 @@ const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 const createdAt = () =>
   timestamp("created_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
+
 const updatedAt = () =>
   timestamp("updated_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
 
@@ -100,7 +101,7 @@ export const services = pgTable("services", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
-  category: text("category").notNull().default("Класичний"),
+  category: text("category").notNull().default("Classic"),
   durationMin: integer("duration_min").notNull(),
   price: integer("price").notNull(),
   active: boolean("active").notNull().default(true),
