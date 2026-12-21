@@ -4,11 +4,11 @@ export const clientRatingTags = CLIENT_RATING_TAGS;
 export type { IClientRatingSummary, ClientRatingTag };
 
 export const CLIENT_RATING_TAG_LABELS: Record<ClientRatingTag, string> = {
-  late: "Запізнився",
-  ignores_rules: "Порушував правила центру",
-  conflict: "Конфліктна поведінка",
-  polite: "Дуже ввічливий",
-  follows_advice: "Виконує рекомендації",
+  late: "Was late",
+  ignores_rules: "Broke the centre's rules",
+  conflict: "Conflict behaviour",
+  polite: "Very polite",
+  follows_advice: "Follows recommendations",
 };
 
 export const NEGATIVE_TAGS: ClientRatingTag[] = ["late", "ignores_rules", "conflict"];
@@ -24,13 +24,16 @@ export function summarizeClientRatings(rows: IRatingRow[]): IClientRatingSummary
   const politeness = mean((r) => r.politeness);
   const followsAdvice = mean((r) => r.followsAdvice);
   const tags: Partial<Record<ClientRatingTag, number>> = {};
+
   for (const row of rows) {
     for (const tag of row.tags) {
       if ((clientRatingTags as readonly string[]).includes(tag)) tags[tag as ClientRatingTag] = (tags[tag as ClientRatingTag] ?? 0) + 1;
     }
   }
+
   const average = (punctuality + politeness + followsAdvice) / 3;
   const negatives = NEGATIVE_TAGS.reduce((sum, tag) => sum + (tags[tag] ?? 0), 0);
+
   return {
     count: rows.length,
     average: round1(average),

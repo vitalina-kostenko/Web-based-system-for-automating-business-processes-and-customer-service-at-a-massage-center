@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import type { LucideIcon } from "lucide-react";
 import { InfoTip, Card } from "@/shared/ui";
 import { cn } from "@/shared/utils/cn.util";
@@ -10,8 +11,10 @@ export interface IStat { label: string; value: string | number; icon: LucideIcon
 interface IProps { stats: IStat[] }
 
 // component
-async function StatsGridComponent({ stats }: IProps) {
+const StatsGridComponent: FC<Readonly<IProps>> = async (props) => {
+  const { stats } = props;
   const t = await getT();
+
   // return
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -32,6 +35,6 @@ async function StatsGridComponent({ stats }: IProps) {
       ))}
     </div>
   );
-}
+};
 
 export default StatsGridComponent;

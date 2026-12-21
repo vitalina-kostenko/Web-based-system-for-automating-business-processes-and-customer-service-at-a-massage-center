@@ -1,4 +1,5 @@
-import { CalendarPageComponent } from "@/modules/calendar";
+import type { FC } from "react";
+import { CalendarModule } from "@/modules/calendar";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { month } = await searchParams;
-  return <CalendarPageComponent month={month} />;
-}
+
+  return <CalendarModule month={month} />;
+};
+
+export default Page;

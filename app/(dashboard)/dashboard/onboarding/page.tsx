@@ -1,4 +1,5 @@
-import { OnboardingPageComponent } from "@/modules/onboarding";
+import type { FC } from "react";
+import { OnboardingModule } from "@/modules/onboarding";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { edit } = await searchParams;
-  return <OnboardingPageComponent edit={edit === "1"} />;
-}
+
+  return <OnboardingModule edit={edit === "1"} />;
+};
+
+export default Page;

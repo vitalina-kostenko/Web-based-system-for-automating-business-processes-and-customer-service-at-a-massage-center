@@ -71,7 +71,7 @@ test("нагадування: прострочений сеанс і запис 
 
   const tomorrow = buildReminders({ visits: [visit("b", 1, "pending")], preferences: prefs, now });
   assert.deepEqual(tomorrow.map((i) => i.id), ["upcoming-b"]);
-  assert.match(tomorrow[0].title, /^Завтра/);
+  assert.match(tomorrow[0].title, /^Tomorrow/);
 });
 
 test("нагадування: вимкнені -> лише про створені записи", () => {

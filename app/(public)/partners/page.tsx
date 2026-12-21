@@ -1,10 +1,12 @@
-import { PartnersPageComponent } from "@/modules/partners";
+import { PartnersModule } from "@/modules/partners";
 import { getT } from "@/shared/i18n/get-t.server";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t("Партнери і що ми використовуємо") };
+
+  return { title: t("Partners and what we use") };
 }
-export default PartnersPageComponent;
+
+export default PartnersModule;

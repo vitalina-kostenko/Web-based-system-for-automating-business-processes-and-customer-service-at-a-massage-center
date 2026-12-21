@@ -1,7 +1,10 @@
-import { getT } from "@/shared/i18n/get-t.server";export default async function DashboardLoading() {
+
+
+import { getT } from "@/shared/i18n/get-t.server";const DashboardLoading = async () => {
   const t = await getT();
+
   return (
-    <div className="mx-auto max-w-5xl space-y-4" aria-busy="true" aria-label={t("Завантаження")}>
+    <div className="mx-auto max-w-5xl space-y-4" aria-busy="true" aria-label={t("Utilisation")}>
       <div className="h-8 w-56 animate-pulse rounded-xl bg-soft" />
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="h-28 animate-pulse rounded-2xl bg-soft" />
@@ -11,4 +14,6 @@ import { getT } from "@/shared/i18n/get-t.server";export default async function 
       <div className="h-64 animate-pulse rounded-2xl bg-soft" />
     </div>
   );
-}
+};
+
+export default DashboardLoading;

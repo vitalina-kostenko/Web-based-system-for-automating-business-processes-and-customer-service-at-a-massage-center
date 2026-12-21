@@ -29,6 +29,7 @@ export async function buildPersonalExport(userId: string) {
     })
     .from(userTable)
     .where(eq(userTable.id, userId));
+
   const [visits, wallet, packs, prefs, inbox, myReviews, myPayments, subs, ratingsAboutMe, chats] = await Promise.all([
     db.select().from(appointments).where(eq(appointments.userId, userId)).orderBy(desc(appointments.startsAt)),
     db.select().from(walletTransactions).where(eq(walletTransactions.userId, userId)).orderBy(desc(walletTransactions.createdAt)),
@@ -51,6 +52,7 @@ export async function buildPersonalExport(userId: string) {
       .where(eq(clientRatings.clientId, userId)),
     db.select().from(conversations).where(eq(conversations.clientId, userId)),
   ]);
+
   return {
     exportedAt: new Date().toISOString(),
     profile: profile ? { ...profile, phone: decryptField(profile.phone, "user.phone") } : null,

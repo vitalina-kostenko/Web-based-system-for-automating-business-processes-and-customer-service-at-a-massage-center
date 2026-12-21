@@ -1,4 +1,5 @@
-import { BookPageComponent } from "@/modules/book";
+import type { FC } from "react";
+import { BookModule } from "@/modules/book";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { service, date, master } = await searchParams;
-  return <BookPageComponent serviceId={service} date={date} masterId={master} />;
-}
+
+  return <BookModule serviceId={service} date={date} masterId={master} />;
+};
+
+export default Page;

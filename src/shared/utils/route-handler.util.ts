@@ -5,7 +5,8 @@ export function withErrorHandling<Args extends unknown[]>(handler: (...args: Arg
       return await handler(...args);
     } catch (error) {
       console.error("route error", error);
-      return Response.json({ error: "Внутрішня помилка сервера. Спробуйте пізніше." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+
+      return Response.json({ error: "Internal server error. Try again later." }, { status: 500, headers: { "Cache-Control": "no-store" } });
     }
   };
 }

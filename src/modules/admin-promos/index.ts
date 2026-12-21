@@ -1,1 +1,1 @@
-export { default as AdminPromosPageComponent } from "@/modules/admin-promos/admin-promos.page";
+export { default as AdminPromosModule } from "@/modules/admin-promos/admin-promos.module";

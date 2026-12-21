@@ -16,7 +16,8 @@ export async function joinWaitlistAction(input: z.infer<typeof schema>) {
   if (limited) return { ok: false, message: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Некоректні дані" };
+  if (!parsed.success) return { ok: false, message: "Invalid data" };
   const created = await joinWaitlist({ userId: user.id, ...parsed.data });
-  return { ok: true, message: created ? "Ми повідомимо, якщо час звільниться" : "Ви вже в черзі на цю дату" };
+
+  return { ok: true, message: created ? "We will let you know if a slot opens up" : "You are already in the queue for this date" };
 }

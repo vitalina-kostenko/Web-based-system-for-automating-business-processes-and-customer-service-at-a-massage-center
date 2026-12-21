@@ -3,6 +3,7 @@ import { db, masterServices, masters, services } from "@/shared/models";
 
 export async function listServices(onlyActive = true) {
   const query = db.select().from(services).orderBy(asc(services.category), asc(services.name));
+
   return onlyActive ? query.where(eq(services.active, true)) : query;
 }
 
@@ -19,5 +20,6 @@ export async function listMastersWithServices() {
     .select({ serviceId: masterServices.serviceId, master: masters })
     .from(masterServices)
     .innerJoin(masters, eq(masterServices.masterId, masters.id));
+
   return rows;
 }

@@ -6,6 +6,7 @@ export function normalizeLayout(saved: Partial<ILayout> | null | undefined, avai
   for (const id of saved?.order ?? []) if (known.has(id) && !order.includes(id)) order.push(id);
   for (const id of available) if (!order.includes(id)) order.push(id);
   const hidden = [...new Set(saved?.hidden ?? [])].filter((id) => known.has(id));
+
   return { order, hidden };
 }
 
@@ -17,6 +18,7 @@ export function sanitizeLayout(input: unknown, available: string[]): ILayout | n
   if (order.length > 50 || hidden.length > 50) return null;
   const known = new Set(available);
   if (![...order, ...hidden].every((x) => known.has(x))) return null;
+
   return normalizeLayout({ order, hidden }, available);
 }
 
@@ -25,11 +27,13 @@ export function moveItem(order: string[], id: string, to: number) {
   if (from === -1) return order;
   const next = order.filter((x) => x !== id);
   next.splice(Math.max(0, Math.min(to, next.length)), 0, id);
+
   return next;
 }
 
 export function toggleHidden(layout: ILayout, id: string): ILayout {
   const hidden = layout.hidden.includes(id) ? layout.hidden.filter((x) => x !== id) : [...layout.hidden, id];
+
   return { order: layout.order, hidden };
 }
 

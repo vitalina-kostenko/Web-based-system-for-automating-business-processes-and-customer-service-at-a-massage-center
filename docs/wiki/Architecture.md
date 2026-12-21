@@ -65,25 +65,26 @@ flowchart LR
 
 | What it is | Where it lives | Example |
 |---|---|---|
-| A page | `modules/<page>/<page>.page.tsx`, one page component; several routes reuse it with a `variant` | `AuthPageComponent variant="sign-in" / "forgot-password" / "two-factor"` |
-| A part of one page | `modules/<page>/elements/*.component.tsx` with an `index.ts` | `dashboard/elements/client-overview.component.tsx` |
-| The app frame | `modules/layout` (`AppLayoutComponent variant="dashboard" / "public" / "auth"`) | used by the route group layouts in `app/` |
+| A page | `modules/<page>/<page>.module.tsx`, one module per page; several routes reuse it with a `variant` | `AuthModule variant="sign-in" / "forgot-password" / "two-factor"` |
+| A part of one page (including its forms, buttons and hooks) | `modules/<page>/elements/<name>/<name>.component.tsx` with its own `index.ts` | `dashboard/elements/client-overview/` |
+| The app frame | `modules/layout` (`AppLayoutModule variant="dashboard" / "public" / "auth"`) | used by the route group layouts in `app/` |
 | Header, footer, sidebar | `widgets/header`, `widgets/footer`, `widgets/sidebar` | nothing else is a widget |
-| A user action | `features/<action>/ui`, `api`, `lib`, `model`, one component per file | `features/shop/ui/claim-gift-button.component.tsx` |
+| A user action reused by several modules | `features/<action>/ui/<name>/`, `api`, `lib`, `model` | `features/shop/ui/claim-gift-button/` |
 | Domain data and its view | `entities/<entity>/api`, `lib`, `model`, `ui` | `entities/appointment/ui/appointment-list.component.tsx` with render slots |
 | Reusable design primitive | `shared/ui` | `Card`, `PageTitle`, `TableHead`, `Badge`, `Select`, `DatePicker` |
-| Reusable composed design | `shared/components/<name>` | `StatsGridComponent`, `EmptyStateComponent`, `AuthCardComponent`, `FormMessageComponent` |
+| Reusable composed design (used by several modules) | `shared/components/<name>` | `StatsGridComponent`, `EmptyStateComponent`, `AuthCardComponent`, `FormMessageComponent` |
 | A type used by several slices | `shared/interfaces` | `ActionResult<T>`, `ActionMessage`, `IClientRatingSummary`, `IReviewView` |
 
 Naming and exports:
 
 | Kind | File | Name | Export |
 |---|---|---|---|
-| Component | `*.component.tsx` (pages `*.page.tsx`) | `PascalCaseComponent` | `export default`, re-exported in `index.ts` as `export { default as XComponent }` |
-| Props | in the component file | `interface IProps` | not exported |
+| Component | `<name>/<name>.component.tsx`, one folder per component | `PascalCaseComponent`, written as `const X: FC<Readonly<IProps>> = (props) => {...}` | `export default`; the folder's `index.ts` has `export { default as XComponent }`; outer barrels do not re-export components |
+| Module | `<page>.module.tsx` | `PascalCaseModule` | `export default`, exported from `modules/<page>/index.ts` |
+| Props | in the component file; destructured in the body (`const { a } = props`), passed explicitly (no `{...props}`) | `interface IProps` | not exported |
 | Shared object type | `shared/interfaces/*.interface.ts` or `model/*.types.ts` | `interface IName` | named |
 | Hook | `*.hook.ts` | `useName` | named |
-| Constant | `*.constants.ts` or top of the file | `UPPER_SNAKE_CASE` | named |
+| Constant | `*.constants.ts` next to its component (shared ones in `shared/constants`) | `UPPER_SNAKE_CASE` | named |
 | Primitives in `shared/ui` | `*.component.tsx` | `Card`, `Badge`, `Select` | named (kept short on purpose) |
 
 Every import uses the `@/` alias, relative imports are rejected by ESLint. Inside its own slice a file may import any segment (`@/features/shop/model/use-shop-action.hook`); another slice is reachable only through its `index.ts` or `client.ts` (custom rule `fsd/public-api`).
@@ -91,7 +92,10 @@ Every import uses the `@/` alias, relative imports are rejected by ESLint. Insid
 Code rules:
 - no file longer than 700 lines (translation dictionaries are split into parts);
 - repeated markup is generated from a constant array with `map` (table columns, stat rows, form fields);
-- only section markers as comments: `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// return`;
+- only section markers as comments: `// interface`, `// constant`, `// utils`, `// hook`, `// component`, `// module`, `// return`;
+- blocks are separated by blank lines, and a marker comment always has a blank line before it;
+- UI that only one module uses stays in that module's `elements/`; only UI reused by several modules moves to `features`, `entities` or `shared`;
+- no Cyrillic in code: all text is English and Ukrainian or Russian lives only in `src/shared/i18n` (ESLint rule `no-restricted-syntax`);
 - modules never query the database directly: queries live in entities.
 
 ## Folder map
@@ -102,7 +106,7 @@ app/                       Next.js routes only
   api/                     auth, cron, telegram, sync, chat, me/export
 src/
   app/                     providers, global styles
-  modules/                 pages (*.page.tsx) with elements/, layout
+  modules/                 pages (*.module.tsx) with elements/, layout
   widgets/                 header, footer, sidebar
   features/                26 user actions
   entities/                domain slices

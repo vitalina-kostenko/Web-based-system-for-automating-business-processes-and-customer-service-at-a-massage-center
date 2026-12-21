@@ -14,6 +14,7 @@ export async function saveClientRating(input: {
   tags: string[];
 }) {
   const values = { id: randomUUID(), ...input };
+
   await db
     .insert(clientRatings)
     .values(values)
@@ -28,20 +29,24 @@ export async function getClientRatingSummaries(clientIds: string[]): Promise<Map
   if (!ids.length) return new Map();
   const rows = await db.select().from(clientRatings).where(inArray(clientRatings.clientId, ids));
   const map = new Map<string, IClientRatingSummary>();
+
   for (const id of ids) {
     const summary = summarizeClientRatings(rows.filter((r) => r.clientId === id));
     if (summary) map.set(id, summary);
   }
+
   return map;
 }
 
 export async function listRatedAppointmentIds(masterId: string) {
   const rows = await db.select({ id: clientRatings.appointmentId }).from(clientRatings).where(eq(clientRatings.masterId, masterId));
+
   return rows.map((r) => r.id);
 }
 
 export async function listAllRatedAppointmentIds(appointmentIds: string[]) {
   if (!appointmentIds.length) return [];
   const rows = await db.select({ id: clientRatings.appointmentId }).from(clientRatings).where(inArray(clientRatings.appointmentId, appointmentIds));
+
   return rows.map((r) => r.id);
 }

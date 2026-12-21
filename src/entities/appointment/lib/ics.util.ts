@@ -22,6 +22,7 @@ export function buildIcs(event: {
     `DESCRIPTION:${escapeText(event.title)}`,
     "END:VALARM",
   ];
+
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -41,5 +42,6 @@ export function buildIcs(event: {
     "END:VEVENT",
     "END:VCALENDAR",
   ];
+
   return lines.join("\r\n") + "\r\n";
 }

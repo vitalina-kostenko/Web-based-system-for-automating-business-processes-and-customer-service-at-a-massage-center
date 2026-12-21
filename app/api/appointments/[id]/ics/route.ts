@@ -14,11 +14,12 @@ export const GET = withErrorHandling(async (_request: Request, { params }: { par
   const body = buildIcs({
     id: item.id,
     title: `${item.serviceName} · ${SITE_CONFIG.name}`,
-    description: `Майстер: ${item.masterName}`,
+    description: `Master: ${item.masterName}`,
     location: SITE_CONFIG.name,
     startsAt: item.startsAt,
     endsAt: item.endsAt,
   });
+
   return new Response(body, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",

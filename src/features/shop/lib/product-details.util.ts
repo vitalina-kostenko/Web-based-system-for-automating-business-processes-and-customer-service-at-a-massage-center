@@ -22,6 +22,7 @@ interface ISource { id: string; name: string; category: ProductCategory; descrip
 // utils
 export function buildProductDetails(product: ISource, partnerName: string, price: string, t: (text: string) => string, buyHref?: string): IProductDetailsData {
   const info = PRODUCT_INFO[product.id];
+
   return {
     id: product.id,
     name: t(product.name),

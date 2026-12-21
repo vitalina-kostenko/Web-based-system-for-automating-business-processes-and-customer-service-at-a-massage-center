@@ -1,4 +1,5 @@
 export { applyPromo, checkPromo, type IPromoRule } from "@/entities/promo/lib/promo.util";
+
 export {
   findPromoByCode,
   listPromoCodes,

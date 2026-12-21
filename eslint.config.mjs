@@ -11,13 +11,13 @@ const sliceLayers = ["entities", "features", "widgets", "modules"];
 const fsdPlugin = {
   rules: {
     "public-api": {
-      meta: { type: "problem", messages: { deep: "Import another slice only through its public API (index.ts or client.ts)." } },
+      meta: { type: "problem", messages: { deep: "Import another slice only through its public API (index.ts, client.ts, a component folder in ui/, or its *.actions / *.hook files)." } },
       create(context) {
         const file = context.filename.replace(/\\/g, "/");
         return {
           ImportDeclaration(node) {
             const match = /^@\/(\w+)\/([^/]+)\/(.+)$/.exec(node.source.value);
-            if (!match || !sliceLayers.includes(match[1]) || match[3] === "client") return;
+            if (!match || !sliceLayers.includes(match[1]) || match[3] === "client" || /^(ui\/[^/]+|api\/[^/]+\.actions|model\/[^/]+\.hook)$/.test(match[3])) return;
             if (file.includes(`/src/${match[1]}/${match[2]}/`)) return;
             context.report({ node, messageId: "deep" });
           },
@@ -54,6 +54,17 @@ const eslintConfig = defineConfig([
     },
   },
   ...layerRules,
+  {
+    files: ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
+    ignores: ["src/shared/i18n/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "Literal[value=/[\\u0400-\\u04FF]/]", message: "Cyrillic text belongs only in src/shared/i18n. Use English source text and a dictionary entry." },
+        { selector: "TemplateElement[value.raw=/[\\u0400-\\u04FF]/]", message: "Cyrillic text belongs only in src/shared/i18n. Use English source text and a dictionary entry." },
+      ],
+    },
+  },
   { files: ["scripts/**/*.ts"], rules: { "fsd/public-api": "off", "no-restricted-imports": "off" } },
   { rules: { "@next/next/no-img-element": "off", "@next/next/no-location-assign-relative-destination": "off" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),

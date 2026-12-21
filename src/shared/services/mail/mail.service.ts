@@ -10,6 +10,7 @@ export const isMailConfigured = () => Boolean(smtpConfigured() || process.env.RE
 
 function smtpTransport() {
   const port = Number(process.env.SMTP_PORT ?? 465);
+
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST ?? "smtp.gmail.com",
     port,
@@ -26,9 +27,12 @@ export async function sendMail(mail: IMail) {
     SENT.push(mail);
     if (SENT.length > 50) SENT.shift();
     console.info(`[mail] → ${mail.to}: ${mail.subject}\n${mail.text}`);
+
     return { ok: true as const, dev: true };
   }
+
   const html = mail.html ?? `<p>${mail.text.replace(/\n/g, "<br>")}</p>`;
+
   if (smtpConfigured()) {
     await smtpTransport().sendMail({
       from: process.env.MAIL_FROM ?? `Calma <${process.env.SMTP_USER}>`,
@@ -37,8 +41,10 @@ export async function sendMail(mail: IMail) {
       text: mail.text,
       html,
     });
+
     return { ok: true as const, dev: false };
   }
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -50,11 +56,14 @@ export async function sendMail(mail: IMail) {
       html,
     }),
   });
+
   if (!response.ok) throw new Error(`Mail failed: ${response.status}`);
+
   return { ok: true as const, dev: false };
 }
 
 export function actionMail(to: string, subject: string, intro: string, url: string, button: string): IMail {
-  const { html, text } = renderEmail({ title: subject, intro, button: { label: button, url }, note: "Якщо це були не ви, просто проігноруйте лист." });
+  const { html, text } = renderEmail({ title: subject, intro, button: { label: button, url }, note: "If it was not you, just ignore this email." });
+
   return { to, subject, text, html };
 }

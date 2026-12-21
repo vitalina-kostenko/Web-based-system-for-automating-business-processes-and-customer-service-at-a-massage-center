@@ -71,10 +71,10 @@ test("час і періодичність автозапису", () => {
   assert.equal(isValidEvery(0), false);
   assert.equal(isValidEvery(61), false);
   assert.equal(isValidEvery(2.5), false);
-  assert.equal(describeSchedule(1, "18:00"), "щодня о 18:00");
-  assert.equal(describeSchedule(21, "18:00"), "кожні 21 день о 18:00");
-  assert.equal(describeSchedule(3, "18:00"), "кожні 3 дні о 18:00");
-  assert.equal(describeSchedule(12, "18:00"), "кожні 12 днів о 18:00");
+  assert.equal(describeSchedule(1, "18:00"), "every day at 18:00");
+  assert.equal(describeSchedule(21, "18:00"), "every 21 days at 18:00 (one)");
+  assert.equal(describeSchedule(3, "18:00"), "every 3 days at 18:00 (few)");
+  assert.equal(describeSchedule(12, "18:00"), "every 12 days at 18:00");
 });
 
 test("вибір слота: найближчий до бажаного часу в межах години", () => {

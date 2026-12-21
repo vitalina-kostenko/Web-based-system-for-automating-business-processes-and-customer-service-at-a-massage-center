@@ -1,1 +1,1 @@
-export { default as AdminClientsPageComponent } from "@/modules/admin-clients/admin-clients.page";
+export { default as AdminClientsModule } from "@/modules/admin-clients/admin-clients.module";

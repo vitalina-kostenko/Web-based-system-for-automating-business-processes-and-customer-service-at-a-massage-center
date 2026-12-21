@@ -14,6 +14,7 @@ export interface IClientPreferences {
 export async function getPreferences(userId: string): Promise<IClientPreferences | null> {
   const [row] = await db.select().from(clientPreferences).where(eq(clientPreferences.userId, userId));
   if (!row) return null;
+
   return { ...row, goals: row.goals as WellnessGoal[] };
 }
 

@@ -7,6 +7,7 @@ type CardProps<T extends ElementType> = { as?: T } & Omit<ComponentPropsWithRef<
 // component
 export function Card<T extends ElementType = "div">({ as, className, ...props }: CardProps<T>) {
   const Tag: ElementType = as ?? "div";
+
   // return
   return <Tag className={cn("card", className)} {...props} />;
 }

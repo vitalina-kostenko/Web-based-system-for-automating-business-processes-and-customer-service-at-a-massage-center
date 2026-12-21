@@ -3,10 +3,10 @@ export type AuthVariant = "sign-in" | "sign-up" | "forgot-password" | "reset-pas
 
 // constant
 export const AUTH_COPY: Record<AuthVariant | "invite", { title: string; subtitle: string }> = {
-  "sign-in": { title: "Вітаємо знову", subtitle: "Увійдіть до особистого кабінету" },
-  "sign-up": { title: "Створення акаунта", subtitle: "Оберіть тип акаунта та зареєструйтесь" },
-  invite: { title: "Приєднання до команди", subtitle: "Зареєструйтесь на пошту, на яку прийшло запрошення" },
-  "forgot-password": { title: "Відновлення пароля", subtitle: "Вкажіть пошту, і ми надішлемо посилання для нового пароля" },
-  "reset-password": { title: "Новий пароль", subtitle: "Щонайменше 10 символів" },
-  "two-factor": { title: "Підтвердження входу", subtitle: "Введіть 6-значний код із Google Authenticator або іншого застосунку" },
+  "sign-in": { title: "Welcome back", subtitle: "Sign in to your personal account" },
+  "sign-up": { title: "Creating an account", subtitle: "Choose an account type and sign up" },
+  invite: { title: "Joining the team", subtitle: "Sign up with the email the invitation was sent to" },
+  "forgot-password": { title: "Password recovery", subtitle: "Enter your email and we will send a link to set a new password" },
+  "reset-password": { title: "New password", subtitle: "At least 10 characters" },
+  "two-factor": { title: "Sign-in confirmation", subtitle: "Enter the 6-digit code from Google Authenticator or another app" },
 };

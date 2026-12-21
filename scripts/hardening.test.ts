@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import nextConfig from "../next.config";
-import { EN_DICTIONARY as en } from "@/shared/i18n/dictionaries/en.dictionary";
+import { UK_DICTIONARY as uk } from "@/shared/i18n/dictionaries/uk.dictionary";
 import { RU_DICTIONARY as ru } from "@/shared/i18n/dictionaries/ru.dictionary";
 
 async function headersOf(source: string) {
@@ -42,26 +42,26 @@ test("security.txt: є контакт і не прострочений", () => {
 });
 
 test("політика: є розділ про повернення коштів з якорем refunds, на який веде посилання зі скасування", () => {
-  const page = readFileSync("src/modules/privacy/privacy.page.tsx", "utf8");
+  const page = readFileSync("src/modules/privacy/privacy.constants.ts", "utf8");
   assert.match(page, /id: "refunds"/);
-  const button = readFileSync("src/features/purchase/ui/cancel-package.component.tsx", "utf8");
+  const button = readFileSync("src/modules/wallet/elements/cancel-package/cancel-package.component.tsx", "utf8");
   assert.match(button, /\/privacy#refunds/);
   const action = readFileSync("src/features/purchase/api/purchase.actions.ts", "utf8");
   assert.match(action, /\/privacy#refunds/);
 });
 
-test("переклади: усі нові рядки скасування й безпеки є в en і ru", () => {
+test("translations: all new cancellation and security strings exist in uk and ru", () => {
   const keys = [
-    "Скасувати пакет і повернути кошти",
-    "Так, скасувати",
-    "Залишити пакет",
-    "11. Скасування пакета й повернення коштів",
-    "Перед входом перевірте адресу сайту у вікні браузера. Calma ніколи не просить пароль чи код у листах або месенджерах.",
-    "Докладніше про товар",
-    "Усі майстри",
+    "Cancel package and get a refund",
+    "Yes, cancel",
+    "Keep the package",
+    "11. Package cancellation and refunds",
+    "Before signing in, check the site address in your browser. Calma never asks for a password or code in emails or messengers.",
+    "Product details",
+    "All masters",
   ];
   for (const key of keys) {
-    assert.ok(en[key], `en: ${key}`);
+    assert.ok(uk[key], `uk: ${key}`);
     assert.ok(ru[key], `ru: ${key}`);
   }
 });

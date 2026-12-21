@@ -46,6 +46,7 @@ export async function getAppointmentView(id: string): Promise<IAppointmentView |
     .innerJoin(services, eq(appointments.serviceId, services.id))
     .innerJoin(masters, eq(appointments.masterId, masters.id))
     .where(eq(appointments.id, id));
+
   return row ?? null;
 }
 
@@ -68,6 +69,7 @@ export async function listBusyIntervals(
         excludeId ? ne(appointments.id, excludeId) : undefined,
       ),
     );
+
   return rows;
 }
 
@@ -78,5 +80,6 @@ export async function getAppointmentWithAccess(id: string) {
     .innerJoin(services, eq(appointments.serviceId, services.id))
     .innerJoin(masters, eq(appointments.masterId, masters.id))
     .where(eq(appointments.id, id));
+
   return row ?? null;
 }

@@ -13,22 +13,23 @@ export function paymentOptions(input: {
   tier: ReliabilityTier;
 }): IMethodOption[] {
   const free = input.price === 0;
+
   return [
     {
       method: "package",
       available: input.packageCredits > 0,
-      reason: input.packageCredits > 0 ? `Залишилось сеансів: ${input.packageCredits}` : "Немає пакета з цією процедурою",
+      reason: input.packageCredits > 0 ? `Sessions left: ${input.packageCredits}` : "No package with this treatment",
     },
     {
       method: "wallet",
       available: free || input.walletBalance >= input.price,
-      reason: free || input.walletBalance >= input.price ? `Баланс: ${input.walletBalance} ₴` : `Недостатньо коштів: ${input.walletBalance} ₴`,
+      reason: free || input.walletBalance >= input.price ? `Balance: ${input.walletBalance} ₴` : `Insufficient funds: ${input.walletBalance} ₴`,
     },
-    { method: "card", available: !free, reason: free ? "Процедура безкоштовна" : undefined },
+    { method: "card", available: !free, reason: free ? "The treatment is free" : undefined },
     {
       method: "onsite",
       available: free || input.tier !== "prepay",
-      reason: free || input.tier !== "prepay" ? undefined : "Через неявки потрібна передоплата",
+      reason: free || input.tier !== "prepay" ? undefined : "Prepayment is required because of no-shows",
     },
   ];
 }
@@ -49,6 +50,7 @@ export function cancellationOutcome(input: {
   const now = input.now ?? new Date();
   const lateCancel = input.byOwner && input.startsAt.getTime() - now.getTime() < (input.lateHours ?? 24) * 3_600_000;
   const paid = input.paymentStatus === "paid";
+
   return {
     lateCancel,
     refundToWallet: paid && (input.paymentMethod === "wallet" || input.paymentMethod === "card") ? input.price : 0,
@@ -59,5 +61,6 @@ export function cancellationOutcome(input: {
 export function noShowOutcome(input: { paymentStatus: PaymentStatus; price: number; startsAt: Date; now?: Date }) {
   const now = input.now ?? new Date();
   if (now < input.startsAt) return { allowed: false as const, penalty: 0 };
+
   return { allowed: true as const, penalty: input.paymentStatus === "unpaid" ? input.price : 0 };
 }

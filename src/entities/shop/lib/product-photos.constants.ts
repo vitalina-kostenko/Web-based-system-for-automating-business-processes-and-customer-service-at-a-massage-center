@@ -27,5 +27,6 @@ export const PRODUCT_PHOTOS: Record<string, string> = {
 
 export function productPhoto(productId: string) {
   const file = PRODUCT_PHOTOS[productId];
+
   return file ? `/photos/products/${file}.jpg` : null;
 }

@@ -10,16 +10,20 @@ export const POST = withErrorHandling(async (request: Request) => {
   if (!secretsMatch(request.headers.get("x-telegram-bot-api-secret-token"), process.env.TELEGRAM_WEBHOOK_SECRET)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
+
   let update: ITelegramUpdate;
+
   try {
     update = (await request.json()) as ITelegramUpdate;
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+
   try {
     await handleUpdate(update, sendTelegram);
   } catch (error) {
     console.error("[telegram] webhook failed", error);
   }
+
   return NextResponse.json({ ok: true });
 });

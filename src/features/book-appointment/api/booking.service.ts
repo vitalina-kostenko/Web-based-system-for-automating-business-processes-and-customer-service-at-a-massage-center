@@ -25,6 +25,7 @@ async function countActiveUpcoming(userId: string) {
     .select({ total: count() })
     .from(appointments)
     .where(and(eq(appointments.userId, userId), ne(appointments.status, "cancelled"), gt(appointments.startsAt, new Date())));
+
   return row?.total ?? 0;
 }
 
@@ -47,12 +48,14 @@ const bookingFail = (error: string): BookingResult => ({ ok: false, error });
 
 export async function loadBookableService(serviceId: string, executor: DbExecutor = db) {
   const [service] = await executor.select().from(services).where(eq(services.id, serviceId));
+
   return service?.active ? service : null;
 }
 
 export async function listSlotsFor(request: Pick<IBookingRequest, "masterId" | "serviceId" | "date">) {
   const service = await loadBookableService(request.serviceId);
   if (!service) return [];
+
   return findFreeSlots({ masterId: request.masterId, date: request.date, durationMin: service.durationMin });
 }
 
@@ -62,16 +65,20 @@ export async function listAvailableDays(request: Pick<IBookingRequest, "masterId
   const service = await loadBookableService(request.serviceId);
   if (!service) return [];
   const start = new Date();
+
   const dates = Array.from({ length: AVAILABILITY_DAYS }, (_, i) => {
     const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+
     return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
   });
+
   const counts = await Promise.all(
     dates.map(async (date) => ({
       date,
       free: (await findFreeSlots({ masterId: request.masterId, date, durationMin: service.durationMin })).length,
     })),
   );
+
   return counts;
 }
 
@@ -87,24 +94,27 @@ async function claimPromo(promoId: string, executor: DbExecutor) {
       ),
     )
     .returning({ id: promoCodes.id });
+
   return Boolean(claimed);
 }
 
 export async function bookAppointment(user: IBookingUser, request: IBookingRequest): Promise<BookingResult> {
   const [master] = await db.select().from(masters).where(eq(masters.id, request.masterId));
-  if (!master?.active) return bookingFail("Майстра не знайдено");
+  if (!master?.active) return bookingFail("Master not found");
 
   const [link] = await db
     .select()
     .from(masterServices)
     .where(and(eq(masterServices.masterId, request.masterId), eq(masterServices.serviceId, request.serviceId)));
-  if (!link) return bookingFail("Майстер не надає цю послугу");
+
+  if (!link) return bookingFail("This master does not offer this service");
 
   const { discountPercent } = await getUserLoyalty(user.id);
   const promo = request.promoCode ? await findPromoByCode(request.promoCode) : undefined;
+
   if (request.promoCode) {
     const check = checkPromo(promo);
-    if (!promo || !check.ok) return bookingFail(check.ok ? "Промокод не знайдено" : check.error);
+    if (!promo || !check.ok) return bookingFail(check.ok ? "Promo code not found" : check.error);
   }
 
   const start = new Date(request.startsAt);
@@ -113,26 +123,30 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
   const reliability = computeReliability(history);
   const credits = await packageCreditsByService(user.id);
   const active = await countActiveUpcoming(user.id);
+
   if (active >= MAX_ACTIVE_BOOKINGS) {
-    return bookingFail(`Можна мати не більше ${MAX_ACTIVE_BOOKINGS} майбутніх записів. Скасуйте один або дочекайтесь візиту.`);
+    return bookingFail(`You can have at most ${MAX_ACTIVE_BOOKINGS} upcoming bookings. Cancel one or wait until the visit.`);
   }
+
   return withMasterLock(request.masterId, async (tx) => {
     const service = await loadBookableService(request.serviceId, tx);
-    if (!service) return bookingFail("Послугу не знайдено");
+    if (!service) return bookingFail("Service not found");
 
     const slots = await findFreeSlots(
       { masterId: request.masterId, date: request.date, durationMin: service.durationMin },
       tx,
     );
-    if (!isSlotFree(slots, start)) return bookingFail("Цей час вже зайнятий, оберіть інший");
+
+    if (!isSlotFree(slots, start)) return bookingFail("This time is already taken, choose another");
 
     const previous = history.filter((h) => h.serviceId === service.id && h.status !== "cancelled").length;
     const freeFirst = isFreeFirstVisit(service.tags, previous);
     let price = freeFirst ? 0 : applyDiscount(service.price, discountPercent);
     let promoDiscount = 0;
     const promoApplied = Boolean(promo && !freeFirst && method !== "package");
+
     if (promo && promoApplied) {
-      if (!(await claimPromo(promo.id, tx))) return bookingFail("Ліміт використань вичерпано");
+      if (!(await claimPromo(promo.id, tx))) return bookingFail("Usage limit reached");
       const beforePromo = price;
       price = applyPromo(price, promo);
       promoDiscount = beforePromo - price;
@@ -144,25 +158,29 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
       packageCredits: credits[service.id] ?? 0,
       tier: reliability.tier,
     }).find((o) => o.method === method);
-    if (!option?.available) return bookingFail(option?.reason ?? "Спосіб оплати недоступний");
+
+    if (!option?.available) return bookingFail(option?.reason ?? "Payment method unavailable");
 
     const id = randomUUID();
     let paymentStatus: "unpaid" | "paid" = price === 0 ? "paid" : "unpaid";
     let clientPackageId: string | null = null;
+
     if (method === "wallet" && price > 0) {
       const charge = await chargeWallet(tx, {
         userId: user.id,
         amount: price,
         kind: "payment",
-        description: `Оплата: ${service.name}`,
+        description: `Payment: ${service.name}`,
         appointmentId: id,
       });
+
       if (!charge.ok) return charge;
       paymentStatus = "paid";
     }
+
     if (method === "package") {
       clientPackageId = await useCredit(tx, user.id, service.id);
-      if (!clientPackageId) return bookingFail("Немає вільних сеансів у пакеті");
+      if (!clientPackageId) return bookingFail("No free sessions left in the package");
       paymentStatus = "paid";
     }
 
@@ -184,6 +202,7 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
       promoDiscount,
       notes: encryptField(request.notes, "appointment.notes"),
     });
+
     return { ok: true, appointmentId: id, price, method } as BookingResult;
   });
 }

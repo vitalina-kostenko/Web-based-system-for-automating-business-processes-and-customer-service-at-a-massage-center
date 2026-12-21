@@ -15,21 +15,27 @@ export async function joinWaitlist(input: { userId: string; serviceId: string; m
         eq(waitlist.notified, false),
       ),
     );
+
   if (existing) return false;
   await db.insert(waitlist).values({ id: randomUUID(), ...input });
+
   return true;
 }
 
 export async function notifyWaitlist(masterId: string, startsAt: Date) {
   const date = `${startsAt.getFullYear()}-${String(startsAt.getMonth() + 1).padStart(2, "0")}-${String(startsAt.getDate()).padStart(2, "0")}`;
+
   const waiting = await db
     .select()
     .from(waitlist)
     .where(and(eq(waitlist.masterId, masterId), eq(waitlist.date, date), eq(waitlist.notified, false)));
+
   if (!waiting.length) return;
+
   await Promise.all(
-    waiting.map((entry) => notify(entry.userId, "Звільнився час", `Є вільний час на ${date}. Поспішайте записатись.`)),
+    waiting.map((entry) => notify(entry.userId, "A slot opened up", `A slot is available on ${date}. Hurry up and book.`)),
   );
+
   await db
     .update(waitlist)
     .set({ notified: true })

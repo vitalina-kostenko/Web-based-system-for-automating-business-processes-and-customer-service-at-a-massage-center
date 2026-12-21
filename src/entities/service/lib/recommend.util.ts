@@ -1,7 +1,9 @@
+import { translate } from "@/shared/i18n/translate.util";
 import { CONSULTATION_TAG, type Intensity, type WellnessGoal } from "@/shared/constants/wellness.constants";
 
 // interface
 export interface IRecommendableService { id: string; name: string; category: string; tags: string[] }
+
 export interface IRecommendation<T extends IRecommendableService> {
   service: T;
   score: number;
@@ -10,15 +12,15 @@ export interface IRecommendation<T extends IRecommendableService> {
 }
 
 const CATEGORY_TAGS: Record<string, string[]> = {
-  Класичний: ["pain", "stress", "medium"],
-  Спорт: ["recovery", "pain", "strong"],
-  Релаксація: ["stress", "sleep", "soft"],
-  Догляд: ["skin", "stress", "soft"],
-  Корекція: ["skin", "strong"],
+  Classic: ["pain", "stress", "medium"],
+  Sport: ["recovery", "pain", "strong"],
+  Relaxation: ["stress", "sleep", "soft"],
+  Care: ["skin", "stress", "soft"],
+  Correction: ["skin", "strong"],
 };
 
 export function effectiveTags(service: IRecommendableService) {
-  return service.tags.length ? service.tags : (CATEGORY_TAGS[service.category] ?? []);
+  return service.tags.length ? service.tags : (CATEGORY_TAGS[translate("en", service.category)] ?? []);
 }
 
 export function isConsultation(service: IRecommendableService) {
@@ -36,6 +38,7 @@ export function recommendServices<T extends IRecommendableService>(
       const tags = effectiveTags(service);
       const matchedGoals = answers.goals.filter((goal) => tags.includes(goal));
       const intensityMatch = tags.includes(answers.intensity);
+
       return { service, matchedGoals, intensityMatch, score: matchedGoals.length * 2 + (intensityMatch ? 1 : 0) };
     })
     .filter((item) => item.matchedGoals.length > 0)

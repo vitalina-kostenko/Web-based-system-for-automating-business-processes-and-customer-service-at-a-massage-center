@@ -1,4 +1,5 @@
-import { MasterProfileEditPageComponent } from "@/modules/master-profile-edit";
+import type { FC } from "react";
+import { MasterProfileEditModule } from "@/modules/master-profile-edit";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ params }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { params } = props;
   const { id } = await params;
-  return <MasterProfileEditPageComponent variant="admin" id={id} />;
-}
+
+  return <MasterProfileEditModule variant="admin" id={id} />;
+};
+
+export default Page;

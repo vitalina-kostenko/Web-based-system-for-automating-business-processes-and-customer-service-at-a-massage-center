@@ -1,3 +1,3 @@
-import { AdminClientsPageComponent } from "@/modules/admin-clients";
+import { AdminClientsModule } from "@/modules/admin-clients";
 
-export default AdminClientsPageComponent;
+export default AdminClientsModule;

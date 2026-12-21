@@ -17,6 +17,7 @@ export function matchMasters<T extends ICandidate>(
   limit = 3,
 ) {
   const wanted = new Set(input.goals.flatMap((g) => GOAL_TO_FOCUS[g]));
+
   return masters
     .filter((m) => !input.locationId || m.locationId === input.locationId)
     .map((m) => ({ master: m, score: m.painFocus.filter((f) => wanted.has(f as PainFocus)).length }))

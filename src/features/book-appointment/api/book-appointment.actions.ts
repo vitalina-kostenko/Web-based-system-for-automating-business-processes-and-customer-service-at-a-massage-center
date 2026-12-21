@@ -34,6 +34,7 @@ export async function getSlotsAction(input: z.infer<typeof slotsSchema>) {
   const parsed = slotsSchema.safeParse(input);
   if (!parsed.success) return [];
   const slots = await listSlotsFor(parsed.data);
+
   return slots.map((slot) => slot.toISOString());
 }
 
@@ -41,40 +42,47 @@ export async function getAvailableDaysAction(input: { masterId: string; serviceI
   await requireUser();
   const parsed = slotsSchema.omit({ date: true }).safeParse(input);
   if (!parsed.success) return [];
+
   return listAvailableDays(parsed.data);
 }
 
 export async function previewPromoAction(input: z.infer<typeof promoPreviewSchema>) {
   const user = await requireUser();
   const parsed = promoPreviewSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Введіть промокод та оберіть послугу" };
+  if (!parsed.success) return { ok: false, error: "Enter a promo code and choose a service" };
   const promo = await findPromoByCode(parsed.data.code);
   const check = checkPromo(promo);
-  if (!promo || !check.ok) return { ok: false, error: check.ok ? "Промокод не знайдено" : check.error };
+  if (!promo || !check.ok) return { ok: false, error: check.ok ? "Promo code not found" : check.error };
   const service = await loadBookableService(parsed.data.serviceId);
-  if (!service) return { ok: false, error: "Оберіть послугу" };
+  if (!service) return { ok: false, error: "Choose a service" };
   const { discountPercent } = await getUserLoyalty(user.id);
+
   return { ok: true, finalPrice: applyPromo(applyDiscount(service.price, discountPercent), promo) };
 }
 
 export async function createAppointmentAction(input: z.input<typeof bookingSchema>) {
   const user = await requireUser();
   const parsed = bookingSchema.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Некоректні дані запису" };
+  if (!parsed.success) return { ok: false as const, error: "Invalid booking data" };
   const limit = await rateLimit(`book:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false as const, error: limitMessage(limit) };
 
   const result = await bookAppointment(user, parsed.data);
   if (!result.ok) return result;
-  await notify(user.id, "Запис створено", "Очікуйте підтвердження від майстра або адміністратора.");
+  await notify(user.id, "Booking created", "Wait for confirmation from the master or an administrator.");
   const master = await getMasterById(parsed.data.masterId);
+
   if (master?.userId && master.userId !== user.id) {
-    await notify(master.userId, "Новий запис", `${user.name} записався(-лась) на ${parsed.data.date}.`);
+    await notify(master.userId, "New booking", `${user.name} booked ${parsed.data.date}.`);
   }
+
   revalidatePath("/dashboard", "layout");
+
   if (result.method === "card" && result.price > 0) {
     const paymentId = await createPayment({ userId: user.id, purpose: "appointment", amount: result.price, refId: result.appointmentId });
+
     return { ok: true as const, redirect: `/dashboard/pay/${paymentId}` };
   }
+
   return { ok: true as const, redirect: "/dashboard/appointments" };
 }

@@ -1,1 +1,1 @@
-export { default as PartnersPageComponent } from "@/modules/partners/partners.page";
+export { default as PartnersModule } from "@/modules/partners/partners.module";

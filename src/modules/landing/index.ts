@@ -1,1 +1,1 @@
-export { default as LandingPageComponent } from "@/modules/landing/landing.page";
+export { default as LandingModule } from "@/modules/landing/landing.module";

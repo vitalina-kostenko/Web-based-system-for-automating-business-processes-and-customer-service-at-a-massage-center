@@ -8,6 +8,7 @@ type NotifyOptions = Pick<IDelivery, "link" | "linkLabel" | "rows"> & { inAppOnl
 export async function notify(userId: string, title: string, body = "", options: NotifyOptions = {}) {
   await db.insert(notifications).values({ id: randomUUID(), userId, title, body });
   if (options.inAppOnly) return;
+
   await deliverToUser(userId, { title, body: body || title, link: options.link, linkLabel: options.linkLabel, rows: options.rows }, options.channels).catch((error) =>
     console.error("[notify] delivery failed", error),
   );
@@ -21,5 +22,6 @@ export async function getNotifications(userId: string, limit = 8) {
       .from(notifications)
       .where(and(eq(notifications.userId, userId), eq(notifications.read, false))),
   ]);
+
   return { items, unread: unread?.total ?? 0 };
 }

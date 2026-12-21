@@ -1,1 +1,1 @@
-export { default as ProfilePageComponent } from "@/modules/profile/profile.page";
+export { default as ProfileModule } from "@/modules/profile/profile.module";

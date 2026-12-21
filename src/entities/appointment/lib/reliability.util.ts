@@ -2,6 +2,7 @@ import type { AppointmentStatus } from "@/entities/appointment/model/appointment
 
 // interface
 export type ReliabilityTier = "top" | "reliable" | "regular" | "prepay";
+
 export interface IReliability {
   tier: ReliabilityTier;
   score: number;
@@ -10,13 +11,14 @@ export interface IReliability {
   lateCancels: number;
   lateArrivals: number;
 }
+
 interface IVisitRecord { status: AppointmentStatus; startsAt: Date; lateCancel?: boolean; arrivedLate?: boolean }
 
 export const RELIABILITY_LABELS: Record<ReliabilityTier, { title: string; hint: string }> = {
-  top: { title: "Топ-клієнт", hint: "Жодної неявки, пізнього скасування чи запізнення" },
-  reliable: { title: "Надійний клієнт", hint: "Майже завжди приходить вчасно" },
-  regular: { title: "Клієнт", hint: "Рейтинг росте з кожним вчасним візитом" },
-  prepay: { title: "Потрібна передоплата", hint: "Через неявки запис можливий лише з оплатою наперед" },
+  top: { title: "Top client", hint: "No no-shows, late cancellations or late arrivals" },
+  reliable: { title: "Reliable client", hint: "Almost always arrives on time" },
+  regular: { title: "Client", hint: "Your rating grows with every on-time visit" },
+  prepay: { title: "Prepayment required", hint: "Because of no-shows, booking is only possible with prepayment" },
 };
 
 const YEAR = 365 * 86_400_000;
@@ -29,8 +31,10 @@ export function computeReliability(visits: IVisitRecord[], now = new Date()): IR
   const lateArrivals = recent.filter((v) => v.status === "completed" && v.arrivedLate).length;
   const score = Math.max(0, 100 - noShows * 25 - lateCancels * 10 - lateArrivals * 5);
   const clean = noShows + lateCancels + lateArrivals === 0;
+
   const tier: ReliabilityTier =
     completed >= 3 && clean ? "top" : score >= 80 ? "reliable" : score >= 50 ? "regular" : "prepay";
+
   return { tier, score, completed, noShows, lateCancels, lateArrivals };
 }
 

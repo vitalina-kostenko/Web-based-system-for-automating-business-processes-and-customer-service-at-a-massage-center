@@ -1,4 +1,5 @@
-import { PayPageComponent } from "@/modules/pay";
+import type { FC } from "react";
+import { PayModule } from "@/modules/pay";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ params }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { params } = props;
   const { id } = await params;
-  return <PayPageComponent id={id} />;
-}
+
+  return <PayModule id={id} />;
+};
+
+export default Page;

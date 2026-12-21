@@ -4,6 +4,7 @@ import type { ILayout } from "@/entities/dashboard-layout/lib/layout.util";
 
 export async function getLayout(userId: string): Promise<ILayout | null> {
   const [row] = await db.select().from(dashboardLayouts).where(eq(dashboardLayouts.userId, userId));
+
   return row?.layout ?? null;
 }
 

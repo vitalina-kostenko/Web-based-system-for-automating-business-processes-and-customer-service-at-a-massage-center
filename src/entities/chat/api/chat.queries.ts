@@ -17,10 +17,11 @@ import { masterChatAccess, supportAccess, type IViewer } from "@/entities/chat/l
 
 // constant
 const SUPPORT_GREETING =
-  "Вітаємо в підтримці Calma! 🌿 Напишіть, з чим потрібна допомога: підібрати процедуру, майстра чи пакет, змінити запис або розібратися з оплатою. Співробітник підтримки відповість найближчим часом, зазвичай протягом кількох хвилин у робочий час.";
+  "Welcome to Calma support! 🌿 Tell us what you need help with: choosing a treatment, a master or a package, changing a booking or sorting out a payment. A support agent will reply shortly, usually within a few minutes during working hours.";
 
 export async function getConversation(id: string) {
   const [row] = await db.select().from(conversations).where(eq(conversations.id, id));
+
   return row ?? null;
 }
 
@@ -35,11 +36,14 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
         masterId ? eq(conversations.masterId, masterId) : isNull(conversations.masterId),
       ),
     );
+
   if (existing) return existing;
   const id = randomUUID();
   const now = new Date();
+
   await db.transaction(async (tx) => {
     await tx.insert(conversations).values({ id, clientId, kind, masterId });
+
     if (kind === "support") {
       await tx.insert(messages).values({
         id: randomUUID(),
@@ -53,6 +57,7 @@ export async function findOrCreateConversation(clientId: string, kind: "master" 
       });
     }
   });
+
   return (await getConversation(id))!;
 }
 
@@ -67,6 +72,7 @@ export async function listConversations(viewer: IViewer) {
           : viewer.masterId
             ? and(eq(conversations.kind, "master"), eq(conversations.masterId, viewer.masterId))
             : sql`false`;
+
   const rows = await db
     .select({ conversation: conversations, clientName: userTable.name, masterName: masters.name })
     .from(conversations)
@@ -74,7 +80,9 @@ export async function listConversations(viewer: IViewer) {
     .leftJoin(masters, eq(conversations.masterId, masters.id))
     .where(scope)
     .orderBy(desc(sql`coalesce(${conversations.lastMessageAt}, ${conversations.createdAt})`));
+
   if (!rows.length) return [];
+
   const unread = await db
     .select({ conversationId: messages.conversationId, total: sql<number>`count(*)::int` })
     .from(messages)
@@ -86,9 +94,10 @@ export async function listConversations(viewer: IViewer) {
       ),
     )
     .groupBy(messages.conversationId);
+
   return rows.map((row) => ({
     ...row.conversation,
-    clientName: row.clientName ?? "Клієнт",
+    clientName: row.clientName ?? "Client",
     masterName: row.masterName,
     unread: unread.find((u) => u.conversationId === row.conversation.id)?.total ?? 0,
   }));
@@ -101,11 +110,13 @@ export async function listMessages(conversationId: string, after?: Date) {
     .where(and(eq(messages.conversationId, conversationId), after ? gt(messages.createdAt, after) : undefined))
     .orderBy(asc(messages.createdAt))
     .limit(200);
+
   return rows.map((row) => ({ ...row, body: decryptField(row.body, "message.body") ?? "" }));
 }
 
 export async function addMessage(input: { conversationId: string; senderId: string; senderRole: string; senderName: string; body: string }) {
   const now = new Date();
+
   await db.transaction(async (tx) => {
     await tx.insert(messages).values({ id: randomUUID(), ...input, body: encryptField(input.body, "message.body")!, createdAt: now });
     await tx.update(conversations).set({ lastMessageAt: now }).where(eq(conversations.id, input.conversationId));
@@ -136,6 +147,7 @@ export async function getSupportAccess(userId: string, userCreatedAt?: Date | nu
       .where(eq(clientPackages.userId, userId)),
     userCreatedAt ? Promise.resolve([{ createdAt: userCreatedAt }]) : db.select({ createdAt: userTable.createdAt }).from(userTable).where(eq(userTable.id, userId)),
   ]);
+
   return supportAccess({
     userCreatedAt: account?.createdAt ?? new Date(0),
     subscriptionUntil: sub?.until ? new Date(sub.until) : null,
@@ -157,12 +169,15 @@ export async function getMasterChatOptions(userId: string) {
       .where(and(eq(clientPackages.userId, userId), gt(clientPackages.expiresAt, new Date())))
       .limit(1),
   ]);
+
   const byMaster = new Map<string, { masterId: string; masterName: string; completedConsultation: boolean }>();
+
   for (const visit of visits) {
     const entry = byMaster.get(visit.masterId) ?? { masterId: visit.masterId, masterName: visit.masterName, completedConsultation: false };
     if (visit.status === "completed" && visit.tags.includes(CONSULTATION_TAG)) entry.completedConsultation = true;
     byMaster.set(visit.masterId, entry);
   }
+
   return [...byMaster.values()].map((entry) => ({
     ...entry,
     access: masterChatAccess({ completedConsultation: entry.completedConsultation, activePackage: !!activePackage, visitedMaster: true }),

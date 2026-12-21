@@ -14,11 +14,12 @@ export async function mockPayAction(input: z.infer<typeof schema>) {
   if (limited) return { ok: false, error: limited };
   const user = await requireUser();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Некоректний запит" };
+  if (!parsed.success) return { ok: false as const, error: "Invalid request" };
   const payment = await getPayment(parsed.data.paymentId);
-  if (!payment || payment.userId !== user.id) return { ok: false as const, error: "Платіж не знайдено" };
-  if (payment.provider !== "mock") return { ok: false as const, error: "Цей платіж обробляє банк" };
+  if (!payment || payment.userId !== user.id) return { ok: false as const, error: "Payment not found" };
+  if (payment.provider !== "mock") return { ok: false as const, error: "This payment is being processed by the bank" };
   await settlePayment(payment.id, parsed.data.outcome);
   revalidatePath("/dashboard", "layout");
+
   return { ok: true as const, next: RETURN_PATH_BY_PURPOSE[payment.purpose], purpose: payment.purpose, amount: payment.amount };
 }

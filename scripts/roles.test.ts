@@ -4,10 +4,10 @@ import { ROLE_LABELS, ROLES, toRole } from "@/shared/constants/roles.constants";
 
 test("roles: client, staff (master), admin (owner) and support", () => {
   assert.deepEqual([...ROLES], ["client", "staff", "admin", "support"]);
-  assert.equal(ROLE_LABELS.support, "Підтримка");
-  assert.equal(ROLE_LABELS.client, "Клієнт");
-  assert.equal(ROLE_LABELS.staff, "Майстер");
-  assert.equal(ROLE_LABELS.admin, "Адміністратор");
+  assert.equal(ROLE_LABELS.support, "Support");
+  assert.equal(ROLE_LABELS.client, "Client");
+  assert.equal(ROLE_LABELS.staff, "Master");
+  assert.equal(ROLE_LABELS.admin, "Administrator");
 });
 
 test("unknown or missing role falls back to client (least privilege)", () => {

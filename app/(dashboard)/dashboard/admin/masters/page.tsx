@@ -1,4 +1,5 @@
-import { AdminMastersPageComponent } from "@/modules/admin-masters";
+import type { FC } from "react";
+import { AdminMastersModule } from "@/modules/admin-masters";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { city, master } = await searchParams;
-  return <AdminMastersPageComponent city={city} master={master} />;
-}
+
+  return <AdminMastersModule city={city} master={master} />;
+};
+
+export default Page;

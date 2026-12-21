@@ -1,4 +1,5 @@
-import { AppointmentsPageComponent } from "@/modules/appointments";
+import type { FC } from "react";
+import { AppointmentsModule } from "@/modules/appointments";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { tab } = await searchParams;
-  return <AppointmentsPageComponent scope="all" tab={tab} />;
-}
+
+  return <AppointmentsModule scope="all" tab={tab} />;
+};
+
+export default Page;

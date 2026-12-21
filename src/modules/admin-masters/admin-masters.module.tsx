@@ -1,0 +1,93 @@
+import type { FC } from "react";
+import Link from "next/link";
+import { listLocations } from "@/entities/location";
+import { listMastersWithSchedule } from "@/entities/master";
+import { ScheduleFormComponent } from "@/modules/admin-masters/elements/schedule-form";
+import { requireAdmin } from "@/shared/services/auth/session.service";
+import { cn } from "@/shared/utils/cn.util";
+import { getT } from "@/shared/i18n/get-t.server";
+import { summarizeSchedule } from "@/modules/admin-masters/schedule-summary.util";
+import { Card, PageTitle } from "@/shared/ui";
+
+// interface
+interface IProps { city?: string; master?: string }
+
+// module
+const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
+  const { city, master: masterId } = props;
+  const t = await getT();
+  await requireAdmin();
+  const [all, locations] = await Promise.all([listMastersWithSchedule(), listLocations()]);
+  const location = locations.find((l) => l.id === city) ?? locations[0];
+  const masters = location ? all.filter((m) => m.locationId === location.id || (!m.locationId && location === locations[0])) : all;
+  const selected = masters.find((m) => m.id === masterId) ?? masters[0];
+  const cityQuery = location ? `city=${location.id}&` : "";
+
+  // return
+  return (
+    <div className="space-y-6">
+      <PageTitle>{t("Masters and working hours")}</PageTitle>
+      {locations.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {locations.map((l) => (
+            <Link key={l.id} href={`/dashboard/admin/masters?city=${l.id}`} className={l.id === location?.id ? "chip-link chip-active" : "chip-link"}>
+              {t(l.city)} · {all.filter((m) => m.locationId === l.id).length}
+            </Link>
+          ))}
+        </div>
+      )}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Card as="ul" className="space-y-1 p-2" aria-label={t("Masters")}>
+          {masters.map((master) => {
+            const summary = summarizeSchedule(master.schedule);
+            const active = master.id === selected?.id;
+
+            return (
+              <li key={master.id}>
+                <Link
+                  href={`/dashboard/admin/masters?${cityQuery}master=${master.id}`}
+                  scroll={false}
+                  aria-current={active ? "true" : undefined}
+                  className={cn("flex items-center gap-3 rounded-xl p-3 transition-colors", active ? "bg-soft" : "hover:bg-soft")}
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15 font-semibold text-brand">
+                    {master.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{t(master.name)}</span>
+                    <span className="block truncate text-sm text-muted">
+                      {summary
+                        ? `${summary.days.map((d) => t(d)).join(summary.isRange ? "-" : ", ")}${summary.hours ? ` · ${summary.hours}` : ""}`
+                        : t("Schedule not set")}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </Card>
+        {selected && (
+          <Card as="section" className="space-y-5 lg:sticky lg:top-6" key={selected.id}>
+            <div className="flex items-center gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand/15 text-lg font-semibold text-brand">
+                {selected.name.trim().charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate text-lg font-semibold">{t(selected.name)}</h2>
+                <p className="truncate text-sm text-muted">{t(selected.specialty)}</p>
+              </div>
+            </div>
+            <Link href={`/dashboard/admin/masters/${selected.id}`} className="inline-block text-sm text-brand">
+              {t("Profile, photo, certificates →")}</Link>
+            <div className="border-t border-border pt-4">
+              <h3 className="mb-3 text-sm font-medium text-muted">{t("Working days and hours")}</h3>
+              <ScheduleFormComponent masterId={selected.id} schedule={selected.schedule} />
+            </div>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminMastersModule;

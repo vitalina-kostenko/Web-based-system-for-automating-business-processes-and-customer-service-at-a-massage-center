@@ -127,7 +127,7 @@ test("автозапис: бронює найближче до бажаного 
 test("автозапис: якщо потрібного вікна нема, бере наступний день; якщо вікон нема взагалі - no_slot", async () => {
   await saveAutoBooking({ userId: ids.u3, enabled: true, everyDays: 5, timeOfDay: "03:00", serviceId: ids.service, masterId: ids.master, nextDate: day(2) });
   assert.equal((await runAutoBooking((await getAutoBooking(ids.u3))!)).status, "no_slot");
-  assert.match((await getAutoBooking(ids.u3))!.lastResult, /вікон/);
+  assert.match((await getAutoBooking(ids.u3))!.lastResult, /No free slots/);
 });
 
 test("автозапис: клієнт уже записаний на цей день - розклад зсувається без дубля", async () => {
@@ -193,7 +193,7 @@ test("бот: перенесення запису через кнопки, ли�
   assert.match(sent.at(-1)!.text, /Стало:/);
   assert.match(sent.at(-1)!.text, /Автотест/);
 
-  const notice = (await db.select().from(notifications).where(eq(notifications.userId, ids.u1))).find((n) => n.title === "Запис перенесено");
+  const notice = (await db.select().from(notifications).where(eq(notifications.userId, ids.u1))).find((n) => n.title === "Booking rescheduled");
   assert.ok(notice, "сповіщення на сайті створено");
   assert.match(notice!.body, /Автотест/);
   assert.match(notice!.body, /Майстер Авто/);

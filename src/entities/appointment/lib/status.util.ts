@@ -20,5 +20,6 @@ export function canChangeStatus(from: AppointmentStatus, to: AppointmentStatus, 
   if (!STATUS_TRANSITIONS[from].includes(to)) return false;
   if (actor.role === "admin") return true;
   if (actor.role === "staff" && actor.isMaster) return true;
+
   return actor.isOwner && to === "cancelled";
 }

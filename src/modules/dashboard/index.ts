@@ -1,1 +1,1 @@
-export { default as DashboardPageComponent } from "@/modules/dashboard/dashboard.page";
+export { default as DashboardModule } from "@/modules/dashboard/dashboard.module";

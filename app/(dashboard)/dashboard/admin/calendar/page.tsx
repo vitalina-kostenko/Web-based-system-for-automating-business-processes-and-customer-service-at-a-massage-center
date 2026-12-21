@@ -1,4 +1,5 @@
-import { AdminCalendarPageComponent } from "@/modules/admin-calendar";
+import type { FC } from "react";
+import { AdminCalendarModule } from "@/modules/admin-calendar";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { date } = await searchParams;
-  return <AdminCalendarPageComponent date={date} />;
-}
+
+  return <AdminCalendarModule date={date} />;
+};
+
+export default Page;

@@ -1,4 +1,5 @@
-import { AdminAuditPageComponent } from "@/modules/admin-audit";
+import type { FC } from "react";
+import { AdminAuditModule } from "@/modules/admin-audit";
 
 // interface
 interface IProps {
@@ -6,7 +7,11 @@ interface IProps {
 }
 
 // page
-export default async function Page({ searchParams }: IProps) {
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
   const { action } = await searchParams;
-  return <AdminAuditPageComponent action={action} />;
-}
+
+  return <AdminAuditModule action={action} />;
+};
+
+export default Page;
