@@ -18,7 +18,7 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.15.1",
+    "@clerk/nextjs": "^7.15.2",
     "@neon/config": "^1.16.0",
     "@neon/env": "^1.6.6",
     "@types/nodemailer": "^8.0.2",
@@ -26,8 +26,8 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
-    "lucide-react": "^1.93.0",
-    "next": "16.5.2",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
     "next-themes": "^0.4.6",
     "nodemailer": "^10.6.8",
     "pg": "^8.23.1",
