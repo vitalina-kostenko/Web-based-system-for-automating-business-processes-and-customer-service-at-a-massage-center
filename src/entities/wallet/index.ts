@@ -1,2 +1,2 @@
-export { addEntry, chargeWallet, getBalance, listTransactions, lockWallet, type WalletKind } from "./api/wallet.queries";
-export { topupBonus } from "./lib/topup.util";
+export { addEntry, chargeWallet, getBalance, listTransactions, lockWallet, type WalletKind } from "@/entities/wallet/api/wallet.queries";
+export { topupBonus } from "@/entities/wallet/lib/topup.util";

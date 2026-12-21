@@ -9,6 +9,7 @@ export type LocationRow = Awaited<ReturnType<typeof listLocations>>[number];
 
 export async function getPreferredLocationId(userId: string) {
   const [row] = await db.select({ id: userTable.preferredLocationId }).from(userTable).where(eq(userTable.id, userId));
+
   return row?.id ?? null;
 }
 

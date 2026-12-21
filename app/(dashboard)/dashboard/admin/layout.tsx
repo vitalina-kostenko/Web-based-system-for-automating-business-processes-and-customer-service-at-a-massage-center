@@ -1,7 +1,17 @@
-import type { ReactNode } from "react";
+import type { ReactNode, FC } from "react";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requireAdmin();
-  return children;
+// interface
+interface IProps {
+  children: ReactNode;
 }
+
+// page
+const AdminLayout: FC<Readonly<IProps>> = async (props) => {
+  const { children } = props;
+  await requireAdmin();
+
+  return children;
+};
+
+export default AdminLayout;

@@ -1,6 +1,17 @@
-import { AuthPage } from "@/modules/auth";
+import type { FC } from "react";
+import { AuthModule } from "@/modules/auth";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
-  const { invite } = await searchParams;
-  return <AuthPage mode="sign-up" inviteToken={invite} />;
+// interface
+interface IProps {
+  searchParams: Promise<{ invite?: string }>;
 }
+
+// page
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
+  const { invite } = await searchParams;
+
+  return <AuthModule variant="sign-up" inviteToken={invite} />;
+};
+
+export default Page;

@@ -1,3 +1,8 @@
-import { TwoFactorPage } from "@/modules/account-recovery";
+import { AuthModule } from "@/modules/auth";
 
-export default TwoFactorPage;
+// page
+const Page = () => {
+  return <AuthModule variant="two-factor" />;
+};
+
+export default Page;

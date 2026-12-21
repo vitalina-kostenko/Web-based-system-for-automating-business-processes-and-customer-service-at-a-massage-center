@@ -1,6 +1,17 @@
-import { BookPage } from "@/modules/book";
+import type { FC } from "react";
+import { BookModule } from "@/modules/book";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ service?: string; date?: string; master?: string }> }) {
-  const { service, date, master } = await searchParams;
-  return <BookPage serviceId={service} date={date} masterId={master} />;
+// interface
+interface IProps {
+  searchParams: Promise<{ service?: string; date?: string; master?: string }>;
 }
+
+// page
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
+  const { service, date, master } = await searchParams;
+
+  return <BookModule serviceId={service} date={date} masterId={master} />;
+};
+
+export default Page;

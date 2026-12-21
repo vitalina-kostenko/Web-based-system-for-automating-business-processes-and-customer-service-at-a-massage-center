@@ -1,1 +1,1 @@
-export * from "./pay.page";
+export { default as PayModule } from "@/modules/pay/pay.module";

@@ -17,18 +17,18 @@ import {
   services,
   subscriptions,
   walletTransactions,
-} from "../src/shared/models";
-import { bookAppointment, type BookingRequest, type BookingUser } from "../src/features/book-appointment/api/booking.service";
-import { applyStatusChange } from "../src/features/manage-appointment/api/status.service";
-import { settlePayment } from "../src/features/checkout/api/settle.service";
-import { addEntry, chargeWallet, getBalance } from "../src/entities/wallet";
-import { createPayment } from "../src/entities/payment";
-import { grantPackage, listClientPackages } from "../src/entities/package";
+} from "@/shared/models";
+import { bookAppointment, type IBookingRequest, type IBookingUser } from "@/features/book-appointment/api/booking.service";
+import { applyStatusChange } from "@/features/manage-appointment/api/status.service";
+import { settlePayment } from "@/features/checkout/api/settle.service";
+import { addEntry, chargeWallet, getBalance } from "@/entities/wallet";
+import { createPayment } from "@/entities/payment";
+import { grantPackage, listClientPackages } from "@/entities/package";
 
 const tag = randomUUID().slice(0, 8);
 const ids = { service: `s-${tag}`, doctor: `d-${tag}`, master: `m-${tag}`, pkg: `p-${tag}` };
 const userIds: string[] = [];
-const newUser = (): BookingUser => {
+const newUser = (): IBookingUser => {
   const id = `w-${tag}-${userIds.length}`;
   userIds.push(id);
   return { id, name: "Wallet Test", email: `${id}@test.local` };
@@ -36,7 +36,7 @@ const newUser = (): BookingUser => {
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 const at = (date: string, hour: number) => new Date(`${date}T${String(hour).padStart(2, "0")}:00:00`).toISOString();
 let slotDay = 3;
-const nextRequest = (extra: Partial<BookingRequest> = {}): BookingRequest => {
+const nextRequest = (extra: Partial<IBookingRequest> = {}): IBookingRequest => {
   const date = day(slotDay++);
   return { masterId: ids.master, serviceId: ids.service, date, startsAt: at(date, 11), ...extra };
 };

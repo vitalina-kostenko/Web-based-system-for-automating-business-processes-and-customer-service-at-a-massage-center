@@ -1,6 +1,17 @@
-import { ResetPasswordPage } from "@/modules/account-recovery";
+import type { FC } from "react";
+import { AuthModule } from "@/modules/auth";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
-  const { token, error } = await searchParams;
-  return <ResetPasswordPage token={token} error={error} />;
+// interface
+interface IProps {
+  searchParams: Promise<{ token?: string; error?: string }>;
 }
+
+// page
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
+  const { token, error } = await searchParams;
+
+  return <AuthModule variant="reset-password" token={token} error={error} />;
+};
+
+export default Page;

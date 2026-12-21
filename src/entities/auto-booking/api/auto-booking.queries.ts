@@ -5,6 +5,7 @@ export type AutoBookingRow = typeof autoBookings.$inferSelect;
 
 export async function getAutoBooking(userId: string) {
   const [row] = await db.select().from(autoBookings).where(eq(autoBookings.userId, userId));
+
   return row ?? null;
 }
 
@@ -22,6 +23,7 @@ export async function saveAutoBooking(input: {
   nextDate: string;
 }) {
   const { userId, ...rest } = input;
+
   await db
     .insert(autoBookings)
     .values({ userId, ...rest })

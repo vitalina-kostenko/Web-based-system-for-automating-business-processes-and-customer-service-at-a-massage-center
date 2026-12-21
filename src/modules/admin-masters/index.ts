@@ -1,1 +1,1 @@
-export * from "./admin-masters.page";
+export { default as AdminMastersModule } from "@/modules/admin-masters/admin-masters.module";

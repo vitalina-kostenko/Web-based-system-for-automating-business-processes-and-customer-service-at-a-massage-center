@@ -1,6 +1,17 @@
-import { AdminMastersPage } from "@/modules/admin-masters";
+import type { FC } from "react";
+import { AdminMastersModule } from "@/modules/admin-masters";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ city?: string; master?: string }> }) {
-  const { city, master } = await searchParams;
-  return <AdminMastersPage city={city} master={master} />;
+// interface
+interface IProps {
+  searchParams: Promise<{ city?: string; master?: string }>;
 }
+
+// page
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
+  const { city, master } = await searchParams;
+
+  return <AdminMastersModule city={city} master={master} />;
+};
+
+export default Page;

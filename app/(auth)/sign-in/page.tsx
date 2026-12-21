@@ -1,5 +1,8 @@
-import { AuthPage } from "@/modules/auth";
+import { AuthModule } from "@/modules/auth";
 
-export default function Page() {
-  return <AuthPage mode="sign-in" />;
-}
+// page
+const Page = () => {
+  return <AuthModule variant="sign-in" />;
+};
+
+export default Page;

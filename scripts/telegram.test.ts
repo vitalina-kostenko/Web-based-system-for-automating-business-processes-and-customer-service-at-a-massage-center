@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bookReminderKey, googleCalendarUrl, parseCommand, visitsToRemind } from "../src/entities/telegram/lib/telegram.util";
-import { hashToken, newLinkToken, secretsMatch } from "../src/entities/telegram/lib/token.util";
+import { bookReminderKey, googleCalendarUrl, parseCommand, visitsToRemind } from "@/entities/telegram/lib/telegram.util";
+import { hashToken, newLinkToken, secretsMatch } from "@/entities/telegram/lib/token.util";
 import {
   bookingWindow, candidateDates, describeSchedule, initialNextDate, isValidEvery, nextAfterBooking, normalizeTime, parseTimeOfDay, pickSlot,
-} from "../src/entities/auto-booking/lib/auto-booking.util";
+} from "@/entities/auto-booking/lib/auto-booking.util";
 
 const at = (h: number, m = 0, day = 20) => new Date(2026, 11, day, h, m);
 
@@ -71,10 +71,10 @@ test("час і періодичність автозапису", () => {
   assert.equal(isValidEvery(0), false);
   assert.equal(isValidEvery(61), false);
   assert.equal(isValidEvery(2.5), false);
-  assert.equal(describeSchedule(1, "18:00"), "щодня о 18:00");
-  assert.equal(describeSchedule(21, "18:00"), "кожні 21 день о 18:00");
-  assert.equal(describeSchedule(3, "18:00"), "кожні 3 дні о 18:00");
-  assert.equal(describeSchedule(12, "18:00"), "кожні 12 днів о 18:00");
+  assert.equal(describeSchedule(1, "18:00"), "every day at 18:00");
+  assert.equal(describeSchedule(21, "18:00"), "every 21 days at 18:00 (one)");
+  assert.equal(describeSchedule(3, "18:00"), "every 3 days at 18:00 (few)");
+  assert.equal(describeSchedule(12, "18:00"), "every 12 days at 18:00");
 });
 
 test("вибір слота: найближчий до бажаного часу в межах години", () => {

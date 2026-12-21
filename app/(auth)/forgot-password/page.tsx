@@ -1,3 +1,8 @@
-import { ForgotPasswordPage } from "@/modules/account-recovery";
+import { AuthModule } from "@/modules/auth";
 
-export default ForgotPasswordPage;
+// page
+const Page = () => {
+  return <AuthModule variant="forgot-password" />;
+};
+
+export default Page;

@@ -3,6 +3,7 @@ import { appointments, db, promoCodes, services } from "@/shared/models";
 
 export async function findPromoByCode(code: string) {
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.code, code.trim().toUpperCase()));
+
   return promo;
 }
 
@@ -11,16 +12,16 @@ export async function listPromoCodes() {
 }
 
 // interface
-export type PromoUsage = {
+export interface IPromoUsage {
   code: string;
   uses: number;
   people: number;
   saved: number;
   revenue: number;
   lastUsedAt: Date | null;
-};
+}
 
-export type PromoUse = {
+export interface IPromoUse {
   id: string;
   code: string;
   clientName: string;
@@ -28,12 +29,11 @@ export type PromoUse = {
   saved: number;
   status: string;
   usedAt: Date;
-};
+}
 
 const NOT_LOST = sql`${appointments.status} not in ('cancelled', 'no_show')`;
 
-// Скасовані записи й неявки не дають ні виручки, ні реально наданої знижки
-export async function promoUsageByCode(): Promise<PromoUsage[]> {
+export async function promoUsageByCode(): Promise<IPromoUsage[]> {
   const rows = await db
     .select({
       code: appointments.promoCode,
@@ -46,6 +46,7 @@ export async function promoUsageByCode(): Promise<PromoUsage[]> {
     .from(appointments)
     .where(isNotNull(appointments.promoCode))
     .groupBy(appointments.promoCode);
+
   return rows.map((row) => ({ ...row, code: row.code ?? "", lastUsedAt: row.lastUsedAt ? new Date(row.lastUsedAt) : null }));
 }
 
@@ -59,10 +60,11 @@ export async function promoUsageTotals() {
     })
     .from(appointments)
     .where(isNotNull(appointments.promoCode));
+
   return row;
 }
 
-export async function recentPromoUses(limit = 8): Promise<PromoUse[]> {
+export async function recentPromoUses(limit = 8): Promise<IPromoUse[]> {
   const rows = await db
     .select({
       id: appointments.id,
@@ -78,5 +80,6 @@ export async function recentPromoUses(limit = 8): Promise<PromoUse[]> {
     .where(isNotNull(appointments.promoCode))
     .orderBy(desc(appointments.createdAt))
     .limit(limit);
+
   return rows.map((row) => ({ ...row, code: row.code ?? "" }));
 }

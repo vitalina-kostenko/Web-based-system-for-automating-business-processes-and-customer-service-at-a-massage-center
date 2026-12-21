@@ -6,123 +6,148 @@ import { z } from "zod";
 import { db, subscriptions } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getPackage, grantPackage } from "@/entities/package";
-import { cancelPackageWithRefund } from "./cancel-package.service";
+import { cancelPackageWithRefund } from "@/features/purchase/api/cancel-package.service";
 import { notify } from "@/entities/notification";
 import { createPayment } from "@/entities/payment";
 import { chargeWallet } from "@/entities/wallet";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { SUPPORT_DAYS, SUPPORT_PRICE, TOPUP_MAX, TOPUP_MIN } from "@/shared/constants/wellness.constants";
+import type { ActionResult } from "@/shared/interfaces";
 
-type Result = { ok: true; redirect?: string; message?: string } | { ok: false; error: string };
+// interface
+type PurchaseResult = ActionResult<{ redirect?: string; message?: string }>;
+
 const DAY = 86_400_000;
 
 const topupSchema = z.object({ amount: z.number().int().min(TOPUP_MIN).max(TOPUP_MAX) });
 
-export async function topUpAction(input: z.infer<typeof topupSchema>): Promise<Result> {
+export async function topUpAction(input: z.infer<typeof topupSchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = topupSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: `Сума від ${TOPUP_MIN} до ${TOPUP_MAX} ₴` };
+  if (!parsed.success) return { ok: false, error: `Amount from ${TOPUP_MIN} to ${TOPUP_MAX} ₴` };
   const id = await createPayment({ userId: user.id, purpose: "topup", amount: parsed.data.amount });
+
   return { ok: true, redirect: `/dashboard/pay/${id}` };
 }
 
 const buySchema = z.object({ packageId: z.string().min(1), method: z.enum(["wallet", "card"]) });
 
-export async function buyPackageAction(input: z.infer<typeof buySchema>): Promise<Result> {
+export async function buyPackageAction(input: z.infer<typeof buySchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = buySchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Оберіть пакет і спосіб оплати" };
+  if (!parsed.success) return { ok: false, error: "Choose a package and a payment method" };
   const pkg = await getPackage(parsed.data.packageId);
-  if (!pkg || !pkg.active) return { ok: false, error: "Пакет недоступний" };
+  if (!pkg || !pkg.active) return { ok: false, error: "The package is unavailable" };
 
   if (parsed.data.method === "card") {
     const id = await createPayment({ userId: user.id, purpose: "package", amount: pkg.price, refId: pkg.id });
+
     return { ok: true, redirect: `/dashboard/pay/${id}` };
   }
+
   const result = await db.transaction(async (tx) => {
     const charge = await chargeWallet(tx, {
       userId: user.id,
       amount: pkg.price,
       kind: "purchase",
-      description: `Пакет «${pkg.name}»`,
+      description: `Package "${pkg.name}"`,
     });
+
     if (!charge.ok) return charge;
     await grantPackage(tx, user.id, pkg.id);
+
     return { ok: true as const };
   });
+
   if (!result.ok) return result;
-  await notify(user.id, `Пакет «${pkg.name}» активовано`, "Дякуємо за покупку! Сеанси вже доступні для запису.", {
+
+  await notify(user.id, `Package "${pkg.name}" activated`, "Thank you for your purchase! The sessions are already available for booking.", {
     link: "/dashboard/wallet",
-    linkLabel: "Мої пакети",
+    linkLabel: "My packages",
     rows: [
-      { label: "Пакет", value: pkg.name },
-      { label: "Сплачено з гаманця", value: `${pkg.price} ₴` },
-      { label: "Діє днів", value: String(pkg.validDays) },
+      { label: "Package", value: pkg.name },
+      { label: "Paid from wallet", value: `${pkg.price} ₴` },
+      { label: "Valid for (days)", value: String(pkg.validDays) },
     ],
   });
+
   revalidatePath("/dashboard", "layout");
-  return { ok: true, message: `Пакет «${pkg.name}» активовано` };
+
+  return { ok: true, message: `Package "${pkg.name}" activated` };
 }
 
 const supportSchema = z.object({ method: z.enum(["wallet", "card"]) });
 
-export async function buySupportAction(input: z.infer<typeof supportSchema>): Promise<Result> {
+export async function buySupportAction(input: z.infer<typeof supportSchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = supportSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Оберіть спосіб оплати" };
+  if (!parsed.success) return { ok: false, error: "Choose a payment method" };
+
   if (parsed.data.method === "card") {
     const id = await createPayment({ userId: user.id, purpose: "support", amount: SUPPORT_PRICE });
+
     return { ok: true, redirect: `/dashboard/pay/${id}` };
   }
+
   const result = await db.transaction(async (tx) => {
     const charge = await chargeWallet(tx, {
       userId: user.id,
       amount: SUPPORT_PRICE,
       kind: "purchase",
-      description: `Підтримка на ${SUPPORT_DAYS} днів`,
+      description: `Support for ${SUPPORT_DAYS} days`,
     });
+
     if (!charge.ok) return charge;
+
     await tx
       .insert(subscriptions)
       .values({ id: randomUUID(), userId: user.id, kind: "support", validUntil: new Date(Date.now() + SUPPORT_DAYS * DAY) });
+
     return { ok: true as const };
   });
+
   if (!result.ok) return result;
-  await notify(user.id, "Підтримку подовжено", `Чат із підтримкою працює ще ${SUPPORT_DAYS} днів.`, {
+
+  await notify(user.id, "Support extended", `Support chat stays open for ${SUPPORT_DAYS} more days.`, {
     link: "/dashboard/messages",
-    linkLabel: "Відкрити чат",
-    rows: [{ label: "Сплачено з гаманця", value: `${SUPPORT_PRICE} ₴` }],
+    linkLabel: "Open chat",
+    rows: [{ label: "Paid from wallet", value: `${SUPPORT_PRICE} ₴` }],
   });
+
   revalidatePath("/dashboard", "layout");
-  return { ok: true, message: "Підтримку подовжено" };
+
+  return { ok: true, message: "Support extended" };
 }
 
 const cancelSchema = z.object({ clientPackageId: z.string().min(1) });
 
-export async function cancelPackageAction(input: z.infer<typeof cancelSchema>): Promise<Result> {
+export async function cancelPackageAction(input: z.infer<typeof cancelSchema>): Promise<PurchaseResult> {
   const user = await requireUser();
   const limit = await rateLimit(`pay:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = cancelSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Оберіть пакет" };
+  if (!parsed.success) return { ok: false, error: "Choose a package" };
   const cancelled = await cancelPackageWithRefund(user.id, parsed.data.clientPackageId);
-  if (!cancelled) return { ok: false, error: "Пакет уже скасовано або завершився" };
-  const summary = `Використано ${cancelled.usedSessions} із ${cancelled.totalSessions} сеансів. На гаманець повернено ${cancelled.refund} ₴. Умови повернення описані в політиці конфіденційності, розділ 11.`;
-  await notify(user.id, `Пакет «${cancelled.name}» скасовано`, summary, {
+  if (!cancelled) return { ok: false, error: "The package is already cancelled or has expired" };
+  const summary = `Used ${cancelled.usedSessions} of ${cancelled.totalSessions} sessions. ${cancelled.refund} ₴ was returned to your wallet. Refund terms are described in the privacy policy, section 11.`;
+
+  await notify(user.id, `Package “${cancelled.name}” cancelled`, summary, {
     link: "/privacy#refunds",
-    linkLabel: "Умови повернення коштів",
+    linkLabel: "Refund terms",
     rows: [
-      { label: "Пакет", value: cancelled.name },
-      { label: "Використано сеансів", value: `${cancelled.usedSessions} із ${cancelled.totalSessions}` },
-      { label: "Повернено на гаманець", value: `${cancelled.refund} ₴` },
+      { label: "Package", value: cancelled.name },
+      { label: "Sessions used", value: `${cancelled.usedSessions} of ${cancelled.totalSessions}` },
+      { label: "Refunded to wallet", value: `${cancelled.refund} ₴` },
     ],
   });
+
   revalidatePath("/dashboard", "layout");
-  return { ok: true, message: `Пакет скасовано, повернено ${cancelled.refund} ₴` };
+
+  return { ok: true, message: `Package cancelled, ${cancelled.refund} ₴ refunded` };
 }

@@ -4,20 +4,20 @@ import { after, before, test } from "node:test";
 import { eq, inArray, like } from "drizzle-orm";
 import {
   appointments, autoBookings, db, masters, masterSchedules, masterServices, notifications, reminderLog, services, telegramLinks, telegramLinkTokens, user,
-} from "../src/shared/models";
-import { claimReminder, consumeLinkToken, createLinkToken, getLink, setLinkLocale } from "../src/entities/telegram";
-import { getAutoBooking, saveAutoBooking } from "../src/entities/auto-booking";
-import { dayKey, shiftDay } from "../src/entities/habit";
-import { runAutoBooking } from "../src/features/reminders/api/auto-booking.service";
-import { handleUpdate } from "../src/features/reminders/api/bot.service";
-import { runDaily } from "../src/features/reminders/api/daily.service";
-import type { SendOptions } from "../src/shared/services/telegram/telegram.service";
+} from "@/shared/models";
+import { claimReminder, consumeLinkToken, createLinkToken, getLink, setLinkLocale } from "@/entities/telegram";
+import { getAutoBooking, saveAutoBooking } from "@/entities/auto-booking";
+import { dayKey, shiftDay } from "@/entities/habit";
+import { runAutoBooking } from "@/features/reminders/api/auto-booking.service";
+import { handleUpdate } from "@/features/reminders/api/bot.service";
+import { runDaily } from "@/features/reminders/api/daily.service";
+import type { ISendOptions } from "@/shared/services/telegram/telegram.service";
 
 const tag = randomUUID().slice(0, 6);
 const ids = { u1: `ru1-${tag}`, u2: `ru2-${tag}`, u3: `ru3-${tag}`, service: `rs-${tag}`, master: `rm-${tag}` };
-type Sent = { chatId: string; text: string; options?: SendOptions };
+type Sent = { chatId: string; text: string; options?: ISendOptions };
 const sent: Sent[] = [];
-const send = async (chatId: string, text: string, options?: SendOptions) => {
+const send = async (chatId: string, text: string, options?: ISendOptions) => {
   sent.push({ chatId, text, options });
   return { ok: true as const };
 };
@@ -127,7 +127,7 @@ test("автозапис: бронює найближче до бажаного 
 test("автозапис: якщо потрібного вікна нема, бере наступний день; якщо вікон нема взагалі - no_slot", async () => {
   await saveAutoBooking({ userId: ids.u3, enabled: true, everyDays: 5, timeOfDay: "03:00", serviceId: ids.service, masterId: ids.master, nextDate: day(2) });
   assert.equal((await runAutoBooking((await getAutoBooking(ids.u3))!)).status, "no_slot");
-  assert.match((await getAutoBooking(ids.u3))!.lastResult, /вікон/);
+  assert.match((await getAutoBooking(ids.u3))!.lastResult, /No free slots/);
 });
 
 test("автозапис: клієнт уже записаний на цей день - розклад зсувається без дубля", async () => {
@@ -193,12 +193,11 @@ test("бот: перенесення запису через кнопки, ли�
   assert.match(sent.at(-1)!.text, /Стало:/);
   assert.match(sent.at(-1)!.text, /Автотест/);
 
-  const notice = (await db.select().from(notifications).where(eq(notifications.userId, ids.u1))).find((n) => n.title === "Запис перенесено");
+  const notice = (await db.select().from(notifications).where(eq(notifications.userId, ids.u1))).find((n) => n.title === "Booking rescheduled");
   assert.ok(notice, "сповіщення на сайті створено");
   assert.match(notice!.body, /Автотест/);
   assert.match(notice!.body, /Майстер Авто/);
 
-  // A different client cannot touch this appointment through their own chat.
   const token = await createLinkToken(ids.u2);
   await handleUpdate({ message: { text: `/start ${token}`, chat: { id: chat("6"), type: "private" } } }, send);
   assert.equal(await tap(`mv:${target}`, chat("6")), "move-unavailable");
@@ -206,7 +205,6 @@ test("бот: перенесення запису через кнопки, ли�
   const untouched = (await db.select().from(appointments).where(eq(appointments.id, target)))[0];
   assert.equal(untouched.startsAt.getTime(), after.startsAt.getTime());
 
-  // Garbage in the callback data never changes anything.
   assert.equal(await tap(`ms:${target}:abc`), "ignored");
   assert.equal(await tap(`md:${target}:not-a-date`), "ignored");
   assert.equal(await tap("zz:1:2"), "move-unavailable");

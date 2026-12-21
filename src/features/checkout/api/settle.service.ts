@@ -8,17 +8,18 @@ import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
 import { SUPPORT_DAYS } from "@/shared/constants/wellness.constants";
 import { audit } from "@/shared/services/audit/audit.service";
 import { notify } from "@/entities/notification";
-import { settlementNotice } from "../lib/settlement-notice.util";
+import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util";
 
 const DAY = 86_400_000;
 
 export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
   const payment = await settleInTransaction(paymentId, outcome);
-  // Told only after the commit, so nobody gets a letter about money that was rolled back.
+
   if (payment) {
     const notice = settlementNotice(payment.purpose, outcome, payment.amount);
     await notify(payment.userId, notice.title, notice.body, { link: notice.link, linkLabel: notice.linkLabel, rows: notice.rows }).catch(() => undefined);
   }
+
   return payment;
 }
 
@@ -26,22 +27,25 @@ async function settleInTransaction(paymentId: string, outcome: "paid" | "failed"
   return db.transaction(async (tx) => {
     const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
     if (!payment) return payment;
+
     await audit({ id: payment.userId }, "payment.settled", { type: "payment", id: payment.id }, {
       purpose: payment.purpose,
       amount: payment.amount,
       outcome,
     }, tx);
+
     if (payment.purpose === "order" && payment.refId && outcome !== "paid") {
       const cancelled = await moveOrder(tx, payment.refId, ["awaiting_payment"], "cancelled");
       if (cancelled) await releaseStock(tx, payment.refId);
     }
+
     if (outcome !== "paid") return payment;
     await lockWallet(tx, payment.userId);
 
     if (payment.purpose === "topup") {
-      await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "topup", description: "Поповнення гаманця карткою" });
+      await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "topup", description: "Wallet top-up by card" });
       const bonus = topupBonus(payment.amount);
-      if (bonus) await addEntry(tx, { userId: payment.userId, amount: bonus, kind: "bonus", description: "Бонус за поповнення" });
+      if (bonus) await addEntry(tx, { userId: payment.userId, amount: bonus, kind: "bonus", description: "Top-up bonus" });
     }
 
     if (payment.purpose === "appointment" && payment.refId) {
@@ -50,12 +54,13 @@ async function settleInTransaction(paymentId: string, outcome: "paid" | "failed"
         .set({ paymentStatus: "paid", paymentMethod: "card" })
         .where(and(eq(appointments.id, payment.refId), eq(appointments.paymentStatus, "unpaid")))
         .returning({ status: appointments.status });
+
       if (!updated || updated.status === "cancelled") {
         await addEntry(tx, {
           userId: payment.userId,
           amount: payment.amount,
           kind: "refund",
-          description: "Повернення: запис скасовано до завершення оплати",
+          description: "Refund: booking cancelled before the payment was completed",
           appointmentId: payment.refId,
         });
       }
@@ -63,8 +68,9 @@ async function settleInTransaction(paymentId: string, outcome: "paid" | "failed"
 
     if (payment.purpose === "order" && payment.refId) {
       const paid = await moveOrder(tx, payment.refId, ["awaiting_payment"], "paid");
+
       if (!paid) {
-        await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "refund", description: "Повернення: замовлення скасовано до завершення оплати" });
+        await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "refund", description: "Refund: order cancelled before the payment was completed" });
       }
     }
 
@@ -75,11 +81,12 @@ async function settleInTransaction(paymentId: string, outcome: "paid" | "failed"
         .insert(subscriptions)
         .values({ id: randomUUID(), userId: payment.userId, kind: "support", validUntil: new Date(Date.now() + SUPPORT_DAYS * DAY) });
     }
+
     return payment;
   });
 }
 
-export const returnPathByPurpose: Record<PaymentRow["purpose"], string> = {
+export const RETURN_PATH_BY_PURPOSE: Record<PaymentRow["purpose"], string> = {
   topup: "/dashboard/wallet",
   appointment: "/dashboard/appointments",
   package: "/dashboard/wallet",

@@ -9,5 +9,6 @@ export {
   returnCredit,
   useCredit,
   type PackageView,
-} from "./api/package.queries";
-export { packageRefund, packageSavings, sessionsCount, type PackageItemView } from "./lib/package.util";
+} from "@/entities/package/api/package.queries";
+
+export { packageRefund, packageSavings, sessionsCount, type IPackageItemView } from "@/entities/package/lib/package.util";

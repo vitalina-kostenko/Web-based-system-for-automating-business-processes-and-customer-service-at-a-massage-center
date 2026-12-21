@@ -6,6 +6,7 @@ import { cn } from "@/shared/utils/cn.util";
 
 // interface
 type OptionElement = ReactElement<{ value?: string | number; children?: ReactNode }>;
+
 type SelectProps = {
   value?: string;
   defaultValue?: string;
@@ -18,11 +19,11 @@ type SelectProps = {
 };
 
 // component
-// Styled replacement for the native <select>: keeps its <option> children API, adds a themed popover and keyboard support.
 export function Select({ value, defaultValue, onValueChange, name, disabled, className, "aria-label": ariaLabel, children }: SelectProps) {
   const options = Children.toArray(children)
     .filter((child): child is OptionElement => isValidElement(child))
     .map((child) => ({ value: String(child.props.value ?? ""), label: child.props.children }));
+
   const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? "");
   const current = value ?? inner;
   const selected = options.find((option) => option.value === current) ?? options[0];
@@ -33,10 +34,13 @@ export function Select({ value, defaultValue, onValueChange, name, disabled, cla
 
   useEffect(() => {
     if (!open) return;
+
     const onDown = (event: MouseEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
+
     document.addEventListener("mousedown", onDown);
+
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
@@ -54,13 +58,16 @@ export function Select({ value, defaultValue, onValueChange, name, disabled, cla
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Escape") return setOpen(false);
+
     if (!open) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         openList();
       }
+
       return;
     }
+
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive((index) => Math.min(index + 1, options.length - 1));

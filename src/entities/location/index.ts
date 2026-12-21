@@ -1,1 +1,1 @@
-export { getPreferredLocationId, listLocations, setPreferredLocation, type LocationRow } from "./api/location.queries";
+export { getPreferredLocationId, listLocations, setPreferredLocation, type LocationRow } from "@/entities/location/api/location.queries";

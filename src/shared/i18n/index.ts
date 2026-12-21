@@ -1,4 +1,3 @@
-export { locales, defaultLocale, localeCookie, localeTags, localeNames, isLocale, type Locale } from "./locales.constants";
-export { translate, makeT, type TFunction, type TranslateVars } from "./translate.util";
-export { I18nProvider, useLocale, useT } from "./i18n.context";
-export { LanguageSwitcher } from "./language-switcher.component";
+export { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_TAGS, LOCALE_NAMES, isLocale, type Locale } from "@/shared/i18n/locales.constants";
+export { translate, makeT, type TFunction, type TranslateVars } from "@/shared/i18n/translate.util";
+export { useLocale, useT } from "@/shared/i18n/i18n.hook";

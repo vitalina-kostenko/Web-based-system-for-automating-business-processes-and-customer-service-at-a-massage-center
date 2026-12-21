@@ -8,6 +8,19 @@ All events go through one `notify` service (`src/entities/notification`, `src/sh
 | Email | when SMTP or Resend is configured |
 | Telegram | when the client has connected the bot |
 
+```mermaid
+flowchart LR
+  ev([Domain event<br/>booking, payment, order ...]) --> notify["notify(userId, title, body, options)"]
+  notify --> inapp[(notifications table)]
+  inapp --> bell[Bell in the dashboard<br/>+ live sync]
+  notify --> deliver[deliverToUser]
+  deliver --> mail{SMTP or Resend<br/>configured?}
+  mail -- yes --> tpl[Branded HTML template] --> inbox[Email]
+  mail -- no --> log[Server log]
+  deliver --> tgq{Telegram linked?}
+  tgq -- yes --> tl[Text in the bot language,<br/>with buttons] --> chat[Telegram]
+```
+
 A channel that fails does not stop the others and does not cancel the action itself.
 
 ## Events

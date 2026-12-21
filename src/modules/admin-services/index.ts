@@ -1,1 +1,1 @@
-export * from "./admin-services.page";
+export { default as AdminServicesModule } from "@/modules/admin-services/admin-services.module";

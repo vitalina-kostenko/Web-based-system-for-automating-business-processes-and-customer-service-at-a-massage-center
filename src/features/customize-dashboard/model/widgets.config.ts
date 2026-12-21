@@ -1,14 +1,14 @@
 export type WidgetSize = "full" | "half";
 
-export const clientWidgets: { id: string; title: string; size: WidgetSize }[] = [
-  { id: "reminders", title: "Нагадування", size: "full" },
-  { id: "next-visit", title: "Наступний візит", size: "full" },
-  { id: "after-care", title: "Поради після масажу", size: "full" },
-  { id: "stats", title: "Показники", size: "full" },
-  { id: "appointments", title: "Найближчі записи", size: "half" },
-  { id: "loyalty", title: "Рівень лояльності", size: "half" },
-  { id: "habits", title: "Звички й серія", size: "half" },
-  { id: "wallet", title: "Гаманець", size: "half" },
+export const CLIENT_WIDGETS: { id: string; title: string; size: WidgetSize }[] = [
+  { id: "reminders", title: "Reminders", size: "full" },
+  { id: "next-visit", title: "Next visit", size: "full" },
+  { id: "after-care", title: "Aftercare tips", size: "full" },
+  { id: "stats", title: "Metrics", size: "full" },
+  { id: "appointments", title: "Upcoming bookings", size: "half" },
+  { id: "loyalty", title: "Loyalty level", size: "half" },
+  { id: "habits", title: "Habits and streak", size: "half" },
+  { id: "wallet", title: "Wallet", size: "half" },
 ];
 
-export const clientWidgetIds = clientWidgets.map((w) => w.id);
+export const clientWidgetIds = CLIENT_WIDGETS.map((w) => w.id);

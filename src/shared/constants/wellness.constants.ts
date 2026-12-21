@@ -1,64 +1,68 @@
+export const WELLNESS_GOALS = ["pain", "stress", "recovery", "sleep", "skin"] as const;
+export type WellnessGoal = (typeof WELLNESS_GOALS)[number];
 
-export const wellnessGoals = ["pain", "stress", "recovery", "sleep", "skin"] as const;
-export type WellnessGoal = (typeof wellnessGoals)[number];
-export const goalLabels: Record<WellnessGoal, string> = {
-  pain: "Зняти біль у спині чи шиї",
-  stress: "Зняти стрес і напругу",
-  recovery: "Відновитись після спорту",
-  sleep: "Краще спати",
-  skin: "Тонус і догляд за шкірою",
+export const GOAL_LABELS: Record<WellnessGoal, string> = {
+  pain: "Relieve back or neck pain",
+  stress: "Relieve stress and tension",
+  recovery: "Recover after sport",
+  sleep: "Sleep better",
+  skin: "Skin tone and care",
 };
 
-export const intensities = ["soft", "medium", "strong"] as const;
-export type Intensity = (typeof intensities)[number];
-export const intensityLabels: Record<Intensity, string> = {
-  soft: "М'яко",
-  medium: "Помірно",
-  strong: "Відчутно",
+export const INTENSITIES = ["soft", "medium", "strong"] as const;
+export type Intensity = (typeof INTENSITIES)[number];
+
+export const INTENSITY_LABELS: Record<Intensity, string> = {
+  soft: "Gentle",
+  medium: "Moderate",
+  strong: "Firm",
 };
 
-export const visitFrequencies = [7, 14, 30, 60] as const;
-export type VisitFrequency = (typeof visitFrequencies)[number];
-export const frequencyLabels: Record<VisitFrequency, string> = {
-  7: "Щотижня",
-  14: "Раз на два тижні",
-  30: "Раз на місяць",
-  60: "Раз на два місяці",
+export const VISIT_FREQUENCIES = [7, 14, 30, 60] as const;
+export type VisitFrequency = (typeof VISIT_FREQUENCIES)[number];
+
+export const FREQUENCY_LABELS: Record<VisitFrequency, string> = {
+  7: "Weekly",
+  14: "Every two weeks",
+  30: "Once a month",
+  60: "Every two months",
 };
 
-export const timesOfDay = ["morning", "day", "evening"] as const;
-export type TimeOfDay = (typeof timesOfDay)[number];
-export const timeOfDayLabels: Record<TimeOfDay, string> = {
-  morning: "Зранку (9–12)",
-  day: "Вдень (12–17)",
-  evening: "Увечері (17–20)",
+export const TIMES_OF_DAY = ["morning", "day", "evening"] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
+
+export const TIME_OF_DAY_LABELS: Record<TimeOfDay, string> = {
+  morning: "Morning (9–12)",
+  day: "Daytime (12–17)",
+  evening: "Evening (17–20)",
 };
 
 export const MAX_GOALS = 3;
 
 export type PaidOfferId = "consultation" | "plan" | "tracking";
-export type PaidOffer = { id: PaidOfferId; title: string; price: string; description: string; available: boolean };
+export interface IPaidOffer { id: PaidOfferId; title: string; price: string; description: string; available: boolean }
 export const CONSULTATION_TAG = "consultation";
-export const paidOffers: PaidOffer[] = [
+
+export const PAID_OFFERS: IPaidOffer[] = [
   {
     id: "consultation",
-    title: "Консультація з майстром",
+    title: "Consultation with a master",
     price: "400 ₴",
-    description: "30 хвилин: розбираємо ваші цілі, самопочуття й протипоказання наживо.",
+    description: "30 minutes: we go through your goals, well-being and contraindications in person.",
     available: true,
   },
   {
     id: "plan",
-    title: "Індивідуальний план",
+    title: "Personal plan",
     price: "900 ₴",
-    description: "Майстер складає план сеансів, вправ і медитацій на 4 тижні після консультації.",
+    description: "After the consultation, the master builds a 4-week plan of sessions, exercises and meditations.",
     available: false,
   },
   {
     id: "tracking",
-    title: "Відстеження самопочуття",
-    price: "250 ₴ / міс",
-    description: "Щоденник сну, болю й настрою з графіком прогресу, який бачить ваш майстер.",
+    title: "Well-being tracking",
+    price: "250 ₴ / mo",
+    description: "A diary of sleep, pain and mood with a progress chart that your master can see.",
     available: false,
   },
 ];
@@ -72,7 +76,7 @@ export const SUPPORT_PRICE = 150;
 export const SUPPORT_DAYS = 30;
 export const LATE_CANCEL_HOURS = 24;
 
-export const painFocusOptions = [
+export const PAIN_FOCUS_OPTIONS = [
   "lower_back",
   "neck",
   "headache",
@@ -84,16 +88,18 @@ export const painFocusOptions = [
   "pregnancy",
   "rehab",
 ] as const;
-export type PainFocus = (typeof painFocusOptions)[number];
-export const painFocusLabels: Record<PainFocus, string> = {
-  lower_back: "Біль у попереку",
-  neck: "Шия й плечі",
-  headache: "Головний біль напруги",
-  sports: "Спортивні перевантаження",
-  posture: "Порушення постави",
-  joints: "Скутість суглобів",
-  stress: "Стрес і безсоння",
-  lymph: "Набряки, лімфодренаж",
-  pregnancy: "Масаж для вагітних",
-  rehab: "Відновлення після травм",
+
+export type PainFocus = (typeof PAIN_FOCUS_OPTIONS)[number];
+
+export const PAIN_FOCUS_LABELS: Record<PainFocus, string> = {
+  lower_back: "Lower back pain",
+  neck: "Neck and shoulders",
+  headache: "Tension headache",
+  sports: "Sports overload",
+  posture: "Posture problems",
+  joints: "Joint stiffness",
+  stress: "Stress and insomnia",
+  lymph: "Swelling, lymphatic drainage",
+  pregnancy: "Prenatal massage",
+  rehab: "Recovery after injuries",
 };

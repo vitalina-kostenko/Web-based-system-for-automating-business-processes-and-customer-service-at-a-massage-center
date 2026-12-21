@@ -9,6 +9,19 @@
 | `npm run build` | Next.js build |
 | `npm run check` | typecheck + lint + test |
 
+## Test pyramid
+
+```mermaid
+flowchart TB
+  e2e["Visual checks<br/>puppeteer screenshots of key pages, three languages"]
+  db["Integration tests (78)<br/>real Postgres: transactions, locks, limits, bot flows"]
+  unit["Unit tests (170)<br/>pure functions: slots, prices, status machine, crypto, texts"]
+  static["Static checks<br/>TypeScript strict, ESLint with FSD boundaries, npm audit"]
+  static --> unit --> db --> e2e
+```
+
+Most rules are written as pure functions in `lib/` (`*.util.ts`), so they are tested in milliseconds without a database. Integration tests then check the parts only a real database can prove: two parallel bookings, 50 parallel requests against a limit, a payment callback that arrives twice.
+
 ## What is covered
 - Slots, overlaps, booking limit, rescheduling, waitlist.
 - Wallet, payments, refunds, packages, package cancellation.

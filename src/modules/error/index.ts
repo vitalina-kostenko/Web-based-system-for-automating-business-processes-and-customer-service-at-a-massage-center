@@ -1,1 +1,1 @@
-export { ErrorPage } from "./error.page";
+export { default as ErrorModule } from "@/modules/error/error.module";

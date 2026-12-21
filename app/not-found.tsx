@@ -1,5 +1,8 @@
-import { NotFoundPage } from "@/modules/not-found";
+import { NotFoundModule } from "@/modules/not-found";
 
-export default function NotFound() {
-  return <NotFoundPage />;
-}
+// page
+const NotFound = () => {
+  return <NotFoundModule />;
+};
+
+export default NotFound;

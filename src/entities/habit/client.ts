@@ -1,1 +1,1 @@
-export { dayKey, habitTemplates, milestones, shiftDay } from "./lib/streak.util";
+export { dayKey, HABIT_TEMPLATES, MILESTONES, shiftDay } from "@/entities/habit/lib/streak.util";

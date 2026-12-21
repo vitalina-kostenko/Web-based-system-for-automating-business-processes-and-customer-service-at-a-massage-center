@@ -1,7 +1,18 @@
 "use client";
 
-import { ErrorPage } from "@/modules/error";
+import type { FC } from "react";
 
-export default function Error(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <ErrorPage {...props} />;
+import { ErrorModule } from "@/modules/error";
+
+// interface
+interface IProps {
+  error: Error & { digest?: string };
+  reset: () => void;
 }
+
+// page
+const Error: FC<Readonly<IProps>> = (props) => {
+  return <ErrorModule error={props.error} reset={props.reset} />;
+};
+
+export default Error;

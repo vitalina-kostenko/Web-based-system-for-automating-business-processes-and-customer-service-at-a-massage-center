@@ -2,24 +2,24 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
-import { appointments, db, masters, masterSchedules, masterServices, promoCodes, services, user } from "../src/shared/models";
-import { bookAppointment, type BookingRequest, type BookingUser } from "../src/features/book-appointment/api/booking.service";
-import { rescheduleAppointment } from "../src/entities/appointment/api/reschedule.service";
-import { promoUsageByCode } from "../src/entities/promo";
+import { appointments, db, masters, masterSchedules, masterServices, promoCodes, services, user } from "@/shared/models";
+import { bookAppointment, type IBookingRequest, type IBookingUser } from "@/features/book-appointment/api/booking.service";
+import { rescheduleAppointment } from "@/entities/appointment/api/reschedule.service";
+import { promoUsageByCode } from "@/entities/promo";
 
 const tag = randomUUID().slice(0, 8);
 const ids = { user: `u-${tag}`, service: `s-${tag}`, master: `m-${tag}`, promo: `p-${tag}` };
-const client: BookingUser = { id: ids.user, name: "Test Client", email: `${tag}@test.local` };
+const client: IBookingUser = { id: ids.user, name: "Test Client", email: `${tag}@test.local` };
 const date = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
 const at = (hour: number) => new Date(`${date}T${String(hour).padStart(2, "0")}:00:00`).toISOString();
-const request = (hour: number, extra: Partial<BookingRequest> = {}): BookingRequest => ({
+const request = (hour: number, extra: Partial<IBookingRequest> = {}): IBookingRequest => ({
   masterId: ids.master,
   serviceId: ids.service,
   date,
   startsAt: at(hour),
   ...extra,
 });
-const clientNo = (n: number): BookingUser => ({ ...client, id: `${ids.user}-${n}` });
+const clientNo = (n: number): IBookingUser => ({ ...client, id: `${ids.user}-${n}` });
 const booked = () => db.select().from(appointments).where(eq(appointments.masterId, ids.master));
 
 before(async () => {

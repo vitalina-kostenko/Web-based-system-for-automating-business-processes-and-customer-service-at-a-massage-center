@@ -1,6 +1,17 @@
-import { CalendarPage } from "@/modules/calendar";
+import type { FC } from "react";
+import { CalendarModule } from "@/modules/calendar";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const { month } = await searchParams;
-  return <CalendarPage month={month} />;
+// interface
+interface IProps {
+  searchParams: Promise<{ month?: string }>;
 }
+
+// page
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { searchParams } = props;
+  const { month } = await searchParams;
+
+  return <CalendarModule month={month} />;
+};
+
+export default Page;

@@ -1,1 +1,1 @@
-export { applyDiscount, getLoyalty, pointsForPrice, tiers, type Tier } from "./lib/loyalty.util";
+export { applyDiscount, getLoyalty, pointsForPrice, TIERS, type ITier } from "@/entities/loyalty/lib/loyalty.util";

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { masterUtilization, topServices } from "../src/entities/appointment/lib/analytics.util";
-import type { AppointmentView } from "../src/entities/appointment/model/appointment.types";
+import { masterUtilization, topServices } from "@/entities/appointment/lib/analytics.util";
+import type { IAppointmentView } from "@/entities/appointment/model/appointment.types";
 
-const make = (serviceId: string, masterId: string, price: number, start: string, minutes = 60): AppointmentView => ({
+const make = (serviceId: string, masterId: string, price: number, start: string, minutes = 60): IAppointmentView => ({
   id: `${serviceId}${start}`,
   serviceId,
   clientId: "c",

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { packageRefund } from "../src/entities/package/lib/package.util";
+import { packageRefund } from "@/entities/package/lib/package.util";
 
 const credit = (total: number, used: number, unitPrice: number) => ({ total, used, unitPrice });
 
@@ -17,7 +17,6 @@ test("повернення: усе використано - нуль", () => {
 });
 
 test("повернення: різні послуги зважуються за звичайною ціною", () => {
-  // 1 з 2 консультацій (600) і 3 з 6 масажів (1000): лишилось 600 + 3000 з 7200
   assert.equal(packageRefund(7200, [credit(2, 1, 600), credit(6, 3, 1000)]), 3600);
 });
 

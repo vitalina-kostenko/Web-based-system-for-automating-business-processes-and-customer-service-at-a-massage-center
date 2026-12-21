@@ -2,7 +2,7 @@ export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancell
 export type PaymentStatus = "unpaid" | "paid" | "refunded";
 export type PaymentMethod = "onsite" | "wallet" | "card" | "package";
 
-export type AppointmentView = {
+export interface IAppointmentView {
   id: string;
   clientId: string;
   serviceId: string;
@@ -19,19 +19,19 @@ export type AppointmentView = {
   paymentMethod: PaymentMethod;
   arrivedLate: boolean;
   lateCancel: boolean;
+}
+
+export const STATUS_LABELS: Record<AppointmentStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
 };
 
-export const statusLabels: Record<AppointmentStatus, string> = {
-  pending: "Очікує",
-  confirmed: "Підтверджено",
-  completed: "Завершено",
-  cancelled: "Скасовано",
-  no_show: "Не прийшов",
-};
-
-export const paymentLabels: Record<PaymentMethod, string> = {
-  onsite: "Оплата на місці",
-  wallet: "Оплачено з гаманця",
-  card: "Оплата карткою",
-  package: "За пакетом",
+export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  onsite: "Pay on site",
+  wallet: "Paid from wallet",
+  card: "Card payment",
+  package: "From a package",
 };

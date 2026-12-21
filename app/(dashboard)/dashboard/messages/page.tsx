@@ -1,3 +1,8 @@
-import { MessagesPage } from "@/modules/messages";
+import { MessagesModule } from "@/modules/messages";
 
-export default MessagesPage;
+// page
+const Page = () => {
+  return <MessagesModule />;
+};
+
+export default Page;

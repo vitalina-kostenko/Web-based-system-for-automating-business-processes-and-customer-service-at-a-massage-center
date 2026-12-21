@@ -1,19 +1,19 @@
 // interface
-export const roles = ["client", "staff", "admin", "support"] as const;
+export const ROLES = ["client", "staff", "admin", "support"] as const;
 
-export type Role = (typeof roles)[number];
+export type Role = (typeof ROLES)[number];
 
-export const roleLabels: Record<Role, string> = {
-  client: "Клієнт",
-  staff: "Майстер",
-  admin: "Адміністратор",
-  support: "Підтримка",
+export const ROLE_LABELS: Record<Role, string> = {
+  client: "Client",
+  staff: "Master",
+  admin: "Administrator",
+  support: "Support",
 };
 
-export const accountTypes = ["personal", "business"] as const;
+export const ACCOUNT_TYPES = ["personal", "business"] as const;
 
-export type AccountType = (typeof accountTypes)[number];
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 export function toRole(value: unknown): Role {
-  return roles.includes(value as Role) ? (value as Role) : "client";
+  return ROLES.includes(value as Role) ? (value as Role) : "client";
 }

@@ -1,10 +1,12 @@
 import { relations, sql } from "drizzle-orm";
 import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import type { ICertificate, Diploma } from "@/shared/interfaces";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 const createdAt = () =>
   timestamp("created_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
+
 const updatedAt = () =>
   timestamp("updated_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
 
@@ -99,7 +101,7 @@ export const services = pgTable("services", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
-  category: text("category").notNull().default("Класичний"),
+  category: text("category").notNull().default("Classic"),
   durationMin: integer("duration_min").notNull(),
   price: integer("price").notNull(),
   active: boolean("active").notNull().default(true),
@@ -115,9 +117,6 @@ export const locations = pgTable("locations", {
   sort: integer("sort").notNull().default(0),
 });
 
-export type Certificate = { title: string; issuer: string; year: number };
-export type Diploma = { title: string; institution: string; year: number } | null;
-
 export const masters = pgTable("masters", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -129,7 +128,7 @@ export const masters = pgTable("masters", {
   painFocus: text("pain_focus").array().notNull().default(sql`'{}'::text[]`),
   education: text("education").notNull().default(""),
   diploma: jsonb("diploma").$type<Diploma>(),
-  certificates: jsonb("certificates").$type<Certificate[]>().notNull().default([]),
+  certificates: jsonb("certificates").$type<ICertificate[]>().notNull().default([]),
   hasPhoto: boolean("has_photo").notNull().default(false),
   userId: text("user_id")
     .unique()
@@ -495,3 +494,5 @@ export const appointmentRelations = relations(appointments, ({ one }) => ({
   service: one(services, { fields: [appointments.serviceId], references: [services.id] }),
   master: one(masters, { fields: [appointments.masterId], references: [masters.id] }),
 }));
+
+export type { ICertificate, Diploma };

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recommendServices } from "../src/entities/service/lib/recommend.util";
-import { buildReminders, monthWeeks, planNextVisit } from "../src/entities/appointment/lib/visit-plan.util";
-import { buildIcs } from "../src/entities/appointment/lib/ics.util";
+import { recommendServices } from "@/entities/service/lib/recommend.util";
+import { buildReminders, monthWeeks, planNextVisit } from "@/entities/appointment/lib/visit-plan.util";
+import { buildIcs } from "@/entities/appointment/lib/ics.util";
 
 const services = [
   { id: "back", name: "Класичний масаж спини", category: "Класичний", tags: ["pain", "stress", "medium"] },
@@ -71,7 +71,7 @@ test("нагадування: прострочений сеанс і запис 
 
   const tomorrow = buildReminders({ visits: [visit("b", 1, "pending")], preferences: prefs, now });
   assert.deepEqual(tomorrow.map((i) => i.id), ["upcoming-b"]);
-  assert.match(tomorrow[0].title, /^Завтра/);
+  assert.match(tomorrow[0].title, /^Tomorrow/);
 });
 
 test("нагадування: вимкнені -> лише про створені записи", () => {

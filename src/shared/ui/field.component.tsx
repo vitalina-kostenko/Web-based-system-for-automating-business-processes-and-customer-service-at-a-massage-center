@@ -3,7 +3,7 @@
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
-import { DatePicker } from "./date-picker.component";
+import { DatePicker } from "@/shared/ui/date-picker.component";
 
 // interface
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -13,6 +13,7 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 // component
 export function Field({ label, className, ...props }: FieldProps) {
   const t = useT();
+
   if (props.type === "date") {
     return (
       <div className="block space-y-1.5">
@@ -29,6 +30,7 @@ export function Field({ label, className, ...props }: FieldProps) {
       </div>
     );
   }
+
   // return
   return (
     <label className="block space-y-1.5">

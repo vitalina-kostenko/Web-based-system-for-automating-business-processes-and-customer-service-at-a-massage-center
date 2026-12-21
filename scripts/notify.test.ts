@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { escapeHtml, renderEmail, safeUrl } from "../src/shared/services/notify/email-template.util";
-import { emailFor, telegramText } from "../src/shared/services/notify/deliver.service";
-import { absoluteLink } from "../src/shared/services/notify/app-url.util";
-import { settlementNotice } from "../src/features/checkout/lib/settlement-notice.util";
-import { actionMail } from "../src/shared/services/mail/mail.service";
+import { escapeHtml, renderEmail, safeUrl } from "@/shared/services/notify/email-template.util";
+import { emailFor, telegramText } from "@/shared/services/notify/deliver.service";
+import { absoluteLink } from "@/shared/services/notify/app-url.util";
+import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util";
+import { actionMail } from "@/shared/services/mail/mail.service";
 
 const withEnv = (env: Record<string, string | undefined>, run: () => void) => {
   const saved = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));
@@ -42,8 +42,8 @@ test("лист: адреса кнопки з лапкою не вирветьс�
 
 test("лист: містить застереження проти фішингу в HTML і в текстовій версії", () => {
   const { html, text } = renderEmail({ title: "t", intro: "i" });
-  assert.ok(html.includes("ніколи не просить у листах пароль"));
-  assert.ok(text.includes("ніколи не просить у листах пароль"));
+  assert.ok(html.includes("never asks for a password"));
+  assert.ok(text.includes("never asks for a password"));
 });
 
 test("лист: рядки таблиці є і в HTML, і в тексті; кнопка показує повну адресу", () => {
@@ -118,11 +118,11 @@ test("повідомлення про оплату: успіх, скасуван
   const paid = settlementNotice("package", "paid", 1500);
   const cancelled = settlementNotice("package", "cancelled", 1500);
   const failed = settlementNotice("package", "failed", 1500);
-  assert.equal(paid.title, "Оплата пройшла");
-  assert.equal(cancelled.title, "Оплату скасовано");
-  assert.equal(failed.title, "Оплата не пройшла");
+  assert.equal(paid.title, "Payment succeeded");
+  assert.equal(cancelled.title, "Payment cancelled");
+  assert.equal(failed.title, "Payment failed");
   for (const notice of [paid, cancelled, failed]) assert.ok(notice.rows.some((row) => row.value === "1500 ₴"));
-  assert.ok(failed.body.includes("не списано"));
+  assert.ok(failed.body.includes("no money was charged"));
 });
 
 test("повідомлення про оплату: для кожного призначення є посилання на розділ кабінету", () => {
@@ -132,8 +132,8 @@ test("повідомлення про оплату: для кожного при
 });
 
 test("службові листи (пароль, пошта) теж у фірмовому шаблоні із застереженням", () => {
-  const mail = actionMail("a@b.test", "Відновлення", "Ви просили відновити пароль", "https://calma.example/reset?t=1", "Задати пароль");
-  assert.ok(mail.html!.includes("Задати пароль"));
-  assert.ok(mail.html!.includes("ніколи не просить у листах пароль"));
+  const mail = actionMail("a@b.test", "Reset", "You asked to reset your password", "https://calma.example/reset?t=1", "Set password");
+  assert.ok(mail.html!.includes("Set password"));
+  assert.ok(mail.html!.includes("never asks for a password"));
   assert.ok(mail.text.includes("https://calma.example/reset?t=1"));
 });

@@ -1,8 +1,8 @@
 import { and, desc, eq, gte, lt, ne } from "drizzle-orm";
 import { appointments, db, masters, services, type DbExecutor } from "@/shared/models";
-import type { AppointmentView } from "../model/appointment.types";
+import type { IAppointmentView } from "@/entities/appointment/model/appointment.types";
 
-const selection = {
+const SELECTION = {
   id: appointments.id,
   clientId: appointments.userId,
   serviceId: appointments.serviceId,
@@ -22,11 +22,11 @@ const selection = {
 };
 
 // interface
-export type AppointmentFilter = { userId?: string; masterId?: string };
+export interface IAppointmentFilter { userId?: string; masterId?: string }
 
-export async function listAppointments(filter: AppointmentFilter = {}): Promise<AppointmentView[]> {
+export async function listAppointments(filter: IAppointmentFilter = {}): Promise<IAppointmentView[]> {
   return db
-    .select(selection)
+    .select(SELECTION)
     .from(appointments)
     .innerJoin(services, eq(appointments.serviceId, services.id))
     .innerJoin(masters, eq(appointments.masterId, masters.id))
@@ -39,13 +39,14 @@ export async function listAppointments(filter: AppointmentFilter = {}): Promise<
     .orderBy(desc(appointments.startsAt));
 }
 
-export async function getAppointmentView(id: string): Promise<AppointmentView | null> {
+export async function getAppointmentView(id: string): Promise<IAppointmentView | null> {
   const [row] = await db
-    .select(selection)
+    .select(SELECTION)
     .from(appointments)
     .innerJoin(services, eq(appointments.serviceId, services.id))
     .innerJoin(masters, eq(appointments.masterId, masters.id))
     .where(eq(appointments.id, id));
+
   return row ?? null;
 }
 
@@ -68,15 +69,17 @@ export async function listBusyIntervals(
         excludeId ? ne(appointments.id, excludeId) : undefined,
       ),
     );
+
   return rows;
 }
 
 export async function getAppointmentWithAccess(id: string) {
   const [row] = await db
-    .select({ ...selection, ownerId: appointments.userId, masterUserId: masters.userId })
+    .select({ ...SELECTION, ownerId: appointments.userId, masterUserId: masters.userId })
     .from(appointments)
     .innerJoin(services, eq(appointments.serviceId, services.id))
     .innerJoin(masters, eq(appointments.masterId, masters.id))
     .where(eq(appointments.id, id));
+
   return row ?? null;
 }

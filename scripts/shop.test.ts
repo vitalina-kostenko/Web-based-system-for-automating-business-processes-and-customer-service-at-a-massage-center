@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GIFT_MILESTONES, canAdvance, cancelOutcome, pendingGifts, safePartnerUrl } from "../src/entities/shop/lib/shop.util";
+import { GIFT_MILESTONES, canAdvance, cancelOutcome, pendingGifts, safePartnerUrl } from "@/entities/shop/lib/shop.util";
 
 test("подарунки: лише за досягнуті й ще не отримані віхи", () => {
   assert.deepEqual(GIFT_MILESTONES, [30, 100]);

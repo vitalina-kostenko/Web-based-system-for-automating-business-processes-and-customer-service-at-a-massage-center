@@ -11,6 +11,7 @@ const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 function toMinutes(value: string) {
   const [hours, minutes] = value.split(":").map(Number);
+
   return hours * 60 + minutes;
 }
 
@@ -21,6 +22,7 @@ function readDay(formData: FormData, weekday: number) {
   if (!start.success || !end.success) return null;
   const startMin = toMinutes(start.data);
   const endMin = toMinutes(end.data);
+
   return startMin < endMin ? { weekday, startMin, endMin } : null;
 }
 
@@ -39,6 +41,7 @@ export async function saveScheduleAction(masterId: string, formData: FormData) {
     await tx.delete(masterSchedules).where(eq(masterSchedules.masterId, master.id));
     if (rows.length) await tx.insert(masterSchedules).values(rows);
   });
+
   await audit(admin, "schedule.update", { type: "master", id: master.id }, { days: rows.map((r) => r.weekday) });
   revalidatePath("/dashboard", "layout");
 }

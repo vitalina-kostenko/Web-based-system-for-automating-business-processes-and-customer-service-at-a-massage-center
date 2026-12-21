@@ -1,5 +1,8 @@
-import { WalletPage } from "@/modules/wallet";
+import { WalletModule } from "@/modules/wallet";
 
-export default function Page() {
-  return <WalletPage />;
-}
+// page
+const Page = () => {
+  return <WalletModule />;
+};
+
+export default Page;

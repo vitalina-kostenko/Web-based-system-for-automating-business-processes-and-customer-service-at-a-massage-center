@@ -1,1 +1,1 @@
-export { setCityAction } from "./api/select-city.actions";
+export { setCityAction } from "@/features/select-city/api/select-city.actions";

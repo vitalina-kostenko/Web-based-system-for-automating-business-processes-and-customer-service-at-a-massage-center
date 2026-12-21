@@ -1,1 +1,1 @@
-export { joinWaitlist, notifyWaitlist } from "./api/waitlist.queries";
+export { joinWaitlist, notifyWaitlist } from "@/entities/waitlist/api/waitlist.queries";

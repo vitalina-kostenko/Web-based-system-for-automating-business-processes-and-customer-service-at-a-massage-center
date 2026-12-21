@@ -1,1 +1,1 @@
-export * from "./appointments.page";
+export { default as AppointmentsModule } from "@/modules/appointments/appointments.module";

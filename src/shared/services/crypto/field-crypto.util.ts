@@ -1,11 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 
-// Поля, які шифруються. Кожне має власний похідний ключ і власні додаткові дані (AAD),
-// тому шифротекст телефону неможливо підставити замість нотатки чи повідомлення.
 export type FieldPurpose = "user.phone" | "appointment.notes" | "message.body";
 
 // interface
-type MasterKey = { kid: string; key: Buffer };
+interface IMasterKey { kid: string; key: Buffer }
 
 // constant
 const V1 = "enc:v1:";
@@ -21,44 +19,48 @@ function parseKey(hex: string): Buffer {
   if (!/^[0-9a-fA-F]{64}$/.test(trimmed)) throw new Error("Encryption keys must be 32 bytes in hex (64 characters)");
   const key = Buffer.from(trimmed, "hex");
   if (new Set(key).size < 8) throw new Error("Encryption key is too weak: generate it with `openssl rand -hex 32`");
+
   return key;
 }
 
-// Ідентифікатор ключа: перші 8 hex SHA-256 від ключа. Не розкриває ключ і не залежить від назви змінної.
 function keyId(key: Buffer) {
   return createHash("sha256").update(key).digest("hex").slice(0, 8);
 }
 
-// Перший ключ активний (ним шифруємо), решта лише для читання старих даних під час ротації
-function readKeyring(): MasterKey[] {
+function readKeyring(): IMasterKey[] {
   const list = (process.env.DATA_ENCRYPTION_KEYS ?? "").split(",").filter((part) => part.trim());
   if (process.env.DATA_ENCRYPTION_KEY) list.push(process.env.DATA_ENCRYPTION_KEY);
-  const ring: MasterKey[] = [];
+  const ring: IMasterKey[] = [];
+
   for (const hex of list) {
     const key = parseKey(hex);
     const kid = keyId(key);
     if (!ring.some((entry) => entry.kid === kid)) ring.push({ kid, key });
   }
+
   if (!ring.length) {
     if (process.env.NODE_ENV === "production") {
       throw new Error("DATA_ENCRYPTION_KEY is not set: refusing to store personal data unencrypted");
     }
+
     if (!warned) {
       warned = true;
-      console.warn("[crypto] DATA_ENCRYPTION_KEY не задано: у режимі розробки поля зберігаються без шифрування");
+      console.warn("[crypto] DATA_ENCRYPTION_KEY is not set: in development mode fields are stored unencrypted");
     }
   }
+
   return ring;
 }
 
-// HKDF-SHA256: окремий 256-бітний ключ для кожного поля з одного майстер-ключа
-function subkey(master: MasterKey, purpose: FieldPurpose) {
+function subkey(master: IMasterKey, purpose: FieldPurpose) {
   const cacheKey = `${master.kid}:${purpose}`;
   let derived = subkeys.get(cacheKey);
+
   if (!derived) {
     derived = Buffer.from(hkdfSync("sha256", master.key, HKDF_SALT, `calma:field:${purpose}`, 32));
     subkeys.set(cacheKey, derived);
   }
+
   return derived;
 }
 
@@ -66,12 +68,12 @@ function aad(kid: string, purpose: FieldPurpose) {
   return Buffer.from(`calma|v2|${kid}|${purpose}`);
 }
 
-// Доповнення до кратного 32 байтам (ISO/IEC 7816-4): довжина шифротексту не видає точну довжину телефону чи тексту
 function pad(data: Buffer) {
   const size = Math.ceil((data.length + 1) / BLOCK) * BLOCK;
   const out = Buffer.alloc(size);
   data.copy(out);
   out[data.length] = 0x80;
+
   return out;
 }
 
@@ -79,6 +81,7 @@ function unpad(data: Buffer) {
   let end = data.length - 1;
   while (end >= 0 && data[end] === 0) end--;
   if (end < 0 || data[end] !== 0x80) throw new Error("Invalid padding");
+
   return data.subarray(0, end);
 }
 
@@ -99,10 +102,11 @@ export function encryptField(value: string | null | undefined, purpose: FieldPur
   const cipher = createCipheriv("aes-256-gcm", subkey(active, purpose), iv);
   cipher.setAAD(aad(active.kid, purpose));
   const data = Buffer.concat([cipher.update(pad(Buffer.from(value, "utf8"))), cipher.final()]);
+
   return `${V2}${active.kid}:${b64(iv)}:${b64(cipher.getAuthTag())}:${b64(data)}`;
 }
 
-function decryptV2(value: string, purpose: FieldPurpose, ring: MasterKey[]) {
+function decryptV2(value: string, purpose: FieldPurpose, ring: IMasterKey[]) {
   const [kid, ...parts] = value.slice(V2.length).split(":");
   const master = ring.find((entry) => entry.kid === kid);
   if (!master) throw new Error(`Encryption key ${kid} is not configured`);
@@ -110,21 +114,24 @@ function decryptV2(value: string, purpose: FieldPurpose, ring: MasterKey[]) {
   const decipher = createDecipheriv("aes-256-gcm", subkey(master, purpose), iv);
   decipher.setAAD(aad(kid, purpose));
   decipher.setAuthTag(tag);
+
   return unpad(Buffer.concat([decipher.update(data), decipher.final()])).toString("utf8");
 }
 
-// Перший формат: AES-256-GCM безпосередньо майстер-ключем, без AAD. Лише читання.
-function decryptV1(value: string, ring: MasterKey[]) {
+function decryptV1(value: string, ring: IMasterKey[]) {
   const [iv, tag, data] = value.slice(V1.length).split(":").map((part) => Buffer.from(part, "base64url"));
+
   for (const master of ring) {
     try {
       const decipher = createDecipheriv("aes-256-gcm", master.key, iv);
       decipher.setAuthTag(tag);
+
       return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
     } catch {
-      // наступний ключ
+      continue;
     }
   }
+
   throw new Error("No configured key can read this value");
 }
 
@@ -133,18 +140,20 @@ export function decryptField(value: string | null | undefined, purpose: FieldPur
   if (!isEncrypted(value)) return value;
   const ring = readKeyring();
   if (!ring.length) throw new Error("DATA_ENCRYPTION_KEY is required to read encrypted data");
+
   return value.startsWith(V2) ? decryptV2(value, purpose, ring) : decryptV1(value, ring);
 }
 
-// Чи треба перешифрувати значення: відкритий текст, старий формат або неактивний ключ
 export function needsReencryption(value: string | null | undefined) {
   if (!value) return false;
   if (!value.startsWith(V2)) return true;
   const [active] = readKeyring();
+
   return Boolean(active) && value.slice(V2.length).split(":")[0] !== active.kid;
 }
 
 export function reencryptField(value: string | null | undefined, purpose: FieldPurpose) {
   if (!needsReencryption(value)) return value ?? null;
+
   return encryptField(decryptField(value, purpose), purpose);
 }

@@ -1,24 +1,23 @@
 // constant
-// Thematic stock photo per service (public/photos/services). Keyed by service name, with a neutral fallback.
-export const servicePhotos: Record<string, string> = {
-  "Масаж обличчя": "face",
-  "Класичний масаж спини": "back",
-  "Консультація з майстром": "consult",
-  "Антицелюлітний масаж": "anticell",
-  "Детальне обстеження опорно-рухового апарату": "ora",
-  "Консультація фізичного терапевта": "physio",
-  "Релакс з ароматерапією": "aroma",
-  "Спортивний масаж": "sport",
-  "Лімфодренажний масаж": "lymph",
-  "Масаж шийно-комірцевої зони": "neck",
-  "Масаж гарячим камінням": "stones",
-  "Медовий масаж": "honey",
-  "Баночний масаж": "cupping",
-  "Масаж стоп": "foot",
-  "Тайський масаж": "thai",
-  "Масаж голови": "head",
+export const SERVICE_PHOTOS: Record<string, string> = {
+  "Facial massage": "face",
+  "Classic back massage": "back",
+  "Consultation with a master": "consult",
+  "Anti-cellulite massage": "anticell",
+  "Detailed musculoskeletal examination": "ora",
+  "Physiotherapist consultation": "physio",
+  "Aromatherapy relax": "aroma",
+  "Sports massage": "sport",
+  "Lymphatic drainage massage": "lymph",
+  "Neck and shoulder massage": "neck",
+  "Hot stone massage": "stones",
+  "Honey massage": "honey",
+  "Cupping massage": "cupping",
+  "Foot massage": "foot",
+  "Thai massage": "thai",
+  "Head massage": "head",
 };
 
 export function servicePhoto(name: string) {
-  return `/photos/services/${servicePhotos[name] ?? "back"}.jpg`;
+  return `/photos/services/${SERVICE_PHOTOS[name] ?? "back"}.jpg`;
 }

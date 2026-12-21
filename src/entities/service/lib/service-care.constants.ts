@@ -1,269 +1,273 @@
-import type { ServiceDetails } from "./service-details.constants";
-export const extraServiceDetails: Record<string, ServiceDetails> = {
-  "Лімфодренажний масаж": {
-    "goal": "Повільні легкі рухи допомагають лімфі рухатися швидше: тіло стає легшим, а шкіра свіжішою.",
+import type { IServiceDetails } from "@/entities/service/lib/service-details.constants";
+
+export const EXTRA_SERVICE_DETAILS: Record<string, IServiceDetails> = {
+  "Lymphatic drainage massage": {
+    "goal": "Slow, light strokes help lymph move faster: the body feels lighter and the skin looks fresher.",
     "forWhom": [
-      "Набряки ніг і обличчя, відчуття важкості ввечері",
-      "Сидяча або «стояча» робота"
+      "Swollen legs and face, heaviness in the evening",
+      "Desk-bound or on-your-feet work"
     ],
     "effects": [
-      "Зменшення набряклості",
-      "Легкість у ногах і свіжий вигляд шкіри"
+      "Less swelling",
+      "Lighter legs and fresher-looking skin"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Серцева чи ниркова недостатність - лише після консультації лікаря"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Heart or kidney failure - only after a doctor’s consultation"
     ],
     "preparation": [
-      "Не їжте щільно за 1–1,5 год до сеансу",
-      "Повідомте майстра про травми, алергії та самопочуття"
+      "Do not eat a heavy meal 1–1.5 hours before the session",
+      "Tell the master about injuries, allergies and how you feel"
     ],
     "aftercare": [
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Носіть вільний одяг, не стискайте ноги тісним взуттям",
-      "Дайте тілу відпочити: не плануйте тренувань, сауни чи важких справ у цей день"
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "Wear loose clothes and avoid tight shoes",
+      "Let your body rest: no workouts, sauna or heavy tasks on the same day"
     ]
   },
-  "Масаж шийно-комірцевої зони": {
-    "goal": "Швидкий, але ефективний сеанс для зони, яка напружується найбільше: знімає скутість і головний біль напруги.",
+  "Neck and shoulder massage": {
+    "goal": "A short but effective session for the area that tenses up most: it relieves stiffness and tension headaches.",
     "forWhom": [
-      "Робота за комп’ютером, скутість шиї",
-      "Головний біль напруги, «затиснуті» плечі"
+      "Computer work, stiff neck",
+      "Tension headaches, tight shoulders"
     ],
     "effects": [
-      "Рухливість шиї й плечей",
-      "Менше напруги й головного болю"
+      "Better neck and shoulder mobility",
+      "Less tension and fewer headaches"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Травми шийного відділу, нестабільність хребців - спершу до лікаря"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Cervical spine injuries or instability - see a doctor first"
     ],
     "preparation": [
-      "Повідомте майстра про травми, алергії та самопочуття",
-      "Одягніть одяг, що легко відкриває шию й плечі"
+      "Tell the master about injuries, allergies and how you feel",
+      "Wear clothes that expose the neck and shoulders easily"
     ],
     "aftercare": [
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Кілька разів повільно покрутіть плечима й нахиліть голову в боки",
-      "Зробіть перерву від екрана й змініть положення тіла кожні 40–50 хв"
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "Slowly roll your shoulders and tilt your head side to side a few times",
+      "Take a break from the screen and change posture every 40–50 minutes"
     ]
   },
-  "Масаж гарячим камінням": {
-    "goal": "Гладкі нагріті камені лягають на спину й ідуть у масаж: тепло проникає глибше, ніж руки, тому напруга відпускає швидше.",
+  "Hot stone massage": {
+    "goal": "Smooth heated stones rest on the back and work into the massage: the heat goes deeper than hands alone, so tension lets go faster.",
     "forWhom": [
-      "Холодні руки й ноги, хронічна втома",
-      "Проблеми зі сном, зимова втома"
+      "Cold hands and feet, chronic fatigue",
+      "Trouble sleeping, winter tiredness"
     ],
     "effects": [
-      "Глибоке розслаблення м’язів",
-      "Відчуття тепла й спокою"
+      "Deep muscle relaxation",
+      "A feeling of warmth and calm"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Варикозне розширення вен, чутливість до тепла",
-      "Підвищений артеріальний тиск - лише після консультації лікаря"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Varicose veins, sensitivity to heat",
+      "High blood pressure - only after a doctor’s consultation"
     ],
     "preparation": [
-      "Не їжте щільно за 1–1,5 год до сеансу",
-      "Прийміть теплий душ - так шкіра й м’язи краще підготуються"
+      "Do not eat a heavy meal 1–1.5 hours before the session",
+      "Take a warm shower so your skin and muscles are ready"
     ],
     "aftercare": [
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Побудьте в теплі й не виходьте на протяг одразу після сеансу",
-      "Не приймайте дуже гарячу ванну чи сауну в цей день"
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "Stay warm and avoid drafts right after the session",
+      "Avoid a very hot bath or sauna that day"
     ]
   },
-  "Медовий масаж": {
-    "goal": "Липкий мед «витягує» зі шкіри зайве й посилює кровообіг: після сеансу шкіра гладка й тепла, а спина розслаблена.",
+  "Honey massage": {
+    "goal": "Sticky honey draws out impurities and increases blood flow: afterwards the skin is smooth and warm, and the back relaxed.",
     "forWhom": [
-      "Тьмяна шкіра спини, застій і скутість",
-      "Тим, хто любить інтенсивніші техніки"
+      "Dull back skin, congestion and stiffness",
+      "Those who like more intense techniques"
     ],
     "effects": [
-      "Гладка й свіжа шкіра",
-      "Тепло та зняття напруги в спині"
+      "Smoother, fresher skin",
+      "Warmth and relief of back tension"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Алергія на мед і продукти бджільництва",
-      "Підвищена чутливість шкіри, куперозу"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Allergy to honey or bee products",
+      "Very sensitive skin or couperose"
     ],
     "preparation": [
-      "Повідомте майстра про травми, алергії та самопочуття",
-      "Не епілюйте й не скрабуйте спину за добу до сеансу"
+      "Tell the master about injuries, allergies and how you feel",
+      "Do not wax or scrub your back the day before"
     ],
     "aftercare": [
-      "Не наносіть сильні скраби чи відбілювачі на шкіру 24 години",
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Побудьте в теплі й не виходьте на протяг одразу після сеансу"
+      "Avoid strong scrubs or bleaches on the skin for 24 hours",
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "Stay warm and avoid drafts right after the session"
     ]
   },
-  "Баночний масаж": {
-    "goal": "Силіконові або скляні банки створюють легке розрідження: кров приливає до м’язів, спина стає теплою й рухливою.",
+  "Cupping massage": {
+    "goal": "Silicone or glass cups create gentle suction: blood flows to the muscles and the back feels warm and mobile.",
     "forWhom": [
-      "Біль і напруга в спині між лопатками",
-      "Відновлення після тренувань"
+      "Pain and tension between the shoulder blades",
+      "Recovery after workouts"
     ],
     "effects": [
-      "Розігрів і розслаблення м’язів",
-      "Покращення кровообігу"
+      "Warm, relaxed muscles",
+      "Better circulation"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Схильність до синців, порушення згортання крові",
-      "Туберкульоз, шкірні висипання, родимки в зоні банок"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Easy bruising or blood-clotting disorders",
+      "Tuberculosis, skin rashes, moles in the cupping area"
     ],
     "preparation": [
-      "Не їжте щільно за 1–1,5 год до сеансу",
-      "Знайте: можуть залишитися круглі сліди, зазвичай вони зникають за 3–7 днів"
+      "Do not eat a heavy meal 1–1.5 hours before the session",
+      "Know that round marks may remain; they usually fade within 3–7 days"
     ],
     "aftercare": [
-      "Побудьте в теплі й не виходьте на протяг одразу після сеансу",
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Не загоряйте й не відвідуйте сауну, поки сліди не зникнуть"
+      "Stay warm and avoid drafts right after the session",
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "Do not sunbathe or visit a sauna until the marks have faded"
     ]
   },
-  "Масаж стоп": {
-    "goal": "На стопах багато чутливих точок: масаж знімає втому після дня на ногах і заспокоює всю нервову систему.",
+  "Foot massage": {
+    "goal": "The feet are full of sensitive points: the massage relieves tiredness after a day on your feet and calms the whole nervous system.",
     "forWhom": [
-      "Довгий день на ногах, незручне взуття",
-      "Холодні ноги, поганий сон"
+      "A long day on your feet, uncomfortable shoes",
+      "Cold feet, poor sleep"
     ],
     "effects": [
-      "Зняття втоми з ніг",
-      "Спокій і кращий сон"
+      "Relief from tired legs",
+      "Calm and better sleep"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Грибкові ураження стоп, рани й мозолі в запаленні",
-      "Тромбоз глибоких вен ніг"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Fungal foot infections, wounds or inflamed corns",
+      "Deep vein thrombosis of the legs"
     ],
     "preparation": [
-      "Помийте ноги теплою водою перед сеансом",
-      "Повідомте майстра про травми, алергії та самопочуття"
+      "Wash your feet with warm water before the session",
+      "Tell the master about injuries, allergies and how you feel"
     ],
     "aftercare": [
-      "Одягніть теплі шкарпетки, щоб зберегти тепло",
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Перші півгодини уникайте швидкої ходьби й важкого взуття"
+      "Put on warm socks to keep the warmth",
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "For the first half hour avoid brisk walking and heavy shoes"
     ]
   },
-  "Тайський масаж": {
-    "goal": "Майстер плавно розтягує тіло й працює на точках тиском рук, ліктів і стоп. Це активна техніка, після якої з’являється бадьорість.",
+  "Thai massage": {
+    "goal": "The therapist gently stretches your body and works pressure points with hands, elbows and feet. It is an active technique that leaves you energised.",
     "forWhom": [
-      "Скутість у спині, стегнах і плечах",
-      "Тим, хто не любить олію на шкірі"
+      "Stiff back, hips and shoulders",
+      "Those who dislike oil on the skin"
     ],
     "effects": [
-      "Більша гнучкість і рухливість суглобів",
-      "Бадьорість і легкість у тілі"
+      "More flexibility and joint mobility",
+      "Energy and lightness in the body"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Остеопороз, гострі болі в суглобах і хребті",
-      "Нещодавні операції та травми"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Osteoporosis, acute joint or spine pain",
+      "Recent surgery or injuries"
     ],
     "preparation": [
-      "Не їжте щільно за 1–1,5 год до сеансу",
-      "Одягніть вільний одяг, у якому зручно розтягуватися (надаємо за потреби)"
+      "Do not eat a heavy meal 1–1.5 hours before the session",
+      "Wear loose clothes you can stretch in (we can provide some)"
     ],
     "aftercare": [
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "Наступного дня можливе легке «приємне» м’язове відчуття, це нормально",
-      "Дайте тілу відпочити: не плануйте тренувань, сауни чи важких справ у цей день"
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "A mild “good ache” the next day is normal",
+      "Let your body rest: no workouts, sauna or heavy tasks on the same day"
     ]
   },
-  "Масаж голови": {
-    "goal": "Повільні рухи пальців по шкірі голови, скронях і потилиці заспокоюють і допомагають заснути.",
+  "Head massage": {
+    "goal": "Slow finger movements over the scalp, temples and the back of the head calm you and help you fall asleep.",
     "forWhom": [
-      "Головний біль від напруги, безсоння",
-      "Перевтома, довгі години за екраном"
+      "Tension headaches, insomnia",
+      "Overwork, long hours at a screen"
     ],
     "effects": [
-      "Розслаблення шкіри голови й обличчя",
-      "Спокій і м’який перехід до сну"
+      "A relaxed scalp and face",
+      "Calm and a gentle path to sleep"
     ],
     "contraindications": [
-      "Підвищена температура, гострі інфекційні та запальні хвороби",
-      "Відкриті рани, дерматити, грибкові та інші шкірні ураження в зоні масажу",
-      "Тромбоз, гострий тромбофлебіт",
-      "Онкологічні захворювання - лише з дозволу лікаря",
-      "Вагітність - потрібна консультація лікаря й майстра",
-      "Рани, запалення, педикульоз на шкірі голови",
-      "Гострий головний біль невідомого походження, мігрень у гострий період"
+      "High temperature, acute infectious and inflammatory diseases",
+      "Open wounds, dermatitis, fungal and other skin lesions in the massage area",
+      "Thrombosis, acute thrombophlebitis",
+      "Oncological diseases: only with a doctor's approval",
+      "Pregnancy: consult a doctor and the master first",
+      "Wounds, inflammation or lice on the scalp",
+      "Acute headache of unknown cause, migraine attack"
     ],
     "preparation": [
-      "Розпустіть волосся, зніміть заколки й резинки",
-      "Вимкніть звук телефона й дайте собі час без поспіху"
+      "Let your hair down and remove clips and bands",
+      "Silence your phone and give yourself time without rushing"
     ],
     "aftercare": [
-      "Не мийте голову 2–3 години, якщо використовували олію",
-      "Випийте склянку теплої води: так легше виводяться продукти обміну",
-      "За можливості відпочиньте 10–15 хв у тиші"
+      "Do not wash your hair for 2–3 hours if oil was used",
+      "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+      "If you can, rest quietly for 10–15 minutes"
     ]
   }
 };
-export const serviceAftercare: Record<string, string[]> = {
-  "Класичний масаж спини": [
-    "Випийте склянку теплої води: так легше виводяться продукти обміну",
-    "Дайте тілу відпочити: не плануйте тренувань, сауни чи важких справ у цей день",
-    "Легка прогулянка або розтяжка наступного дня закріпить ефект"
+
+export const SERVICE_AFTERCARE: Record<string, string[]> = {
+  "Classic back massage": [
+    "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+    "Let your body rest: no workouts, sauna or heavy tasks on the same day",
+    "A light walk or stretching the next day will lock in the effect"
   ],
-  "Антицелюлітний масаж": [
-    "Випийте склянку теплої води: так легше виводяться продукти обміну",
-    "Не загоряйте й не відвідуйте солярій 24 години, шкіра чутлива",
-    "Для кращого результату поєднуйте курс із рухом і збалансованим харчуванням"
+  "Anti-cellulite massage": [
+    "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+    "No sunbathing or tanning bed for 24 hours: the skin is sensitive",
+    "For the best result combine the course with exercise and balanced eating"
   ],
-  "Спортивний масаж": [
-    "Випийте склянку теплої води: так легше виводяться продукти обміну",
-    "Побудьте в теплі й не охолоджуйте м’язи відразу",
-    "Не робіть максимальних навантажень у наступні 12–24 години"
+  "Sports massage": [
+    "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+    "Stay warm and do not let your muscles cool down at once",
+    "Avoid maximum effort for the next 12–24 hours"
   ],
-  "Релакс з ароматерапією": [
-    "Випийте склянку теплої води: так легше виводяться продукти обміну",
-    "Не плануйте складних справ: дайте нервовій системі заспокоїтися",
-    "Лягайте спати раніше: ефект для сну найсильніший у цей вечір"
+  "Aromatherapy relax": [
+    "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+    "Do not plan demanding tasks: let your nervous system settle",
+    "Go to bed early: the effect on sleep is strongest that evening"
   ],
-  "Масаж обличчя": [
-    "Не наносіть декоративну косметику 2–3 години",
-    "Використайте м’який зволожувальний крем і SPF вдень",
-    "Випийте склянку теплої води: так легше виводяться продукти обміну"
+  "Facial massage": [
+    "Do not apply makeup for 2–3 hours",
+    "Use a gentle moisturiser and SPF during the day",
+    "Drink a glass of warm water: it helps your body flush out metabolic by-products"
   ]
 };
-export const genericAftercare: string[] = [
-  "Випийте склянку теплої води: так легше виводяться продукти обміну",
-  "Дайте тілу відпочити: не плануйте тренувань, сауни чи важких справ у цей день",
-  "Якщо відчули запаморочення чи дискомфорт, розкажіть майстрові"
+
+export const GENERIC_AFTERCARE: string[] = [
+  "Drink a glass of warm water: it helps your body flush out metabolic by-products",
+  "Let your body rest: no workouts, sauna or heavy tasks on the same day",
+  "If you feel dizzy or uncomfortable, tell your therapist"
 ];
-export type CareRoutine = {
+
+export interface ICareRoutine {
   title: string;
   morning: string[];
   evening: string[];
@@ -271,101 +275,104 @@ export type CareRoutine = {
   howTo?: string[];
   howToNote?: string;
   shop: "oil" | "candle" | "self_massage";
-};
-const routines: Record<string, CareRoutine> = {
+}
+
+const ROUTINES: Record<string, ICareRoutine> = {
   "face": {
-    "title": "Домашня рутина для обличчя",
+    "title": "Home routine for your face",
     "morning": [
-      "Вмийтеся прохолодною водою й проведіть ролером 2–3 хв від центру обличчя до скронь",
-      "Нанесіть зволожувальний крем і SPF"
+      "Rinse with cool water and glide a roller over your face for 2–3 min, from the centre to the temples",
+      "Apply a moisturiser and SPF"
     ],
     "evening": [
-      "Очистьте шкіру, нанесіть 3–4 краплі олії й виконайте масаж гуаша 5–7 хв",
-      "У день процедури не наносьте кислоти й скраби"
+      "Cleanse your skin, apply 3–4 drops of oil and do a 5–7 min gua sha massage",
+      "On the day of the procedure skip acids and scrubs"
     ],
     "shop": "self_massage",
-    "howToTitle": "Як користуватися гуаша й олією вдома",
+    "howToTitle": "How to use gua sha and oil at home",
     "howTo": [
-      "Очистьте обличчя й нанесіть 3–4 краплі олії (жожоба або мигдалева): скребок має ковзати, а не тягнути шкіру",
-      "Тримайте гуаша під кутом близько 15° до шкіри й рухайтеся легко, без сильного тиску",
-      "Рухайтеся від центру обличчя до скронь, а по шиї вниз до ключиць, по 5–6 разів на кожну зону",
-      "Закінчіть легкими погладжуваннями долонями й нанесіть крем",
-      "Достатньо 5–7 хв, 3–4 рази на тиждень: так ефект сеансів триває довше"
+      "Cleanse your face and apply 3–4 drops of oil (jojoba or almond): the tool should glide, not drag the skin",
+      "Hold the gua sha at about 15° to the skin and move lightly, without pressing hard",
+      "Move from the centre of the face towards the temples and down the neck to the collarbones, 5–6 strokes per area",
+      "Finish with light palm strokes and apply a cream",
+      "5–7 minutes, 3–4 times a week is enough to make the effect of your sessions last longer"
     ],
-    "howToNote": "Не масажуйте запалені прищі, свіжі подряпини й опіки. Шкіра має бути чистою, а інструмент охайним: протирайте його після кожного використання."
+    "howToNote": "Do not massage inflamed pimples, fresh scratches or burns. Skin should be clean and the tool tidy: wipe it after each use."
   },
   "head": {
-    "title": "Домашній догляд за шкірою голови",
+    "title": "Home scalp care",
     "morning": [
-      "Розчешіть волосся масажною щіткою 2–3 хв: вона розбуджує кровообіг"
+      "Brush your hair with a massage brush for 2–3 min: it wakes up circulation"
     ],
     "evening": [
-      "Нанесіть кілька крапель олії на шкіру голови й масажуйте подушечками пальців по колу 3–5 хв",
-      "Змийте олію через 1–2 години або залиште на ніч під рушником, якщо немає алергії"
+      "Apply a few drops of oil to the scalp and massage in circles with your fingertips for 3–5 min",
+      "Wash the oil out after 1–2 hours, or leave it overnight under a towel if you have no allergy"
     ],
     "shop": "oil",
-    "howToTitle": "Що використовувати для шкіри голови",
+    "howToTitle": "What to use for your scalp",
     "howTo": [
-      "Подушечки пальців або м’який силіконовий масажер: без нігтів і без сильного тиску",
-      "Олія жожоба підійде для жирної шкіри голови, мигдалева для сухої, а лавандова допоможе розслабитися перед сном",
-      "Рухайтеся від лінії росту волосся до потилиці повільними колами",
-      "Достатньо 5 хв, 3–4 рази на тиждень"
+      "Fingertips or a soft silicone massager: no nails and no hard pressure",
+      "Jojoba oil suits an oily scalp, almond a dry one, and lavender helps you unwind before bed",
+      "Work from the hairline towards the back of the head in slow circles",
+      "5 minutes, 3–4 times a week is enough"
     ],
-    "howToNote": "Не масажуйте шкіру голови при ранах, подразненні чи педикульозі. Перед першим застосуванням олії перевірте реакцію на ділянці шкіри."
+    "howToNote": "Do not massage the scalp with wounds, irritation or lice. Test an oil on a small patch of skin first."
   },
   "body": {
-    "title": "Домашня рутина між сеансами",
+    "title": "Your routine between sessions",
     "morning": [
-      "Зробіть 5 хв легкої розминки плечей, шиї й спини",
-      "Випийте склянку води перед роботою"
+      "Do 5 minutes of light shoulder, neck and back mobility",
+      "Drink a glass of water before work"
     ],
     "evening": [
-      "Тепла ванна або душ 10 хв, потім легка розтяжка",
-      "Скористайтеся роликом чи м’ячиком на напружених місцях: 1–2 хв на точку, без різкого болю"
+      "A warm bath or shower for 10 min, then gentle stretching",
+      "Use a roller or ball on tight spots: 1–2 min per spot, never to sharp pain"
     ],
     "shop": "self_massage"
   },
   "calm": {
-    "title": "Вечірня рутина для спокою",
+    "title": "Evening routine for calm",
     "morning": [
-      "Не поспішайте зранку: 5 хв глибокого дихання перед телефоном"
+      "Do not rush the morning: 5 min of deep breathing before your phone"
     ],
     "evening": [
-      "Запаліть свічку з лавандою й вимкніть екрани за 30 хв до сну",
-      "Нанесіть олію на шкіру й обережно розітріть плечі та шию"
+      "Light a lavender candle and turn off screens 30 min before bed",
+      "Apply oil to your skin and gently rub your shoulders and neck"
     ],
     "shop": "candle"
   },
   "legs": {
-    "title": "Домашня рутина для ніг",
+    "title": "Home routine for your legs",
     "morning": [
-      "Склянка теплої води й 5 хв легкої зарядки",
-      "Прокатайте м’ячик під стопою 1–2 хв перед тим, як вдягти взуття"
+      "A glass of warm water and 5 min of light exercise",
+      "Roll a ball under each foot for 1–2 min before putting on shoes"
     ],
     "evening": [
-      "Тепла ванночка для ніг на 10 хв",
-      "Легкий масаж ніг долонями знизу вгору з олією 5 хв, потім підніміть ноги на 10 хв"
+      "A warm foot bath for 10 min",
+      "Light leg massage with oil, palms moving upward, for 5 min, then raise your legs for 10 min"
     ],
     "shop": "oil"
   }
 };
-const routineOf: Record<string, string> = {
-  "Масаж обличчя": "face",
-  "Масаж голови": "head",
-  "Класичний масаж спини": "body",
-  "Спортивний масаж": "body",
-  "Антицелюлітний масаж": "legs",
-  "Масаж шийно-комірцевої зони": "body",
-  "Баночний масаж": "body",
-  "Тайський масаж": "body",
-  "Релакс з ароматерапією": "calm",
-  "Масаж гарячим камінням": "calm",
-  "Медовий масаж": "calm",
-  "Масаж стоп": "legs",
-  "Лімфодренажний масаж": "legs"
+
+const ROUTINE_OF: Record<string, string> = {
+  "Facial massage": "face",
+  "Head massage": "head",
+  "Classic back massage": "body",
+  "Sports massage": "body",
+  "Anti-cellulite massage": "legs",
+  "Neck and shoulder massage": "body",
+  "Cupping massage": "body",
+  "Thai massage": "body",
+  "Aromatherapy relax": "calm",
+  "Hot stone massage": "calm",
+  "Honey massage": "calm",
+  "Foot massage": "legs",
+  "Lymphatic drainage massage": "legs"
 };
 
-export function routineFor(serviceName: string): CareRoutine | null {
-  const key = routineOf[serviceName];
-  return key ? routines[key] : null;
+export function routineFor(serviceName: string): ICareRoutine | null {
+  const key = ROUTINE_OF[serviceName];
+
+  return key ? ROUTINES[key] : null;
 }

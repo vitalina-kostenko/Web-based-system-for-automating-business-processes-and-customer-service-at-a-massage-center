@@ -8,7 +8,7 @@ import {
   isEncrypted,
   needsReencryption,
   reencryptField,
-} from "../src/shared/services/crypto/field-crypto.util";
+} from "@/shared/services/crypto/field-crypto.util";
 
 const KEY_A = "7f3a9c1e5b2d8f4a6c0e9b1d3f5a7c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a";
 const KEY_B = "c4e1a7f3092b5d8e6a1c3f5b7d9e0a2c4e6b8d1f3a5c7e9b0d2f4a6c8e1b3d5f";

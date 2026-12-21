@@ -1,6 +1,17 @@
-import { PayPage } from "@/modules/pay";
+import type { FC } from "react";
+import { PayModule } from "@/modules/pay";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <PayPage id={id} />;
+// interface
+interface IProps {
+  params: Promise<{ id: string }>;
 }
+
+// page
+const Page: FC<Readonly<IProps>> = async (props) => {
+  const { params } = props;
+  const { id } = await params;
+
+  return <PayModule id={id} />;
+};
+
+export default Page;

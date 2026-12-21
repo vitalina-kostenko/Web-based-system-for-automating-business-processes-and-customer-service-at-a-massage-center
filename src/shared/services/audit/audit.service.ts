@@ -6,6 +6,7 @@ export type AuditActor = { id?: string | null; name?: string; role?: string } | 
 
 export function sanitizeDetails(details: Record<string, unknown>): Record<string, unknown> {
   const blocked = /pass|secret|token|code|card|cvv|key/i;
+
   return Object.fromEntries(
     Object.entries(details)
       .filter(([key]) => !blocked.test(key))

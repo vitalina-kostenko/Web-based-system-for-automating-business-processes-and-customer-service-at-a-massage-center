@@ -1,1 +1,1 @@
-export * from "./shop.page";
+export { default as ShopModule } from "@/modules/shop/shop.module";

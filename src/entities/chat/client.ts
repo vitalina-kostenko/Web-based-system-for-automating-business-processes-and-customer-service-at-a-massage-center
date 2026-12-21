@@ -1,1 +1,1 @@
-export { MESSAGE_MAX } from "./lib/access.util";
+export { MESSAGE_MAX } from "@/entities/chat/lib/access.util";

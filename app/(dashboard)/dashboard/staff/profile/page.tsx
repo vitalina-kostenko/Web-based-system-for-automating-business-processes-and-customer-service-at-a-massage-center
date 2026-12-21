@@ -1,3 +1,8 @@
-import { OwnMasterProfilePage } from "@/modules/master-profile-edit";
+import { MasterProfileEditModule } from "@/modules/master-profile-edit";
 
-export default OwnMasterProfilePage;
+// page
+const Page = () => {
+  return <MasterProfileEditModule variant="own" />;
+};
+
+export default Page;

@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeReliability, isLateCancel } from "../src/entities/appointment/lib/reliability.util";
-import { cancellationOutcome, isFreeFirstVisit, noShowOutcome, paymentOptions } from "../src/entities/appointment/lib/payment-rules.util";
-import { packageSavings, sessionsCount } from "../src/entities/package/lib/package.util";
-import { topupBonus } from "../src/entities/wallet/lib/topup.util";
-import { summarizeClients } from "../src/entities/appointment/lib/clients.util";
-import type { AppointmentStatus, AppointmentView } from "../src/entities/appointment/model/appointment.types";
+import { computeReliability, isLateCancel } from "@/entities/appointment/lib/reliability.util";
+import { cancellationOutcome, isFreeFirstVisit, noShowOutcome, paymentOptions } from "@/entities/appointment/lib/payment-rules.util";
+import { packageSavings, sessionsCount } from "@/entities/package/lib/package.util";
+import { topupBonus } from "@/entities/wallet/lib/topup.util";
+import { summarizeClients } from "@/entities/appointment/lib/clients.util";
+import type { AppointmentStatus, IAppointmentView } from "@/entities/appointment/model/appointment.types";
 
 const now = new Date("2026-12-19T12:00:00Z");
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000);
@@ -185,7 +185,7 @@ test("бонус: до 3000 ₴ немає, від 3000 ₴ +5% з округл�
 });
 
 test("клієнти: неявка не рахується як візит, рейтинг рахується", () => {
-  const row = (status: AppointmentStatus): AppointmentView => ({
+  const row = (status: AppointmentStatus): IAppointmentView => ({
     id: Math.random().toString(36), clientId: "c", serviceId: "s", masterId: "m", clientName: "К", clientEmail: "k@x", serviceName: "М", masterName: "О",
     startsAt: daysAgo(3), endsAt: daysAgo(3), status, price: 800, paymentStatus: "paid", paymentMethod: "wallet", arrivedLate: false, lateCancel: false,
   });

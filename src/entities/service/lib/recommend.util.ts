@@ -1,41 +1,44 @@
+import { translate } from "@/shared/i18n/translate.util";
 import { CONSULTATION_TAG, type Intensity, type WellnessGoal } from "@/shared/constants/wellness.constants";
 
 // interface
-export type RecommendableService = { id: string; name: string; category: string; tags: string[] };
-export type Recommendation<T extends RecommendableService> = {
+export interface IRecommendableService { id: string; name: string; category: string; tags: string[] }
+
+export interface IRecommendation<T extends IRecommendableService> {
   service: T;
   score: number;
   matchedGoals: WellnessGoal[];
   intensityMatch: boolean;
-};
-
-const categoryTags: Record<string, string[]> = {
-  Класичний: ["pain", "stress", "medium"],
-  Спорт: ["recovery", "pain", "strong"],
-  Релаксація: ["stress", "sleep", "soft"],
-  Догляд: ["skin", "stress", "soft"],
-  Корекція: ["skin", "strong"],
-};
-
-export function effectiveTags(service: RecommendableService) {
-  return service.tags.length ? service.tags : (categoryTags[service.category] ?? []);
 }
 
-export function isConsultation(service: RecommendableService) {
+const CATEGORY_TAGS: Record<string, string[]> = {
+  Classic: ["pain", "stress", "medium"],
+  Sport: ["recovery", "pain", "strong"],
+  Relaxation: ["stress", "sleep", "soft"],
+  Care: ["skin", "stress", "soft"],
+  Correction: ["skin", "strong"],
+};
+
+export function effectiveTags(service: IRecommendableService) {
+  return service.tags.length ? service.tags : (CATEGORY_TAGS[translate("en", service.category)] ?? []);
+}
+
+export function isConsultation(service: IRecommendableService) {
   return service.tags.includes(CONSULTATION_TAG);
 }
 
-export function recommendServices<T extends RecommendableService>(
+export function recommendServices<T extends IRecommendableService>(
   services: T[],
   answers: { goals: WellnessGoal[]; intensity: Intensity },
   limit = 3,
-): Recommendation<T>[] {
+): IRecommendation<T>[] {
   return services
     .filter((service) => !isConsultation(service))
     .map((service) => {
       const tags = effectiveTags(service);
       const matchedGoals = answers.goals.filter((goal) => tags.includes(goal));
       const intensityMatch = tags.includes(answers.intensity);
+
       return { service, matchedGoals, intensityMatch, score: matchedGoals.length * 2 + (intensityMatch ? 1 : 0) };
     })
     .filter((item) => item.matchedGoals.length > 0)

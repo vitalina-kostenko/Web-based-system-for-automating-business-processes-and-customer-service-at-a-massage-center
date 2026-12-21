@@ -1,1 +1,1 @@
-export * from "./habits.page";
+export { default as HabitsModule } from "@/modules/habits/habits.module";

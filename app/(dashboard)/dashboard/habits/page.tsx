@@ -1,3 +1,3 @@
-import { HabitsPage } from "@/modules/habits";
+import { HabitsModule } from "@/modules/habits";
 
-export default HabitsPage;
+export default HabitsModule;

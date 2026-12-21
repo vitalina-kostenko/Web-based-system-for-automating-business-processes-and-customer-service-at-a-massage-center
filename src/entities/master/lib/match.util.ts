@@ -1,6 +1,6 @@
 import type { PainFocus, WellnessGoal } from "@/shared/constants/wellness.constants";
 
-export const goalToFocus: Record<WellnessGoal, PainFocus[]> = {
+export const GOAL_TO_FOCUS: Record<WellnessGoal, PainFocus[]> = {
   pain: ["lower_back", "neck", "posture", "joints"],
   stress: ["stress", "headache"],
   recovery: ["sports", "rehab"],
@@ -9,14 +9,15 @@ export const goalToFocus: Record<WellnessGoal, PainFocus[]> = {
 };
 
 // interface
-type Candidate = { id: string; painFocus: string[]; experienceYears: number; locationId: string | null };
+interface ICandidate { id: string; painFocus: string[]; experienceYears: number; locationId: string | null }
 
-export function matchMasters<T extends Candidate>(
+export function matchMasters<T extends ICandidate>(
   masters: T[],
   input: { goals: WellnessGoal[]; locationId: string | null; ratings?: Map<string, { average: number }> },
   limit = 3,
 ) {
-  const wanted = new Set(input.goals.flatMap((g) => goalToFocus[g]));
+  const wanted = new Set(input.goals.flatMap((g) => GOAL_TO_FOCUS[g]));
+
   return masters
     .filter((m) => !input.locationId || m.locationId === input.locationId)
     .map((m) => ({ master: m, score: m.painFocus.filter((f) => wanted.has(f as PainFocus)).length }))

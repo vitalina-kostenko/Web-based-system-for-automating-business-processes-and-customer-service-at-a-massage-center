@@ -1,3 +1,3 @@
-import { AdminTeamPage } from "@/modules/admin-team";
+import { AdminTeamModule } from "@/modules/admin-team";
 
-export default AdminTeamPage;
+export default AdminTeamModule;

@@ -1,1 +1,1 @@
-export * from "./calendar.page";
+export { default as CalendarModule } from "@/modules/calendar/calendar.module";

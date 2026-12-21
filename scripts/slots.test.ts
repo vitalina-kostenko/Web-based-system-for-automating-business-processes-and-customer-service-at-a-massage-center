@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getFreeSlots, overlaps } from "../src/entities/appointment/lib/slots.util";
+import { getFreeSlots, overlaps } from "@/entities/appointment/lib/slots.util";
 
 const day = "2099-01-10";
 const at = (h: number, m = 0) => new Date(`${day}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`);

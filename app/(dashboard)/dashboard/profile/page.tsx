@@ -1,3 +1,3 @@
-import { ProfilePage } from "@/modules/profile";
+import { ProfileModule } from "@/modules/profile";
 
-export default ProfilePage;
+export default ProfileModule;

@@ -1,139 +1,138 @@
 // constant
-export type ProductInfo = { composition: string; origin: string; usage: string; caution?: string };
+export interface IProductInfo { composition: string; origin: string; usage: string; caution?: string }
 
-// Demo data for the demo sponsor's catalogue: composition, origin and use of each product.
-export const productInfo: Record<string, ProductInfo> = {
+export const PRODUCT_INFO: Record<string, IProductInfo> = {
   "p-oil-almond": {
-    "composition": "100% солодка мигдалева олія холодного віджиму.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Нанесіть 1–2 пробірки на долоні, зігрійте й розподіліть по шкірі легкими рухами.",
-    "caution": "Тільки зовнішньо. Перед першим застосуванням перевірте реакцію на малій ділянці шкіри; уникайте очей і слизових."
+    "composition": "100% cold-pressed sweet almond oil.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Warm 1–2 pumps between your palms and spread over the skin in light strokes.",
+    "caution": "For external use only. Patch-test on a small area first and avoid eyes and mucous membranes."
   },
   "p-oil-lavender": {
-    "composition": "Мигдалева олія, ефірна олія лаванди (1,5%).",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Підходить для вечірнього масажу плечей, шиї й стоп. Можна додати кілька крапель у теплу ванну.",
-    "caution": "Тільки зовнішньо. Перед першим застосуванням перевірте реакцію на малій ділянці шкіри; уникайте очей і слизових."
+    "composition": "Almond oil with lavender essential oil (1.5%).",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Good for an evening massage of shoulders, neck and feet. A few drops can go into a warm bath.",
+    "caution": "For external use only. Patch-test on a small area first and avoid eyes and mucous membranes."
   },
   "p-oil-arnica": {
-    "composition": "Соняшникова й оливкова олії, екстракт арніки, олія розмарину.",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Втирайте в напружені м’язи перед або після тренування, 2–3 хв.",
-    "caution": "Не наносити на подряпини й подразнену шкіру. Не використовувати при алергії на айстрові."
+    "composition": "Sunflower and olive oils, arnica extract, rosemary oil.",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Rub into tense muscles before or after exercise for 2–3 min.",
+    "caution": "Do not apply to scratches or irritated skin. Avoid if allergic to the daisy family."
   },
   "p-oil-coconut": {
-    "composition": "100% фракціонована кокосова олія.",
-    "origin": "Ручна робота, імпорт із Азії, постачає «Лісова аптека»",
-    "usage": "Підійде для масажу тіла й стоп; після масажу залишок можна промокнути рушником.",
-    "caution": "Тільки зовнішньо. Перед першим застосуванням перевірте реакцію на малій ділянці шкіри; уникайте очей і слизових."
+    "composition": "100% fractionated coconut oil.",
+    "origin": "Handmade, imported from Asia, supplied by “Forest Pharmacy”",
+    "usage": "Suits body and foot massage; blot any excess with a towel afterwards.",
+    "caution": "For external use only. Patch-test on a small area first and avoid eyes and mucous membranes."
   },
   "p-oil-eucalyptus": {
-    "composition": "Олія виноградних кісточок, ефірна олія евкаліпта (1%).",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Використовуйте для бадьорого масажу шиї, плечей і спини вранці або перед активним днем.",
-    "caution": "Не наносити на обличчя дітям до 6 років. При астмі спершу порадьтесь із лікарем."
+    "composition": "Grapeseed oil with eucalyptus essential oil (1%).",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Use for an invigorating neck, shoulder and back massage in the morning or before an active day.",
+    "caution": "Do not apply to the faces of children under 6. If you have asthma, consult a doctor first."
   },
   "p-oil-orange": {
-    "composition": "Олія виноградних кісточок, ефірні олії солодкого апельсина та бергамоту.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Для ароматерапевтичного масажу й вечірнього розслаблення.",
-    "caution": "Бергамот може підвищувати чутливість до сонця: не виходьте під пряме сонце 12 годин після нанесення."
+    "composition": "Grapeseed oil with sweet orange and bergamot essential oils.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "For aromatherapy massage and evening relaxation.",
+    "caution": "Bergamot can make skin sun-sensitive: avoid direct sun for 12 hours after use."
   },
   "p-oil-jojoba": {
-    "composition": "100% олія жожоба (рідкий віск), холодний віджим.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "2–3 краплі для обличчя або шкіри голови; ідеальна під гуаша й ролер.",
-    "caution": "Тільки зовнішньо. Перед першим застосуванням перевірте реакцію на малій ділянці шкіри; уникайте очей і слизових."
+    "composition": "100% cold-pressed jojoba oil (a liquid wax).",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "2–3 drops for the face or scalp; ideal under a gua sha or roller.",
+    "caution": "For external use only. Patch-test on a small area first and avoid eyes and mucous membranes."
   },
   "p-candle-soy": {
-    "composition": "Соєвий віск, бавовняний гніт, ароматична композиція кедра й ванілі.",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Перший раз горить 2–3 години, щоб віск розплавився рівномірно. Підрізайте гніт до 5 мм.",
-    "caution": "Не залишайте запалену свічку без нагляду, тримайте подалі від дітей, тварин і легкозаймистих речей."
+    "composition": "Soy wax, cotton wick, cedar and vanilla fragrance blend.",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Burn for 2–3 hours the first time so the wax melts evenly. Trim the wick to 5 mm.",
+    "caution": "Never leave a burning candle unattended; keep it away from children, pets and flammable items."
   },
   "p-candle-massage": {
-    "composition": "Соєвий віск, масло ши, масло какао, ефірні олії.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Запаліть на 15 хв, загасіть і крапніть теплим воском на шкіру, розтирайте. Температура близько 40 °C.",
-    "caution": "Перед нанесенням перевірте температуру воску на зап’ясті. Не використовуйте на обличчі."
+    "composition": "Soy wax, shea butter, cocoa butter, essential oils.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Burn for 15 min, extinguish and pour the warm wax onto the skin, then massage it in. About 40 °C.",
+    "caution": "Check the wax temperature on your wrist first. Do not use on the face."
   },
   "p-candle-lavender": {
-    "composition": "Соєвий віск, бавовняний гніт, ефірна олія лаванди.",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Запаліть за 30 хв до сну, поки читаєте чи робите самомасаж.",
-    "caution": "Не залишайте запалену свічку без нагляду, тримайте подалі від дітей, тварин і легкозаймистих речей."
+    "composition": "Soy wax, cotton wick, lavender essential oil.",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Light it 30 minutes before bed while you read or do a self-massage.",
+    "caution": "Never leave a burning candle unattended; keep it away from children, pets and flammable items."
   },
   "p-candle-pillar": {
-    "composition": "Соєвий і пальмовий віск, бавовняний гніт, аромат ванілі й сандалу.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Ставте на рівну термостійку підставку; горіння до 60 годин.",
-    "caution": "Не залишайте запалену свічку без нагляду, тримайте подалі від дітей, тварин і легкозаймистих речей."
+    "composition": "Soy and palm wax, cotton wick, vanilla and sandalwood fragrance.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Place on a flat, heat-resistant surface; burns for up to 60 hours.",
+    "caution": "Never leave a burning candle unattended; keep it away from children, pets and flammable items."
   },
   "p-candle-tea": {
-    "composition": "Парафіновий віск, алюмінієва гільза, бавовняний гніт.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Використовуйте в підсвічнику чи на підставці, 12 свічок у наборі.",
-    "caution": "Не залишайте запалену свічку без нагляду, тримайте подалі від дітей, тварин і легкозаймистих речей."
+    "composition": "Paraffin wax, aluminium cup, cotton wick.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Use in a holder or on a dish; 12 candles per set.",
+    "caution": "Never leave a burning candle unattended; keep it away from children, pets and flammable items."
   },
   "p-candle-gift": {
-    "composition": "Дві соєві свічки, мило ручної роботи (рослинні олії), крем для рук із маслом ши, плетений кошик.",
-    "origin": "Ручна робота, імпорт із Азії, постачає «Лісова аптека»",
-    "usage": "Готовий подарунок: можна додати листівку під час замовлення в центрі.",
-    "caution": "Не залишайте запалену свічку без нагляду, тримайте подалі від дітей, тварин і легкозаймистих речей."
+    "composition": "Two soy candles, handmade soap (plant oils), shea hand cream and a woven basket.",
+    "origin": "Handmade, imported from Asia, supplied by “Forest Pharmacy”",
+    "usage": "A ready-made gift: ask for a card when you pick it up at the centre.",
+    "caution": "Never leave a burning candle unattended; keep it away from children, pets and flammable items."
   },
   "p-diffuser": {
-    "composition": "Ароматична основа на рослинній базі, ефірні олії, ротангові тростинки.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Вставте тростинки у флакон; щодня перевертайте їх, щоб підсилити аромат.",
-    "caution": "Не залишайте поряд із відкритим вогнем. Не вживати всередину."
+    "composition": "Plant-based fragrance base, essential oils, rattan reeds.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Place the reeds in the bottle and flip them daily to boost the scent.",
+    "caution": "Keep away from open flames. Not for ingestion."
   },
   "p-roller": {
-    "composition": "Піна EVA середньої щільності, довжина 33 см.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Прокатуйте спину, стегна й литки 1–2 хв на зону; без різкого болю.",
-    "caution": "Не катайте по суглобах і попереку. При травмах спершу до лікаря."
+    "composition": "Medium-density EVA foam, 33 cm long.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Roll the back, thighs and calves for 1–2 min per area, never to sharp pain.",
+    "caution": "Do not roll over joints or the lower back. See a doctor first if injured."
   },
   "p-ball": {
-    "composition": "Натуральна гума з рельєфною поверхнею, діаметр 7 см.",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Притисніть м’ячик до стіни чи підлоги й плавно перекочуйте шию, лопатки або стопи."
+    "composition": "Natural rubber with a textured surface, 7 cm diameter.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Press the ball against a wall or floor and gently roll your neck, shoulder blades or feet over it."
   },
   "p-gua-sha": {
-    "composition": "Натуральний нефрит, полірований вручну.",
-    "origin": "Ручна робота, імпорт із Азії, постачає «Лісова аптека»",
-    "usage": "Наносьте з олією: рухи від центру обличчя до скронь, під кутом близько 15°.",
-    "caution": "Не масажуйте запалені прищі й подряпини. Протирайте після кожного використання."
+    "composition": "Natural jade, hand-polished.",
+    "origin": "Handmade, imported from Asia, supplied by “Forest Pharmacy”",
+    "usage": "Use with oil: stroke from the centre of the face towards the temples at about 15°.",
+    "caution": "Do not massage inflamed pimples or scratches. Wipe after each use."
   },
   "p-jade-roller": {
-    "composition": "Натуральний нефрит, металева рамка, дерев’яна ручка.",
-    "origin": "Ручна робота, імпорт із Азії, постачає «Лісова аптека»",
-    "usage": "Охолодіть у холодильнику й проведіть від центру обличчя до скронь 2–3 хв щоранку."
+    "composition": "Natural jade, metal frame, wooden handle.",
+    "origin": "Handmade, imported from Asia, supplied by “Forest Pharmacy”",
+    "usage": "Chill in the fridge and roll from the centre of the face towards the temples for 2–3 min each morning."
   },
   "p-wood-roller": {
-    "composition": "Липа без лаку, рифлена поверхня, довжина 30 см.",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Прокатуйте стегна, ікри й боки з олією, рухаючись до серця.",
-    "caution": "Не використовуйте при варикозі та синцях у зоні масажу."
+    "composition": "Untreated linden wood, ridged surface, 30 cm long.",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Roll over thighs, calves and sides with oil, moving towards the heart.",
+    "caution": "Do not use over varicose veins or bruises."
   },
   "p-robe": {
-    "composition": "100% бавовна, махра 380 г/м².",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Прання при 40 °C. Розміри S–XL: перед замовленням звіртайте зі своїм розміром."
+    "composition": "100% cotton terry, 380 gsm.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "Machine wash at 40 °C. Sizes S–XL: check your size before ordering."
   },
   "p-socks": {
-    "composition": "65% вовна, 30% бавовна, 5% еластан.",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Одягніть одразу після масажу, щоб ноги не мерзли. Прання при 30 °C."
+    "composition": "65% wool, 30% cotton, 5% elastane.",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Put them on right after your massage to keep your feet warm. Wash at 30 °C."
   },
   "p-towels": {
-    "composition": "100% бавовна, махра 500 г/м².",
-    "origin": "Імпорт із країн ЄС, постачає «Лісова аптека»",
-    "usage": "Набір із трьох: для рук, обличчя й тіла. Прання при 60 °C."
+    "composition": "100% cotton terry, 500 gsm.",
+    "origin": "Imported from the EU, supplied by “Forest Pharmacy”",
+    "usage": "A set of three: hand, face and bath towels. Wash at 60 °C."
   },
   "p-balm": {
-    "composition": "Вода, ментол, екстракт конюшини, арніка, гель алое.",
-    "origin": "Україна, виробництво партнера «Лісова аптека»",
-    "usage": "Тонкий шар на втомлені м’язи й суглоби, легко втирайте 1–2 хв; 2 рази на день.",
-    "caution": "Не наносити на слизові, рани й обличчя. Мийте руки після нанесення."
+    "composition": "Water, menthol, clover extract, arnica, aloe gel.",
+    "origin": "Ukraine, made by our partner “Forest Pharmacy”",
+    "usage": "Apply a thin layer to tired muscles and joints and rub in for 1–2 min; up to twice a day.",
+    "caution": "Keep away from mucous membranes, wounds and the face. Wash hands afterwards."
   }
 };

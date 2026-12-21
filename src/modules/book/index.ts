@@ -1,1 +1,1 @@
-export * from "./book.page";
+export { default as BookModule } from "@/modules/book/book.module";
