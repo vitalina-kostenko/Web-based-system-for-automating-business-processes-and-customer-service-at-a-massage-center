@@ -70,6 +70,7 @@ sequenceDiagram
 | [Architecture](Architecture) | stack, FSD layers, folder map, live sync, key engineering decisions |
 | [Booking Flow](Booking-Flow) | slots, the booking transaction, status machine, cancellation and no-show rules, loyalty |
 | [Payments and Wallet](Payments-and-Wallet) | wallet ledger, payment settlement, refunds, packages, shop orders |
+| [Payment Specification](Payment-Specification) | requirements, states, data, threats and acceptance checks of card payments |
 | [Database](Database) | full ER diagram, table groups, integrity rules |
 | [Security](Security) | defense in depth, sign-in with 2FA, rate limits, threat table |
 | [Encryption](Encryption) | field encryption v2, key derivation, AAD, rotation |

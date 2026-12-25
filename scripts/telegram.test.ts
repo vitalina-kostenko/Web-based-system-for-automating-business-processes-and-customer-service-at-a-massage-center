@@ -97,3 +97,38 @@ test("дати автозапису", () => {
   assert.deepEqual(bookingWindow("2026-12-01", now), { effective: "2026-12-20", due: true });
   assert.deepEqual(candidateDates("2026-12-30"), ["2026-12-30", "2026-12-31", "2027-01-01"]);
 });
+
+test("webhook: a registration without button presses is repaired, a correct one is left alone", async () => {
+  const { ensureWebhook } = await import("@/shared/services/telegram/webhook.service");
+  const saved = { token: process.env.TELEGRAM_BOT_TOKEN, secret: process.env.TELEGRAM_WEBHOOK_SECRET };
+  process.env.TELEGRAM_BOT_TOKEN = "test";
+  process.env.TELEGRAM_WEBHOOK_SECRET = "test";
+  const url = "https://calma.test/api/telegram/webhook";
+
+  const run = async (allowed_updates: string[], current = url) => {
+    const calls: { method: string; body?: Record<string, unknown> }[] = [];
+
+    const state = await ensureWebhook(async (method, body) => {
+      calls.push({ method, body });
+
+      return { ok: true, result: { url: current, allowed_updates } };
+    }, "https://calma.test");
+
+    return { state, set: calls.find((call) => call.method === "setWebhook")?.body };
+  };
+
+  try {
+    const old = await run(["message"]);
+    assert.equal(old.state, "repaired");
+    assert.deepEqual(old.set?.allowed_updates, ["message", "callback_query"]);
+    assert.equal((await run(["message", "callback_query"], "https://old.test/api/telegram/webhook")).state, "repaired");
+    const good = await run(["message", "callback_query"]);
+    assert.equal(good.state, "ok");
+    assert.equal(good.set, undefined);
+  } finally {
+    if (saved.token === undefined) delete process.env.TELEGRAM_BOT_TOKEN;
+    else process.env.TELEGRAM_BOT_TOKEN = saved.token;
+    if (saved.secret === undefined) delete process.env.TELEGRAM_WEBHOOK_SECRET;
+    else process.env.TELEGRAM_WEBHOOK_SECRET = saved.secret;
+  }
+});

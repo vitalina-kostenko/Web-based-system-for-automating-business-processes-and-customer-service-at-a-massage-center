@@ -15,7 +15,8 @@
    ```
    curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
      -d "url=https://<ваш-домен>/api/telegram/webhook" \
-     -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+     -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>" \
+     --data-urlencode 'allowed_updates=["message","callback_query"]'
    ```
 4. `vercel.json` запускає `/api/cron/daily` щодня о 05:00 UTC (на плані Hobby cron раз на день, цього достатньо).
 

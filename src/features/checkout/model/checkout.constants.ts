@@ -1,5 +1,7 @@
+import type { PaymentPurpose } from "@/entities/payment";
+
 // constant
-export const TITLES = {
+export const PAYMENT_TITLES: Record<PaymentPurpose, string> = {
   topup: "Wallet top-up",
   appointment: "Booking payment",
   package: "Package purchase",

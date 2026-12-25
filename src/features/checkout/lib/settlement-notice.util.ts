@@ -1,10 +1,10 @@
+import type { PaymentOutcome, PaymentPurpose } from "@/entities/payment";
+
 // interface
-type Purpose = "topup" | "appointment" | "package" | "support" | "order";
-type Outcome = "paid" | "failed" | "cancelled";
 export interface ISettlementNotice { title: string; body: string; link: string; linkLabel: string; rows: { label: string; value: string }[] }
 
 // constant
-const SUBJECTS: Record<Purpose, { what: string; link: string; linkLabel: string }> = {
+const SUBJECTS: Record<PaymentPurpose, { what: string; link: string; linkLabel: string }> = {
   topup: { what: "Wallet top-up", link: "/dashboard/wallet", linkLabel: "Open wallet" },
   appointment: { what: "Booking payment", link: "/dashboard/appointments", linkLabel: "My bookings" },
   package: { what: "Package purchase", link: "/dashboard/wallet", linkLabel: "My packages" },
@@ -13,7 +13,7 @@ const SUBJECTS: Record<Purpose, { what: string; link: string; linkLabel: string 
 };
 
 // utils
-export function settlementNotice(purpose: Purpose, outcome: Outcome, amount: number): ISettlementNotice {
+export function settlementNotice(purpose: PaymentPurpose, outcome: PaymentOutcome, amount: number): ISettlementNotice {
   const subject = SUBJECTS[purpose];
 
   const rows = [

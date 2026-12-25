@@ -112,4 +112,6 @@ The daily cron `/api/cron/daily` (protected with `CRON_SECRET`) sends:
    fetch('/api/telegram/setup',{method:'POST'}).then(r=>r.json()).then(console.log)
    ```
    This registers the webhook and sets the command menu and bot description. `GET` on the same address shows the webhook state.
+
+   The webhook must be subscribed to both `message` and `callback_query`; without the second one buttons in messages keep loading. The daily cron checks the address and the subscription and repairs them.
 3. The bot avatar is set manually: @BotFather → `/setuserpic`.

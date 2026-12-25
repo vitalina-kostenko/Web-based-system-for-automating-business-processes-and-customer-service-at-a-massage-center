@@ -31,4 +31,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   "account.2fa_disable": "2FA disabled",
   "account.export": "Personal data export",
   "payment.settled": "Payment completed",
+  "payment.declined": "Card declined",
+  "payment.paused": "Card payments paused",
+  "payment.tampered": "Payment data was changed",
+  "payment.mismatch": "Payment amount mismatch",
 };
