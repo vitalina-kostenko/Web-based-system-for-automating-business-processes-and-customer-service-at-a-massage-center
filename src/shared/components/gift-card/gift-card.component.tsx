@@ -54,8 +54,8 @@ const GiftCardComponent: FC<Readonly<IProps>> = (props) => {
         <p className="font-display text-4xl font-semibold tabular-nums sm:text-5xl">{formatPrice(amount)}</p>
       </div>
       <div className="relative max-w-[62%] space-y-1 py-4 text-sm">
-        {recipient && <p className="break-words text-base font-semibold">{recipient}</p>}
-        {message && <p className="break-words">{message}</p>}
+        {recipient && <p className="[overflow-wrap:anywhere] text-base font-semibold">{recipient}</p>}
+        {message && <p className="[overflow-wrap:anywhere]">{message}</p>}
       </div>
       <div className="relative flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <p className="font-mono text-base font-semibold tracking-wide sm:text-lg">{code}</p>

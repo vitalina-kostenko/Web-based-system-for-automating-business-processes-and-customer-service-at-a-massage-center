@@ -36,7 +36,7 @@ const BuyCertificateComponent = () => {
 
   // return
   return (
-    <Card as="section" className="grid items-start gap-8 lg:grid-cols-2">
+    <Card as="section" className="grid items-start gap-8 [&>*]:min-w-0 lg:grid-cols-2">
       <form className="space-y-5" onSubmit={submit}>
         <div>
           <h2 className="font-semibold">{t("Give a massage as a gift")}</h2>

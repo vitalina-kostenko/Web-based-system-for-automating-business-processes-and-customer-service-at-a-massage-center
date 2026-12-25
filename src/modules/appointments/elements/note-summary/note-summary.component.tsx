@@ -14,7 +14,7 @@ const NoteSummaryComponent: FC<Readonly<IProps>> = async (props) => {
     <div className="space-y-1 rounded-2xl bg-soft p-4 text-sm">
       <p className="font-medium">{t(title)}</p>
       {lines.map((line, index) => (
-        <p key={index} className="whitespace-pre-line break-words text-muted">{line}</p>
+        <p key={index} className="whitespace-pre-line [overflow-wrap:anywhere] text-muted">{line}</p>
       ))}
     </div>
   );

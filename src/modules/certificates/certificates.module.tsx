@@ -29,7 +29,7 @@ const CertificatesModule = async () => {
           <Card as="ul" className="divide-y divide-border p-0">
             {bought.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-sm">
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <span className="block font-medium">{formatPrice(item.amount)}{item.recipient && ` · ${item.recipient}`}</span>
                   <span className="block text-muted">{item.createdAt.toLocaleDateString(LOCALE_TAGS[locale])}</span>
                 </span>

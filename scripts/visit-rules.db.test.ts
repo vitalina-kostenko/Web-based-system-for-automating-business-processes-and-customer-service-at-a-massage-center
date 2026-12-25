@@ -352,3 +352,15 @@ test("the remainder is not returned for a changed balance, a wrong amount, an ow
   const debtor = await newUser(-100);
   assert.equal((await returnBalance(owner, { ...base, userId: debtor.id, expected: -100, paid: 0 })).ok, false);
 });
+
+test("a refused booking does not use up the promo code", async () => {
+  const poor = await newUser(10);
+  const before = await usedCount();
+  const date = dateIn(13);
+  const request = { masterId: ids.master, serviceId: ids.service, date, startsAt: at(date, 9), promoCode: CODE };
+  assert.equal((await bookAppointment(poor, { ...request, paymentMethod: "wallet" })).ok, false, "not enough money");
+  assert.equal(await usedCount(), before);
+  assert.equal(await getBalance(poor.id), 10);
+  const booked = await bookAppointment(poor, { ...request, paymentMethod: "onsite" });
+  assert.equal(booked.ok, true, "the code still works for the next attempt");
+});

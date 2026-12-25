@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { findFreeSlots } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { addTimeOff, removeTimeOff } from "@/features/manage-schedule/api/time-off.service";
@@ -11,6 +12,11 @@ import type { ActionResult } from "@/shared/interfaces";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const schema = z.object({ masterId: z.string().min(1).max(100), from: date, to: date, reason: z.enum(["vacation", "sick", "other"]) });
+
+async function inviteWaiting(masterId: string, date: string) {
+  const slots = await findFreeSlots({ masterId, date, durationMin: 30 });
+  if (slots.length) await notifyWaitlist(masterId, new Date(`${date}T12:00:00`));
+}
 
 export async function addTimeOffAction(input: z.infer<typeof schema>): Promise<ActionResult<{ affected: number }>> {
   const admin = await requireAdmin();
@@ -60,7 +66,7 @@ export async function removeTimeOffAction(input: { id: string }): Promise<Action
         ],
       }),
     ),
-    ...result.waitlistDates.map((date) => notifyWaitlist(result.masterId, new Date(`${date}T12:00:00`))),
+    ...result.waitlistDates.map((date) => inviteWaiting(result.masterId, date)),
   ]);
 
   revalidatePath("/dashboard", "layout");

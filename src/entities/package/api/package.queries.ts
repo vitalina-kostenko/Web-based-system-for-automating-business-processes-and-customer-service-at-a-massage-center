@@ -102,7 +102,7 @@ export async function packageCreditsByService(userId: string) {
   return result;
 }
 
-export async function useCredit(tx: DbExecutor, userId: string, serviceId: string) {
+export async function spendCredit(tx: DbExecutor, userId: string, serviceId: string) {
   const [credit] = await tx
     .select({ clientPackageId: clientPackageCredits.clientPackageId })
     .from(clientPackageCredits)
