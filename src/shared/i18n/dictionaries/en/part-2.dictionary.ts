@@ -35,7 +35,6 @@ export const EN_PART2: Record<string, string> = {
   "Гума з рельєфом. Допоможе між сеансами.": "Textured rubber. Helps between sessions.",
   "Потрібна згода на обробку персональних даних": "Consent to personal data processing is required",
   "Було": "Was",
-  "[crypto] DATA_ENCRYPTION_KEY не задано: у режимі розробки поля зберігаються без шифрування": "[crypto] DATA_ENCRYPTION_KEY is not set: in development mode fields are stored unencrypted",
   "Цей майстер не надає обрану послугу": "This master does not offer the selected service",
   "Вигаданий постачальник для демонстрації: натуральні масла, свічки та приладдя. Замініть на реального партнера після підписання угоди.": "A fictional supplier for demonstration: natural oils, candles and accessories. Replace with a real partner after signing an agreement.",
   "Масажний ролик для спини": "Back massage roller",

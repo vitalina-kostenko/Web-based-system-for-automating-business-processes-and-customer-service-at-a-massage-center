@@ -1,6 +1,6 @@
 export type PaymentOutcome = "paid" | "failed" | "cancelled";
 
-export type InvoiceState = "waiting" | "declined" | "paid" | "expired";
+export type InvoiceState = "waiting" | "declined" | "paid" | "expired" | "reversed";
 
 // interface
 export interface IInvoiceRequest {
@@ -26,5 +26,6 @@ export interface IPaymentGateway {
   createInvoice(request: IInvoiceRequest): Promise<IInvoice>;
   getInvoice(ref: string): Promise<IInvoiceStatus>;
   removeInvoice(ref: string): Promise<void>;
+  acceptsPage(pageUrl: string): boolean;
   readWebhook(rawBody: string, headers: Headers): Promise<string | null>;
 }

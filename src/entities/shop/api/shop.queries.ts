@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, locations, orderItems, orders, partners, products, user, type DbExecutor } from "@/shared/models";
 import type { OrderStatus, ProductCategory } from "@/entities/shop/lib/shop.util";
 
@@ -84,6 +84,12 @@ export async function getOrder(id: string, executor: DbExecutor = db) {
   const [row] = await executor.select().from(orders).where(eq(orders.id, id));
 
   return row ?? null;
+}
+
+export async function countUnpaidOrders(userId: string, executor: DbExecutor = db) {
+  const [row] = await executor.select({ total: count() }).from(orders).where(and(eq(orders.userId, userId), eq(orders.status, "awaiting_payment")));
+
+  return row?.total ?? 0;
 }
 
 export async function moveOrder(tx: DbExecutor, id: string, from: OrderStatus[], to: OrderStatus) {
