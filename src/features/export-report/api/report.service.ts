@@ -1,6 +1,6 @@
 import { and, asc, eq, gte, inArray, lt } from "drizzle-orm";
 import { listAppointments, PAYMENT_LABELS, STATUS_LABELS } from "@/entities/appointment";
-import { buildPayroll, listRates } from "@/entities/payroll";
+import { buildPayroll, listCompletedVisits, listRates } from "@/entities/payroll";
 import { db, giftCertificates, payments, user, walletTransactions } from "@/shared/models";
 import { parseIso, todayIso } from "@/shared/utils/calendar-grid.util";
 import { buildXlsx, columnName, type IXlsxSheet, type XlsxCell } from "@/shared/utils/xlsx.util";
@@ -34,8 +34,9 @@ function withTotals(head: string[], rows: XlsxCell[][], sums: number[], label: s
 }
 
 export async function buildReport(period: NonNullable<ReturnType<typeof readPeriod>>, t: TFunction) {
-  const [all, rates, returns, topups, gifts] = await Promise.all([
+  const [all, completed, rates, returns, topups, gifts] = await Promise.all([
     listAppointments(),
+    listCompletedVisits(period.start, period.end),
     listRates(),
     db
       .select({ createdAt: walletTransactions.createdAt, amount: walletTransactions.amount, kind: walletTransactions.kind, description: walletTransactions.description, name: user.name })
@@ -55,7 +56,7 @@ export async function buildReport(period: NonNullable<ReturnType<typeof readPeri
   ]);
 
   const visits = all.filter((visit) => visit.startsAt >= period.start && visit.startsAt < period.end).reverse();
-  const payroll = buildPayroll(visits, rates);
+  const payroll = buildPayroll(completed, rates);
   const sum = (items: { amount: number }[]) => items.reduce((total, item) => total + Math.abs(item.amount), 0);
   const count = (status: string) => visits.filter((visit) => visit.status === status).length;
   const revenue = payroll.reduce((total, row) => total + row.revenue, 0);
@@ -96,10 +97,10 @@ export async function buildReport(period: NonNullable<ReturnType<typeof readPeri
     },
     {
       name: t("Masters"),
-      widths: [30, 12, 16, 16],
-      moneyColumns: [2, 3],
+      widths: [30, 12, 16, 18, 16],
+      moneyColumns: [2, 3, 4],
       totalRow: payroll.length > 0,
-      rows: withTotals([t("Master"), t("Visits"), t("Income, ₴"), t("Pay, ₴")], payroll.map((row) => [t(row.name), row.visits, row.revenue, row.pay]), [1, 2, 3], t("Total")),
+      rows: withTotals([t("Master"), t("Visits"), t("Income, ₴"), t("Full price, ₴"), t("Pay, ₴")], payroll.map((row) => [t(row.name), row.visits, row.revenue, row.base, row.pay]), [1, 2, 3, 4], t("Total")),
     },
     {
       name: t("Returns"),

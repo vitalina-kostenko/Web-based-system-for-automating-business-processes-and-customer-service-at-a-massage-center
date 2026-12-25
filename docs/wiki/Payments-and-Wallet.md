@@ -223,4 +223,6 @@ The invited client is linked at sign-up. The bonus is written in the same transa
 
 ## Pay of masters
 
-Pay = the sum of `price x percentage` over completed visits; the percentage is taken for the month of each visit from `master_rates`. Visits with the price 0 give 0.
+Pay = the sum of `full price x percentage` over completed visits; the percentage is taken for the month of each visit from `master_rates`.
+
+The full price is the price before the loyalty discount and the promo code (`fullPrice` in `src/entities/payroll`), restored from the discount saved in the booking, so a later change of the service price does not touch it. A free first visit has no saved price, so it counts at the current price of the service.

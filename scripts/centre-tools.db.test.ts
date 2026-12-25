@@ -21,7 +21,7 @@ import { applyStatusChange } from "@/features/manage-appointment/api/status.serv
 import { addTimeOff, removeTimeOff } from "@/features/manage-schedule";
 import { listReplacements, replaceMaster } from "@/features/reschedule-appointment";
 import { buildReport, readPeriod } from "@/features/export-report";
-import { saveRate } from "@/entities/payroll";
+import { listCompletedVisits, saveRate } from "@/entities/payroll";
 import { eraseAccountData } from "@/shared/services/auth/account-deletion.service";
 import { rememberReferral } from "@/shared/services/auth/referral-link.service";
 import { todayIso } from "@/shared/utils/calendar-grid.util";
@@ -255,6 +255,14 @@ test("the report covers whole days of the period and only an administrator chang
   await saveRate({ masterId: ids.a, fromMonth: "2026-01", percent: 30 });
   await saveRate({ masterId: ids.a, fromMonth: "2026-01", percent: 45 });
   assert.deepEqual((await db.select().from(masterRates).where(eq(masterRates.masterId, ids.a))).map((rate) => rate.percent), [45]);
+  const client = await newUser();
+  const moment = at("2020-03-31", 23);
+  await visit(client.id, moment, { status: "completed", price: 0 });
+  await visit(client.id, moment, { status: "completed", price: 810, discountPercent: 10, promoDiscount: 90 });
+  await visit(client.id, moment, { status: "no_show" });
+  await visit(client.id, at("2020-04-01", 0), { status: "completed" });
+  const march = await listCompletedVisits(new Date(2020, 2, 1), new Date(2020, 3, 1));
+  assert.deepEqual(march.filter((item) => item.masterId === ids.a).map((item) => [item.price, item.fullPrice]).sort(), [[0, 1000], [810, 1000]]);
   const file = await buildReport(readPeriod(day(-3), day(0))!, (key) => String(key));
   assert.equal(file.subarray(0, 2).toString(), "PK");
   const { saveRateAction } = await import("@/features/manage-payroll/api/payroll.actions");

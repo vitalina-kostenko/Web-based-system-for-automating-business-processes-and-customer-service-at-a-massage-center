@@ -33,7 +33,7 @@
 - Services, master schedules (master list with a detail panel), promo codes with usage analytics (a cancelled booking gives the use back, a no-show does not), shop and order pickup.
 - Team: invitations for masters and support, bound to a specific email.
 - Vacations and days off of masters: the days close for booking, booked clients get a message.
-- Pay of masters: a percentage of completed visits per month; a new percentage does not change earlier months.
+- Pay of masters: a percentage of the full price of completed visits per month (discounts do not reduce it); a new percentage does not change earlier months.
 - Excel report for a period: summary, visits, masters, returns.
 - Revenue and workload analytics, activity log.
 
