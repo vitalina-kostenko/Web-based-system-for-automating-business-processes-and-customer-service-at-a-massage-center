@@ -70,8 +70,10 @@ const StatusActionsComponent: FC<Readonly<IProps>> = (props) => {
           <button className="btn-outline btn-sm" disabled={pending} onClick={() => change("no_show")}>
             {t("No-show")}</button>
         )}
-        <button className="btn-danger btn-sm" disabled={pending} onClick={() => change("cancelled")}>
-          {t("Cancel")}</button>
+        {(canManage || !started) && (
+          <button className="btn-danger btn-sm" disabled={pending} onClick={() => change("cancelled")}>
+            {t("Cancel")}</button>
+        )}
       </div>
       {error && <p className="text-xs text-danger">{t(error)}</p>}
     </div>

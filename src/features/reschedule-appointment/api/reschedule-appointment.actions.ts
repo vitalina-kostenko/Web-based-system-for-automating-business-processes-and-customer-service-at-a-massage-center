@@ -22,7 +22,8 @@ async function loadEditable(id: string) {
   const user = await requireUser();
   const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
   if (!appointment || !isEditable(appointment.status)) return null;
-  if (user.role === "admin" || appointment.userId === user.id) return appointment;
+  if (user.role === "admin") return appointment;
+  if (appointment.userId === user.id) return appointment.startsAt > new Date() ? appointment : null;
   if (user.role !== "staff") return null;
 
   const own = await db

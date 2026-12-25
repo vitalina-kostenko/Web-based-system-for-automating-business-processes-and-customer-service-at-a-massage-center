@@ -63,4 +63,6 @@ export const RU_PART6: Record<string, string> = {
   "Open in full size": "Открыть на всю страницу",
   "You": "Вы",
   "No conversations yet. Support will help you choose a treatment and a master.": "Разговоров ещё нет. Поддержка поможет выбрать процедуру и мастера.",
+  "The visit has already started. Contact the centre if something went wrong.": "Визит уже начался. Если что-то пошло не так, обратитесь в центр.",
+  "The prepayment was not received, so the time is free again. You can book and pay once more.": "Предоплата не поступила, поэтому время снова свободно. Вы можете записаться и оплатить ещё раз.",
 };
