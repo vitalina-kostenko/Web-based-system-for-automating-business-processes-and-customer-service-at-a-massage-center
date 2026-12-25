@@ -352,4 +352,13 @@ export const RU_PART6: Record<string, string> = {
   "Nearest visit": "Ближайший визит",
   "Password change": "Смена пароля",
   "Everything": "Всё",
+  "Calma - online massage booking": "Calma - онлайн-запись на массаж",
+  "Choose a massage, a master and a free time in a minute. Prices, contraindications, session packages and visit reminders in one place.": "Выберите массаж, мастера и свободное время за минуту. Цены, противопоказания, пакеты сеансов и напоминания о визитах в одном месте.",
+  "What data Calma keeps, why it is needed, how it is protected, and how to download or delete your account.": "Какие данные хранит Calma, зачем они нужны, как защищены и как скачать свои данные или удалить аккаунт.",
+  "Every oil, candle and accessory used in massage sessions at Calma: ingredients, purpose, prices and partners.": "Все масла, свечи и аксессуары, которые используют на сеансах массажа в Calma: состав, назначение, цены и партнёры.",
+  "Massage masters: {city}": "Мастера массажа: {city}",
+  "Massage masters": "Мастера массажа",
+  "{title}, page {page}": "{title}, страница {page}",
+  "Education, certificates, experience and reviews of massage masters. Choose by city or by what hurts and book a free time online.": "Образование, сертификаты, опыт и отзывы о мастерах массажа. Выберите по городу или по тому, что болит, и запишитесь онлайн.",
+  "{name}, {specialty}. Education, certificates, reviews, prices and the nearest free days for online booking.": "{name}, {specialty}. Образование, сертификаты, отзывы, цены и ближайшие свободные дни для онлайн-записи.",
 };

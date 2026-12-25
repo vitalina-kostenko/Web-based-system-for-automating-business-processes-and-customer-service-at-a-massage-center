@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { getMasterById } from "@/entities/master";
-import { getT } from "@/shared/i18n/get-t.server";
+import { titled } from "@/shared/i18n/page-title.server";
+import { publicMeta } from "@/shared/services/seo/page-meta.server";
 import { MasterDetailsModule } from "@/modules/master-details";
 
 // interface
@@ -9,10 +10,15 @@ interface IProps {
 }
 
 export async function generateMetadata({ params }: IProps) {
-  const [{ id }, t] = await Promise.all([params, getT()]);
+  const { id } = await params;
   const master = await getMasterById(id);
+  if (!master?.active) return titled("Masters")();
 
-  return { title: master?.active ? t(master.name) : t("Masters") };
+  return publicMeta((t) => ({
+    path: `/masters/${id}`,
+    title: `${t(master.name)} - ${t(master.specialty)}`,
+    description: t("{name}, {specialty}. Education, certificates, reviews, prices and the nearest free days for online booking.", { name: t(master.name), specialty: t(master.specialty) }),
+  }));
 }
 
 // page

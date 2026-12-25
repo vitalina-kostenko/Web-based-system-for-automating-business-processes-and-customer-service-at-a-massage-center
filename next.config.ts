@@ -34,9 +34,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "" },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    localPatterns: [{ pathname: "/photos/**", search: "" }],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/(photos|og|icons)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/dashboard/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/dashboard/pay/:path*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },

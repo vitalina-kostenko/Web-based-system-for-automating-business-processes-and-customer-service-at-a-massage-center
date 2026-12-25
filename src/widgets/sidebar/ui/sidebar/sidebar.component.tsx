@@ -33,7 +33,7 @@ const SidebarComponent: FC<Readonly<IProps>> = async (props) => {
   // return
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-border bg-surface p-4 md:flex">
-      <Link href="/dashboard" aria-label={t("To the dashboard")} className="px-2 pt-1">
+      <Link href="/dashboard" aria-label={`Calma: ${t("To the dashboard")}`} className="px-2 pt-1">
         <Logo />
       </Link>
       <div className="flex-1 overflow-y-auto">

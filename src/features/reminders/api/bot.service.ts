@@ -21,7 +21,8 @@ import {
   patchAutoBooking,
 } from "@/entities/auto-booking";
 import { botTexts, consumeLinkToken, escapeText, formatWhen, getLinkByChat, googleCalendarUrl, parseCommand, setLinkLocale, unlinkUser } from "@/entities/telegram";
-import { DEFAULT_LOCALE, isLocale, LOCALE_NAMES, LOCALE_TAGS, LOCALES, makeT, type Locale } from "@/shared/i18n";
+import { DEFAULT_LOCALE, isLocale, LOCALE_NAMES, LOCALE_TAGS, LOCALES, type Locale } from "@/shared/i18n";
+import { makeT } from "@/shared/i18n/translate.util";
 import { audit } from "@/shared/services/audit/audit.service";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { answerCallback, type Answerer, type IButton, type ISendOptions, type Sender } from "@/shared/services/telegram/telegram.service";

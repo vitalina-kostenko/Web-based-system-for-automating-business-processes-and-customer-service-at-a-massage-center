@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getT } from "@/shared/i18n/get-t.server";
 import { TILES } from "@/modules/landing/elements/rituals-section/rituals-section.constants";
 
@@ -21,11 +22,12 @@ const RitualsSectionComponent = async () => {
             key={tile.src}
             className={`group relative aspect-[4/5] overflow-hidden rounded-3xl bg-soft ${i % 2 === 1 ? "lg:mt-12" : ""}`}
           >
-            <img
+            <Image
               src={tile.src}
               alt=""
-              loading="lazy"
-              className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110"
+              fill
+              sizes="(min-width: 1152px) 268px, (min-width: 1024px) 24vw, 48vw"
+              className="object-cover transition duration-700 group-hover:scale-110"
             />
             <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/92 p-3.5 text-fg shadow-sm backdrop-blur-sm transition duration-500 group-hover:-translate-y-1">
               <p className="text-sm font-semibold">{t(tile.title)}</p>

@@ -13,3 +13,4 @@ export { DatePicker } from "@/shared/ui/date-picker.component";
 export { Card } from "@/shared/ui/card.component";
 export { PageTitle } from "@/shared/ui/page-title.component";
 export { TableHead, type TableColumn } from "@/shared/ui/table-head.component";
+export { JsonLd } from "@/shared/ui/json-ld.component";

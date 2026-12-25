@@ -1,12 +1,13 @@
 import { PartnersModule } from "@/modules/partners";
-import { getT } from "@/shared/i18n/get-t.server";
+import { publicMeta } from "@/shared/services/seo/page-meta.server";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata() {
-  const t = await getT();
-
-  return { title: t("Partners and what we use") };
-}
+export const generateMetadata = () =>
+  publicMeta((t) => ({
+    path: "/partners",
+    title: t("Partners and what we use"),
+    description: t("Every oil, candle and accessory used in massage sessions at Calma: ingredients, purpose, prices and partners."),
+  }));
 
 export default PartnersModule;

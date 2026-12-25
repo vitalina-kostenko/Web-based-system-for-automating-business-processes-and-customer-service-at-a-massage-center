@@ -89,13 +89,11 @@ const HeroSectionComponent: FC<Readonly<IProps>> = async (props) => {
           <PhotoTileComponent
             name="hero-2.jpg"
             alt={t("Shoulder massage")}
-            priority
             className="mt-10 min-h-[11rem] !rounded-3xl"
           />
           <PhotoTileComponent
             name="hero-3.jpg"
             alt={t("Massage oil")}
-            priority
             className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl"
           />
           {rating !== null && (

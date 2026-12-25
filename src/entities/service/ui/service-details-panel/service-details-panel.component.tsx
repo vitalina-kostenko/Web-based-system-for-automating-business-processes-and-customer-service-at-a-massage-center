@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type FC } from "react";
+import Image from "next/image";
 import { ArrowRight, Ban, CalendarCheck, Clock, HeartHandshake, ListChecks, Moon, ShoppingBag, Sun, Sparkles, Star, TriangleAlert, Users, Wallet, X } from "lucide-react";
 import { GENERIC_AFTERCARE, GENERIC_DETAILS, MEDICAL_NOTE, routineFor, SERVICE_AFTERCARE, SERVICE_DETAILS, servicePhoto } from "@/entities/service/client";
 import { formatPrice } from "@/shared/utils/format.util";
@@ -63,10 +64,12 @@ const ServiceDetailsPanelComponent: FC<Readonly<IProps>> = (props) => {
     <Card as="aside" className="scroll-mt-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto p-0 sm:p-0 lg:sticky lg:top-24" ref={panelRef} aria-label={t("Details: {name}", { name: service.name })}>
       <div className="relative shrink-0">
         <div className="relative h-64 overflow-hidden rounded-t-3xl bg-soft">
-          <img
+          <Image
             src={servicePhoto(service.name)}
             alt=""
-            className="absolute inset-0 size-full object-cover"
+            fill
+            sizes="(min-width: 1024px) 400px, 100vw"
+            className="object-cover"
           />
           <div
             className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full border border-white/40"

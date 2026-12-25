@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FC } from "react";
+import Image from "next/image";
 import { Flower2 } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
@@ -33,12 +34,15 @@ const PhotoTileComponent: FC<Readonly<IProps>> = (props) => {
           <Flower2 className="size-14" />
         </div>
       ) : (
-        <img
+        <Image
           src={`/photos/${name}`}
           alt={t(alt)}
+          fill
+          sizes="(min-width: 480px) 216px, 45vw"
           loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           onError={() => setFailed(true)}
-          className="absolute inset-0 size-full object-cover"
+          className="object-cover"
         />
       )}
     </div>

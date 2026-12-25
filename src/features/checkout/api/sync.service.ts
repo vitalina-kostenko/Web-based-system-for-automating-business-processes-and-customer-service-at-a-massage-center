@@ -16,7 +16,7 @@ import {
 import { reportReversal } from "@/features/checkout/api/reversal.service";
 import { settleLatePayment, settlePayment } from "@/features/checkout/api/settle.service";
 import { PAYMENT_TITLES } from "@/features/checkout/model/checkout.constants";
-import { translate } from "@/shared/i18n";
+import { translate } from "@/shared/i18n/translate.util";
 import { audit } from "@/shared/services/audit/audit.service";
 import { appUrl } from "@/shared/services/notify/app-url.util";
 

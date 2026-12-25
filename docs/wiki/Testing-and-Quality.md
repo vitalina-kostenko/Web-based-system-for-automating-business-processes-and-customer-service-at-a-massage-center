@@ -4,7 +4,7 @@
 |---|---|
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint, FSD layer boundaries |
-| `npm test` | unit tests without a database (196) |
+| `npm test` | unit tests without a database (202) |
 | `npm run test:db` | integration tests with a database (164) |
 | `npm run build` | Next.js build |
 | `npm run check` | typecheck + lint + test |
@@ -15,7 +15,7 @@
 flowchart TB
   e2e["Visual checks<br/>puppeteer screenshots of key pages, three languages"]
   db["Integration tests (164)<br/>real Postgres: transactions, locks, limits, bot flows"]
-  unit["Unit tests (196)<br/>pure functions: slots, prices, status machine, crypto, texts"]
+  unit["Unit tests (202)<br/>pure functions: slots, prices, status machine, crypto, texts"]
   static["Static checks<br/>TypeScript strict, ESLint with FSD boundaries, npm audit"]
   static --> unit --> db --> e2e
 ```
@@ -33,6 +33,7 @@ Most rules are written as pure functions in `lib/` (`*.util.ts`), so they are te
 - Shop and stock, habits and rewards, chat, unread counters and the chat dock data.
 - Telegram: linking, one-time tokens, reminders without repeats, rescheduling with buttons, bot language, blocked bot.
 - Mobile menu contents and the questions before cancelling (`scripts/navigation.test.ts`).
+- Language addresses, redirects, page metadata and structured data (`scripts/seo.test.ts`).
 - Email templates, SMTP configuration and notification texts.
 
 ## Do the tests notice a broken protection?

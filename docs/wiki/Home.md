@@ -77,6 +77,7 @@ sequenceDiagram
 | [Telegram Bot](Telegram-Bot) | linking, webhook, rescheduling in chat, daily reminders |
 | [Notifications and Email](Notifications-and-Email) | one notify service, three channels, email transports |
 | [Languages](Languages) | EN / UA / RU and how translation works |
+| [SEO and Speed](SEO-and-Speed) | language addresses, metadata, sitemap, images, what is loaded and how to measure it |
 | [Setup and Deployment](Setup-and-Deployment) | local run, environment variables, delivery pipeline |
 | [Testing and Quality](Testing-and-Quality) | test pyramid, what is covered, CI |
 | [Backups](Backups) | two backup levels and restore |

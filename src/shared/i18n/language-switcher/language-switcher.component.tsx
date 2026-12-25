@@ -6,6 +6,7 @@ import { Check, ChevronDown, Languages } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { setLocale } from "@/shared/i18n/set-locale.action";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/shared/i18n/locales.constants";
+import { isPublicPath, localizePath, splitLocale } from "@/shared/i18n/locale-path.util";
 import { useLocale, useT } from "@/shared/i18n/i18n.hook";
 
 // interface
@@ -47,7 +48,10 @@ const LanguageSwitcherComponent: FC<Readonly<IProps>> = (props) => {
 
     startTransition(async () => {
       await setLocale(next);
-      router.refresh();
+      const { path } = splitLocale(window.location.pathname);
+
+      if (isPublicPath(path)) window.location.assign(localizePath(`${path}${window.location.search}`, next));
+      else router.refresh();
     });
   }
 

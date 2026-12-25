@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Logo } from "@/shared/ui";
 import { SITE_CONFIG } from "@/shared/constants/site.constants";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getLocalePath, getT } from "@/shared/i18n/get-t.server";
 import FooterColumnTitleComponent, { } from "@/widgets/footer/ui/footer-column-title/footer-column-title.component";
 import { SECTION_LINKS, INFO_LINKS } from "@/widgets/footer/ui/footer/footer.constants";
 
@@ -10,6 +10,7 @@ import { SECTION_LINKS, INFO_LINKS } from "@/widgets/footer/ui/footer/footer.con
 // component
 const FooterComponent = async () => {
   const t = await getT();
+  const to = await getLocalePath();
   const { author } = SITE_CONFIG;
 
   // return
@@ -28,7 +29,7 @@ const FooterComponent = async () => {
             <ul className="mt-4 space-y-3 text-sm">
               {SECTION_LINKS.map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} className="text-fg/85 transition-colors hover:text-brand">{t(label)}</Link>
+                  <Link href={to(href)} className="text-fg/85 transition-colors hover:text-brand">{t(label)}</Link>
                 </li>
               ))}
             </ul>
@@ -38,7 +39,7 @@ const FooterComponent = async () => {
             <ul className="mt-4 space-y-3 text-sm">
               {INFO_LINKS.map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} className="text-fg/85 transition-colors hover:text-brand">{t(label)}</Link>
+                  <Link href={to(href)} className="text-fg/85 transition-colors hover:text-brand">{t(label)}</Link>
                 </li>
               ))}
               <li>

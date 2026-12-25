@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { getT } from "@/shared/i18n/get-t.server";
-import { Card } from "@/shared/ui";
+import { faqSchema } from "@/shared/services/seo/structured-data.util";
+import { Card, JsonLd } from "@/shared/ui";
 import { QUESTIONS } from "@/modules/landing/elements/faq-section/faq-section.constants";
 
 // interface
@@ -11,6 +12,7 @@ const FaqSectionComponent = async () => {
   // return
   return (
     <section id="faq" className="mx-auto max-w-6xl px-4 py-12">
+      <JsonLd data={faqSchema(QUESTIONS.map(({ q, a }) => ({ q: t(q), a: t(a) })))} />
       <h2 className="page-title mb-6">{t("Frequently asked questions")}</h2>
       <div className="grid items-start gap-3 lg:grid-cols-2">
         {QUESTIONS.map(({ q, a }) => (

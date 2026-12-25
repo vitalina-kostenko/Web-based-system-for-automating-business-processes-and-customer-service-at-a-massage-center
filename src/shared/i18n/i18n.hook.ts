@@ -3,16 +3,16 @@
 import { useContext, useMemo } from "react";
 import { LocaleContext } from "@/shared/i18n/i18n.context";
 import type { Locale } from "@/shared/i18n/locales.constants";
-import { makeT, type TFunction } from "@/shared/i18n/translate.util";
+import { translateWith, type TFunction } from "@/shared/i18n/translator.util";
 
 // hook
 export function useLocale(): Locale {
-  return useContext(LocaleContext);
+  return useContext(LocaleContext).locale;
 }
 
 // hook
 export function useT(): TFunction {
-  const locale = useContext(LocaleContext);
+  const { locale, dictionary } = useContext(LocaleContext);
 
-  return useMemo(() => makeT(locale), [locale]);
+  return useMemo(() => (text, vars) => translateWith(locale, dictionary, text, vars), [locale, dictionary]);
 }

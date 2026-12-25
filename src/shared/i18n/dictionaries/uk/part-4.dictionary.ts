@@ -352,4 +352,13 @@ export const UK_PART4: Record<string, string> = {
   "Nearest visit": "Найближчий візит",
   "Password change": "Зміна пароля",
   "Everything": "Усе",
+  "Calma - online massage booking": "Calma - онлайн-запис на масаж",
+  "Choose a massage, a master and a free time in a minute. Prices, contraindications, session packages and visit reminders in one place.": "Оберіть масаж, майстра й вільний час за хвилину. Ціни, протипоказання, пакети сеансів і нагадування про візити в одному місці.",
+  "What data Calma keeps, why it is needed, how it is protected, and how to download or delete your account.": "Які дані зберігає Calma, навіщо вони потрібні, як захищені та як завантажити свої дані чи видалити акаунт.",
+  "Every oil, candle and accessory used in massage sessions at Calma: ingredients, purpose, prices and partners.": "Усі олії, свічки й аксесуари, які використовують на сеансах масажу в Calma: склад, призначення, ціни та партнери.",
+  "Massage masters: {city}": "Майстри масажу: {city}",
+  "Massage masters": "Майстри масажу",
+  "{title}, page {page}": "{title}, сторінка {page}",
+  "Education, certificates, experience and reviews of massage masters. Choose by city or by what hurts and book a free time online.": "Освіта, сертифікати, досвід і відгуки про майстрів масажу. Оберіть за містом або за тим, що болить, і запишіться онлайн.",
+  "{name}, {specialty}. Education, certificates, reviews, prices and the nearest free days for online booking.": "{name}, {specialty}. Освіта, сертифікати, відгуки, ціни та найближчі вільні дні для онлайн-запису.",
 };
