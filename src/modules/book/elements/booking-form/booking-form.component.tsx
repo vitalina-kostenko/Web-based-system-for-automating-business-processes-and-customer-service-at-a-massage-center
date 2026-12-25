@@ -14,6 +14,7 @@ import PromoInputComponent, { } from "@/modules/book/elements/promo-input/promo-
 import BookingSummaryComponent, { } from "@/modules/book/elements/booking-summary/booking-summary.component";
 import OptionListComponent, { } from "@/modules/book/elements/option-list/option-list.component";
 import SlotGridComponent, { } from "@/modules/book/elements/slot-grid/slot-grid.component";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
 import { METHOD_TITLES } from "@/modules/book/elements/booking-form/booking-form.constants";
 import { Select, Card } from "@/shared/ui";
@@ -55,7 +56,7 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
   const locale = useLocale();
   const [city, setCity] = useState(initialCity ?? "");
   const router = useRouter();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const [serviceId, setServiceId] = useState(initialServiceId ?? "");
 
   const [masterId, setMasterId] = useState(

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { notify } from "@/entities/notification";
 import { saveNote } from "@/entities/visit-note";
 import { NOTE_MAX } from "@/shared/constants/visit-note.constants";
-import { appointments, db, masters } from "@/shared/models";
+import { appointments, db, masters, user as userTable } from "@/shared/models";
 import { requireStaff } from "@/shared/services/auth/session.service";
 import { audit } from "@/shared/services/audit/audit.service";
 import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
@@ -27,6 +27,7 @@ export async function saveVisitNoteAction(input: z.infer<typeof schema>): Promis
     .select({ clientId: appointments.userId, masterId: appointments.masterId, status: appointments.status })
     .from(appointments)
     .innerJoin(masters, and(eq(masters.id, appointments.masterId), eq(masters.userId, user.id)))
+    .innerJoin(userTable, eq(userTable.id, appointments.userId))
     .where(eq(appointments.id, appointmentId));
 
   if (!visit) return { ok: false, error: "Booking not found" };

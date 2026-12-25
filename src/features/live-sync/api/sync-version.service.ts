@@ -22,8 +22,9 @@ export async function getSyncVersion(user: ISessionUser) {
 
   const result = await db.execute(sql`
     select
-      (select coalesce(md5(string_agg(a.id || ':' || a.status || ':' || extract(epoch from a.starts_at)::text, ',' order by a.id)), '')
+      (select coalesce(md5(string_agg(a.id || ':' || a.master_id || ':' || a.status || ':' || extract(epoch from a.starts_at)::text, ',' order by a.id)), '')
          from appointments a where ${scope}) as appointments,
+      (select coalesce(md5(string_agg(o.id, ',' order by o.id)), '') from master_time_off o) as time_off,
       (select count(*) || ':' || count(*) filter (where not read) from notifications where user_id = ${user.id}) as notifications,
       (select count(*) || ':' || count(*) filter (where m.read_at is null)
          from messages m join conversations c on c.id = m.conversation_id where ${chats}) as messages,

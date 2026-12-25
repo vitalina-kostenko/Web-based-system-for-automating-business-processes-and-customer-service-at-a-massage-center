@@ -245,4 +245,8 @@ export const UK_PART4: Record<string, string> = {
   "Away": "Відсутність",
   "List of visits": "Список візитів",
   "Certificates": "Сертифікати",
+  "Your master is available again": "Ваш майстер знову працює",
+  "The master works on this day after all. Your booking stays as it was, you do not need to do anything.": "Цього дня майстер усе ж працює. Ваш запис лишається як був, нічого робити не потрібно.",
+  "The master is away on this day. Move the booking first.": "Цього дня майстра не буде. Спершу перенесіть запис.",
+  "The master is away on this day. Move the booking or choose another master on the site.": "Цього дня майстра не буде. Перенесіть запис або виберіть іншого майстра на сайті.",
 };

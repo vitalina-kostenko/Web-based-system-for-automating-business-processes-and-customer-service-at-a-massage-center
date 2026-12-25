@@ -198,6 +198,8 @@ flowchart LR
 
 - Adding days takes the same per-master lock as booking. A booking made at that moment is either refused or included in the list of affected clients.
 - Booked clients get a message. In "My bookings" they can pick another master of the same city who offers the service and is free at the same time (`replaceMaster`), choose another time, or cancel.
+- A booking for such a day cannot be confirmed, the waitlist is not invited to it, and the Telegram reminder says that the master is away.
+- When the days off are removed, clients who are still booked and the waitlist get a message.
 - Cancelling such a visit is never counted as a late cancellation.
 
 ## Time zone

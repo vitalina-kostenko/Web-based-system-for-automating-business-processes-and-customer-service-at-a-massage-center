@@ -41,13 +41,13 @@ export async function promoUsageByCode(): Promise<IPromoUsage[]> {
       people: sql<number>`count(distinct ${appointments.userId})::int`,
       saved: sql<number>`coalesce(sum(${appointments.promoDiscount}) filter (where ${NOT_LOST}), 0)::int`,
       revenue: sql<number>`coalesce(sum(${appointments.price}) filter (where ${NOT_LOST}), 0)::int`,
-      lastUsedAt: sql<Date | null>`max(${appointments.createdAt})`,
+      lastUsedAt: sql<Date | null>`max(${appointments.createdAt})`.mapWith(appointments.createdAt),
     })
     .from(appointments)
     .where(isNotNull(appointments.promoCode))
     .groupBy(appointments.promoCode);
 
-  return rows.map((row) => ({ ...row, code: row.code ?? "", lastUsedAt: row.lastUsedAt ? new Date(row.lastUsedAt) : null }));
+  return rows.map((row) => ({ ...row, code: row.code ?? "", lastUsedAt: row.lastUsedAt ?? null }));
 }
 
 export async function promoUsageTotals() {

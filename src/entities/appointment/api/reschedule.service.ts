@@ -39,7 +39,7 @@ export async function rescheduleAppointment(
     const [updated] = await tx
       .update(appointments)
       .set({ startsAt: start, endsAt: new Date(start.getTime() + service.durationMin * 60_000), status: "pending" })
-      .where(and(eq(appointments.id, appointment.id), inArray(appointments.status, ["pending", "confirmed"])))
+      .where(and(eq(appointments.id, appointment.id), eq(appointments.masterId, appointment.masterId), inArray(appointments.status, ["pending", "confirmed"])))
       .returning({ id: appointments.id });
 
     return updated ? ({ ok: true } as ActionResult) : fail("The booking cannot be rescheduled");

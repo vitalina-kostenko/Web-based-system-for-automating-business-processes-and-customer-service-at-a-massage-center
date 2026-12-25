@@ -245,4 +245,8 @@ export const RU_PART6: Record<string, string> = {
   "Away": "Отсутствие",
   "List of visits": "Список визитов",
   "Certificates": "Сертификаты",
+  "Your master is available again": "Ваш мастер снова работает",
+  "The master works on this day after all. Your booking stays as it was, you do not need to do anything.": "В этот день мастер всё же работает. Ваша запись остаётся как была, ничего делать не нужно.",
+  "The master is away on this day. Move the booking first.": "В этот день мастера не будет. Сначала перенесите запись.",
+  "The master is away on this day. Move the booking or choose another master on the site.": "В этот день мастера не будет. Перенесите запись или выберите другого мастера на сайте.",
 };

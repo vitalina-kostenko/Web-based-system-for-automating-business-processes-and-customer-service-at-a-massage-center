@@ -4,9 +4,11 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray, like, or } from "drizzle-orm";
 import {
   actionLimits, appointments, auditLog, db, giftCertificates, masterRates, masters, masterSchedules, masterServices, masterTimeOff, notifications,
-  payments, referralCodes, referrals, services, user, visitNotes, walletTransactions,
+  payments, referralCodes, referrals, services, user, visitNotes, waitlist, walletTransactions,
 } from "@/shared/models";
-import { findFreeSlots } from "@/entities/appointment";
+import { findFreeSlots, rescheduleAppointment } from "@/entities/appointment";
+import { notifyWaitlist } from "@/entities/waitlist";
+import { getSyncVersion } from "@/features/live-sync";
 import { getBoughtCertificate, listBoughtCertificates } from "@/entities/certificate";
 import { getReferralCode, getReferralStats } from "@/entities/referral";
 import { listAdvice, listMasterNotes } from "@/entities/visit-note";
@@ -84,6 +86,7 @@ after(async () => {
   for (const table of [walletTransactions, notifications, payments, appointments, referralCodes]) await db.delete(table).where(inArray(table.userId, people));
   await db.delete(giftCertificates).where(inArray(giftCertificates.buyerId, people));
   await db.delete(referrals).where(inArray(referrals.invitedId, people));
+  await db.delete(waitlist).where(inArray(waitlist.userId, people));
   await db.delete(actionLimits).where(like(actionLimits.key, `%${tag}%`));
   await db.delete(masters).where(inArray(masters.id, [ids.a, ids.b, ids.c]));
   await db.delete(services).where(eq(services.id, ids.service));
@@ -260,4 +263,66 @@ test("the report covers whole days of the period and only an administrator chang
   session = { id: owner.id, role: "admin" };
   assert.equal((await saveRateAction({ masterId: ids.a, month: "2026-01", percent: 101 })).ok, false);
   assert.equal((await saveRateAction({ masterId: ids.a, month: "2026-13", percent: 10 })).ok, false);
+});
+
+test("a booking that went to another master is not moved by the old master's free hours", async () => {
+  const client = await newUser();
+  const date = day(14);
+  const id = await visit(client.id, at(date, 10));
+  const stale = await row(id);
+  assert.ok((await addTimeOff(owner, { ...awayFrom, from: date, to: date })).ok);
+  assert.equal((await replaceMaster(stale, ids.b)).ok, true);
+  const other = await visit((await newUser()).id, at(day(15), 11), { masterId: ids.b });
+  assert.equal((await rescheduleAppointment(stale, day(15), at(day(15), 11).toISOString())).ok, false);
+  assert.equal((await row(id)).startsAt.getTime(), at(date, 10).getTime());
+  await db.delete(appointments).where(inArray(appointments.id, [id, other]));
+  await db.delete(masterTimeOff).where(eq(masterTimeOff.masterId, ids.a));
+});
+
+test("the waitlist is not invited to a closed day, and everybody hears when the master is back", async () => {
+  const booked = await newUser();
+  const waiting = await newUser();
+  const date = day(16);
+  const id = await visit(booked.id, at(date, 10));
+  await db.insert(waitlist).values({ id: randomUUID(), userId: waiting.id, serviceId: ids.service, masterId: ids.a, date });
+  const added = await addTimeOff(owner, { ...awayFrom, from: date, to: date });
+  assert.ok(added.ok);
+  const titles = async (userId: string) => (await db.select().from(notifications).where(eq(notifications.userId, userId))).map((item) => item.title);
+  await notifyWaitlist(ids.a, at(date, 10));
+  assert.deepEqual(await titles(waiting.id), [], "the day is closed");
+
+  const { updateStatusAction } = await import("@/features/manage-appointment/api/manage-appointment.actions");
+  await db.update(appointments).set({ status: "pending" }).where(eq(appointments.id, id));
+  session = { id: owner.id, role: "admin" };
+  assert.equal((await updateStatusAction({ id, status: "confirmed" })).ok, false, "nobody can receive the client");
+
+  const { removeTimeOffAction } = await import("@/features/manage-schedule/api/time-off.actions");
+  const [period] = await db.select().from(masterTimeOff).where(eq(masterTimeOff.masterId, ids.a));
+  assert.equal((await removeTimeOffAction({ id: period.id })).ok, true);
+  assert.deepEqual(await titles(booked.id), ["Your master is available again"]);
+  assert.deepEqual(await titles(waiting.id), ["A slot opened up"]);
+  assert.equal((await updateStatusAction({ id, status: "confirmed" })).ok, true);
+});
+
+test("open pages notice a changed master and new days off", async () => {
+  const client = await newUser();
+  const me = { ...client, role: "client" as const };
+  const id = await visit(client.id, at(day(18), 10), { status: "pending" });
+  const first = await getSyncVersion(me);
+  await db.update(appointments).set({ masterId: ids.b }).where(eq(appointments.id, id));
+  const second = await getSyncVersion(me);
+  assert.notEqual(first, second);
+  assert.ok((await addTimeOff(owner, { ...awayFrom, masterId: ids.b, from: day(18), to: day(18) })).ok);
+  assert.notEqual(second, await getSyncVersion(me));
+  await db.delete(masterTimeOff).where(eq(masterTimeOff.masterId, ids.b));
+});
+
+test("a note is not kept about a client who has deleted the account", async () => {
+  const { saveVisitNoteAction } = await import("@/features/visit-notes/api/visit-notes.actions");
+  const client = await newUser();
+  const id = await visit(client.id, new Date(Date.now() - 30 * HOUR), { status: "completed" });
+  await db.delete(user).where(eq(user.id, client.id));
+  session = { id: ids.staff, role: "staff" };
+  assert.equal((await saveVisitNoteAction({ appointmentId: id, work: "neck", attention: "", advice: "rest" })).ok, false);
+  assert.equal((await db.select().from(visitNotes).where(eq(visitNotes.appointmentId, id))).length, 0);
 });

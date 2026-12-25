@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { notify } from "@/entities/notification";
+import { notifyWaitlist } from "@/entities/waitlist";
 import { addTimeOff, removeTimeOff } from "@/features/manage-schedule/api/time-off.service";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatDateTime } from "@/shared/utils/format.util";
@@ -45,7 +46,24 @@ export async function removeTimeOffAction(input: { id: string }): Promise<Action
   const id = z.string().min(1).max(100).safeParse(input.id);
   if (!id.success) return { ok: false, error: "Invalid data" };
   const result = await removeTimeOff(admin, id.data);
+  if (!result.ok) return result;
+
+  await Promise.allSettled([
+    ...result.waiting.map((visit) =>
+      notify(visit.userId, "Your master is available again", "The master works on this day after all. Your booking stays as it was, you do not need to do anything.", {
+        link: "/dashboard/appointments",
+        linkLabel: "My bookings",
+        rows: [
+          { label: "Service", value: visit.serviceName },
+          { label: "Master", value: result.masterName },
+          { label: "Date and time", value: formatDateTime(visit.startsAt) },
+        ],
+      }),
+    ),
+    ...result.waitlistDates.map((date) => notifyWaitlist(result.masterId, new Date(`${date}T12:00:00`))),
+  ]);
+
   revalidatePath("/dashboard", "layout");
 
-  return result;
+  return { ok: true };
 }

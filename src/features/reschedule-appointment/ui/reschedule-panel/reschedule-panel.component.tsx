@@ -6,6 +6,7 @@ import { DatePicker } from "@/shared/ui";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getRescheduleSlotsAction, rescheduleAppointmentAction } from "@/features/reschedule-appointment/api/reschedule-appointment.actions";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
 
 // interface
@@ -16,7 +17,7 @@ const ReschedulePanelComponent: FC<Readonly<IProps>> = (props) => {
   const { id } = props;
   const t = useT();
   const locale = useLocale();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<string[]>([]);

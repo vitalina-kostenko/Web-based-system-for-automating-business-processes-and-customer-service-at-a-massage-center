@@ -1,3 +1,4 @@
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import type { FC } from "react";
 import { computeReliability, isFreeFirstVisit, listAppointments } from "@/entities/appointment";
 import { getUserLoyalty } from "@/entities/loyalty";
@@ -58,7 +59,7 @@ const BookModule: FC<Readonly<IProps>> = async (props) => {
   const initialService = services.some((s) => s.id === serviceId) ? serviceId : undefined;
   const targetMaster = masterId ? links.find((l) => l.master.id === masterId)?.master : undefined;
   const initialCity = targetMaster?.locationId ?? preferredCity ?? locations[0]?.id ?? null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const initialDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today ? date : undefined;
 
   // return

@@ -7,6 +7,8 @@ import { z } from "zod";
 import { appointments, db, masters } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { canChangeStatus } from "@/entities/appointment";
+import { isMasterAway } from "@/entities/master";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { applyStatusChange } from "@/features/manage-appointment/api/status.service";
@@ -53,6 +55,10 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
 
   if (!canChangeStatus(appointment.status, status, { role: user.role, isOwner, isMaster })) {
     return { ok: false, error: "This action is not allowed" };
+  }
+
+  if (status === "confirmed" && (await isMasterAway(appointment.masterId, todayIso(appointment.startsAt)))) {
+    return { ok: false, error: "The master is away on this day. Move the booking first." };
   }
 
   const result = await applyStatusChange(appointment, status, { byOwner: isOwner });
