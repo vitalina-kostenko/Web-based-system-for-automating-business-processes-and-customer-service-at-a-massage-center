@@ -19,7 +19,8 @@ npm run dev
 | `DATA_ENCRYPTION_KEYS` | optional, for key rotation, see [Encryption](Encryption) |
 | `SMTP_USER`, `SMTP_PASSWORD` | email through Gmail SMTP |
 | `RESEND_API_KEY`, `MAIL_FROM` | email through Resend |
-| `PAYMENT_PROVIDER` | `mock` for test payments |
+| `PAYMENT_PROVIDER` | `test` (default) for test cards or `monobank` for the bank page |
+| `MONOBANK_TOKEN` | monobank acquiring token, test or live; required only for `monobank` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | bot |
 | `CRON_SECRET` | protects the daily cron |
 | `NEXT_PUBLIC_PRIVACY_EMAIL` | contact in the privacy policy |

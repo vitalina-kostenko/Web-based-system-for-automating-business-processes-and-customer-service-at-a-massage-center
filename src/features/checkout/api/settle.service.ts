@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { appointments, db, subscriptions } from "@/shared/models";
-import { finishPayment, type PaymentRow } from "@/entities/payment";
+import { finishPayment, isPaymentGenuine, reopenAsPaid, type PaymentOutcome, type PaymentRow } from "@/entities/payment";
 import { grantPackage } from "@/entities/package";
 import { moveOrder, releaseStock } from "@/entities/shop";
 import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
@@ -12,10 +12,28 @@ import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util
 
 const DAY = 86_400_000;
 
-export async function settlePayment(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
-  const payment = await settleInTransaction(paymentId, outcome);
+class TamperedPayment extends Error {
+  constructor(readonly payment: PaymentRow) {
+    super("The payment does not match its seal");
+  }
+}
 
-  if (payment) {
+function assertGenuine(payment: PaymentRow) {
+  if (!isPaymentGenuine(payment)) throw new TamperedPayment(payment);
+}
+
+async function reportTampering(error: unknown) {
+  if (!(error instanceof TamperedPayment)) throw error;
+  console.error("[payment] seal mismatch", error.payment.id);
+  await audit({ id: error.payment.userId }, "payment.tampered", { type: "payment", id: error.payment.id }, { amount: error.payment.amount });
+
+  return null;
+}
+
+export async function settlePayment(paymentId: string, outcome: PaymentOutcome, options: { silent?: boolean } = {}) {
+  const payment = await settleInTransaction(paymentId, outcome).catch(reportTampering);
+
+  if (payment && !options.silent) {
     const notice = settlementNotice(payment.purpose, outcome, payment.amount);
     await notify(payment.userId, notice.title, notice.body, { link: notice.link, linkLabel: notice.linkLabel, rows: notice.rows }).catch(() => undefined);
   }
@@ -23,10 +41,34 @@ export async function settlePayment(paymentId: string, outcome: "paid" | "failed
   return payment;
 }
 
-async function settleInTransaction(paymentId: string, outcome: "paid" | "failed" | "cancelled") {
+export async function settleLatePayment(paymentId: string) {
+  const payment = await db.transaction(async (tx) => {
+    const late = await reopenAsPaid(tx, paymentId);
+    if (!late) return null;
+    assertGenuine(late);
+    await lockWallet(tx, late.userId);
+    await addEntry(tx, { userId: late.userId, amount: late.amount, kind: "refund", description: "Refund: the bank confirmed the payment after it was closed" });
+    await audit({ id: late.userId }, "payment.settled", { type: "payment", id: late.id }, { purpose: late.purpose, amount: late.amount, outcome: "late" }, tx);
+
+    return late;
+  }).catch(reportTampering);
+
+  if (payment) {
+    await notify(payment.userId, "Payment returned to the wallet", "The bank confirmed the payment after it was closed, so the money is now in your wallet.", {
+      link: "/dashboard/wallet",
+      linkLabel: "Open wallet",
+      rows: [{ label: "Amount due", value: `${payment.amount} ₴` }],
+    }).catch(() => undefined);
+  }
+
+  return payment;
+}
+
+async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
   return db.transaction(async (tx) => {
     const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
     if (!payment) return payment;
+    if (outcome === "paid") assertGenuine(payment);
 
     await audit({ id: payment.userId }, "payment.settled", { type: "payment", id: payment.id }, {
       purpose: payment.purpose,
@@ -85,11 +127,3 @@ async function settleInTransaction(paymentId: string, outcome: "paid" | "failed"
     return payment;
   });
 }
-
-export const RETURN_PATH_BY_PURPOSE: Record<PaymentRow["purpose"], string> = {
-  topup: "/dashboard/wallet",
-  appointment: "/dashboard/appointments",
-  package: "/dashboard/wallet",
-  support: "/dashboard/messages",
-  order: "/dashboard/shop",
-};

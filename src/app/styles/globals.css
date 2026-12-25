@@ -78,6 +78,9 @@ body {
   .input {
     @apply h-11 w-full rounded-2xl border border-border bg-surface px-3 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
   }
+  .card-input {
+    @apply w-full border-b border-white/40 bg-transparent pb-1.5 tabular-nums text-white outline-none transition-colors placeholder:text-white/45 focus:border-white;
+  }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
@@ -290,8 +293,124 @@ main:has([data-band]) .page-title {
 .stagger > *:nth-child(n + 5) {
   animation-delay: 280ms;
 }
+.receipt {
+  filter: drop-shadow(0 10px 18px rgb(20 50 44 / 0.14));
+}
+
+@keyframes stone-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-190px);
+  }
+  30% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(0) scale(1.07, 0.84);
+  }
+  80% {
+    transform: translateY(-9px) scale(0.98, 1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stone-off {
+  0%,
+  35% {
+    transform: none;
+  }
+  100% {
+    transform: translate(118px, 72px) rotate(14deg);
+  }
+}
+@keyframes ripple-out {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+@keyframes check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes leaf-out {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-70deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pay-stone,
+.pay-stone-off,
+.pay-ripple,
+.pay-check,
+.pay-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pay-stone {
+  animation: stone-drop 0.6s cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+.pay-stone-off {
+  animation: stone-off 1.4s cubic-bezier(0.5, 0, 0.6, 1) 0.6s both;
+}
+.pay-ripple {
+  opacity: 0;
+  animation: ripple-out 1.8s ease-out 2;
+}
+.pay-check {
+  animation: check-pop 0.5s cubic-bezier(0.3, 1.3, 0.6, 1) 1.1s both;
+}
+.pay-tick {
+  stroke-dasharray: 1;
+  animation: tick-draw 0.4s ease-out 1.45s both;
+}
+.pay-leaf {
+  transform-origin: left center;
+  animation: leaf-out 0.5s cubic-bezier(0.2, 1.2, 0.5, 1) both;
+}
+.pay-text {
+  animation: stagger-in 0.5s ease-out 1.35s both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .stagger > * {
+  .stagger > *,
+  .pay-stone,
+  .pay-ripple,
+  .pay-check,
+  .pay-tick,
+  .pay-leaf,
+  .pay-text {
     animation: none;
+  }
+  .pay-stone-off {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
   }
 }

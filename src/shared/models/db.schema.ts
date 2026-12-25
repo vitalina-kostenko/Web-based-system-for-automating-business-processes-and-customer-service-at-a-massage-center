@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { bigint, boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ICertificate, Diploma } from "@/shared/interfaces";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
@@ -207,10 +207,19 @@ export const payments = pgTable("payments", {
   refId: text("ref_id"),
   amount: integer("amount").notNull(),
   status: text("status", { enum: ["pending", "paid", "failed", "cancelled"] }).notNull().default("pending"),
-  provider: text("provider").notNull().default("mock"),
+  provider: text("provider").notNull().default("test"),
+  providerRef: text("provider_ref"),
+  pageUrl: text("page_url"),
+  cardMask: text("card_mask"),
+  failureReason: text("failure_reason"),
+  attempts: integer("attempts").notNull().default(0),
+  seal: text("seal"),
   createdAt: createdAt(),
   paidAt: timestamp("paid_at", { mode: "date" }),
-});
+}, (t) => [
+  uniqueIndex("payments_provider_ref_once").on(t.provider, t.providerRef),
+  check("payments_amount_positive", sql`${t.amount} > 0`),
+]);
 
 export const packages = pgTable("packages", {
   id: text("id").primaryKey(),

@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
 
 export type FieldPurpose = "user.phone" | "appointment.notes" | "message.body";
 
@@ -52,7 +52,7 @@ function readKeyring(): IMasterKey[] {
   return ring;
 }
 
-function subkey(master: IMasterKey, purpose: FieldPurpose) {
+function subkey(master: IMasterKey, purpose: FieldPurpose | "payment.seal") {
   const cacheKey = `${master.kid}:${purpose}`;
   let derived = subkeys.get(cacheKey);
 
@@ -156,4 +156,26 @@ export function reencryptField(value: string | null | undefined, purpose: FieldP
   if (!needsReencryption(value)) return value ?? null;
 
   return encryptField(decryptField(value, purpose), purpose);
+}
+
+function sealWith(master: IMasterKey, content: string) {
+  return createHmac("sha256", subkey(master, "payment.seal")).update(content).digest();
+}
+
+export function createSeal(content: string): string | null {
+  const [active] = readKeyring();
+
+  return active ? `${active.kid}:${b64(sealWith(active, content))}` : null;
+}
+
+export function isSealValid(content: string, seal: string | null): boolean {
+  const ring = readKeyring();
+  if (!ring.length) return true;
+  const [kid, mark] = (seal ?? "").split(":");
+  const master = ring.find((entry) => entry.kid === kid);
+  if (!master || !mark) return false;
+  const expected = sealWith(master, content);
+  const actual = Buffer.from(mark, "base64url");
+
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
