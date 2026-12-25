@@ -58,19 +58,19 @@ body {
     @apply rounded-3xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgb(20_50_44/0.05),0_12px_32px_-18px_rgb(20_50_44/0.2)] transition-shadow hover:shadow-[0_1px_2px_rgb(20_50_44/0.06),0_16px_36px_-16px_rgb(20_50_44/0.28)] sm:p-6;
   }
   .btn {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 bg-brand text-white hover:bg-brand-hover dark:text-bg;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-50 bg-brand text-white hover:bg-brand-hover active:bg-brand-hover dark:text-bg;
   }
   .btn-outline {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-border bg-surface hover:bg-soft;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-50 border border-border bg-surface hover:bg-soft active:border-brand/40 active:bg-brand/15 aria-expanded:bg-soft;
   }
   .btn-ghost {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 hover:bg-soft;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-50 hover:bg-soft active:bg-brand/15 aria-expanded:bg-soft;
   }
   .btn-danger {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 text-danger hover:bg-danger/10;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-50 text-danger hover:bg-danger/10 active:bg-danger/20;
   }
   .btn-sm {
     @apply h-9 gap-1.5 px-4 text-sm;
@@ -85,7 +85,7 @@ body {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
   .chip-link {
-    @apply inline-flex items-center rounded-full border border-border bg-surface px-4 py-1.5 text-sm transition-colors hover:bg-soft;
+    @apply inline-flex items-center rounded-full border border-border bg-surface px-4 py-1.5 text-sm transition-[color,background-color,border-color,scale] duration-150 hover:bg-soft active:scale-95 active:bg-brand/15;
   }
   .chip-active {
     @apply border-brand bg-brand/10 text-brand;
@@ -104,6 +104,27 @@ body {
 
 html {
   scroll-behavior: smooth;
+}
+
+a,
+button,
+summary,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(a, button)[class*="hover:bg-soft"]:active,
+:is(a, button)[class*="hover:bg-soft"]:active:hover {
+  background-color: color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+:is(a, button)[class*="hover:text-"]:active,
+a:not([class*="btn"], [class*="bg-"]):active {
+  opacity: 0.65;
+}
+
+details[open] > summary.btn-ghost {
+  background-color: var(--soft);
 }
 
 h1,

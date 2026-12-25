@@ -61,8 +61,9 @@ const LanguageSwitcherComponent: FC<Readonly<IProps>> = (props) => {
         aria-label={`${t("Interface language")}: ${LOCALE_NAMES[locale].full}`}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "inline-flex size-10 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40 max-sm:border-transparent max-sm:bg-transparent sm:h-9 sm:w-auto sm:px-3",
-          tone === "light" ? "border-white/30 bg-white/10 text-white hover:bg-white/20" : "border-border bg-surface text-fg hover:bg-soft",
+          "inline-flex size-10 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-brand/40 max-sm:border-transparent sm:h-9 sm:w-auto sm:px-3",
+          tone === "light" ? "border-white/30 bg-white/10 text-white hover:bg-white/20" : "border-border text-fg hover:bg-soft sm:bg-surface",
+          open && tone === "default" && "bg-soft sm:bg-soft",
           pending && "opacity-60",
         )}
       >
