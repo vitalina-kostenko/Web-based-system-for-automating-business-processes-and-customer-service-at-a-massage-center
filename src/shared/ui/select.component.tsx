@@ -2,6 +2,7 @@
 
 import { Children, isValidElement, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { opensToLeft } from "@/shared/utils/panel-side.util";
 import { cn } from "@/shared/utils/cn.util";
 
 // interface
@@ -28,6 +29,7 @@ export function Select({ value, defaultValue, onValueChange, name, disabled, cla
   const current = value ?? inner;
   const selected = options.find((option) => option.value === current) ?? options[0];
   const [open, setOpen] = useState(false);
+  const [toLeft, setToLeft] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -52,6 +54,7 @@ export function Select({ value, defaultValue, onValueChange, name, disabled, cla
   }
 
   function openList() {
+    setToLeft(opensToLeft(root.current, 260));
     setActive(Math.max(0, options.findIndex((option) => option.value === current)));
     setOpen(true);
   }
@@ -102,7 +105,7 @@ export function Select({ value, defaultValue, onValueChange, name, disabled, cla
         <ul
           id={listId}
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-2 max-h-64 min-w-full w-max max-w-xs overflow-auto rounded-2xl border border-border bg-surface p-1 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]"
+          className={cn("absolute top-full z-50 mt-2 max-h-64 min-w-full w-max max-w-xs overflow-auto rounded-2xl border border-border bg-surface p-1 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]", toLeft ? "right-0" : "left-0")}
         >
           {options.map((option, index) => (
             <li key={option.value} role="option" aria-selected={option.value === current}>

@@ -8,6 +8,10 @@ import { TimeOffComponent } from "@/modules/admin-masters/elements/time-off";
 import { TIME_OFF_LABELS } from "@/shared/constants/time-off.constants";
 import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { ScheduleFormComponent } from "@/modules/admin-masters/elements/schedule-form";
+import { MASTER_STATES } from "@/modules/admin-masters/admin-masters.constants";
+import { EmptyStateComponent } from "@/shared/components/empty-state";
+import { FilterBarComponent, type IFilterField } from "@/shared/components/filter-bar";
+import { hrefWith, matchesText, type Filters } from "@/shared/utils/filters.util";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { getT } from "@/shared/i18n/get-t.server";
@@ -15,18 +19,27 @@ import { summarizeSchedule } from "@/modules/admin-masters/schedule-summary.util
 import { Card, PageTitle } from "@/shared/ui";
 
 // interface
-interface IProps { city?: string; master?: string }
+interface IProps { filters: Filters }
 
 // module
 const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
-  const { city, master: masterId } = props;
+  const { filters } = props;
+  const { city, master: masterId } = filters;
   const t = await getT();
   await requireAdmin();
   const [all, locations] = await Promise.all([listMastersWithSchedule(), listLocations()]);
   const location = locations.find((l) => l.id === city) ?? locations[0];
-  const masters = location ? all.filter((m) => m.locationId === location.id || (!m.locationId && location === locations[0])) : all;
-  const selected = masters.find((m) => m.id === masterId) ?? masters[0];
+  const everywhere = Boolean(filters.q) && !city;
+  const inCity = location && !everywhere ? all.filter((m) => m.locationId === location.id || (!m.locationId && location === locations[0])) : all;
   const today = todayIso();
+  const masters = inCity.filter((master) => matchesText(filters.q, master.name, t(master.name), t(master.specialty)) && (!filters.state || Boolean(isAwayOn(master.timeOff, master.id, today)) === (filters.state === "away")));
+
+  const fields: IFilterField[] = [
+    { kind: "search", name: "q", placeholder: "Master or specialisation" },
+    { kind: "select", name: "state", all: "All masters", options: MASTER_STATES },
+  ];
+
+  const selected = masters.find((m) => m.id === masterId) ?? masters[0];
   const now = new Date();
 
   const open = selected
@@ -37,7 +50,6 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
     .filter((period: TimeOffRow) => period.toDate >= today)
     .map((period) => ({ ...period, bookings: open.filter((visit) => isAwayOn([period], visit.masterId, todayIso(visit.startsAt))).length }));
 
-  const cityQuery = location ? `city=${location.id}&` : "";
 
   // return
   return (
@@ -46,14 +58,16 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
       {locations.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {locations.map((l) => (
-            <Link key={l.id} href={`/dashboard/admin/masters?city=${l.id}`} className={l.id === location?.id ? "chip-link chip-active" : "chip-link"}>
+            <Link key={l.id} href={hrefWith("/dashboard/admin/masters", filters, { city: l.id, master: undefined })} className={l.id === location?.id && !everywhere ? "chip-link chip-active" : "chip-link"}>
               {t(l.city)} · {all.filter((m) => m.locationId === l.id).length}
             </Link>
           ))}
         </div>
       )}
+      <FilterBarComponent fields={fields} found={masters.length} />
+      {masters.length === 0 && <EmptyStateComponent>{t("Nothing found. Change the filters.")}</EmptyStateComponent>}
       <div className="grid items-start gap-4 [&>*]:min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card as="ul" className="space-y-1 p-2" aria-label={t("Masters")}>
+        {masters.length > 0 && <Card as="ul" className="space-y-1 p-2" aria-label={t("Masters")}>
           {masters.map((master) => {
             const summary = summarizeSchedule(master.schedule);
             const active = master.id === selected?.id;
@@ -62,7 +76,7 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
             return (
               <li key={master.id}>
                 <Link
-                  href={`/dashboard/admin/masters?${cityQuery}master=${master.id}`}
+                  href={hrefWith("/dashboard/admin/masters", filters, { city: everywhere ? undefined : location?.id, master: master.id })}
                   scroll={false}
                   aria-current={active ? "true" : undefined}
                   className={cn("flex items-center gap-3 rounded-xl p-3 transition-colors", active ? "bg-soft" : "hover:bg-soft")}
@@ -83,7 +97,7 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
               </li>
             );
           })}
-        </Card>
+        </Card>}
         {selected && (
           <Card as="section" className="space-y-5 lg:sticky lg:top-6" key={selected.id}>
             <div className="flex items-center gap-3">

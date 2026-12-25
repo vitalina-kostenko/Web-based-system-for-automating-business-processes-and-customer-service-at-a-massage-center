@@ -1,15 +1,16 @@
 import type { FC } from "react";
 import Link from "next/link";
 import { cn } from "@/shared/utils/cn.util";
+import { hrefWith, type Filters } from "@/shared/utils/filters.util";
 import { getT } from "@/shared/i18n/get-t.server";
 import { TABS, type AppointmentTab } from "@/modules/appointments/elements/appointment-tabs/appointment-tabs.constants";
 
 // interface
-interface IProps { active: AppointmentTab; basePath: string }
+interface IProps { active: AppointmentTab; basePath: string; filters?: Filters }
 
 // component
 const AppointmentTabsComponent: FC<Readonly<IProps>> = async (props) => {
-  const { active, basePath } = props;
+  const { active, basePath, filters = {} } = props;
   const t = await getT();
 
   // return
@@ -18,7 +19,7 @@ const AppointmentTabsComponent: FC<Readonly<IProps>> = async (props) => {
       {TABS.map((tab) => (
         <Link
           key={tab.id}
-          href={`${basePath}?tab=${tab.id}`}
+          href={hrefWith(basePath, filters, { tab: tab.id, status: undefined, show: undefined })}
           className={cn(
             "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
             active === tab.id ? "bg-brand text-white dark:text-bg" : "text-muted hover:text-fg",

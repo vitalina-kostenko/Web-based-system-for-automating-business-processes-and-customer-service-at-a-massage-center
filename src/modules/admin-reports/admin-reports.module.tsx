@@ -5,6 +5,9 @@ import { listMastersWithSchedule } from "@/entities/master";
 import { buildPayroll, listCompletedVisits, listRates, monthKey, rateFor } from "@/entities/payroll";
 import { ReportFormComponent } from "@/modules/admin-reports/elements/report-form";
 import { PayrollTableComponent } from "@/modules/admin-reports/elements/payroll-table";
+import { cityOptions, listLocations } from "@/entities/location";
+import { FilterBarComponent, type IFilterField } from "@/shared/components/filter-bar";
+import { hrefWith, matchesText, type Filters } from "@/shared/utils/filters.util";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { shiftMonth, toIso, todayIso } from "@/shared/utils/calendar-grid.util";
 import { LOCALE_TAGS } from "@/shared/i18n";
@@ -12,11 +15,12 @@ import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { Card, PageTitle } from "@/shared/ui";
 
 // interface
-interface IProps { month?: string }
+interface IProps { filters: Filters }
 
 // module
 const AdminReportsModule: FC<Readonly<IProps>> = async (props) => {
-  const { month: requested } = props;
+  const { filters } = props;
+  const requested = filters.month;
   await requireAdmin();
   const t = await getT();
   const locale = await getLocale();
@@ -30,7 +34,8 @@ const AdminReportsModule: FC<Readonly<IProps>> = async (props) => {
     return toIso(next.year, next.monthIndex, 1).slice(0, 7);
   };
 
-  const [visits, rates, masters] = await Promise.all([listCompletedVisits(new Date(year, monthNumber - 1, 1), new Date(year, monthNumber, 1)), listRates(), listMastersWithSchedule()]);
+  const [visits, rates, everyone, locations] = await Promise.all([listCompletedVisits(new Date(year, monthNumber - 1, 1), new Date(year, monthNumber, 1)), listRates(), listMastersWithSchedule(), listLocations()]);
+  const masters = everyone.filter((master) => (!filters.city || master.locationId === filters.city) && matchesText(filters.q, master.name, t(master.name)));
   const payroll = buildPayroll(visits, rates);
 
   const rows = masters
@@ -41,6 +46,11 @@ const AdminReportsModule: FC<Readonly<IProps>> = async (props) => {
     })
     .filter((row) => row.active || row.visits > 0)
     .sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name));
+
+  const fields: IFilterField[] = [
+    { kind: "search", name: "q", placeholder: "Master" },
+    { kind: "select", name: "city", all: "All cities", options: cityOptions(locations) },
+  ];
 
   // return
   return (
@@ -54,14 +64,14 @@ const AdminReportsModule: FC<Readonly<IProps>> = async (props) => {
             <p className="text-sm text-muted">{t("A share of the full price of completed visits: discounts, promo codes and a free first visit do not reduce it. A new percentage works from the chosen month, earlier months do not change.")}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link href={`?month=${move(-1)}`} scroll={false} className="btn-outline size-10 px-0" aria-label={t("Previous month")}>
+            <Link href={hrefWith("/dashboard/admin/reports", filters, { month: move(-1) })} scroll={false} className="btn-outline size-10 px-0" aria-label={t("Previous month")}>
               <ChevronLeft className="size-4" />
             </Link>
             <span className="min-w-36 text-center text-sm font-medium">
               {new Date(Date.UTC(year, monthNumber - 1, 1)).toLocaleDateString(LOCALE_TAGS[locale], { month: "long", year: "numeric", timeZone: "UTC" })}
             </span>
             {month < current ? (
-              <Link href={`?month=${move(1)}`} scroll={false} className="btn-outline size-10 px-0" aria-label={t("Next month")}>
+              <Link href={hrefWith("/dashboard/admin/reports", filters, { month: move(1) })} scroll={false} className="btn-outline size-10 px-0" aria-label={t("Next month")}>
                 <ChevronRight className="size-4" />
               </Link>
             ) : (
@@ -69,6 +79,7 @@ const AdminReportsModule: FC<Readonly<IProps>> = async (props) => {
             )}
           </div>
         </div>
+        <FilterBarComponent fields={fields} found={rows.length} />
         <PayrollTableComponent key={month} month={month} rows={rows} />
       </Card>
     </div>

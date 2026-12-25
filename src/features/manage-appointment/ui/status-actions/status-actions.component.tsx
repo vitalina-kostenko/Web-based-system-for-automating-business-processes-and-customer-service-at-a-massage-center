@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useTransition, type FC } from "react";
+import type { FC } from "react";
 import type { AppointmentStatus } from "@/entities/appointment/client";
 import { toggleLateArrivalAction, updateStatusAction } from "@/features/manage-appointment/api/manage-appointment.actions";
+import { STATUS_TOASTS } from "@/features/manage-appointment/ui/status-actions/status-actions.constants";
+import { useActionToast } from "@/shared/hooks/action-toast.hook";
 import { useT } from "@/shared/i18n";
 
 // interface
@@ -19,8 +21,7 @@ interface IProps {
 const StatusActionsComponent: FC<Readonly<IProps>> = (props) => {
   const { id, status, canManage, startsAt, arrivedLate, started = false } = props;
   const t = useT();
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState("");
+  const { pending, run } = useActionToast();
 
   function change(next: AppointmentStatus) {
     if (next === "cancelled" && !canManage && startsAt && startsAt.getTime() - Date.now() < 24 * 3_600_000) {
@@ -28,12 +29,7 @@ const StatusActionsComponent: FC<Readonly<IProps>> = (props) => {
     }
 
     if (next === "no_show" && !window.confirm(t("Mark as no-show? An unpaid visit will be charged to the client's wallet."))) return;
-    setError("");
-
-    startTransition(async () => {
-      const result = await updateStatusAction({ id, status: next });
-      if (!result.ok) setError(result.error);
-    });
+    run(() => updateStatusAction({ id, status: next }), STATUS_TOASTS[next]);
   }
 
   if (status === "completed") {
@@ -46,7 +42,7 @@ const StatusActionsComponent: FC<Readonly<IProps>> = (props) => {
           type="checkbox"
           checked={!!arrivedLate}
           disabled={pending}
-          onChange={() => startTransition(async () => void (await toggleLateArrivalAction({ id })))}
+          onChange={() => run(() => toggleLateArrivalAction({ id }), arrivedLate ? "The late mark is removed" : "Marked as late")}
         />
         {t("Was late")}</label>
     );
@@ -75,7 +71,6 @@ const StatusActionsComponent: FC<Readonly<IProps>> = (props) => {
             {t("Cancel")}</button>
         )}
       </div>
-      {error && <p className="text-xs text-danger">{t(error)}</p>}
     </div>
   );
 };

@@ -35,7 +35,9 @@
 - Vacations and days off of masters: the days close for booking, booked clients get a message.
 - Pay of masters: a percentage of the full price of completed visits per month (discounts do not reduce it); a new percentage does not change earlier months.
 - Excel report for a period: summary, visits, masters, returns.
-- Revenue and workload analytics, activity log.
+- Revenue and workload analytics for a chosen period, city or master; activity log.
+- Filters and search on every management page: bookings, clients, calendar, schedule, team, services, promo codes, shop products, pay and the activity log. The filters are kept in the page address, so a filtered page can be bookmarked or sent.
+- Every saved change shows a short message; a refused one explains why.
 
 ## For everyone
 - Can be added to the phone home screen as an app icon.

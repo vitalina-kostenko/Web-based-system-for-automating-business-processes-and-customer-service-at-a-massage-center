@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { audit } from "@/entities/audit";
 import { z } from "zod";
 import { db, masterServices, masters, services } from "@/shared/models";
+import type { ActionResult } from "@/shared/interfaces";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 
 const schema = z.object({
@@ -16,10 +17,10 @@ const schema = z.object({
   price: z.coerce.number().int().min(1).max(100000),
 });
 
-export async function createServiceAction(formData: FormData) {
+export async function createServiceAction(formData: FormData): Promise<ActionResult> {
   const admin = await requireAdmin();
   const parsed = schema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
+  if (!parsed.success) return { ok: false, error: "Check the service: title from 2 characters, duration 15-240 min, price from 1 ₴" };
   const id = randomUUID();
 
   await db.transaction(async (tx) => {
@@ -33,15 +34,19 @@ export async function createServiceAction(formData: FormData) {
 
   await audit(admin, "service.create", { type: "service", id }, { name: parsed.data.name, price: parsed.data.price });
   revalidatePath("/dashboard", "layout");
+
+  return { ok: true };
 }
 
 const toggleSchema = z.object({ id: z.string().min(1), active: z.boolean() });
 
-export async function toggleServiceAction(id: string, active: boolean) {
+export async function toggleServiceAction(id: string, active: boolean): Promise<ActionResult> {
   const admin = await requireAdmin();
   const parsed = toggleSchema.safeParse({ id, active });
-  if (!parsed.success) return;
+  if (!parsed.success) return { ok: false, error: "Invalid data" };
   await db.update(services).set({ active: parsed.data.active }).where(eq(services.id, parsed.data.id));
   await audit(admin, "service.toggle", { type: "service", id: parsed.data.id }, { active: parsed.data.active });
   revalidatePath("/dashboard", "layout");
+
+  return { ok: true };
 }

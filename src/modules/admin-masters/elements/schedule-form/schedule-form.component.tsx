@@ -1,7 +1,10 @@
-import type { FC } from "react";
+"use client";
+
+import type { FC, FormEvent } from "react";
 import { saveScheduleAction } from "@/features/manage-schedule/api/manage-schedule.actions";
 import { Select } from "@/shared/ui";
-import { getT } from "@/shared/i18n/get-t.server";
+import { useActionToast } from "@/shared/hooks/action-toast.hook";
+import { useT } from "@/shared/i18n";
 import { DAYS, ORDER } from "@/modules/admin-masters/elements/schedule-form/schedule-form.constants";
 
 // interface
@@ -21,13 +24,20 @@ function timeOptions(extra: number[]) {
 }
 
 // component
-const ScheduleFormComponent: FC<Readonly<IProps>> = async (props) => {
+const ScheduleFormComponent: FC<Readonly<IProps>> = (props) => {
   const { masterId, schedule } = props;
-  const t = await getT();
+  const t = useT();
+  const { pending, run } = useActionToast();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    run(() => saveScheduleAction(masterId, form), "Schedule saved");
+  }
 
   // return
   return (
-    <form action={saveScheduleAction.bind(null, masterId)} className="space-y-4">
+    <form className="space-y-4" onSubmit={submit}>
       <div className="space-y-2.5">
         {ORDER.map((weekday) => {
           const row = schedule.find((s) => s.weekday === weekday);
@@ -53,7 +63,7 @@ const ScheduleFormComponent: FC<Readonly<IProps>> = async (props) => {
           );
         })}
       </div>
-      <button className="btn-primary">{t("Save schedule")}</button>
+      <button className="btn-primary" disabled={pending}>{t(pending ? "Saving..." : "Save schedule")}</button>
     </form>
   );
 };

@@ -22,7 +22,7 @@ export async function listMastersWithSchedule() {
     listTimeOff(),
   ]);
 
-  return masterRows.map((master) => ({
+  return masterRows.sort((a, b) => a.name.localeCompare(b.name, "uk")).map((master) => ({
     ...master,
     schedule: scheduleRows.filter((row) => row.masterId === master.id),
     timeOff: timeOff.filter((row) => row.masterId === master.id),

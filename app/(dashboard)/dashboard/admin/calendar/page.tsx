@@ -1,17 +1,15 @@
 import type { FC } from "react";
 import { AdminCalendarModule } from "@/modules/admin-calendar";
+import { readFilters, type SearchParams } from "@/shared/utils/filters.util";
 
 // interface
-interface IProps {
-  searchParams: Promise<{ date?: string }>;
-}
+interface IProps { searchParams: Promise<SearchParams> }
 
 // page
 const Page: FC<Readonly<IProps>> = async (props) => {
   const { searchParams } = props;
-  const { date } = await searchParams;
 
-  return <AdminCalendarModule date={date} />;
+  return <AdminCalendarModule filters={readFilters(await searchParams)} />;
 };
 
 export default Page;

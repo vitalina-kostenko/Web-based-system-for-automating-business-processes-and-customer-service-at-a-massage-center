@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition, type FC } from "react";
+import { useState, type FC } from "react";
 import { updatePartnerAction } from "@/features/shop/api/shop.actions";
+import { useActionToast } from "@/shared/hooks/action-toast.hook";
 import { useT } from "@/shared/i18n";
-import type { ActionMessage } from "@/shared/interfaces";
 
 // interface
 interface IPartnerEdit { id: string; name: string; website: string; description: string; isOfficial: boolean; demo: boolean }
@@ -16,8 +16,7 @@ const PartnerAdminFormComponent: FC<Readonly<IProps>> = (props) => {
   const { partner } = props;
   const t = useT();
   const [form, setForm] = useState(partner);
-  const [status, setStatus] = useState<ActionMessage>();
-  const [pending, startTransition] = useTransition();
+  const { pending, run } = useActionToast();
 
   // return
   return (
@@ -26,10 +25,7 @@ const PartnerAdminFormComponent: FC<Readonly<IProps>> = (props) => {
       onSubmit={(e) => {
         e.preventDefault();
 
-        startTransition(async () => {
-          const result = await updatePartnerAction({ id: form.id, name: form.name, website: form.website, description: form.description, isOfficial: form.isOfficial });
-          setStatus(result.ok ? { ok: true, text: result.message ?? t("Saved") } : { ok: false, text: result.error });
-        });
+        run(() => updatePartnerAction({ id: form.id, name: form.name, website: form.website, description: form.description, isOfficial: form.isOfficial }), "Saved");
       }}
     >
       <div className="grid gap-3 sm:grid-cols-2">
@@ -50,7 +46,6 @@ const PartnerAdminFormComponent: FC<Readonly<IProps>> = (props) => {
       <div className="flex items-center gap-3">
         <button className="btn-primary px-4 py-2 text-sm" disabled={pending}>
           {t("Save")}</button>
-        {status && <span className={status.ok ? "text-xs text-brand" : "text-xs text-danger"}>{t(status.text)}</span>}
       </div>
     </form>
   );

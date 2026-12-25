@@ -1,7 +1,12 @@
+import type { FC } from "react";
 import { Headset, Mail, UserCheck, UserX } from "lucide-react";
 import { listSupportTeam, listTeam } from "@/entities/master";
 import { InviteStaffFormComponent } from "@/modules/admin-team/elements/invite-staff-form";
 import { TeamMemberActionsComponent } from "@/modules/admin-team/elements/team-member-actions";
+import { cityOptions, listLocations } from "@/entities/location";
+import { ACCOUNT_STATES } from "@/modules/admin-team/admin-team.constants";
+import { FilterBarComponent, type IFilterField } from "@/shared/components/filter-bar";
+import { matchesText, type Filters } from "@/shared/utils/filters.util";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { formatDateTime, initials } from "@/shared/utils/format.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
@@ -9,13 +14,32 @@ import { LOCALE_TAGS } from "@/shared/i18n";
 import { Card, PageTitle } from "@/shared/ui";
 import { EmptyStateComponent } from "@/shared/components/empty-state";
 
+// interface
+interface IProps { filters: Filters }
+
 // module
-const AdminTeamModule = async () => {
+const AdminTeamModule: FC<Readonly<IProps>> = async (props) => {
+  const { filters } = props;
   const locale = await getLocale();
   const t = await getT();
   await requireAdmin();
-  const [team, support] = await Promise.all([listTeam(), listSupportTeam()]);
+  const [team, support, locations] = await Promise.all([listTeam(), listSupportTeam(), listLocations()]);
   const free = team.filter((member) => !member.account).map(({ id, name }) => ({ id, name }));
+
+  const account = (member: (typeof team)[number]) => (member.account ? "connected" : member.invite ? "invited" : "none");
+
+  const found = team.filter(
+    (member) =>
+      matchesText(filters.q, member.name, t(member.name), t(member.specialty), member.account?.email, member.invite?.email) &&
+      (!filters.city || member.locationId === filters.city) &&
+      (!filters.account || account(member) === filters.account),
+  );
+
+  const fields: IFilterField[] = [
+    { kind: "search", name: "q", placeholder: "Name, specialisation or email" },
+    { kind: "select", name: "city", all: "All cities", options: cityOptions(locations) },
+    { kind: "select", name: "account", all: "Any account status", options: ACCOUNT_STATES },
+  ];
 
   // return
   return (
@@ -26,8 +50,10 @@ const AdminTeamModule = async () => {
           {t("Invite masters and support. A master sees only their own sessions and clients; support helps clients choose a treatment and a master in the chat.")}</p>
       </div>
       <InviteStaffFormComponent masters={free} />
+      <FilterBarComponent fields={fields} found={found.length} />
+      {team.length > 0 && found.length === 0 && <EmptyStateComponent>{t("Nothing found. Change the filters.")}</EmptyStateComponent>}
       <ul className="grid gap-3 md:grid-cols-2">
-        {team.map((member) => (
+        {found.map((member) => (
           <Card as="li" className="flex min-w-0 items-center gap-4" key={member.id}>
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-soft font-semibold text-brand">
               {initials(member.name)}

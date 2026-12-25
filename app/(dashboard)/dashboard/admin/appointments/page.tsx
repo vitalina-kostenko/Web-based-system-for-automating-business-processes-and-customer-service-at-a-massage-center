@@ -1,17 +1,16 @@
 import type { FC } from "react";
 import { AppointmentsModule } from "@/modules/appointments";
+import { readFilters, type SearchParams } from "@/shared/utils/filters.util";
 
 // interface
-interface IProps {
-  searchParams: Promise<{ tab?: string }>;
-}
+interface IProps { searchParams: Promise<SearchParams> }
 
 // page
 const Page: FC<Readonly<IProps>> = async (props) => {
   const { searchParams } = props;
-  const { tab } = await searchParams;
+  const filters = readFilters(await searchParams);
 
-  return <AppointmentsModule scope="all" tab={tab} />;
+  return <AppointmentsModule scope="all" tab={filters.tab} filters={filters} />;
 };
 
 export default Page;

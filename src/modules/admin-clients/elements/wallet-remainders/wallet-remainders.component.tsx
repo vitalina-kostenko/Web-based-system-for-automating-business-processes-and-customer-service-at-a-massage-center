@@ -4,14 +4,15 @@ import { ReturnBalanceComponent } from "@/modules/admin-clients/elements/return-
 import { Card } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
 import { formatPrice } from "@/shared/utils/format.util";
+import type { Filters } from "@/shared/utils/filters.util";
 import type { IWalletRemainder } from "@/shared/interfaces";
 
 // interface
-interface IProps { items: IWalletRemainder[]; total: number; search: string }
+interface IProps { items: IWalletRemainder[]; total: number; search: string; filters: Filters }
 
 // component
 const WalletRemaindersComponent: FC<Readonly<IProps>> = async (props) => {
-  const { items, total, search } = props;
+  const { items, total, search, filters } = props;
   const t = await getT();
 
   // return
@@ -25,6 +26,7 @@ const WalletRemaindersComponent: FC<Readonly<IProps>> = async (props) => {
           </p>
         </div>
         <form className="flex w-full gap-2 sm:w-auto" role="search">
+          {Object.entries(filters).map(([name, value]) => name !== "wallet" && <input key={name} type="hidden" name={name} value={value} />)}
           <input className="input sm:w-64" type="search" name="wallet" defaultValue={search} maxLength={100} placeholder={t("Client name or email")} aria-label={t("Client name or email")} />
           <button type="submit" className="btn-outline px-4" aria-label={t("Find")}>
             <Search className="size-4" />

@@ -4,7 +4,7 @@
 |---|---|
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint, FSD layer boundaries |
-| `npm test` | unit tests without a database (186) |
+| `npm test` | unit tests without a database (192) |
 | `npm run test:db` | integration tests with a database (164) |
 | `npm run build` | Next.js build |
 | `npm run check` | typecheck + lint + test |
@@ -15,7 +15,7 @@
 flowchart TB
   e2e["Visual checks<br/>puppeteer screenshots of key pages, three languages"]
   db["Integration tests (164)<br/>real Postgres: transactions, locks, limits, bot flows"]
-  unit["Unit tests (186)<br/>pure functions: slots, prices, status machine, crypto, texts"]
+  unit["Unit tests (192)<br/>pure functions: slots, prices, status machine, crypto, texts"]
   static["Static checks<br/>TypeScript strict, ESLint with FSD boundaries, npm audit"]
   static --> unit --> db --> e2e
 ```
