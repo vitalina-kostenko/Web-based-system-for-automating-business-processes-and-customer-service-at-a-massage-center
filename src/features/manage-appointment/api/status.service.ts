@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { appointments, db } from "@/shared/models";
 import { cancellationOutcome, noShowOutcome, type AppointmentRow, type AppointmentStatus } from "@/entities/appointment";
 import { returnCredit } from "@/entities/package";
@@ -10,7 +10,7 @@ import type { ActionResult } from "@/shared/interfaces";
 export type StatusChangeResult = ActionResult<{ note: string }>;
 
 export async function applyStatusChange(
-  appointment: AppointmentRow,
+  known: AppointmentRow,
   status: AppointmentStatus,
   options: { byOwner: boolean; now?: Date },
 ): Promise<StatusChangeResult> {
@@ -19,6 +19,9 @@ export async function applyStatusChange(
 
   return db
     .transaction(async (tx): Promise<StatusChangeResult> => {
+      await lockWallet(tx, known.userId);
+      const [appointment] = await tx.select().from(appointments).where(eq(appointments.id, known.id)).for("update");
+      if (!appointment || appointment.status !== known.status) throw new Error("The booking has already changed, refresh the page");
       const patch: Partial<typeof appointments.$inferInsert> = { status };
 
       if (status === "cancelled") {
@@ -27,8 +30,6 @@ export async function applyStatusChange(
         patch.lateCancel = outcome.lateCancel;
 
         if (outcome.refundToWallet > 0) {
-          await lockWallet(tx, appointment.userId);
-
           await addEntry(tx, {
             userId: appointment.userId,
             amount: outcome.refundToWallet,
@@ -70,13 +71,7 @@ export async function applyStatusChange(
 
       if (status === "completed" && appointment.paymentStatus === "unpaid") patch.paymentStatus = "paid";
 
-      const [updated] = await tx
-        .update(appointments)
-        .set(patch)
-        .where(and(eq(appointments.id, appointment.id), eq(appointments.status, appointment.status)))
-        .returning({ id: appointments.id });
-
-      if (!updated) throw new Error("The booking has already changed, refresh the page");
+      await tx.update(appointments).set(patch).where(eq(appointments.id, appointment.id));
 
       return { ok: true, note };
     })

@@ -1,5 +1,7 @@
 import type { FC, ReactNode } from "react";
+import { ChatDockComponent } from "@/modules/layout/elements/chat-dock";
 import { LiveSyncComponent } from "@/modules/layout/elements/live-sync";
+import { loadDock } from "@/modules/layout/dock.service";
 import type { ISessionUser } from "@/shared/services/auth/session.service";
 import { FooterComponent } from "@/widgets/footer/ui/footer";
 import { HeaderComponent } from "@/widgets/header/ui/header";
@@ -12,7 +14,7 @@ type AppLayoutProps =
   | { variant: "public" | "auth"; children: ReactNode };
 
 // module
-const AppLayoutModule: FC<Readonly<AppLayoutProps>> = (props) => {
+const AppLayoutModule: FC<Readonly<AppLayoutProps>> = async (props) => {
   if (props.variant === "auth") {
     // return
     return (
@@ -36,12 +38,13 @@ const AppLayoutModule: FC<Readonly<AppLayoutProps>> = (props) => {
 
   if (props.variant !== "dashboard") return null;
   const { user, children } = props;
+  const { conversations, unread } = await loadDock(user);
 
   // return
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
       <LiveSyncComponent />
-      <SidebarComponent user={user} variant="side" />
+      <SidebarComponent user={user} variant="side" unread={unread} />
       <div className="flex min-w-0 flex-col">
         <HeaderComponent variant="dashboard" userId={user.id} />
         <main className="flex-1 p-4 pb-24 md:p-8 md:pb-24">
@@ -51,7 +54,8 @@ const AppLayoutModule: FC<Readonly<AppLayoutProps>> = (props) => {
           </div>
         </main>
       </div>
-      <SidebarComponent user={user} variant="bottom" />
+      <SidebarComponent user={user} variant="bottom" unread={unread} />
+      <ChatDockComponent meId={user.id} isClient={user.role === "client"} conversations={conversations} unread={unread} />
     </div>
   );
 };

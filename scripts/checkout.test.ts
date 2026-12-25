@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { createSign, generateKeyPairSync } from "node:crypto";
@@ -111,5 +111,28 @@ test("monobank: the client is sent only to a bank address", () => {
 
   for (const url of ["http://pay.mbnk.biz/x", "https://mbnk.biz.evil.com/x", "https://evilmbnk.biz/x", "https://user@pay.mbnk.biz/x", "javascript:alert(1)", undefined]) {
     assert.equal(isBankPage(url), false, String(url));
+  }
+});
+
+test("monobank: a changed bank key is loaded again, a forged signature is refused with any key", async () => {
+  mock.timers.enable({ apis: ["Date"], now: Date.now() });
+
+  try {
+    const oldKey = keys();
+    const newKey = keys();
+    const answers = { "/pubkey": { key: oldKey.encoded } };
+    const api = fakeApi(answers);
+    const gateway = createMonobankGateway({ token: "t", request: api.request });
+    const body = JSON.stringify({ invoiceId: "inv1" });
+    assert.equal(await gateway.readWebhook(body, new Headers({ "x-sign": sign(body, oldKey) })), "inv1");
+    answers["/pubkey"] = { key: newKey.encoded };
+    assert.equal(await gateway.readWebhook(body, new Headers({ "x-sign": sign(body, newKey) })), null, "the key is not loaded more often than once a minute");
+    mock.timers.tick(61_000);
+    assert.equal(await gateway.readWebhook(body, new Headers({ "x-sign": sign(body, newKey) })), "inv1");
+    mock.timers.tick(61_000);
+    assert.equal(await gateway.readWebhook(body, new Headers({ "x-sign": sign(body, keys()) })), null);
+    assert.equal(api.calls.length, 3);
+  } finally {
+    mock.timers.reset();
   }
 });

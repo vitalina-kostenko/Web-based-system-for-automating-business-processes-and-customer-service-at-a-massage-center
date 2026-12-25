@@ -24,8 +24,8 @@ const SELECTION = {
 // interface
 export interface IAppointmentFilter { userId?: string; masterId?: string }
 
-export async function listAppointments(filter: IAppointmentFilter = {}): Promise<IAppointmentView[]> {
-  return db
+export async function listAppointments(filter: IAppointmentFilter = {}, executor: DbExecutor = db): Promise<IAppointmentView[]> {
+  return executor
     .select(SELECTION)
     .from(appointments)
     .innerJoin(services, eq(appointments.serviceId, services.id))

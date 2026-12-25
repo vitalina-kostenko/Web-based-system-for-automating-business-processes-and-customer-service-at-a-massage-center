@@ -55,4 +55,12 @@ export const UK_PART4: Record<string, string> = {
   "The purchase was not cancelled automatically. Check the client's wallet and booking.": "Покупку не скасовано автоматично. Перевірте гаманець і запис клієнта.",
   "You already have unpaid orders. Pay for them or cancel them first.": "У вас уже є неоплачені замовлення. Спершу оплатіть або скасуйте їх.",
   "Receipt": "Чек",
+  "Message…": "Повідомлення…",
+  "The conversation could not be opened. Try again.": "Не вдалося відкрити розмову. Спробуйте ще раз.",
+  "Loading…": "Завантаження…",
+  "Open messages, unread: {n}": "Відкрити повідомлення, непрочитаних: {n}",
+  "Open messages": "Відкрити повідомлення",
+  "Open in full size": "Відкрити на всю сторінку",
+  "You": "Ви",
+  "No conversations yet. Support will help you choose a treatment and a master.": "Розмов ще немає. Підтримка допоможе обрати процедуру й майстра.",
 };
