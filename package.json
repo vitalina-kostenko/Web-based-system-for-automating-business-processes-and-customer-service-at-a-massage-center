@@ -39,16 +39,16 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^26",
+    "@types/node": "^22",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^10",
-    "eslint-config-next": "16.4.6",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.2",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
-    "typescript": "^7"
+    "typescript": "^5"
   }
 }
