@@ -22,6 +22,11 @@ export async function applyStatusChange(
       await lockWallet(tx, known.userId);
       const [appointment] = await tx.select().from(appointments).where(eq(appointments.id, known.id)).for("update");
       if (!appointment || appointment.status !== known.status) throw new Error("The booking has already changed, refresh the page");
+
+      if (status === "cancelled" && options.byOwner && appointment.startsAt <= now) {
+        return { ok: false, error: "The visit has already started. Contact the centre if something went wrong." };
+      }
+
       const patch: Partial<typeof appointments.$inferInsert> = { status };
 
       if (status === "cancelled") {

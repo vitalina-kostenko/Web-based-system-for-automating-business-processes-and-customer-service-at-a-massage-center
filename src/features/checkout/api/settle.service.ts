@@ -7,6 +7,7 @@ import { moveOrder, releaseStock } from "@/entities/shop";
 import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
 import { audit } from "@/shared/services/audit/audit.service";
 import { notify } from "@/entities/notification";
+import { cancelUnpaidPrepayment } from "@/features/checkout/api/prepayment.service";
 import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util";
 
 class TamperedPayment extends Error {
@@ -34,6 +35,8 @@ export async function settlePayment(paymentId: string, outcome: PaymentOutcome, 
     const notice = settlementNotice(payment.purpose, outcome, payment.amount);
     await notify(payment.userId, notice.title, notice.body, { link: notice.link, linkLabel: notice.linkLabel, rows: notice.rows }).catch(() => undefined);
   }
+
+  if (payment && outcome !== "paid") await cancelUnpaidPrepayment(payment);
 
   return payment;
 }

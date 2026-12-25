@@ -7,7 +7,7 @@ import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { getMasterById } from "@/entities/master";
 import { notify } from "@/entities/notification";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
-import { createPayment } from "@/entities/payment";
+import { canPayByCard, createPayment } from "@/entities/payment";
 import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { bookAppointment, listAvailableDays, listSlotsFor, loadBookableService } from "@/features/book-appointment/api/booking.service";
 
@@ -48,6 +48,8 @@ export async function getAvailableDaysAction(input: { masterId: string; serviceI
 
 export async function previewPromoAction(input: z.infer<typeof promoPreviewSchema>) {
   const user = await requireUser();
+  const limit = await rateLimit(`promo:${user.id}`, 15, 60);
+  if (!limit.allowed) return { ok: false, error: limitMessage(limit) };
   const parsed = promoPreviewSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Enter a promo code and choose a service" };
   const promo = await findPromoByCode(parsed.data.code);
@@ -66,6 +68,10 @@ export async function createAppointmentAction(input: z.input<typeof bookingSchem
   if (!parsed.success) return { ok: false as const, error: "Invalid booking data" };
   const limit = await rateLimit(`book:${user.id}`, 10, 60);
   if (!limit.allowed) return { ok: false as const, error: limitMessage(limit) };
+
+  if (parsed.data.paymentMethod === "card" && !canPayByCard()) {
+    return { ok: false as const, error: "Card payment is temporarily unavailable. Try again later." };
+  }
 
   const result = await bookAppointment(user, parsed.data);
   if (!result.ok) return result;

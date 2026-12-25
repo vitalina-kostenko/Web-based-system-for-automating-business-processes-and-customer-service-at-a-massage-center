@@ -22,6 +22,16 @@ const DAY = 86_400_000;
 const SUPPORT_GREETING =
   "Welcome to Calma support! 🌿 Tell us what you need help with: choosing a treatment, a master or a package, changing a booking or sorting out a payment. A support agent will reply shortly, usually within a few minutes during working hours.";
 
+function readBody(value: string | null | undefined, fallback: string) {
+  try {
+    return decryptField(value, "message.body") ?? "";
+  } catch {
+    console.error("[chat] a message cannot be decrypted");
+
+    return fallback;
+  }
+}
+
 export async function getConversation(id: string) {
   const [row] = await db.select().from(conversations).where(eq(conversations.id, id));
 
@@ -121,7 +131,7 @@ export async function listInbox(viewer: IViewer, limit = 30) {
 
     return {
       ...row,
-      lastText: decryptField(message?.body, "message.body") ?? "",
+      lastText: readBody(message?.body, ""),
       fromBot: message?.senderRole === "bot",
       mine: message?.senderId === viewer.id,
     };
@@ -136,7 +146,7 @@ export async function listMessages(conversationId: string, after?: Date) {
     .orderBy(asc(messages.createdAt))
     .limit(200);
 
-  return rows.map((row) => ({ ...row, body: decryptField(row.body, "message.body") ?? "" }));
+  return rows.map((row) => ({ ...row, body: readBody(row.body, "…") }));
 }
 
 export async function addMessage(input: { conversationId: string; senderId: string; senderRole: string; senderName: string; body: string }) {

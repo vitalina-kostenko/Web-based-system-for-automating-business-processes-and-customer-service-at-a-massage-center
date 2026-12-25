@@ -10,10 +10,10 @@ export type PaymentPurpose = (typeof payments.$inferInsert)["purpose"];
 export type PaymentRow = typeof payments.$inferSelect;
 type PaymentPatch = Partial<Pick<PaymentRow, "providerRef" | "cardMask" | "failureReason">>;
 
-export async function createPayment(input: { userId: string; purpose: PaymentPurpose; amount: number; refId?: string }) {
+export async function createPayment(input: { userId: string; purpose: PaymentPurpose; amount: number; refId?: string }, executor: DbExecutor = db) {
   const id = randomUUID();
   const row = { id, provider: activeProvider(), userId: input.userId, purpose: input.purpose, amount: input.amount, refId: input.refId ?? null };
-  await db.insert(payments).values({ ...row, seal: sealPayment(row), createdAt: new Date() });
+  await executor.insert(payments).values({ ...row, seal: sealPayment(row), createdAt: new Date() });
 
   return id;
 }

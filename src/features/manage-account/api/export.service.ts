@@ -60,7 +60,7 @@ export async function buildPersonalExport(userId: string) {
     appointments: visits.map((v) => ({ ...v, notes: decryptField(v.notes, "appointment.notes") })),
     wallet: wallet,
     packages: packs,
-    payments: myPayments,
+    payments: myPayments.map((payment) => Object.fromEntries(Object.entries(payment).filter(([name]) => name !== "seal"))),
     subscriptions: subs,
     notifications: inbox,
     reviews: myReviews,
