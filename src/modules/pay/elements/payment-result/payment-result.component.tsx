@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { PaymentOutcome, PaymentRow } from "@/entities/payment";
 import { canRetryPayment, settlementNotice } from "@/features/checkout";
 import { PaperReceiptComponent } from "@/modules/pay/elements/paper-receipt";
-import { STAMPS } from "@/modules/pay/elements/payment-result/payment-result.constants";
+import { PaymentSceneComponent } from "@/modules/pay/elements/payment-scene";
 import { RetryPaymentComponent } from "@/modules/pay/elements/retry-payment";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { LOCALE_TAGS } from "@/shared/i18n/locales.constants";
@@ -32,15 +32,15 @@ const PaymentResultComponent: FC<Readonly<IProps>> = async (props) => {
 
   // return
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[1fr_320px]">
+      <PaymentSceneComponent success={paid} title={t(notice.title)} text={paid ? t("Payment received.") : t("No money was charged.")} />
+
       <PaperReceiptComponent
-        heading={t(notice.title)}
+        heading={t("Receipt")}
         rows={rows}
         totalLabel={t(paid ? "Paid amount" : "Amount due")}
         total={formatPrice(payment.amount)}
-        stamp={{ text: t(STAMPS[outcome]), good: paid }}
       >
-        {!paid && <p className="pb-2 text-center text-sm text-muted">{t("No money was charged.")}</p>}
         {canRetry && <RetryPaymentComponent paymentId={payment.id} />}
 
         <Link href={notice.link} className={cn(canRetry ? "btn-outline" : "btn-primary", "w-full")}>

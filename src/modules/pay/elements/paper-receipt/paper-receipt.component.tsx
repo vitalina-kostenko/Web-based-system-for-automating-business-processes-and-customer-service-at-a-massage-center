@@ -1,24 +1,20 @@
 import type { FC, ReactNode } from "react";
 import { TEETH } from "@/modules/pay/elements/paper-receipt/paper-receipt.constants";
-import { cn } from "@/shared/utils/cn.util";
 
 // interface
 interface IRow { label: string; value: string }
-
-interface IStamp { text: string; good: boolean }
 
 interface IProps {
   heading: string;
   rows: IRow[];
   totalLabel: string;
   total: string;
-  stamp?: IStamp;
   children?: ReactNode;
 }
 
 // component
 const PaperReceiptComponent: FC<Readonly<IProps>> = (props) => {
-  const { heading, rows, totalLabel, total, stamp, children } = props;
+  const { heading, rows, totalLabel, total, children } = props;
 
   // return
   return (
@@ -40,18 +36,6 @@ const PaperReceiptComponent: FC<Readonly<IProps>> = (props) => {
           <span className="text-sm text-muted">{totalLabel}</span>
           <span className="font-display text-4xl font-semibold whitespace-nowrap tabular-nums">{total}</span>
         </div>
-
-        {stamp && (
-          <p
-            role="status"
-            className={cn(
-              "stamp mx-auto mt-6 w-fit rounded-xl border-4 px-5 py-2 text-xl font-bold",
-              stamp.good ? "border-brand text-brand" : "border-danger text-danger",
-            )}
-          >
-            {stamp.text}
-          </p>
-        )}
 
         {children && <div className="mt-6 space-y-2">{children}</div>}
       </div>
