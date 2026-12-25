@@ -94,5 +94,5 @@ Counters live in Postgres, not in memory, because Vercel runs many short-lived s
 ## Known limits
 - **Email verification in production** needs a sender that can deliver to any address: a verified domain in Resend (`MAIL_FROM`) or SMTP (`SMTP_USER`, `SMTP_PASSWORD`). See [Notifications and Email](Notifications-and-Email).
 - Sign-in limits are counted per IP. An attack on one account from many addresses is not stopped; a per-email limit or a temporary account lock should be added.
-- Online payment runs in test mode (`PAYMENT_PROVIDER=mock`).
+- Online payment runs in test mode (`PAYMENT_PROVIDER=test`) and accepts only published test cards. Card numbers are never stored or logged; with `monobank` they are entered on the bank's page. See [Payments and Wallet](Payments-and-Wallet).
 - The encryption key lives in Vercel environment variables; a KMS would be the next step.

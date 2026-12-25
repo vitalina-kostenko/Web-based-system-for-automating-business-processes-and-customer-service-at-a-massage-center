@@ -1,5 +1,4 @@
-import { Suspense, type ReactNode, type FC } from "react";
-import { PaymentResultComponent } from "@/modules/layout/elements/payment-result";
+import type { FC, ReactNode } from "react";
 import { LiveSyncComponent } from "@/modules/layout/elements/live-sync";
 import type { ISessionUser } from "@/shared/services/auth/session.service";
 import { FooterComponent } from "@/widgets/footer/ui/footer";
@@ -47,9 +46,6 @@ const AppLayoutModule: FC<Readonly<AppLayoutProps>> = (props) => {
         <HeaderComponent variant="dashboard" userId={user.id} />
         <main className="flex-1 p-4 pb-24 md:p-8 md:pb-24">
           <div className="mx-auto w-full max-w-6xl">
-            <Suspense fallback={null}>
-              <PaymentResultComponent />
-            </Suspense>
             <PageBandComponent role={user.role} />
             <div className="stagger">{children}</div>
           </div>

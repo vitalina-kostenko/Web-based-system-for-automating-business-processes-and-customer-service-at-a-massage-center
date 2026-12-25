@@ -1,34 +1,58 @@
 import type { FC } from "react";
 import { notFound } from "next/navigation";
-import { getPayment } from "@/entities/payment";
-import { MockCheckoutComponent } from "@/modules/pay/elements/mock-checkout";
-import { requireUser } from "@/shared/services/auth/session.service";
-import { formatPrice } from "@/shared/utils/format.util";
+import { getPayment, normalizeProvider } from "@/entities/payment";
+import { PAYMENT_TITLES, syncPayment } from "@/features/checkout";
+import { BankCheckoutComponent } from "@/modules/pay/elements/bank-checkout";
+import { PaymentReceiptComponent } from "@/modules/pay/elements/payment-receipt";
+import { TestCheckoutComponent } from "@/modules/pay/elements/test-checkout";
 import { getT } from "@/shared/i18n/get-t.server";
-import { Card } from "@/shared/ui";
-import { TITLES } from "@/modules/pay/pay.constants";
+import { requireUser } from "@/shared/services/auth/session.service";
 
 // interface
 interface IProps { id: string }
+
+// utils
+async function loadPayment(id: string, userId: string) {
+  const payment = await getPayment(id);
+  if (!payment || payment.userId !== userId) return null;
+  if (payment.status !== "pending" || !payment.pageUrl) return payment;
+
+  return syncPayment(payment).catch((error: unknown) => {
+    console.error("[payment] sync failed", payment.id, error);
+
+    return payment;
+  });
+}
 
 // module
 const PayModule: FC<Readonly<IProps>> = async (props) => {
   const { id } = props;
   const t = await getT();
   const user = await requireUser();
-  const payment = await getPayment(id);
-  if (!payment || payment.userId !== user.id) notFound();
-
-  if (payment.status !== "pending") {
-    // return
-    return <Card as="p" className="mx-auto max-w-md text-center text-sm text-muted">{t("This payment has already been processed.")}</Card>;
-  }
+  const payment = await loadPayment(id, user.id);
+  if (!payment) notFound();
+  const title = PAYMENT_TITLES[payment.purpose];
 
   // return
   return (
     <div className="space-y-6 py-6">
       <h1 className="page-title text-center">{t("Payment")}</h1>
-      <MockCheckoutComponent paymentId={payment.id} amountLabel={formatPrice(payment.amount)} title={t(TITLES[payment.purpose])} />
+
+      {payment.status !== "pending" && <PaymentReceiptComponent payment={payment} outcome={payment.status} title={title} />}
+
+      {payment.status === "pending" && normalizeProvider(payment.provider) === "test" && (
+        <TestCheckoutComponent paymentId={payment.id} title={title} amount={payment.amount} />
+      )}
+
+      {payment.status === "pending" && normalizeProvider(payment.provider) !== "test" && (
+        <BankCheckoutComponent
+          paymentId={payment.id}
+          title={title}
+          amount={payment.amount}
+          opened={Boolean(payment.pageUrl)}
+          failureReason={payment.failureReason}
+        />
+      )}
     </div>
   );
 };

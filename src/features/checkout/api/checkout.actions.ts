@@ -1,25 +1,98 @@
 "use server";
 
-import { actionLimit } from "@/shared/services/rate-limit/rate-limit.service";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getPayment } from "@/entities/payment";
+import { getPayment, type PaymentRow } from "@/entities/payment";
+import { retryPayment } from "@/features/checkout/api/retry.service";
+import { cancelPayment, openInvoice } from "@/features/checkout/api/sync.service";
+import { chargeTestCard, confirmTestCard, type TestBankResult } from "@/features/checkout/api/test-bank.service";
+import { fail, type ActionResult } from "@/shared/interfaces";
 import { requireUser } from "@/shared/services/auth/session.service";
-import { RETURN_PATH_BY_PURPOSE, settlePayment } from "@/features/checkout/api/settle.service";
+import { limitMessage, rateLimit } from "@/shared/services/rate-limit/rate-limit.service";
 
-const schema = z.object({ paymentId: z.string().min(1), outcome: z.enum(["paid", "failed", "cancelled"]) });
+const paymentSchema = z.object({ paymentId: z.string().min(1).max(64) });
 
-export async function mockPayAction(input: z.infer<typeof schema>) {
-  const limited = await actionLimit("mockPayAction", 20, 60);
-  if (limited) return { ok: false, error: limited };
+const cardSchema = paymentSchema.extend({
+  number: z.string().max(24),
+  expiry: z.string().max(5),
+  cvc: z.string().max(4),
+});
+
+const codeSchema = paymentSchema.extend({ code: z.string().max(10) });
+
+async function loadOwnPayment(paymentId: string): Promise<ActionResult<{ payment: PaymentRow }>> {
   const user = await requireUser();
-  const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Invalid request" };
-  const payment = await getPayment(parsed.data.paymentId);
-  if (!payment || payment.userId !== user.id) return { ok: false as const, error: "Payment not found" };
-  if (payment.provider !== "mock") return { ok: false as const, error: "This payment is being processed by the bank" };
-  await settlePayment(payment.id, parsed.data.outcome);
-  revalidatePath("/dashboard", "layout");
+  const limit = await rateLimit(`checkout:${user.id}`, 20, 60);
+  if (!limit.allowed) return fail(limitMessage(limit));
+  const payment = await getPayment(paymentId);
 
-  return { ok: true as const, next: RETURN_PATH_BY_PURPOSE[payment.purpose], purpose: payment.purpose, amount: payment.amount };
+  return payment && payment.userId === user.id ? { ok: true, payment } : fail("Payment not found");
+}
+
+export async function payWithTestCardAction(input: z.infer<typeof cardSchema>): Promise<TestBankResult> {
+  const parsed = cardSchema.safeParse(input);
+  if (!parsed.success) return fail("Invalid request");
+  const { paymentId, ...card } = parsed.data;
+  const own = await loadOwnPayment(paymentId);
+  if (!own.ok) return own;
+  const result = await chargeTestCard(own.payment, card);
+  if (result.ok && result.step === "done") revalidatePath("/dashboard", "layout");
+
+  return result;
+}
+
+export async function confirmTestCardAction(input: z.infer<typeof codeSchema>): Promise<TestBankResult> {
+  const parsed = codeSchema.safeParse(input);
+  if (!parsed.success) return fail("Invalid request");
+  const own = await loadOwnPayment(parsed.data.paymentId);
+  if (!own.ok) return own;
+  const result = await confirmTestCard(own.payment, parsed.data.code.trim());
+  if (result.ok) revalidatePath("/dashboard", "layout");
+
+  return result;
+}
+
+export async function openInvoiceAction(input: z.infer<typeof paymentSchema>): Promise<ActionResult<{ url: string }>> {
+  const parsed = paymentSchema.safeParse(input);
+  if (!parsed.success) return fail("Invalid request");
+  const own = await loadOwnPayment(parsed.data.paymentId);
+  if (!own.ok) return own;
+
+  try {
+    const url = await openInvoice(own.payment);
+
+    return url ? { ok: true, url } : fail("This payment has already been processed.");
+  } catch (error) {
+    console.error("[payment] invoice failed", own.payment.id, error);
+
+    return fail("Card payment is temporarily unavailable. Try again later.");
+  }
+}
+
+export async function cancelPaymentAction(input: z.infer<typeof paymentSchema>): Promise<ActionResult> {
+  const parsed = paymentSchema.safeParse(input);
+  if (!parsed.success) return fail("Invalid request");
+  const own = await loadOwnPayment(parsed.data.paymentId);
+  if (!own.ok) return own;
+
+  try {
+    const payment = await cancelPayment(own.payment);
+    revalidatePath("/dashboard", "layout");
+
+    return payment.status === "pending" ? fail("The bank is still processing the payment. Try again in a minute.") : { ok: true };
+  } catch (error) {
+    console.error("[payment] cancel failed", own.payment.id, error);
+
+    return fail("Card payment is temporarily unavailable. Try again later.");
+  }
+}
+
+export async function retryPaymentAction(input: z.infer<typeof paymentSchema>): Promise<ActionResult<{ url: string }>> {
+  const parsed = paymentSchema.safeParse(input);
+  if (!parsed.success) return fail("Invalid request");
+  const own = await loadOwnPayment(parsed.data.paymentId);
+  if (!own.ok) return own;
+  const id = await retryPayment(own.payment);
+
+  return id ? { ok: true, url: `/dashboard/pay/${id}` } : fail("This payment can no longer be repeated");
 }

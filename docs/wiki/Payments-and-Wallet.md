@@ -2,7 +2,7 @@
 
 Money in Calma follows two simple ideas: **the wallet is a ledger** (balance is never stored, only computed) and **a payment settles exactly once** (a conditional update decides who wins).
 
-Code: `src/entities/wallet`, `src/entities/payment`, `src/features/checkout/api/settle.service.ts`, `src/features/purchase`.
+Code: `src/entities/wallet`, `src/entities/payment`, `src/features/checkout`, `src/features/purchase`.
 
 ## The wallet is a ledger
 
@@ -48,14 +48,72 @@ sequenceDiagram
 
 ## Card payments and settlement
 
-The card provider is pluggable (`PAYMENT_PROVIDER`); this deployment uses `mock`, a test checkout page. Every card payment is a row in `payments` with a purpose.
+Every card payment is a row in `payments` with a purpose. The provider is chosen with `PAYMENT_PROVIDER`; the rest of the system does not know which one is active.
+
+| Provider | What the client sees | Who decides the outcome |
+|---|---|---|
+| `test` (default) | a card form on `/dashboard/pay/<id>` that accepts only the test cards below | the server, by card number |
+| `monobank` | the bank's own payment page | the bank; the server reads the status from the bank API |
+
+An unknown provider name or a missing token stops card payments with a clear message. The system never falls back to test cards by itself, and test cards stop working as soon as another provider is active.
+
+### Test cards
+
+Any future expiry date and any 3-digit CVC work.
+
+| Card | Result |
+|---|---|
+| `4242 4242 4242 4242` | payment succeeds |
+| `4000 0027 6000 3184` | asks for a bank code (`123456`) |
+| `4000 0000 0000 9995` | not enough funds |
+| `4000 0000 0000 0002` | bank declines |
+
+Any other number is refused in the browser before it is sent, so a real card cannot get into the test mode. Only the last four digits are stored. After a decline the client can try another card; five failed attempts close the payment.
+
+### Going live with monobank
+
+1. Free test token: sign in at `api.monobank.ua` and create a test token. In the bank's test mode any card number that passes the Luhn check works and no money moves.
+2. Vercel variables: `PAYMENT_PROVIDER=monobank`, `MONOBANK_TOKEN` (Sensitive), `NEXT_PUBLIC_APP_URL` (https). Redeploy and make a test payment.
+3. For real money sign the acquiring contract, replace `MONOBANK_TOKEN` with the live token and redeploy. The code does not change.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Client
+  participant App as Calma
+  participant B as monobank
+  C->>App: "Go to the bank page"
+  App->>B: create invoice (amount, payment id, webhook)
+  B-->>App: invoice id, page address
+  App-->>C: redirect to the bank page
+  C->>B: card details (never seen by Calma)
+  B->>App: signed webhook (X-Sign)
+  App->>App: verify the ECDSA signature
+  App->>B: read the invoice status
+  B-->>App: status, amount, currency, reference
+  App->>App: compare with the payment, settle once
+  C->>App: returns to /dashboard/pay/id, sees the receipt
+```
+
+- The webhook is only a signal. The status is always read from the bank, so the order of webhooks does not matter.
+- Amount, currency and payment id must match; otherwise nothing is settled and `payment.mismatch` is written to the activity log.
+- If the webhook is lost, the payment page checks the status itself, and the daily cron reconciles all open payments.
+- An invoice lives for one hour. Payments that were never started are closed after a day, and reserved shop stock is released.
+- Money that arrives after a payment was closed goes to the client's wallet.
+- Refunds for cancelled bookings and packages go to the wallet, not to the card.
+
+Another bank is added by implementing `IPaymentGateway` (`src/entities/payment/model/gateway.types.ts`) and registering it in `gateway.service.ts`.
+
+### Payment states
 
 ```mermaid
 stateDiagram-v2
   [*] --> pending: payment created
   pending --> paid: provider confirms
-  pending --> failed: provider declines
+  pending --> failed: too many declines or time expired
   pending --> cancelled: client leaves
+  failed --> paid: late bank confirmation, money to the wallet
+  cancelled --> paid: late bank confirmation, money to the wallet
   paid --> [*]
   failed --> [*]
   cancelled --> [*]
@@ -66,7 +124,7 @@ stateDiagram-v2
 ```mermaid
 sequenceDiagram
   autonumber
-  participant Pr as Provider / mock checkout
+  participant Pr as Provider / test bank
   participant St as settlePayment()
   participant DB as Postgres
   participant N as notify()

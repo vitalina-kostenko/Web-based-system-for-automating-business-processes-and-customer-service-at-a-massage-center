@@ -207,7 +207,12 @@ export const payments = pgTable("payments", {
   refId: text("ref_id"),
   amount: integer("amount").notNull(),
   status: text("status", { enum: ["pending", "paid", "failed", "cancelled"] }).notNull().default("pending"),
-  provider: text("provider").notNull().default("mock"),
+  provider: text("provider").notNull().default("test"),
+  providerRef: text("provider_ref"),
+  pageUrl: text("page_url"),
+  cardMask: text("card_mask"),
+  failureReason: text("failure_reason"),
+  attempts: integer("attempts").notNull().default(0),
   createdAt: createdAt(),
   paidAt: timestamp("paid_at", { mode: "date" }),
 });
