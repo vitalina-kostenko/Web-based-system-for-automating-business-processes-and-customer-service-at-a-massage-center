@@ -10,7 +10,7 @@ import { getProduct } from "@/entities/shop";
 import { getBalance } from "@/entities/wallet";
 import { chargeTestCard, confirmTestCard } from "@/features/checkout/api/test-bank.service";
 import { openInvoice, reconcilePayments, syncPayment } from "@/features/checkout/api/sync.service";
-import { settlePayment } from "@/features/checkout/api/settle.service";
+import { settleLatePayment, settlePayment } from "@/features/checkout/api/settle.service";
 import { placeOrder } from "@/features/shop/api/shop.service";
 
 const tag = randomUUID().slice(0, 8);
@@ -141,4 +141,20 @@ test("attack: many abandoned payments do not block the daily check", async () =>
   await reconcilePayments();
   const left = (await db.select().from(payments).where(eq(payments.userId, spammer))).filter((row) => row.status === "pending");
   assert.equal(left.length, 0);
+});
+
+test("attack: a closed payment changed in the database is not returned to the wallet", async () => {
+  const { id, userId } = await pay();
+  await settlePayment(id, "cancelled");
+  await db.update(payments).set({ amount: 90_000 }).where(eq(payments.id, id));
+  assert.equal(await settleLatePayment(id), null);
+  assert.equal(await getBalance(userId), 0);
+  assert.equal((await load(id)).status, "cancelled");
+});
+
+test("attack: a cancelled payment cannot be settled as an ordinary one", async () => {
+  const { id, userId } = await pay();
+  await settlePayment(id, "cancelled");
+  assert.equal(await settlePayment(id, "paid"), null);
+  assert.equal(await getBalance(userId), 0);
 });

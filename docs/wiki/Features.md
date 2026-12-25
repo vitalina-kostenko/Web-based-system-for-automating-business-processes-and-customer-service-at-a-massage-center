@@ -10,7 +10,7 @@
 - **Packages** with a discount, Bronze / Silver / Gold loyalty, promo codes, waitlist.
 - **Habits** with day streaks and wallet rewards, gifts from the shop for long streaks.
 - **Partner shop** with pickup at the center in the chosen city.
-- **Chat** with support and with a master (after a consultation or with a package); messages are encrypted.
+- **Chat** with support and with a master (after a consultation or with a package); messages are encrypted. A round button in the corner opens a small chat on every dashboard page; the menu shows the number of unread messages.
 - **Telegram reminders** about a visit and about when it is time to book again, plus scheduled auto-booking.
 - **Reviews** after a completed visit, export of all personal data and account deletion.
 

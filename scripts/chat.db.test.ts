@@ -9,9 +9,11 @@ import {
   getMasterChatOptions,
   getSupportAccess,
   listConversations,
+  listInbox,
   listMessages,
   markRead,
 } from "@/entities/chat";
+import { getSyncVersion } from "@/features/live-sync";
 import { getClientRatingSummaries, saveClientRating } from "@/entities/client-rating";
 
 process.env.DATA_ENCRYPTION_KEY ??= "d41f8a2c6e0b9375a1c4e7f20b8d63a5c9e1f4072b6d8a3c5e7f9012b4d6e8a1";
@@ -107,4 +109,40 @@ test("оцінка клієнта: одна на візит (повторна о
   const summary = (await getClientRatingSummaries([ids.old, ids.client])).get(ids.old)!;
   assert.equal(summary.average, 4.5);
   assert.deepEqual(summary.tags, { polite: 1 });
+});
+
+test("маленький чат: останнє повідомлення, хто написав, непрочитані й лише свої розмови", async () => {
+  const conv = await findOrCreateConversation(ids.old, "master", ids.master);
+  await addMessage({ conversationId: conv.id, senderId: ids.old, senderRole: "client", senderName: "К", body: "перше" });
+  await new Promise((r) => setTimeout(r, 10));
+  await addMessage({ conversationId: conv.id, senderId: "staff-user", senderRole: "staff", senderName: "М", body: "друге" });
+
+  const find = async (viewer: Parameters<typeof listInbox>[0]) => (await listInbox(viewer)).find((item) => item.id === conv.id);
+  const client = await find({ id: ids.old, role: "client" });
+  assert.deepEqual([client?.lastText, client?.mine, client?.unread, client?.fromBot], ["друге", false, 1, false]);
+  const master = await find({ id: "staff-user", role: "staff", masterId: ids.master });
+  assert.deepEqual([master?.lastText, master?.mine, master?.unread], ["друге", true, 1]);
+
+  assert.equal(await find({ id: ids.client, role: "client" }), undefined);
+  assert.equal(await find({ id: "x", role: "staff", masterId: "another" }), undefined);
+  assert.equal(await find({ id: "x", role: "staff", masterId: null }), undefined);
+  assert.equal(await find({ id: "p", role: "support" }), undefined);
+
+  const support = await findOrCreateConversation(ids.old, "support", null);
+  const greeting = (await listInbox({ id: ids.old, role: "client" })).find((item) => item.id === support.id);
+  assert.deepEqual([greeting?.fromBot, greeting?.unread], [true, 0]);
+});
+
+test("нове й прочитане повідомлення змінює версію синхронізації, чуже - ні", async () => {
+  const me = { id: ids.old, name: "x", email: "x@x", role: "client" as const };
+  const conv = await findOrCreateConversation(ids.old, "support", null);
+  const start = await getSyncVersion(me);
+  const foreign = await findOrCreateConversation(ids.client, "support", null);
+  await addMessage({ conversationId: foreign.id, senderId: "p", senderRole: "support", senderName: "П", body: "не мені" });
+  assert.equal(await getSyncVersion(me), start);
+  await addMessage({ conversationId: conv.id, senderId: "p", senderRole: "support", senderName: "П", body: "відповідь" });
+  const received = await getSyncVersion(me);
+  assert.notEqual(received, start);
+  await markRead(conv.id, ids.old);
+  assert.notEqual(await getSyncVersion(me), received);
 });

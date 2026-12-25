@@ -4,8 +4,8 @@
 |---|---|
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint, FSD layer boundaries |
-| `npm test` | unit tests without a database (170) |
-| `npm run test:db` | integration tests with a database (78) |
+| `npm test` | unit tests without a database (181) |
+| `npm run test:db` | integration tests with a database (134) |
 | `npm run build` | Next.js build |
 | `npm run check` | typecheck + lint + test |
 
@@ -14,8 +14,8 @@
 ```mermaid
 flowchart TB
   e2e["Visual checks<br/>puppeteer screenshots of key pages, three languages"]
-  db["Integration tests (78)<br/>real Postgres: transactions, locks, limits, bot flows"]
-  unit["Unit tests (170)<br/>pure functions: slots, prices, status machine, crypto, texts"]
+  db["Integration tests (134)<br/>real Postgres: transactions, locks, limits, bot flows"]
+  unit["Unit tests (181)<br/>pure functions: slots, prices, status machine, crypto, texts"]
   static["Static checks<br/>TypeScript strict, ESLint with FSD boundaries, npm audit"]
   static --> unit --> db --> e2e
 ```
@@ -28,9 +28,13 @@ Most rules are written as pure functions in `lib/` (`*.util.ts`), so they are te
 - Roles, invitations, booking permissions.
 - Promo codes and their usage analytics (uses, unique clients, discounts, cancelled bookings excluded).
 - Encryption: per-field keys, AAD binding, padding, key rotation, `v1` compatibility; rate limits under parallel load, activity log, data export, blocked direct email change and deletion.
-- Shop and stock, habits and rewards, chat.
+- Card payments: server actions with a replaced session (other clients, no session, broken input, limits), the bank webhook with real signatures and a simulated bank, races between payment and cancellation.
+- Shop and stock, habits and rewards, chat, unread counters and the chat dock data.
 - Telegram: linking, one-time tokens, reminders without repeats, rescheduling with buttons, bot language, blocked bot.
 - Email templates, SMTP configuration and notification texts.
+
+## Do the tests notice a broken protection?
+On 25 December 2026 21 protections of the payment code were removed one by one (owner check, seal, amount check, signature, locks and so on) and the payment tests were run each time. 20 removals made the tests fail. The last one, the wallet lock on a status change, is a second line of defence: the booking row lock still protects the money.
 
 ## CI
 GitHub Actions (`.github/workflows/ci.yml`) on every pull request and push to `main`: typecheck, lint, unit tests, `npm audit`.

@@ -4,7 +4,7 @@ What the card payment module must do, how it is protected and how each rule is c
 
 | | |
 |---|---|
-| Version | 1.1, 25 December 2026 |
+| Version | 1.2, 25 December 2026 |
 | Status | test bank works; monobank is implemented and covered by tests with a simulated bank, but has not been run against the real bank API yet |
 | Code | `src/entities/payment`, `src/features/checkout`, `src/modules/pay`, `app/api/payments` |
 
@@ -129,6 +129,8 @@ Log events: `payment.settled`, `payment.declined`, `payment.paused`, `payment.mi
 ### Review of 25 December 2026
 
 The module was reviewed by reading the code and attacking a running local build. Seven weak points were found, reproduced with tests and closed: `scripts/payment-attacks.db.test.ts`. The HTTP checks covered another client's payment, no session, another origin, a fake result and amount, wrong input types, a flood of requests, an unsigned and an oversized webhook, and card numbers in the database and the server log.
+
+A second round on the same day covered the code around the payment and closed eight more: a cancellation or no-show recorded at the same moment as a payment lost or doubled the money, a late refund was shown as paid, parallel requests gave several free first visits and exceeded the booking limit, a repeated support purchase did not extend the period, and a cancelled package left its support active. Tests: `scripts/money-races.db.test.ts`, `scripts/payment-actions.db.test.ts`.
 
 This is a self-review, not an independent penetration test.
 

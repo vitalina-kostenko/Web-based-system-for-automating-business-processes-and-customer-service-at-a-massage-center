@@ -106,6 +106,28 @@ export async function listConversations(viewer: IViewer) {
   }));
 }
 
+export async function listInbox(viewer: IViewer, limit = 30) {
+  const rows = (await listConversations(viewer)).slice(0, limit);
+  if (!rows.length) return [];
+
+  const last = await db
+    .selectDistinctOn([messages.conversationId], { conversationId: messages.conversationId, senderId: messages.senderId, senderRole: messages.senderRole, body: messages.body })
+    .from(messages)
+    .where(inArray(messages.conversationId, rows.map((row) => row.id)))
+    .orderBy(messages.conversationId, desc(messages.createdAt));
+
+  return rows.map((row) => {
+    const message = last.find((item) => item.conversationId === row.id);
+
+    return {
+      ...row,
+      lastText: decryptField(message?.body, "message.body") ?? "",
+      fromBot: message?.senderRole === "bot",
+      mine: message?.senderId === viewer.id,
+    };
+  });
+}
+
 export async function listMessages(conversationId: string, after?: Date) {
   const rows = await db
     .select()

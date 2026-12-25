@@ -33,6 +33,8 @@ export interface INavItem {
   group: "main" | "work" | "manage";
 }
 
+export const MESSAGES_PATH = "/dashboard/messages";
+
 export const NAV_GROUP_LABELS: Record<INavItem["group"], string> = {
   main: "Main",
   work: "Work",
@@ -218,7 +220,7 @@ export const NAV_ITEMS: INavItem[] = [
     group: "manage",
   },
   {
-    href: "/dashboard/messages",
+    href: MESSAGES_PATH,
     label: "Messages",
     icon: MessagesSquare,
     roles: EVERYONE,

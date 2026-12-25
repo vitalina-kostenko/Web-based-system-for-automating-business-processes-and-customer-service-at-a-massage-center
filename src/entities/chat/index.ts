@@ -6,6 +6,7 @@ export {
   extendSupport,
   getSupportAccess,
   listConversations,
+  listInbox,
   listMessages,
   markRead,
   unreadTotal,

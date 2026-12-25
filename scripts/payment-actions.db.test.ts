@@ -330,3 +330,14 @@ test("daily check: one broken bank payment does not stop the others, the cron ne
     else process.env.CRON_SECRET = saved;
   }
 });
+
+test("bank: the pause after many declines also closes the way to the bank page", async () => {
+  useBank();
+  const { openInvoiceAction } = await checkout();
+  const { rateLimit } = await import("@/shared/services/rate-limit/rate-limit.service");
+  const paymentId = await createPayment({ userId: ids.owner, purpose: "topup", amount: 700 });
+  bank = { "/invoice/create": { invoiceId: `inv4-${tag}`, pageUrl: "https://pay.mbnk.biz/i" } };
+  for (let i = 0; i < 10; i += 1) await rateLimit(`card-declines:${ids.owner}`, 10, 86_400);
+  assert.match(errorOf(await openInvoiceAction({ paymentId })), /paused/);
+  assert.equal(bankCalls.length, 0);
+});

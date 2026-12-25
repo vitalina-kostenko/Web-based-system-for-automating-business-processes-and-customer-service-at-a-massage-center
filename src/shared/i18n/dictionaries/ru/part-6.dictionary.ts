@@ -55,4 +55,12 @@ export const RU_PART6: Record<string, string> = {
   "The purchase was not cancelled automatically. Check the client's wallet and booking.": "Покупка не отменена автоматически. Проверьте кошелёк и запись клиента.",
   "You already have unpaid orders. Pay for them or cancel them first.": "У вас уже есть неоплаченные заказы. Сначала оплатите или отмените их.",
   "Receipt": "Чек",
+  "Message…": "Сообщение…",
+  "The conversation could not be opened. Try again.": "Не удалось открыть разговор. Попробуйте ещё раз.",
+  "Loading…": "Загрузка…",
+  "Open messages, unread: {n}": "Открыть сообщения, непрочитанных: {n}",
+  "Open messages": "Открыть сообщения",
+  "Open in full size": "Открыть на всю страницу",
+  "You": "Вы",
+  "No conversations yet. Support will help you choose a treatment and a master.": "Разговоров ещё нет. Поддержка поможет выбрать процедуру и мастера.",
 };

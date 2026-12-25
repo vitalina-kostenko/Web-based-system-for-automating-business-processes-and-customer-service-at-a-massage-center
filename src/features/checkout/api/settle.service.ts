@@ -66,7 +66,7 @@ async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
     const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
     if (!payment) return payment;
     if (outcome === "paid") assertGenuine(payment);
-    
+
 
     await audit({ id: payment.userId }, "payment.settled", { type: "payment", id: payment.id }, {
       purpose: payment.purpose,
