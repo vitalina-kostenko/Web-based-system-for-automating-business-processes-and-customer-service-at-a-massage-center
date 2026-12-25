@@ -1,5 +1,6 @@
 export {
   claimedGiftMilestones,
+  countUnpaidOrders,
   getOrder,
   getProduct,
   insertOrder,

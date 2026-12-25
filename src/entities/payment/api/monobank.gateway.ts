@@ -32,6 +32,7 @@ const STATES: Record<string, InvoiceState> = {
   success: "paid",
   failure: "declined",
   expired: "expired",
+  reversed: "reversed",
 };
 
 const PAGE_HOSTS = ["mbnk.biz", "monobank.ua"];
@@ -118,6 +119,8 @@ export function createMonobankGateway({ token, request = fetch }: IMonobankOptio
     async removeInvoice(ref) {
       await call("/invoice/remove", { invoiceId: ref });
     },
+
+    acceptsPage: isBankPage,
 
     async readWebhook(rawBody, headers) {
       const signature = headers.get("x-sign");

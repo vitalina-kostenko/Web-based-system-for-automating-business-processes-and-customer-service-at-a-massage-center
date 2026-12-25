@@ -4,7 +4,7 @@ What the card payment module must do, how it is protected and how each rule is c
 
 | | |
 |---|---|
-| Version | 1.0, 25 December 2026 |
+| Version | 1.1, 25 December 2026 |
 | Status | test bank works; monobank is implemented and covered by tests with a simulated bank, but has not been run against the real bank API yet |
 | Code | `src/entities/payment`, `src/features/checkout`, `src/modules/pay`, `app/api/payments` |
 
@@ -113,14 +113,31 @@ Every action requires a session, checks that the payment belongs to the client a
 | Repeated or reordered webhooks | conditional update of the `pending` state inside a transaction |
 | Another invoice is attached to a payment | reference, amount and currency are compared; the invoice id is unique in the database |
 | Stolen card testing | 5 declines close a payment, 10 declines in a day pause card payments of the account for 24 hours, the client is alerted |
-| Guessing the bank code | wrong codes count as declines |
-| Redirect to a fake bank page | only `https` addresses of `mbnk.biz` and `monobank.ua` are accepted |
+| Guessing the bank code | every try is counted before the code is compared, so parallel tries do not help; wrong codes count as declines |
+| Redirect to a fake bank page | only `https` addresses of `mbnk.biz` and `monobank.ua` are accepted, checked when the invoice is created and again before the redirect |
+| The bank takes the money back after payment | `payment.reversed` in the log and an alert to the administrators; the purchase is not cancelled automatically |
+| Stock blocked by unpaid orders | at most 2 unpaid orders per client; expired ones return the stock on the next purchase |
+| Many abandoned payments slow the daily check | it works in batches with a time limit, reminders still run |
+| Activity log flooding | a repeated mismatch of one payment is logged once |
 | Test cards used after release | test cards stop working when another provider is active; a wrong setting stops payments instead of enabling test mode |
 | Real card typed in test mode | refused in the browser, browser autofill is off |
 | Leak of the bank token | server-side variable, never sent to the browser or written to logs |
 | Payment id leaks to other sites | `Referrer-Policy: same-origin` and no caching on payment pages |
 
-Log events: `payment.settled`, `payment.declined`, `payment.paused`, `payment.mismatch`, `payment.tampered`.
+Log events: `payment.settled`, `payment.declined`, `payment.paused`, `payment.mismatch`, `payment.tampered`, `payment.reversed`.
+
+### Review of 25 December 2026
+
+The module was reviewed by reading the code and attacking a running local build. Seven weak points were found, reproduced with tests and closed: `scripts/payment-attacks.db.test.ts`. The HTTP checks covered another client's payment, no session, another origin, a fake result and amount, wrong input types, a flood of requests, an unsigned and an oversized webhook, and card numbers in the database and the server log.
+
+This is a self-review, not an independent penetration test.
+
+### Known limits
+
+- The seal protects payments, not the wallet ledger. Someone with write access to the database can change balances directly.
+- A reversal is noticed through the webhook. Partial refunds made in the bank cabinet are not detected.
+- Decline limits are per account, not per IP address or card.
+- Two-factor sign-in is optional, so a stolen session can start a payment, although it cannot read card data.
 
 ## 9. Acceptance checks
 
@@ -142,4 +159,6 @@ Log events: `payment.settled`, `payment.declined`, `payment.paused`, `payment.mi
 1. Make a payment, a decline and a cancellation with the free monobank test token on the deployed site.
 2. Sign the acquiring contract and replace `MONOBANK_TOKEN` with the live token.
 3. Decide on fiscal receipts (PRRO) and refunds to the card with the accountant and the bank: this version does not include them.
-4. Pay and refund a small amount with a real card.
+4. Start with a clean database or remove all wallet money, packages and orders bought with test cards. Otherwise test money pays for real visits.
+5. Pay and refund a small amount with a real card.
+6. Order an independent security test.

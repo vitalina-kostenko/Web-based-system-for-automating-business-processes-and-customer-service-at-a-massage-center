@@ -7,6 +7,7 @@ import {
   canAdvance,
   cancelOutcome,
   claimedGiftMilestones,
+  countUnpaidOrders,
   getOrder,
   getProduct,
   insertOrder,
@@ -17,12 +18,15 @@ import {
   reserveStock,
   type OrderStatus,
 } from "@/entities/shop";
+import { closeStaleOrders } from "@/features/checkout";
 import { audit } from "@/shared/services/audit/audit.service";
 import type { ActionResult } from "@/shared/interfaces";
 
 export type ShopResult = ActionResult<{ orderId: string; redirect?: string }>;
 
 class Abort extends Error {}
+
+const MAX_UNPAID_ORDERS = 2;
 
 const OUT_OF_STOCK = "The product is sold out or unavailable";
 
@@ -34,12 +38,19 @@ export async function placeOrder(
     return { ok: false, error: `Quantity from 1 to ${MAX_ORDER_QTY}` };
   }
 
+  await closeStaleOrders();
   const product = await getProduct(input.productId);
   if (!product || !product.active) return { ok: false, error: OUT_OF_STOCK };
   const items = [{ productId: product.id, quantity: input.quantity, price: product.price }];
 
   try {
     const order = await db.transaction(async (tx) => {
+      await lockWallet(tx, userId);
+
+      if (input.method === "card" && (await countUnpaidOrders(userId, tx)) >= MAX_UNPAID_ORDERS) {
+        throw new Abort("You already have unpaid orders. Pay for them or cancel them first.");
+      }
+
       if (!(await reserveStock(tx, product.id, input.quantity))) throw new Abort(OUT_OF_STOCK);
 
       const created = await insertOrder(tx, {

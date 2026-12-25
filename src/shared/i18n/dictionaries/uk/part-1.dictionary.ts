@@ -373,7 +373,6 @@ export const UK_PART1: Record<string, string> = {
   "The invitation has expired. Ask the owner to send a new one": "Термін дії запрошення минув. Попросіть власника надіслати нове",
   "The invitation was sent to a different email": "Запрошення надіслано на іншу пошту",
   "The centre already has an owner. Ask them to add you to the team through an invitation": "Центр уже має власника. Попросіть його додати вас у команду через запрошення",
-  "[crypto] DATA_ENCRYPTION_KEY is not set: in development mode fields are stored unencrypted": "[crypto] DATA_ENCRYPTION_KEY не задано: у режимі розробки поля зберігаються без шифрування",
   "Service not found": "Послугу не знайдено",
   "This time is already taken, choose another": "Цей час вже зайнятий, оберіть інший",
   "The booking cannot be rescheduled": "Запис не можна перенести",
