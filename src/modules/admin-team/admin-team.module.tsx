@@ -28,7 +28,7 @@ const AdminTeamModule = async () => {
       <InviteStaffFormComponent masters={free} />
       <ul className="grid gap-3 md:grid-cols-2">
         {team.map((member) => (
-          <Card as="li" className="flex items-center gap-4" key={member.id}>
+          <Card as="li" className="flex min-w-0 items-center gap-4" key={member.id}>
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-soft font-semibold text-brand">
               {initials(member.name)}
             </span>

@@ -32,7 +32,7 @@ const SupportInboxComponent: FC<Readonly<IProps>> = async (props) => {
 
   // return
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-[1.6fr_1fr]">
       <Card as="section" className="p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold">{t("Request queue")}</h2>

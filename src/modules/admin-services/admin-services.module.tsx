@@ -17,7 +17,7 @@ const AdminServicesModule = async () => {
     <div className="space-y-6">
       <PageTitle>{t("Services")}</PageTitle>
       <ServiceFormComponent />
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid gap-3 [&>*]:min-w-0 md:grid-cols-2">
         {services.map((service) => (
           <Card as="li" className="flex items-center justify-between gap-3" key={service.id}>
             <div>
