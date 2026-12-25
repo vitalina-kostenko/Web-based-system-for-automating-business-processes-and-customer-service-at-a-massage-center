@@ -3,6 +3,7 @@ export {
   findOrCreateConversation,
   getConversation,
   getMasterChatOptions,
+  extendSupport,
   getSupportAccess,
   listConversations,
   listMessages,

@@ -138,12 +138,12 @@ export async function returnCredit(tx: DbExecutor, clientPackageId: string, serv
 
 export async function packageSupportUntil(userId: string) {
   const [row] = await db
-    .select({ until: sql<Date | null>`max(${clientPackages.purchasedAt} + make_interval(days => ${packages.supportDays}))` })
+    .select({ until: sql<Date | null>`max(least(${clientPackages.expiresAt}, ${clientPackages.purchasedAt} + make_interval(days => ${packages.supportDays})))`.mapWith(clientPackages.expiresAt) })
     .from(clientPackages)
     .innerJoin(packages, eq(clientPackages.packageId, packages.id))
     .where(eq(clientPackages.userId, userId));
 
-  return row?.until ? new Date(row.until) : null;
+  return row?.until ?? null;
 }
 
 export async function cancelClientPackage(tx: DbExecutor, userId: string, clientPackageId: string) {

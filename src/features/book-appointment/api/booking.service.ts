@@ -12,7 +12,7 @@ import {
   withMasterLock,
   type PaymentMethod,
 } from "@/entities/appointment";
-import { getBalance, chargeWallet } from "@/entities/wallet";
+import { chargeWallet, getBalance, lockWallet } from "@/entities/wallet";
 import { packageCreditsByService, useCredit } from "@/entities/package";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
@@ -20,8 +20,8 @@ import type { ActionResult } from "@/shared/interfaces";
 
 export const MAX_ACTIVE_BOOKINGS = 3;
 
-async function countActiveUpcoming(userId: string) {
-  const [row] = await db
+async function countActiveUpcoming(userId: string, executor: DbExecutor) {
+  const [row] = await executor
     .select({ total: count() })
     .from(appointments)
     .where(and(eq(appointments.userId, userId), ne(appointments.status, "cancelled"), gt(appointments.startsAt, new Date())));
@@ -119,16 +119,17 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
 
   const start = new Date(request.startsAt);
   const method: PaymentMethod = request.paymentMethod ?? "onsite";
-  const history = await listAppointments({ userId: user.id });
-  const reliability = computeReliability(history);
   const credits = await packageCreditsByService(user.id);
-  const active = await countActiveUpcoming(user.id);
-
-  if (active >= MAX_ACTIVE_BOOKINGS) {
-    return bookingFail(`You can have at most ${MAX_ACTIVE_BOOKINGS} upcoming bookings. Cancel one or wait until the visit.`);
-  }
 
   return withMasterLock(request.masterId, async (tx) => {
+    await lockWallet(tx, user.id);
+
+    if ((await countActiveUpcoming(user.id, tx)) >= MAX_ACTIVE_BOOKINGS) {
+      return bookingFail(`You can have at most ${MAX_ACTIVE_BOOKINGS} upcoming bookings. Cancel one or wait until the visit.`);
+    }
+
+    const history = await listAppointments({ userId: user.id }, tx);
+    const reliability = computeReliability(history);
     const service = await loadBookableService(request.serviceId, tx);
     if (!service) return bookingFail("Service not found");
 

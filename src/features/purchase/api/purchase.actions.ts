@@ -1,10 +1,10 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db, subscriptions } from "@/shared/models";
+import { db } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
+import { extendSupport } from "@/entities/chat";
 import { getPackage, grantPackage } from "@/entities/package";
 import { cancelPackageWithRefund } from "@/features/purchase/api/cancel-package.service";
 import { notify } from "@/entities/notification";
@@ -16,8 +16,6 @@ import type { ActionResult } from "@/shared/interfaces";
 
 // interface
 type PurchaseResult = ActionResult<{ redirect?: string; message?: string }>;
-
-const DAY = 86_400_000;
 
 const topupSchema = z.object({ amount: z.number().int().min(TOPUP_MIN).max(TOPUP_MAX) });
 
@@ -104,10 +102,7 @@ export async function buySupportAction(input: z.infer<typeof supportSchema>): Pr
     });
 
     if (!charge.ok) return charge;
-
-    await tx
-      .insert(subscriptions)
-      .values({ id: randomUUID(), userId: user.id, kind: "support", validUntil: new Date(Date.now() + SUPPORT_DAYS * DAY) });
+    await extendSupport(tx, user.id);
 
     return { ok: true as const };
   });

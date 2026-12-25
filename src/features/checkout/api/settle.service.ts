@@ -1,16 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { appointments, db, subscriptions } from "@/shared/models";
+import { appointments, db } from "@/shared/models";
 import { finishPayment, isPaymentGenuine, reopenAsPaid, type PaymentOutcome, type PaymentRow } from "@/entities/payment";
+import { extendSupport } from "@/entities/chat";
 import { grantPackage } from "@/entities/package";
 import { moveOrder, releaseStock } from "@/entities/shop";
 import { addEntry, lockWallet, topupBonus } from "@/entities/wallet";
-import { SUPPORT_DAYS } from "@/shared/constants/wellness.constants";
 import { audit } from "@/shared/services/audit/audit.service";
 import { notify } from "@/entities/notification";
 import { settlementNotice } from "@/features/checkout/lib/settlement-notice.util";
-
-const DAY = 86_400_000;
 
 class TamperedPayment extends Error {
   constructor(readonly payment: PaymentRow) {
@@ -69,6 +66,7 @@ async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
     const payment: PaymentRow | null = await finishPayment(tx, paymentId, outcome);
     if (!payment) return payment;
     if (outcome === "paid") assertGenuine(payment);
+    
 
     await audit({ id: payment.userId }, "payment.settled", { type: "payment", id: payment.id }, {
       purpose: payment.purpose,
@@ -105,6 +103,8 @@ async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
           description: "Refund: booking cancelled before the payment was completed",
           appointmentId: payment.refId,
         });
+
+        if (updated) await tx.update(appointments).set({ paymentStatus: "refunded" }).where(eq(appointments.id, payment.refId));
       }
     }
 
@@ -118,11 +118,7 @@ async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
 
     if (payment.purpose === "package" && payment.refId) await grantPackage(tx, payment.userId, payment.refId);
 
-    if (payment.purpose === "support") {
-      await tx
-        .insert(subscriptions)
-        .values({ id: randomUUID(), userId: payment.userId, kind: "support", validUntil: new Date(Date.now() + SUPPORT_DAYS * DAY) });
-    }
+    if (payment.purpose === "support") await extendSupport(tx, payment.userId);
 
     return payment;
   });
