@@ -72,9 +72,9 @@ export async function confirmTestCard(payment: PaymentRow, code: string): Promis
   if (payment.status !== "pending") return fail(CLOSED);
   if (payment.providerRef !== challengeRef(payment)) return fail("Enter the card details first");
   if (await isCardPaused(payment.userId)) return fail(CARD_PAUSED);
-  if (code === TEST_BANK_CODE) return approve(payment);
   const attempts = await claimAttempt(payment.id, MAX_CARD_ATTEMPTS);
   if (!attempts) return fail(CLOSED);
+  if (code === TEST_BANK_CODE) return approve(payment);
 
   if (attempts < MAX_CARD_ATTEMPTS) {
     await recordDecline(payment, "Wrong bank code");

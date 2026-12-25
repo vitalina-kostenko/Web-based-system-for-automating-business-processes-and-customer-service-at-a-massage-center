@@ -43,6 +43,7 @@ function bank(status: Partial<IInvoiceStatus> = {}, removeFails = false) {
       if (removeFails) throw new Error("already paid");
       removed.push(ref);
     },
+    acceptsPage: () => true,
     readWebhook: async () => null,
   };
 

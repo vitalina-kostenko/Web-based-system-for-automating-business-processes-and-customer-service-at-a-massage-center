@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { db, payments, type DbExecutor } from "@/shared/models";
 import { activeProvider } from "@/entities/payment/api/gateway.service";
 import { sealPayment } from "@/entities/payment/lib/payment-guard.util";
@@ -47,6 +47,16 @@ export async function attachInvoice(id: string, invoice: { ref: string; pageUrl:
   return row ?? null;
 }
 
+export async function flagPayment(id: string, status: "pending" | "paid", reason: string) {
+  const rows = await db
+    .update(payments)
+    .set({ failureReason: reason })
+    .where(and(eq(payments.id, id), eq(payments.status, status), sql`${payments.failureReason} is distinct from ${reason}`))
+    .returning({ id: payments.id });
+
+  return rows.length > 0;
+}
+
 export async function claimAttempt(id: string, limit: number) {
   const [row] = await db
     .update(payments)
@@ -61,7 +71,7 @@ export async function finishPayment(tx: DbExecutor, id: string, status: PaymentO
   const [row] = await tx
     .update(payments)
     .set({ status, paidAt: status === "paid" ? new Date() : null })
-    .where(and(eq(payments.id, id), eq(payments.status, "pending")))
+    .where(and(eq(payments.id, id), eq(payments.status, "pending"), isNull(payments.paidAt)))
     .returning();
 
   return row ?? null;
@@ -77,11 +87,20 @@ export async function reopenAsPaid(tx: DbExecutor, id: string) {
   return row ?? null;
 }
 
-export async function listPaymentsToReconcile(createdBefore: Date, limit = 100) {
+export async function listStaleOrderPayments(createdBefore: Date, limit = 20) {
   return db
     .select()
     .from(payments)
-    .where(and(eq(payments.status, "pending"), or(isNotNull(payments.pageUrl), lt(payments.createdAt, createdBefore))))
+    .where(and(eq(payments.status, "pending"), eq(payments.purpose, "order"), isNull(payments.pageUrl), lt(payments.createdAt, createdBefore)))
     .orderBy(asc(payments.createdAt))
+    .limit(limit);
+}
+
+export async function listPaymentsToReconcile(createdBefore: Date, after = "", limit = 100) {
+  return db
+    .select()
+    .from(payments)
+    .where(and(eq(payments.status, "pending"), gt(payments.id, after), or(isNotNull(payments.pageUrl), lt(payments.createdAt, createdBefore))))
+    .orderBy(asc(payments.id))
     .limit(limit);
 }

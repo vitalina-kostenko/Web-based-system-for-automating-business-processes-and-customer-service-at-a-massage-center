@@ -1,6 +1,7 @@
 export { Logo } from "@/shared/ui/logo.component";
 export { Field } from "@/shared/ui/field.component";
 export { Badge } from "@/shared/ui/badge.component";
+export { CountBadge } from "@/shared/ui/count-badge.component";
 export { Toaster, toast } from "@/shared/ui/toaster.component";
 export { AutoRefresh } from "@/shared/ui/auto-refresh.component";
 export { InfoTip } from "@/shared/ui/info-tip.component";

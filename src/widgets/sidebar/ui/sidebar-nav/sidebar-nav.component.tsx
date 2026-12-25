@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
-import { navFor, NAV_GROUP_LABELS, type INavItem } from "@/widgets/sidebar/model/nav.config";
+import { MESSAGES_PATH, navFor, NAV_GROUP_LABELS, type INavItem } from "@/widgets/sidebar/model/nav.config";
 import { useT } from "@/shared/i18n";
+import { CountBadge } from "@/shared/ui";
 
 // interface
 interface IProps {
   role: Role;
   variant: "side" | "bottom";
+  unread: number;
 }
 
 function isActive(pathname: string, href: string) {
@@ -22,7 +24,7 @@ function isActive(pathname: string, href: string) {
 
 // component
 const SidebarNavComponent: FC<Readonly<IProps>> = (props) => {
-  const { role, variant } = props;
+  const { role, variant, unread } = props;
   const t = useT();
   const pathname = usePathname();
   const items = navFor(role);
@@ -42,7 +44,11 @@ const SidebarNavComponent: FC<Readonly<IProps>> = (props) => {
                 : "text-muted hover:bg-soft hover:text-fg",
             )}
           >
-            <Icon className="size-5" />
+            <span className="relative">
+              <Icon className="size-5" />
+              {href === MESSAGES_PATH && unread > 0 && <CountBadge count={unread} className="absolute -top-1.5 -right-2.5" />}
+            </span>
+
             {t(label)}
           </Link>
         ))}
@@ -94,6 +100,7 @@ const SidebarNavComponent: FC<Readonly<IProps>> = (props) => {
                   >
                     <Icon className="size-[17px]" />
                     {t(label)}
+                    {href === MESSAGES_PATH && unread > 0 && <CountBadge count={unread} className="ml-auto" />}
                   </Link>
                 </li>
               );

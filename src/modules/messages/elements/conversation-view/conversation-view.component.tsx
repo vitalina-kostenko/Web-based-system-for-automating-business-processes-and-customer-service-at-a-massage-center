@@ -5,7 +5,7 @@ import { MessageCircle } from "lucide-react";
 import { canAccessConversation, getConversation, listMessages, markRead } from "@/entities/chat";
 import { getMasterById } from "@/entities/master";
 import { getBalance } from "@/entities/wallet";
-import { ChatThreadComponent } from "@/modules/messages/elements/chat-thread";
+import { ChatThreadComponent } from "@/features/chat/ui/chat-thread";
 import { clientCanWrite, viewerFor } from "@/features/chat";
 import { BuyButtonsComponent } from "@/features/purchase/ui/buy-buttons";
 import type { ISessionUser } from "@/shared/services/auth/session.service";

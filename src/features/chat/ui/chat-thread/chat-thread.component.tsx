@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type FC } from "react";
+import { useEffect, useRef, useState, useTransition, type FC, type KeyboardEvent, type ReactNode } from "react";
 import { Lock, SendHorizontal } from "lucide-react";
 import { MESSAGE_MAX } from "@/entities/chat/client";
 import { cn } from "@/shared/utils/cn.util";
 import { sendMessageAction } from "@/features/chat/api/chat.actions";
 import { LOCALE_TAGS, useLocale, useT } from "@/shared/i18n";
-import { ROLE_NAMES } from "@/modules/messages/elements/chat-thread/chat-thread.constants";
-import { Card } from "@/shared/ui";
+import { ROLE_NAMES } from "@/features/chat/ui/chat-thread/chat-thread.constants";
 
 // interface
 export interface IChatMessage { id: string; senderId: string; senderName: string; senderRole: string; body: string; createdAt: string }
-interface IProps { conversationId: string; meId: string; initial: IChatMessage[]; lockedReason?: string; children?: React.ReactNode }
+
+interface IProps {
+  conversationId: string;
+  meId: string;
+  initial: IChatMessage[];
+  lockedReason?: string;
+  compact?: boolean;
+  children?: ReactNode;
+}
 
 function time(iso: string, tag: string) {
   return new Date(iso).toLocaleString(tag, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -19,18 +26,18 @@ function time(iso: string, tag: string) {
 
 // component
 const ChatThreadComponent: FC<Readonly<IProps>> = (props) => {
-  const { conversationId, meId, initial, lockedReason, children } = props;
+  const { conversationId, meId, initial, lockedReason, compact = false, children } = props;
   const t = useT();
   const locale = useLocale();
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-  const bottom = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const lastAt = useRef(initial.at(-1)?.createdAt);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [items.length]);
 
   useEffect(() => {
@@ -100,8 +107,8 @@ const ChatThreadComponent: FC<Readonly<IProps>> = (props) => {
 
   // return
   return (
-    <Card as="section" className="flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col gap-3 p-0">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+    <section className={cn("flex flex-col gap-3", compact ? "min-h-0 flex-1" : "card h-[calc(100dvh-13rem)] min-h-[420px] p-0")}>
+      <div ref={list} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {items.length === 0 && <p className="py-10 text-center text-sm text-muted">{t("Write the first message. We usually reply within an hour.")}</p>}
         {items.map((message) => {
           const mine = message.senderId === meId;
@@ -114,13 +121,12 @@ const ChatThreadComponent: FC<Readonly<IProps>> = (props) => {
                     {t(message.senderName)} · {t(ROLE_NAMES[message.senderRole] ?? "")}
                   </p>
                 )}
-                <p className="whitespace-pre-wrap break-words text-sm">{message.body}</p>
+                <p className="whitespace-pre-wrap break-words text-sm">{message.senderRole === "bot" ? t(message.body) : message.body}</p>
                 <p className={cn("text-right text-[10px]", mine ? "opacity-80" : "text-muted")}>{time(message.createdAt, LOCALE_TAGS[locale])}</p>
               </div>
             </div>
           );
         })}
-        <div ref={bottom} />
       </div>
       {lockedReason ? (
         <div className="space-y-3 border-t border-border p-4">
@@ -137,8 +143,8 @@ const ChatThreadComponent: FC<Readonly<IProps>> = (props) => {
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKey}
               maxLength={MESSAGE_MAX}
-              rows={2}
-              placeholder={t("Message… (Enter to send, Shift+Enter for a new line)")}
+              rows={compact ? 1 : 2}
+              placeholder={t(compact ? "Message…" : "Message… (Enter to send, Shift+Enter for a new line)")}
               className="input h-auto min-h-11 flex-1 resize-none py-2"
             />
             <button className="btn-primary h-11 px-3" disabled={pending || !text.trim()} onClick={send} aria-label={t("Send")}>
@@ -148,7 +154,7 @@ const ChatThreadComponent: FC<Readonly<IProps>> = (props) => {
           {error && <p className="text-sm text-danger">{t(error)}</p>}
         </div>
       )}
-    </Card>
+    </section>
   );
 };
 

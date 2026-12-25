@@ -39,3 +39,9 @@ export function formatYears(n: number, t: TFunction) {
 
   return `${n} ${t(teen ? "years" : last === 1 ? "year" : last >= 2 && last <= 4 ? "years (few)" : "years")}`;
 }
+
+export function formatChatTime(date: Date, tag = "uk-UA", now = new Date()) {
+  if (date.toDateString() === now.toDateString()) return formatTime(date, tag);
+
+  return date.toLocaleDateString(tag, { day: "2-digit", month: "short" });
+}

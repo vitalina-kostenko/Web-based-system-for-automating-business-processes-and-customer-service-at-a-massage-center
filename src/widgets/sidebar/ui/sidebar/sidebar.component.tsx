@@ -5,24 +5,25 @@ import type { ISessionUser } from "@/shared/services/auth/session.service";
 import { initials } from "@/shared/utils/format.util";
 import { Logo } from "@/shared/ui";
 import { getT } from "@/shared/i18n/get-t.server";
-import SidebarNavComponent, { } from "@/widgets/sidebar/ui/sidebar-nav/sidebar-nav.component";
+import SidebarNavComponent from "@/widgets/sidebar/ui/sidebar-nav/sidebar-nav.component";
 
 // interface
 interface IProps {
   user: ISessionUser;
   variant: "side" | "bottom";
+  unread: number;
 }
 
 // component
 const SidebarComponent: FC<Readonly<IProps>> = async (props) => {
-  const { user, variant } = props;
+  const { user, variant, unread } = props;
   const t = await getT();
 
   if (variant === "bottom") {
     // return
     return (
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/95 p-1.5 backdrop-blur md:hidden">
-        <SidebarNavComponent role={user.role} variant="bottom" />
+        <SidebarNavComponent role={user.role} variant="bottom" unread={unread} />
       </div>
     );
   }
@@ -34,7 +35,7 @@ const SidebarComponent: FC<Readonly<IProps>> = async (props) => {
         <Logo />
       </Link>
       <div className="flex-1 overflow-y-auto">
-        <SidebarNavComponent role={user.role} variant="side" />
+        <SidebarNavComponent role={user.role} variant="side" unread={unread} />
       </div>
       <Link href="/dashboard/profile" className="flex items-center gap-3 rounded-xl border border-border p-2.5 transition-colors hover:bg-soft">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white dark:text-bg">
