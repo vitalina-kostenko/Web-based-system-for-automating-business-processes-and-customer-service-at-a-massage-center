@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import type { IAppointmentView } from "@/entities/appointment";
+import { isAwayOn, type TimeOffRow } from "@/entities/master";
+import { TIME_OFF_LABELS } from "@/shared/constants/time-off.constants";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { formatTime } from "@/shared/utils/format.util";
 import { cn } from "@/shared/utils/cn.util";
 import { getT, getLocale } from "@/shared/i18n/get-t.server";
@@ -10,7 +13,7 @@ import { START_MIN, END_MIN, HOUR_PX, TONES } from "@/modules/admin-calendar/ele
 // interface
 interface IProps {
   date: Date;
-  masters: { id: string; name: string; schedule: { weekday: number; startMin: number; endMin: number }[] }[];
+  masters: { id: string; name: string; schedule: { weekday: number; startMin: number; endMin: number }[]; timeOff: TimeOffRow[] }[];
   items: IAppointmentView[];
 }
 
@@ -56,7 +59,8 @@ const DayCalendarComponent: FC<Readonly<IProps>> = async (props) => {
             </div>
           </div>
           {masters.map((master) => {
-            const shift = master.schedule.find((row) => row.weekday === date.getDay());
+            const away = isAwayOn(master.timeOff, master.id, todayIso(date));
+            const shift = away ? undefined : master.schedule.find((row) => row.weekday === date.getDay());
             const mine = items.filter((item) => item.masterId === master.id);
 
             return (
@@ -74,7 +78,7 @@ const DayCalendarComponent: FC<Readonly<IProps>> = async (props) => {
                   ))}
                   {!shift && (
                     <div className="absolute inset-0 flex items-center justify-center bg-muted/20 text-sm text-muted">
-                      {t("Day off")}</div>
+                      {t(away ? TIME_OFF_LABELS[away.reason] : "Day off")}</div>
                   )}
                   {shift && (
                     <>

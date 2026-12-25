@@ -3,6 +3,10 @@ import { AppointmentListComponent } from "@/entities/appointment/ui/appointment-
 import { type IAppointmentView } from "@/entities/appointment";
 import { ClientRatingBadgeComponent } from "@/entities/client-rating/ui/client-rating-badge";
 import { type IClientRatingSummary } from "@/entities/client-rating";
+import { MasterAwayComponent } from "@/modules/appointments/elements/master-away";
+import type { IVisitNote } from "@/entities/visit-note";
+import { NoteSummaryComponent } from "@/modules/appointments/elements/note-summary";
+import { VisitNoteFormComponent } from "@/modules/appointments/elements/visit-note-form";
 import { ReviewFormComponent } from "@/modules/appointments/elements/review-form";
 import { StatusActionsComponent } from "@/features/manage-appointment/ui/status-actions";
 import { RateClientFormComponent } from "@/modules/appointments/elements/rate-client-form";
@@ -14,6 +18,9 @@ interface IProps {
   manage: boolean;
   reviewedIds: string[];
   ratedIds: string[];
+  awayIds: string[];
+  notes?: IVisitNote[];
+  advice?: Map<string, string>;
   clientRatings?: Map<string, IClientRatingSummary>;
 }
 
@@ -23,7 +30,7 @@ const isFinished = (item: IAppointmentView) => item.status === "completed" || it
 
 // component
 const AppointmentItemsComponent: FC<Readonly<IProps>> = (props) => {
-  const { items, manage, reviewedIds, ratedIds, clientRatings } = props;
+  const { items, manage, reviewedIds, ratedIds, awayIds, notes, advice, clientRatings } = props;
   const now = new Date();
 
   // return
@@ -44,10 +51,23 @@ const AppointmentItemsComponent: FC<Readonly<IProps>> = (props) => {
         />
       )}
       renderFooter={(item) => {
-        if (manage && isFinished(item) && !ratedIds.includes(item.id)) return <RateClientFormComponent appointmentId={item.id} />;
-        if (!manage && item.status === "completed" && !reviewedIds.includes(item.id)) return <ReviewFormComponent appointmentId={item.id} />;
+        if (awayIds.includes(item.id)) return <MasterAwayComponent appointmentId={item.id} manage={manage} />;
+        const rate = manage && isFinished(item) && !ratedIds.includes(item.id);
+        const review = !manage && item.status === "completed" && !reviewedIds.includes(item.id);
+        const homeAdvice = advice?.get(item.id);
+        const last = isOpen(item) ? notes?.find((note) => note.clientId === item.clientId && (note.work || note.attention)) : undefined;
+        const canWrite = Boolean(notes) && item.status === "completed";
+        if (!rate && !review && !homeAdvice && !last && !canWrite) return null;
 
-        return null;
+        return (
+          <div className="flex flex-wrap items-start gap-3 [&>div]:w-full">
+            {homeAdvice && <NoteSummaryComponent title="Advice from your master" lines={[homeAdvice]} />}
+            {last && <NoteSummaryComponent title="From your last note about this client" lines={[last.work, last.attention].filter(Boolean)} />}
+            {canWrite && <VisitNoteFormComponent appointmentId={item.id} note={notes?.find((note) => note.appointmentId === item.id)} />}
+            {rate && <RateClientFormComponent appointmentId={item.id} />}
+            {review && <ReviewFormComponent appointmentId={item.id} />}
+          </div>
+        );
       }}
     />
   );

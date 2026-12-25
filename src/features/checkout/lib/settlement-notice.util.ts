@@ -10,6 +10,7 @@ const SUBJECTS: Record<PaymentPurpose, { what: string; link: string; linkLabel: 
   package: { what: "Package purchase", link: "/dashboard/wallet", linkLabel: "My packages" },
   support: { what: "Chat support", link: "/dashboard/messages", linkLabel: "Open chat" },
   order: { what: "Shop order", link: "/dashboard/shop", linkLabel: "Shop" },
+  certificate: { what: "Gift certificate", link: "/dashboard/certificates", linkLabel: "My certificates" },
 };
 
 // utils

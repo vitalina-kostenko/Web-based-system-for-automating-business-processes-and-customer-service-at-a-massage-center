@@ -2,6 +2,11 @@ import type { FC } from "react";
 import Link from "next/link";
 import { listLocations } from "@/entities/location";
 import { listMastersWithSchedule } from "@/entities/master";
+import { isAwayOn, type TimeOffRow } from "@/entities/master";
+import { listAppointments } from "@/entities/appointment";
+import { TimeOffComponent } from "@/modules/admin-masters/elements/time-off";
+import { TIME_OFF_LABELS } from "@/shared/constants/time-off.constants";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { ScheduleFormComponent } from "@/modules/admin-masters/elements/schedule-form";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
@@ -21,6 +26,17 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
   const location = locations.find((l) => l.id === city) ?? locations[0];
   const masters = location ? all.filter((m) => m.locationId === location.id || (!m.locationId && location === locations[0])) : all;
   const selected = masters.find((m) => m.id === masterId) ?? masters[0];
+  const today = todayIso();
+  const now = new Date();
+
+  const open = selected
+    ? (await listAppointments({ masterId: selected.id })).filter((visit) => visit.startsAt > now && (visit.status === "pending" || visit.status === "confirmed"))
+    : [];
+
+  const periods = (selected?.timeOff ?? [])
+    .filter((period: TimeOffRow) => period.toDate >= today)
+    .map((period) => ({ ...period, bookings: open.filter((visit) => isAwayOn([period], visit.masterId, todayIso(visit.startsAt))).length }));
+
   const cityQuery = location ? `city=${location.id}&` : "";
 
   // return
@@ -41,6 +57,7 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
           {masters.map((master) => {
             const summary = summarizeSchedule(master.schedule);
             const active = master.id === selected?.id;
+            const away = isAwayOn(master.timeOff, master.id, today);
 
             return (
               <li key={master.id}>
@@ -56,6 +73,7 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{t(master.name)}</span>
                     <span className="block truncate text-sm text-muted">
+                      {away ? `${t(TIME_OFF_LABELS[away.reason])} · ` : ""}
                       {summary
                         ? `${summary.days.map((d) => t(d)).join(summary.isRange ? "-" : ", ")}${summary.hours ? ` · ${summary.hours}` : ""}`
                         : t("Schedule not set")}
@@ -82,6 +100,10 @@ const AdminMastersModule: FC<Readonly<IProps>> = async (props) => {
             <div className="border-t border-border pt-4">
               <h3 className="mb-3 text-sm font-medium text-muted">{t("Working days and hours")}</h3>
               <ScheduleFormComponent masterId={selected.id} schedule={selected.schedule} />
+            </div>
+            <div className="border-t border-border pt-4">
+              <h3 className="mb-3 text-sm font-medium text-muted">{t("Vacations and days off")}</h3>
+              <TimeOffComponent masterId={selected.id} today={today} periods={periods.map(({ id, fromDate, toDate, reason, bookings }) => ({ id, fromDate, toDate, reason, bookings }))} />
             </div>
           </Card>
         )}

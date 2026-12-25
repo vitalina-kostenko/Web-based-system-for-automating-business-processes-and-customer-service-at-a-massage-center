@@ -6,11 +6,13 @@ import {
   conversations,
   clientPreferences,
   db,
+  giftCertificates,
   notifications,
   payments,
   reviews,
   subscriptions,
   user as userTable,
+  visitNotes,
   walletTransactions,
 } from "@/shared/models";
 import { decryptField } from "@/shared/services/crypto/field-crypto.util";
@@ -30,7 +32,7 @@ export async function buildPersonalExport(userId: string) {
     .from(userTable)
     .where(eq(userTable.id, userId));
 
-  const [visits, wallet, packs, prefs, inbox, myReviews, myPayments, subs, ratingsAboutMe, chats] = await Promise.all([
+  const [visits, wallet, packs, prefs, inbox, myReviews, myPayments, subs, ratingsAboutMe, chats, gifts, notes] = await Promise.all([
     db.select().from(appointments).where(eq(appointments.userId, userId)).orderBy(desc(appointments.startsAt)),
     db.select().from(walletTransactions).where(eq(walletTransactions.userId, userId)).orderBy(desc(walletTransactions.createdAt)),
     db.select().from(clientPackages).where(eq(clientPackages.userId, userId)),
@@ -51,6 +53,8 @@ export async function buildPersonalExport(userId: string) {
       .from(clientRatings)
       .where(eq(clientRatings.clientId, userId)),
     db.select().from(conversations).where(eq(conversations.clientId, userId)),
+    db.select().from(giftCertificates).where(eq(giftCertificates.buyerId, userId)),
+    db.select().from(visitNotes).where(eq(visitNotes.clientId, userId)),
   ]);
 
   return {
@@ -66,5 +70,19 @@ export async function buildPersonalExport(userId: string) {
     reviews: myReviews,
     ratingsFromMasters: ratingsAboutMe,
     conversations: chats,
+    giftCertificates: gifts.map((gift) => ({
+      amount: gift.amount,
+      status: gift.status,
+      recipient: decryptField(gift.recipient, "certificate.text"),
+      message: decryptField(gift.message, "certificate.text"),
+      createdAt: gift.createdAt,
+    })),
+    notesFromMasters: notes.map((note) => ({
+      appointmentId: note.appointmentId,
+      work: decryptField(note.work, "visit.note"),
+      attention: decryptField(note.attention, "visit.note"),
+      advice: decryptField(note.advice, "visit.note"),
+      updatedAt: note.updatedAt,
+    })),
   };
 }

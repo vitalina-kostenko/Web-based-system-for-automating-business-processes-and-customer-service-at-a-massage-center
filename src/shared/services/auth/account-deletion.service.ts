@@ -7,15 +7,19 @@ import {
   clientRatings,
   conversations,
   db,
+  giftCertificates,
   notifications,
   orderItems,
   orders,
   payments,
   products,
   promoCodes,
+  referralCodes,
+  referrals,
   reviews,
   telegramLinks,
   telegramLinkTokens,
+  visitNotes,
   waitlist,
   walletTransactions,
   type DbExecutor,
@@ -119,6 +123,11 @@ export async function eraseAccountData(userId: string) {
 
     await cancelUnpaidOrders(tx, userId);
     await tx.update(payments).set({ status: "cancelled" }).where(and(eq(payments.userId, userId), eq(payments.status, "pending")));
+    await tx.update(giftCertificates).set({ status: "cancelled" }).where(and(eq(giftCertificates.buyerId, userId), eq(giftCertificates.status, "awaiting_payment")));
+    await tx.update(giftCertificates).set({ recipient: null, message: null }).where(eq(giftCertificates.buyerId, userId));
+    await tx.delete(visitNotes).where(eq(visitNotes.clientId, userId));
+    await tx.delete(referralCodes).where(eq(referralCodes.userId, userId));
+    await tx.delete(referrals).where(eq(referrals.invitedId, userId));
     await tx.delete(clientPreferences).where(eq(clientPreferences.userId, userId));
     await tx.delete(notifications).where(eq(notifications.userId, userId));
     await tx.delete(waitlist).where(eq(waitlist.userId, userId));

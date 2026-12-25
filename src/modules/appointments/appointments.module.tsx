@@ -1,8 +1,10 @@
 import type { FC } from "react";
 import { listAppointments } from "@/entities/appointment";
-import { getMasterByUserId } from "@/entities/master";
+import { getMasterByUserId, isAwayOn, listTimeOff } from "@/entities/master";
+import { listAdvice, listMasterNotes } from "@/entities/visit-note";
 import { listReviewedAppointmentIds } from "@/entities/review";
 import { getClientRatingSummaries, listAllRatedAppointmentIds } from "@/entities/client-rating";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { getT } from "@/shared/i18n/get-t.server";
 import { APPOINTMENT_PATHS, APPOINTMENT_TITLES } from "@/modules/appointments/appointments.constants";
@@ -53,13 +55,23 @@ const AppointmentsModule: FC<Readonly<IProps>> = async (props) => {
     return active === "past" ? isPast : !isPast;
   });
 
+  const [timeOff, notes, advice] = await Promise.all([
+    listTimeOff(),
+    master ? listMasterNotes(master.id) : undefined,
+    manage ? undefined : listAdvice(user.id),
+  ]);
+
+  const awayIds = items
+    .filter((item) => item.startsAt > now && (item.status === "pending" || item.status === "confirmed") && isAwayOn(timeOff, item.masterId, todayIso(item.startsAt)))
+    .map((item) => item.id);
+
   // return
   return (
     <div className="w-full space-y-6">
       <PageTitle>{t(APPOINTMENT_TITLES[view])}</PageTitle>
       <AppointmentTabsComponent active={active} basePath={APPOINTMENT_PATHS[view]} />
       {items.length ? (
-        <AppointmentItemsComponent items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} />
+        <AppointmentItemsComponent items={items} manage={manage} reviewedIds={reviewedIds} clientRatings={clientRatings} ratedIds={ratedIds} awayIds={awayIds} notes={notes} advice={advice} />
       ) : (
         <EmptyAppointmentsComponent showAction={view === "mine" && active === "upcoming"} />
       )}

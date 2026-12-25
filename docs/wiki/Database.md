@@ -9,10 +9,10 @@ At runtime the pooled `DATABASE_URL` is used, schema changes use `DATABASE_URL_U
 | Group | Tables |
 |---|---|
 | Accounts and security | `user`, `session`, `account`, `verification`, `two_factor`, `rate_limit`, `action_limits`, `audit_log`, `staff_invites` |
-| Center | `locations`, `masters`, `master_photos`, `services`, `master_services`, `master_schedules` |
-| Bookings | `appointments`, `waitlist`, `reviews`, `client_ratings`, `promo_codes` |
-| Money | `wallet_transactions`, `payments`, `packages`, `client_packages`, `subscriptions` |
-| Client | `client_preferences`, `habits`, `dashboard_layouts`, `notifications` |
+| Center | `locations`, `masters`, `master_photos`, `services`, `master_services`, `master_schedules`, `master_time_off`, `master_rates` |
+| Bookings | `appointments`, `waitlist`, `reviews`, `client_ratings`, `promo_codes`, `visit_notes` |
+| Money | `wallet_transactions`, `payments`, `packages`, `client_packages`, `subscriptions`, `gift_certificates` |
+| Client | `client_preferences`, `habits`, `dashboard_layouts`, `notifications`, `referral_codes`, `referrals` |
 | Communication | `conversations`, `messages` |
 | Shop | `partners`, `products`, `orders` |
 | Telegram | `telegram_links` (chat, settings, bot language), `telegram_link_tokens`, `reminder_log`, `auto_bookings` |

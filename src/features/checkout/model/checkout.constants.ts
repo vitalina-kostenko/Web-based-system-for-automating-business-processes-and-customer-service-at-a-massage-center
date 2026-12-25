@@ -7,4 +7,5 @@ export const PAYMENT_TITLES: Record<PaymentPurpose, string> = {
   package: "Package purchase",
   support: "30 days of support",
   order: "Shop order",
+  certificate: "Gift certificate",
 };

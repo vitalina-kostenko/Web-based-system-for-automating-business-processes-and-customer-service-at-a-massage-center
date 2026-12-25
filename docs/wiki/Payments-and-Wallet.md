@@ -207,3 +207,20 @@ Stock is reserved atomically with `UPDATE products SET stock = stock - n WHERE i
 - A refund is a new positive row, never an edit of the old one.
 - Payment, booking and wallet changes for one action are always one transaction.
 - Every settlement is in the activity log with purpose, amount and outcome.
+
+## Gift certificates
+
+Code: `src/entities/certificate`, `src/features/gift-certificate`.
+
+- Sold by card only. Wallet money may include bonuses, and a certificate would turn them into money that can be paid out.
+- The row is created as `awaiting_payment`, becomes `active` when the payment is settled, or `cancelled` when it fails.
+- The code has 12 random characters. The database keeps its hash for search and an encrypted copy for the buyer.
+- Activation is one conditional update, so a code works once even when two people enter it together. Attempts are limited to 8 in 10 minutes.
+
+## Invitation bonus
+
+The invited client is linked at sign-up. The bonus is written in the same transaction that completes their first visit from 300 UAH, once per invited client, and has the kind `bonus`, so it is left out when a balance is paid out.
+
+## Pay of masters
+
+Pay = the sum of `price x percentage` over completed visits; the percentage is taken for the month of each visit from `master_rates`. Visits with the price 0 give 0.

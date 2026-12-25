@@ -1,5 +1,5 @@
 import { and, eq, isNotNull } from "drizzle-orm";
-import { appointments, db, messages, user } from "@/shared/models";
+import { appointments, db, giftCertificates, messages, user, visitNotes } from "@/shared/models";
 import { needsReencryption, reencryptField, type FieldPurpose } from "@/shared/services/crypto/field-crypto.util";
 
 const apply = process.argv.includes("--apply");
@@ -32,6 +32,24 @@ const targets: Target[] = [
     read: () => db.select({ id: messages.id, value: messages.body }).from(messages),
     write: (id, before, after) => db.update(messages).set({ body: after }).where(and(eq(messages.id, id), eq(messages.body, before))),
   },
+  {
+    name: "gift_certificates.code",
+    purpose: "certificate.code",
+    read: () => db.select({ id: giftCertificates.id, value: giftCertificates.code }).from(giftCertificates),
+    write: (id, before, after) => db.update(giftCertificates).set({ code: after }).where(and(eq(giftCertificates.id, id), eq(giftCertificates.code, before))),
+  },
+  ...(["recipient", "message"] as const).map((field): Target => ({
+    name: `gift_certificates.${field}`,
+    purpose: "certificate.text",
+    read: () => db.select({ id: giftCertificates.id, value: giftCertificates[field] }).from(giftCertificates),
+    write: (id, before, after) => db.update(giftCertificates).set({ [field]: after }).where(and(eq(giftCertificates.id, id), eq(giftCertificates[field], before))),
+  })),
+  ...(["work", "attention", "advice"] as const).map((field): Target => ({
+    name: `visit_notes.${field}`,
+    purpose: "visit.note",
+    read: () => db.select({ id: visitNotes.appointmentId, value: visitNotes[field] }).from(visitNotes),
+    write: (id, before, after) => db.update(visitNotes).set({ [field]: after }).where(and(eq(visitNotes.appointmentId, id), eq(visitNotes[field], before))),
+  })),
 ];
 
 async function main() {
