@@ -194,7 +194,7 @@ export const walletTransactions = pgTable("wallet_transactions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
   amount: integer("amount").notNull(),
-  kind: text("kind", { enum: ["topup", "payment", "refund", "penalty", "purchase", "bonus"] }).notNull(),
+  kind: text("kind", { enum: ["topup", "payment", "refund", "penalty", "purchase", "bonus", "payout", "writeoff"] }).notNull(),
   description: text("description").notNull(),
   appointmentId: text("appointment_id"),
   createdAt: createdAt(),

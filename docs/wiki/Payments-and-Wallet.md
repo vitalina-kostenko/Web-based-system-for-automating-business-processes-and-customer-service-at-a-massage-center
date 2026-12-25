@@ -26,6 +26,8 @@ flowchart LR
 | `purchase` | - | package or shop order paid from the wallet |
 | `refund` | + | paid booking cancelled, order failed, package cancelled |
 | `penalty` | - | unpaid no-show (may go below zero) |
+| `payout` | - | the center handed the remainder to the client in cash or by bank transfer |
+| `writeoff` | - | the rest of a closed balance, usually bonuses |
 
 Why a ledger: every number on the balance has a reason and a date, refunds are visible as their own rows, and the history cannot silently drift from the balance.
 
@@ -101,6 +103,16 @@ sequenceDiagram
 - An invoice lives for one hour. Payments that were not started within 30 minutes are closed, and reserved shop stock is released.
 - Money that arrives after a payment was closed goes to the client's wallet.
 - Refunds for cancelled bookings and packages go to the wallet, not to the card.
+
+### Returning the remainder
+
+A client with money in the wallet cannot delete the account, so the owner can close the balance: Clients → Money left in wallets → Return the remainder. Code: `src/features/return-balance`.
+
+- Calma does not send the money. The owner hands it over in cash or by bank transfer and records the amount.
+- The suggested amount leaves out bonuses; the owner can change it. Whatever is not handed over is written off, so the balance becomes exactly 0.
+- The form sends the balance the owner saw. If it has changed, or the button was pressed twice, nothing is written.
+- The operation is written to the activity log as `wallet.returned` with the balance, both amounts and the method, and the client gets a notification.
+- The owner cannot close their own balance.
 
 Requirements, threats and acceptance checks: [Payment Specification](Payment-Specification).
 

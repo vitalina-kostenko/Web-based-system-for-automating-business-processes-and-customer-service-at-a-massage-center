@@ -24,7 +24,7 @@
 - Inbox of client conversations, help with choosing a procedure, master and package.
 
 ## Center owner (administrator)
-- Calendar and all bookings, clients with a reliability rating.
+- Calendar and all bookings, clients with a reliability rating, returning the money left in a client's wallet.
 - Services, master schedules (master list with a detail panel), promo codes with usage analytics (a cancelled booking gives the use back, a no-show does not), shop and order pickup.
 - Team: invitations for masters and support, bound to a specific email.
 - Revenue and workload analytics, activity log.
