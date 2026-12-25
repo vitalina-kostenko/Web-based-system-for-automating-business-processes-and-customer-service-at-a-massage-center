@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray, like } from "drizzle-orm";
 import {
   actionLimits, appointments, auditLog, autoBookings, conversations, db, habitRewards, masters, masterSchedules, masterServices, messages, notifications,
-  orderItems, orders, partners, payments, products, reminderLog, services, user, walletTransactions,
+  clientPackageCredits, clientPackages, orderItems, orders, packageItems, packages, partners, payments, products, promoCodes, reminderLog, services, user, walletTransactions,
 } from "@/shared/models";
 import { createPayment } from "@/entities/payment";
 import { claimedGiftMilestones, getProduct } from "@/entities/shop";
@@ -13,12 +13,15 @@ import { bookAppointment } from "@/features/book-appointment/api/booking.service
 import { settlePayment } from "@/features/checkout/api/settle.service";
 import { applyStatusChange } from "@/features/manage-appointment/api/status.service";
 import { runAutoBooking } from "@/features/reminders/api/auto-booking.service";
+import { deletionBlock, eraseAccountData } from "@/shared/services/auth/account-deletion.service";
+import { grantPackage } from "@/entities/package";
 import { cancelOrder, claimGift, placeOrder } from "@/features/shop/api/shop.service";
 
 const tag = randomUUID().slice(0, 8);
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const ids = { master: `vr-m-${tag}`, service: `vr-s-${tag}`, partner: `vr-p-${tag}`, product: `vr-g-${tag}`, free: `vr-f-${tag}` };
+const ids = { master: `vr-m-${tag}`, service: `vr-s-${tag}`, partner: `vr-p-${tag}`, product: `vr-g-${tag}`, free: `vr-f-${tag}`, promo: `vr-c-${tag}`, pack: `vr-k-${tag}` };
+const CODE = `VR${tag}`.toUpperCase();
 const users: string[] = [];
 let session = "";
 
@@ -60,6 +63,9 @@ before(async () => {
   await db.insert(masters).values({ id: ids.master, name: `M ${tag}`, specialty: "t" });
   await db.insert(masterServices).values({ masterId: ids.master, serviceId: ids.service });
   await db.insert(masterSchedules).values(Array.from({ length: 7 }, (_, weekday) => ({ masterId: ids.master, weekday, startMin: 480, endMin: 1200 })));
+  await db.insert(promoCodes).values({ id: ids.promo, code: CODE, kind: "percent", value: 10, maxUses: 1 });
+  await db.insert(packages).values({ id: ids.pack, name: `K ${tag}`, price: 900, validDays: 30, supportDays: 5 });
+  await db.insert(packageItems).values({ packageId: ids.pack, serviceId: ids.service, quantity: 1 });
   await db.insert(partners).values({ id: ids.partner, name: `P ${tag}` });
   await db.insert(products).values([
     { id: ids.product, partnerId: ids.partner, name: `G ${tag}`, category: "oil", price: 100, stock: 5, giftable: true },
@@ -75,6 +81,11 @@ after(async () => {
   await db.delete(auditLog).where(inArray(auditLog.actorId, users));
   await db.delete(reminderLog).where(like(reminderLog.key, `%${tag}%`));
   await db.delete(actionLimits).where(like(actionLimits.key, `%${tag}%`));
+  const owned = (await db.select({ id: clientPackages.id }).from(clientPackages).where(inArray(clientPackages.userId, users))).map((item) => item.id);
+  if (owned.length) await db.delete(clientPackageCredits).where(inArray(clientPackageCredits.clientPackageId, owned));
+  await db.delete(clientPackages).where(inArray(clientPackages.userId, users));
+  await db.delete(packages).where(eq(packages.id, ids.pack));
+  await db.delete(promoCodes).where(eq(promoCodes.id, ids.promo));
   await db.delete(products).where(eq(products.partnerId, ids.partner));
   await db.delete(partners).where(eq(partners.id, ids.partner));
   await db.delete(masterSchedules).where(eq(masterSchedules.masterId, ids.master));
@@ -211,4 +222,93 @@ test("one unreadable message does not break the dashboard, the data export hides
   const [payment] = (await buildPersonalExport(client.id)).payments;
   assert.equal(payment.amount, 500);
   assert.equal("seal" in payment, false);
+});
+
+const usedCount = async () => (await db.select().from(promoCodes).where(eq(promoCodes.id, ids.promo)))[0].usedCount;
+
+async function promoBooking(client: Awaited<ReturnType<typeof newUser>>, days: number, paymentMethod: "onsite" | "card" = "onsite") {
+  const date = dateIn(days);
+
+  return bookAppointment(client, { masterId: ids.master, serviceId: ids.service, date, startsAt: at(date, 13), promoCode: CODE, paymentMethod });
+}
+
+test("promo: a cancelled booking gives the use back once, another client can take it", async () => {
+  const first = await newUser();
+  const booked = await promoBooking(first, 8);
+  assert.ok(booked.ok);
+  assert.equal(await usedCount(), 1);
+  const second = await newUser();
+  assert.equal((await promoBooking(second, 9)).ok, false);
+
+  const snapshot = await row(booked.appointmentId);
+  await Promise.all([1, 2, 3].map(() => applyStatusChange(snapshot, "cancelled", { byOwner: true })));
+  assert.equal(await usedCount(), 0);
+  const taken = await promoBooking(second, 9);
+  assert.ok(taken.ok);
+  assert.equal(await usedCount(), 1);
+  await applyStatusChange(await row(taken.appointmentId), "cancelled", { byOwner: false });
+});
+
+test("promo: a no-show does not give the use back, a cancelled prepayment does", async () => {
+  const client = await newUser();
+  const missed = await promoBooking(client, 10);
+  assert.ok(missed.ok);
+  const visitRow = await row(missed.appointmentId);
+  await applyStatusChange(visitRow, "no_show", { byOwner: false, now: new Date(visitRow.startsAt.getTime() + HOUR) });
+  assert.equal(await usedCount(), 1);
+  await db.update(promoCodes).set({ usedCount: 0 }).where(eq(promoCodes.id, ids.promo));
+
+  const unreliable = await newUser();
+  for (let i = 1; i <= 3; i += 1) await visit(unreliable.id, new Date(Date.now() - i * 5 * DAY), { status: "no_show" });
+  const booked = await promoBooking(unreliable, 11, "card");
+  assert.ok(booked.ok);
+  assert.equal(await usedCount(), 1);
+  await settlePayment(await createPayment({ userId: unreliable.id, purpose: "appointment", amount: booked.price, refId: booked.appointmentId }), "cancelled");
+  assert.equal(await usedCount(), 0);
+});
+
+test("account deletion is refused while there is money, debt, a paid visit, a package or an order", async () => {
+  const rich = await newUser(37);
+  assert.match((await deletionBlock(rich.id)) ?? "", /money left in your wallet/);
+  await assert.rejects(eraseAccountData(rich.id), /money left in your wallet/);
+
+  const debtor = await newUser(-500);
+  assert.match((await deletionBlock(debtor.id)) ?? "", /debt/);
+
+  const visitor = await newUser();
+  const paid = await visit(visitor.id, new Date(Date.now() + 5 * DAY));
+  assert.match((await deletionBlock(visitor.id)) ?? "", /paid visit/);
+  await db.update(appointments).set({ status: "completed" }).where(eq(appointments.id, paid));
+  assert.equal(await deletionBlock(visitor.id), null);
+
+  const owner = await newUser();
+  await db.transaction((tx) => grantPackage(tx, owner.id, ids.pack));
+  assert.match((await deletionBlock(owner.id)) ?? "", /package/);
+
+  const buyer = await newUser(100);
+  assert.equal((await placeOrder(buyer.id, { productId: ids.product, quantity: 1, method: "wallet" })).ok, true);
+  assert.equal(await getBalance(buyer.id), 0);
+  assert.match((await deletionBlock(buyer.id)) ?? "", /shop order/);
+
+  const payer = await newUser();
+  const paymentId = await createPayment({ userId: payer.id, purpose: "topup", amount: 500 });
+  await db.update(payments).set({ pageUrl: "https://pay.mbnk.biz/x" }).where(eq(payments.id, paymentId));
+  assert.match((await deletionBlock(payer.id)) ?? "", /payment is still being processed/);
+});
+
+test("account deletion with a zero balance erases the data, cancels unpaid visits and returns the promo use", async () => {
+  const client = await newUser();
+  const booked = await promoBooking(client, 12);
+  assert.ok(booked.ok);
+  const unpaid = await createPayment({ userId: client.id, purpose: "topup", amount: 500 });
+  const stock = (await getProduct(ids.product))!.stock;
+  assert.equal((await placeOrder(client.id, { productId: ids.product, quantity: 1, method: "card" })).ok, true);
+  assert.equal(await deletionBlock(client.id), null);
+  await eraseAccountData(client.id);
+  const saved = await row(booked.appointmentId);
+  assert.deepEqual([saved.status, saved.clientName, saved.notes], ["cancelled", "Deleted client", null]);
+  assert.ok(saved.cancelledAt);
+  assert.equal(await usedCount(), 0);
+  assert.equal((await getProduct(ids.product))!.stock, stock, "an unpaid order gives the stock back");
+  assert.equal(await settlePayment(unpaid, "paid"), null, "a forgotten payment cannot be paid after the deletion");
 });

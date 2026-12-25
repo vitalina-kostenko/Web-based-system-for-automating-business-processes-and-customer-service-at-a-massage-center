@@ -1,5 +1,5 @@
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
-import { appointments, db, promoCodes, services } from "@/shared/models";
+import { appointments, db, promoCodes, services, type DbExecutor } from "@/shared/models";
 
 export async function findPromoByCode(code: string) {
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.code, code.trim().toUpperCase()));
@@ -82,4 +82,9 @@ export async function recentPromoUses(limit = 8): Promise<IPromoUse[]> {
     .limit(limit);
 
   return rows.map((row) => ({ ...row, code: row.code ?? "" }));
+}
+
+export async function releasePromo(tx: DbExecutor, code: string | null) {
+  if (!code) return;
+  await tx.update(promoCodes).set({ usedCount: sql`greatest(${promoCodes.usedCount} - 1, 0)` }).where(eq(promoCodes.code, code));
 }

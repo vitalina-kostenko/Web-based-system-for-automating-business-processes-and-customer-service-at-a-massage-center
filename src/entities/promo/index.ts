@@ -6,6 +6,7 @@ export {
   promoUsageByCode,
   promoUsageTotals,
   recentPromoUses,
+  releasePromo,
   type IPromoUsage,
   type IPromoUse,
 } from "@/entities/promo/api/promo.queries";
