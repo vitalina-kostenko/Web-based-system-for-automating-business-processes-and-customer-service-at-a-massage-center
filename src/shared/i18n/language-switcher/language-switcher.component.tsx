@@ -58,17 +58,17 @@ const LanguageSwitcherComponent: FC<Readonly<IProps>> = (props) => {
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={t("Interface language")}
+        aria-label={`${t("Interface language")}: ${LOCALE_NAMES[locale].full}`}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40",
+          "inline-flex size-10 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40 max-sm:border-transparent max-sm:bg-transparent sm:h-9 sm:w-auto sm:px-3",
           tone === "light" ? "border-white/30 bg-white/10 text-white hover:bg-white/20" : "border-border bg-surface text-fg hover:bg-soft",
           pending && "opacity-60",
         )}
       >
         <Languages className="size-4 shrink-0" aria-hidden />
-        {t(LOCALE_NAMES[locale].short)}
-        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
+        <span className="hidden sm:inline">{t(LOCALE_NAMES[locale].short)}</span>
+        <ChevronDown className={cn("hidden size-3.5 shrink-0 transition-transform sm:block", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
         <ul
