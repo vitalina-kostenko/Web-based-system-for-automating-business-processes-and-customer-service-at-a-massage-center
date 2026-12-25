@@ -6,6 +6,7 @@ import { DeleteAccountFormComponent } from "@/modules/profile/elements/delete-ac
 import { TwoFactorSettingsComponent } from "@/modules/profile/elements/two-factor-settings";
 import { ProfileTabsComponent } from "@/modules/profile/elements/profile-tabs";
 import { ROLE_LABELS } from "@/shared/constants/roles.constants";
+import { deletionBlock } from "@/shared/services/auth/account-deletion.service";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { initials } from "@/shared/utils/format.util";
 import { getT } from "@/shared/i18n/get-t.server";
@@ -21,6 +22,7 @@ const ProfileModule = async () => {
   if (!row) return <EmptyStateComponent>{t("The profile is managed through Clerk.")}</EmptyStateComponent>;
 
   const phone = row.phone;
+  const deletionReason = user.role === "admin" ? "The centre owner's account is deleted only together with the centre. Contact the developer." : await deletionBlock(user.id);
   const twoFactor = Boolean(row.twoFactorEnabled);
 
   // return
@@ -92,11 +94,7 @@ const ProfileModule = async () => {
                   <a href="/api/me/export" className="btn-outline shrink-0">
                     <Download className="size-4" /> {t("Download")}</a>
                 </Card>
-                <DeleteAccountFormComponent
-                  disabledReason={
-                    user.role === "admin" ? t("The centre owner's account is deleted only together with the centre. Contact the developer.") : undefined
-                  }
-                />
+                <DeleteAccountFormComponent disabledReason={deletionReason ?? undefined} />
               </div>
             ),
           },

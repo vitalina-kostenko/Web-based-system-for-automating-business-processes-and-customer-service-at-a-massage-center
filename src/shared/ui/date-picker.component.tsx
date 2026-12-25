@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/shared/utils/cn.util";
 import { isDisabledDay, monthGrid, parseIso, shiftMonth, todayIso } from "@/shared/utils/calendar-grid.util";
+import { opensToLeft } from "@/shared/utils/panel-side.util";
 import { LOCALE_TAGS, useLocale, useT } from "@/shared/i18n";
 
 // interface
@@ -30,6 +31,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
   const parsed = parseIso(current);
   const today = todayIso();
   const [open, setOpen] = useState(false);
+  const [toLeft, setToLeft] = useState(false);
 
   const [view, setView] = useState(() => {
     const base = parseIso(current) ?? parseIso(today)!;
@@ -73,6 +75,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
   }
 
   function toggle() {
+    setToLeft(opensToLeft(root.current, 288));
     if (!open) {
       const base = parseIso(current) ?? parseIso(today)!;
       setView({ year: base.year, monthIndex: base.monthIndex });
@@ -109,7 +112,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
           id={panelId}
           role="dialog"
           aria-label={monthLabel}
-          className="absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-surface p-3 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]"
+          className={cn("absolute top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-surface p-3 text-sm text-fg shadow-[0_12px_32px_-12px_rgb(20_40_35/0.35)]", toLeft ? "right-0" : "left-0")}
         >
           <div className="mb-2 flex items-center justify-between">
             <button type="button" onClick={() => step(-1)} aria-label={t("Previous month")} className="grid size-8 place-items-center rounded-lg transition hover:bg-soft">

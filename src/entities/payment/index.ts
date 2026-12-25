@@ -14,7 +14,7 @@ export {
   type PaymentRow,
 } from "@/entities/payment/api/payment.queries";
 
-export { activeProvider, gatewayFor } from "@/entities/payment/api/gateway.service";
+export { activeProvider, canPayByCard, gatewayFor } from "@/entities/payment/api/gateway.service";
 export { UAH } from "@/entities/payment/api/monobank.gateway";
 export { checkTestCard, maskCard, type ICardInput } from "@/entities/payment/lib/card.util";
 export { isPaymentExpired, isPaymentGenuine, PAYMENT_TTL_MS } from "@/entities/payment/lib/payment-guard.util";

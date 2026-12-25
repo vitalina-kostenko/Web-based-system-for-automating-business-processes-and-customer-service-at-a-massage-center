@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, waitlist } from "@/shared/models";
+import { isMasterAway } from "@/entities/master";
 import { notify } from "@/entities/notification";
 
 export async function joinWaitlist(input: { userId: string; serviceId: string; masterId: string; date: string }) {
@@ -24,6 +25,8 @@ export async function joinWaitlist(input: { userId: string; serviceId: string; m
 
 export async function notifyWaitlist(masterId: string, startsAt: Date) {
   const date = `${startsAt.getFullYear()}-${String(startsAt.getMonth() + 1).padStart(2, "0")}-${String(startsAt.getDate()).padStart(2, "0")}`;
+
+  if (await isMasterAway(masterId, date)) return;
 
   const waiting = await db
     .select()

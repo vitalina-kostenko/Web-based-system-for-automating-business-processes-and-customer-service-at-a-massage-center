@@ -8,16 +8,17 @@ import { Field } from "@/shared/ui";
 import { authClient } from "@/shared/services/auth/auth.client";
 import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import type { AccountType } from "@/shared/constants/roles.constants";
+import { REFERRAL_BONUS, REFERRAL_MIN_PRICE } from "@/shared/constants/gift.constants";
 import { cn } from "@/shared/utils/cn.util";
 import { ACCOUNT_OPTIONS } from "@/modules/auth/elements/auth-form/auth-form.constants";
 import { useT } from "@/shared/i18n";
 
 // interface
-interface IProps { mode: "sign-in" | "sign-up"; inviteToken?: string; inviteEmail?: string }
+interface IProps { mode: "sign-in" | "sign-up"; inviteToken?: string; inviteEmail?: string; referralCode?: string }
 
 // component
 const AuthFormComponent: FC<Readonly<IProps>> = (props) => {
-  const { mode, inviteToken, inviteEmail } = props;
+  const { mode, inviteToken, inviteEmail, referralCode } = props;
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -41,6 +42,7 @@ const AuthFormComponent: FC<Readonly<IProps>> = (props) => {
           name: String(form.get("name")),
           acceptTerms: form.get("acceptTerms") === "on",
           ...(inviteToken ? { inviteToken } : { accountType }),
+          ...(referralCode ? { referralCode } : {}),
         } as unknown as Parameters<typeof authClient.signUp.email>[0])
       : await authClient.signIn.email({ email, password });
 
@@ -80,6 +82,10 @@ const AuthFormComponent: FC<Readonly<IProps>> = (props) => {
       {isSignUp && inviteToken && (
         <p className="flex items-center gap-2 rounded-xl bg-soft p-3 text-sm">
           <UsersRound className="size-4 shrink-0 text-brand" /> {t("You have been invited to join the centre's team as a master.")}</p>
+      )}
+      {isSignUp && referralCode && accountType === "personal" && (
+        <p className="flex items-center gap-2 rounded-xl bg-soft p-3 text-sm">
+          <UsersRound className="size-4 shrink-0 text-brand" /> {t("A friend invited you: after your first visit from {price} ₴ you both get {bonus} ₴.", { price: REFERRAL_MIN_PRICE, bonus: REFERRAL_BONUS })}</p>
       )}
       {isSignUp && !inviteToken && (
         <fieldset className="grid grid-cols-2 gap-2">

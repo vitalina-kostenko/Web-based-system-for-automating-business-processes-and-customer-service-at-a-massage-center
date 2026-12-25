@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { bigint, boolean, check, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, customType, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ICertificate, Diploma } from "@/shared/interfaces";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
@@ -164,6 +164,27 @@ export const masterSchedules = pgTable(
   (t) => [primaryKey({ columns: [t.masterId, t.weekday] })],
 );
 
+export const masterTimeOff = pgTable("master_time_off", {
+  id: text("id").primaryKey(),
+  masterId: text("master_id").notNull().references(() => masters.id, { onDelete: "cascade" }),
+  fromDate: text("from_date").notNull(),
+  toDate: text("to_date").notNull(),
+  reason: text("reason", { enum: ["vacation", "sick", "other"] }).notNull().default("vacation"),
+  createdAt: createdAt(),
+}, (t) => [
+  index("master_time_off_master").on(t.masterId, t.toDate),
+  check("master_time_off_order", sql`${t.fromDate} <= ${t.toDate}`),
+]);
+
+export const masterRates = pgTable("master_rates", {
+  masterId: text("master_id").notNull().references(() => masters.id, { onDelete: "cascade" }),
+  fromMonth: text("from_month").notNull(),
+  percent: integer("percent").notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.masterId, t.fromMonth] }),
+  check("master_rates_percent_range", sql`${t.percent} between 0 and 100`),
+]);
+
 export const appointments = pgTable("appointments", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
@@ -190,11 +211,21 @@ export const appointments = pgTable("appointments", {
   createdAt: createdAt(),
 });
 
+export const visitNotes = pgTable("visit_notes", {
+  appointmentId: text("appointment_id").primaryKey().references(() => appointments.id, { onDelete: "cascade" }),
+  clientId: text("client_id").notNull(),
+  masterId: text("master_id").notNull().references(() => masters.id, { onDelete: "cascade" }),
+  work: text("work"),
+  attention: text("attention"),
+  advice: text("advice"),
+  updatedAt: updatedAt(),
+}, (t) => [index("visit_notes_client").on(t.clientId, t.masterId)]);
+
 export const walletTransactions = pgTable("wallet_transactions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
   amount: integer("amount").notNull(),
-  kind: text("kind", { enum: ["topup", "payment", "refund", "penalty", "purchase", "bonus"] }).notNull(),
+  kind: text("kind", { enum: ["topup", "payment", "refund", "penalty", "purchase", "bonus", "payout", "writeoff"] }).notNull(),
   description: text("description").notNull(),
   appointmentId: text("appointment_id"),
   createdAt: createdAt(),
@@ -203,7 +234,7 @@ export const walletTransactions = pgTable("wallet_transactions", {
 export const payments = pgTable("payments", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
-  purpose: text("purpose", { enum: ["topup", "appointment", "package", "support", "order"] }).notNull(),
+  purpose: text("purpose", { enum: ["topup", "appointment", "package", "support", "order", "certificate"] }).notNull(),
   refId: text("ref_id"),
   amount: integer("amount").notNull(),
   status: text("status", { enum: ["pending", "paid", "failed", "cancelled"] }).notNull().default("pending"),
@@ -220,6 +251,37 @@ export const payments = pgTable("payments", {
   uniqueIndex("payments_provider_ref_once").on(t.provider, t.providerRef),
   check("payments_amount_positive", sql`${t.amount} > 0`),
 ]);
+
+export const giftCertificates = pgTable("gift_certificates", {
+  id: text("id").primaryKey(),
+  buyerId: text("buyer_id").notNull(),
+  amount: integer("amount").notNull(),
+  status: text("status", { enum: ["awaiting_payment", "active", "redeemed", "cancelled"] }).notNull().default("awaiting_payment"),
+  codeHash: text("code_hash").notNull().unique("gift_certificates_code_hash_key"),
+  code: text("code").notNull(),
+  recipient: text("recipient"),
+  message: text("message"),
+  design: text("design", { enum: ["stones", "waves", "leaves"] }).notNull().default("stones"),
+  redeemedBy: text("redeemed_by"),
+  redeemedAt: timestamp("redeemed_at", { mode: "date" }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("gift_certificates_buyer").on(t.buyerId),
+  check("gift_certificates_amount_positive", sql`${t.amount} > 0`),
+]);
+
+export const referralCodes = pgTable("referral_codes", {
+  userId: text("user_id").primaryKey(),
+  code: text("code").notNull().unique("referral_codes_code_key"),
+  createdAt: createdAt(),
+});
+
+export const referrals = pgTable("referrals", {
+  invitedId: text("invited_id").primaryKey(),
+  inviterId: text("inviter_id").notNull(),
+  rewardedAt: timestamp("rewarded_at", { mode: "date" }),
+  createdAt: createdAt(),
+}, (t) => [index("referrals_inviter").on(t.inviterId)]);
 
 export const packages = pgTable("packages", {
   id: text("id").primaryKey(),

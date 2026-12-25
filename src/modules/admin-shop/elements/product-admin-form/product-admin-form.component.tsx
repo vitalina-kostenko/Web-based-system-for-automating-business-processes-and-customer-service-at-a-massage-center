@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition, type FC } from "react";
+import { useState, type FC } from "react";
 import { updateProductAction } from "@/features/shop/api/shop.actions";
+import { useActionToast } from "@/shared/hooks/action-toast.hook";
 import { useT } from "@/shared/i18n";
 import { PRODUCT_FIELDS, PRODUCT_FLAGS } from "@/modules/admin-shop/elements/product-admin-form/product-admin-form.constants";
-import type { ActionMessage } from "@/shared/interfaces";
 
 // interface
 interface IProductEdit { id: string; price: number; stock: number; partnerUrl: string; active: boolean; giftable: boolean; usedInSessions: boolean }
@@ -18,8 +18,7 @@ const ProductAdminFormComponent: FC<Readonly<IProps>> = (props) => {
   const { product } = props;
   const t = useT();
   const [form, setForm] = useState(product);
-  const [status, setStatus] = useState<ActionMessage>();
-  const [pending, startTransition] = useTransition();
+  const { pending, run } = useActionToast();
 
   // return
   return (
@@ -28,10 +27,7 @@ const ProductAdminFormComponent: FC<Readonly<IProps>> = (props) => {
       onSubmit={(e) => {
         e.preventDefault();
 
-        startTransition(async () => {
-          const result = await updateProductAction(form);
-          setStatus(result.ok ? { ok: true, text: result.message ?? t("Saved") } : { ok: false, text: result.error });
-        });
+        run(() => updateProductAction(form), "Saved");
       }}
     >
       {PRODUCT_FIELDS.map(({ key, label, numeric, placeholder }) => (
@@ -55,7 +51,6 @@ const ProductAdminFormComponent: FC<Readonly<IProps>> = (props) => {
             <input type="checkbox" checked={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.checked })} /> {t(label)}
           </label>
         ))}
-        {status && <span className={status.ok ? "text-xs text-brand" : "text-xs text-danger"}>{t(status.text)}</span>}
       </div>
     </form>
   );

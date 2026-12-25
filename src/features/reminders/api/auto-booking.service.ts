@@ -5,12 +5,14 @@ import { findFreeSlots, listAppointments } from "@/entities/appointment";
 import {
   bookingWindow,
   candidateDates,
+  getAutoBooking,
   nextAfterBooking,
   patchAutoBooking,
   pickSlot,
   type AutoBookingRow,
 } from "@/entities/auto-booking";
 import { bookAppointment, type BookingResult } from "@/features/book-appointment";
+import { claimReminder, releaseReminder } from "@/entities/telegram";
 import { audit } from "@/shared/services/audit/audit.service";
 
 export type AutoOutcome =
@@ -36,8 +38,22 @@ async function candidateMasters(row: AutoBookingRow, locationId: string | null) 
 }
 
 export async function runAutoBooking(row: AutoBookingRow, now = new Date()): Promise<AutoOutcome> {
-  const { effective, due } = bookingWindow(row.nextDate, now);
-  if (!due) return { status: "not_due" };
+  if (!bookingWindow(row.nextDate, now).due) return { status: "not_due" };
+  const key = `auto-run:${row.userId}:${dayKey(now)}`;
+  if (!(await claimReminder(key))) return { status: "not_due" };
+
+  try {
+    const fresh = await getAutoBooking(row.userId);
+    if (!fresh?.enabled || fresh.nextDate !== row.nextDate) return { status: "not_due" };
+
+    return await bookNext(fresh, now);
+  } finally {
+    await releaseReminder(key);
+  }
+}
+
+async function bookNext(row: AutoBookingRow, now: Date): Promise<AutoOutcome> {
+  const { effective } = bookingWindow(row.nextDate, now);
 
   const [account] = await db.select().from(userTable).where(eq(userTable.id, row.userId));
   if (!account) return { status: "failed", reason: "Account not found" };

@@ -1,9 +1,15 @@
+import type { FC } from "react";
 import { Banknote, CalendarCheck, Tag, Users } from "lucide-react";
 import { StatusBadgeComponent } from "@/entities/appointment/ui/status-badge";
 import { type AppointmentStatus } from "@/entities/appointment";
 import { listPromoCodes, promoUsageByCode, promoUsageTotals, recentPromoUses } from "@/entities/promo";
 import { PromoFormComponent } from "@/modules/admin-promos/elements/promo-form";
 import { PromoToggleComponent } from "@/modules/admin-promos/elements/promo-toggle";
+import { PROMO_STATES } from "@/modules/admin-promos/admin-promos.constants";
+import { promoState } from "@/modules/admin-promos/promo-state.util";
+import { EmptyStateComponent } from "@/shared/components/empty-state";
+import { FilterBarComponent, type IFilterField } from "@/shared/components/filter-bar";
+import { matchesText, type Filters } from "@/shared/utils/filters.util";
 import { requireAdmin } from "@/shared/services/auth/session.service";
 import { Badge, Card, PageTitle } from "@/shared/ui";
 import { LOCALE_TAGS } from "@/shared/i18n";
@@ -11,8 +17,12 @@ import { getLocale, getT } from "@/shared/i18n/get-t.server";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 import { StatsGridComponent } from "@/shared/components/stats-grid";
 
+// interface
+interface IProps { filters: Filters }
+
 // module
-const AdminPromosModule = async () => {
+const AdminPromosModule: FC<Readonly<IProps>> = async (props) => {
+  const { filters } = props;
   const t = await getT();
   const locale = await getLocale();
   await requireAdmin();
@@ -25,6 +35,13 @@ const AdminPromosModule = async () => {
   ]);
 
   const usageByCode = new Map(usage.map((row) => [row.code, row]));
+
+  const found = promos.filter((promo) => matchesText(filters.q, promo.code) && (!filters.state || promoState(promo) === filters.state));
+
+  const fields: IFilterField[] = [
+    { kind: "search", name: "q", placeholder: "Promo code" },
+    { kind: "select", name: "state", all: "Any status", options: PROMO_STATES },
+  ];
 
   // return
   return (
@@ -39,8 +56,10 @@ const AdminPromosModule = async () => {
         ]}
       />
       <PromoFormComponent />
-      <ul className="grid gap-3 md:grid-cols-2">
-        {promos.map((promo) => {
+      <FilterBarComponent fields={fields} found={found.length} />
+      {promos.length > 0 && found.length === 0 && <EmptyStateComponent>{t("Nothing found. Change the filters.")}</EmptyStateComponent>}
+      <ul className="grid gap-3 [&>*]:min-w-0 md:grid-cols-2">
+        {found.map((promo) => {
           const stats = usageByCode.get(promo.code);
           const share = promo.maxUses ? Math.min(100, Math.round((promo.usedCount / promo.maxUses) * 100)) : 0;
 

@@ -13,7 +13,7 @@ import {
   type PaymentMethod,
 } from "@/entities/appointment";
 import { chargeWallet, getBalance, lockWallet } from "@/entities/wallet";
-import { packageCreditsByService, useCredit } from "@/entities/package";
+import { packageCreditsByService, spendCredit } from "@/entities/package";
 import { applyDiscount, getUserLoyalty } from "@/entities/loyalty";
 import { applyPromo, checkPromo, findPromoByCode } from "@/entities/promo";
 import type { ActionResult } from "@/shared/interfaces";
@@ -43,6 +43,12 @@ export interface IBookingRequest {
 }
 
 export type BookingResult = ActionResult<{ appointmentId: string; price: number; method: PaymentMethod }>;
+
+class BookingRefused extends Error {
+  constructor(readonly result: BookingResult) {
+    super("The booking was refused");
+  }
+}
 
 const bookingFail = (error: string): BookingResult => ({ ok: false, error });
 
@@ -121,7 +127,7 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
   const method: PaymentMethod = request.paymentMethod ?? "onsite";
   const credits = await packageCreditsByService(user.id);
 
-  return withMasterLock(request.masterId, async (tx) => {
+  const book = async (tx: DbExecutor): Promise<BookingResult> => {
     await lockWallet(tx, user.id);
 
     if ((await countActiveUpcoming(user.id, tx)) >= MAX_ACTIVE_BOOKINGS) {
@@ -180,7 +186,7 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
     }
 
     if (method === "package") {
-      clientPackageId = await useCredit(tx, user.id, service.id);
+      clientPackageId = await spendCredit(tx, user.id, service.id);
       if (!clientPackageId) return bookingFail("No free sessions left in the package");
       paymentStatus = "paid";
     }
@@ -204,6 +210,16 @@ export async function bookAppointment(user: IBookingUser, request: IBookingReque
       notes: encryptField(request.notes, "appointment.notes"),
     });
 
-    return { ok: true, appointmentId: id, price, method } as BookingResult;
+    return { ok: true, appointmentId: id, price, method };
+  };
+
+  return withMasterLock(request.masterId, async (tx) => {
+    const result = await book(tx);
+    if (!result.ok) throw new BookingRefused(result);
+
+    return result;
+  }).catch((error: unknown) => {
+    if (error instanceof BookingRefused) return error.result;
+    throw error;
   });
 }

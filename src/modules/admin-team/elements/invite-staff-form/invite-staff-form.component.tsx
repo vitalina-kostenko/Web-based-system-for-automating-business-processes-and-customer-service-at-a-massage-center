@@ -5,7 +5,7 @@ import { Check, Copy, UserPlus } from "lucide-react";
 import { inviteStaffAction } from "@/features/manage-team/api/manage-team.actions";
 import { useT } from "@/shared/i18n";
 import { NEW } from "@/modules/admin-team/elements/invite-staff-form/invite-staff-form.constants";
-import { Select, Card } from "@/shared/ui";
+import { Select, Card, toast } from "@/shared/ui";
 
 // interface
 interface IProps {
@@ -41,6 +41,7 @@ const InviteStaffFormComponent: FC<Readonly<IProps>> = (props) => {
 
       if (!result.ok) return setError(result.error);
       setLink(result.link);
+      toast.success("The invitation is ready. Send the link to the employee.");
     });
   }
 

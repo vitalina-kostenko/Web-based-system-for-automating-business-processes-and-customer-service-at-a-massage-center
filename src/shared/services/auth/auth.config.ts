@@ -4,26 +4,19 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 import { actionMail, isMailConfigured, sendMail } from "@/shared/services/mail/mail.service";
-import { and, eq, gt, isNull, ne } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import {
-  appointments,
-  clientPreferences,
-  clientRatings,
-  conversations,
   db,
   masters,
-  notifications,
-  reviews,
   staffInvites,
-  telegramLinks,
-  telegramLinkTokens,
   user as userTable,
-  waitlist,
 } from "@/shared/models";
 import { encryptField } from "@/shared/services/crypto/field-crypto.util";
 import { audit } from "@/shared/services/audit/audit.service";
 import * as schema from "@/shared/models/db.schema";
+import { DeletionRefused, eraseAccountData } from "@/shared/services/auth/account-deletion.service";
 import { hashInviteToken, normalizeEmail } from "@/shared/services/auth/invite-token.util";
+import { rememberReferral } from "@/shared/services/auth/referral-link.service";
 import { decideSignUpRole } from "@/shared/services/auth/sign-up-role.util";
 
 function readBody(context: unknown) {
@@ -33,30 +26,8 @@ function readBody(context: unknown) {
     accountType: body.accountType === "business" ? ("business" as const) : ("personal" as const),
     inviteToken: typeof body.inviteToken === "string" && body.inviteToken ? body.inviteToken : null,
     acceptTerms: body.acceptTerms === true,
+    referralCode: typeof body.referralCode === "string" ? body.referralCode.toUpperCase() : null,
   };
-}
-
-async function erasePersonalData(userId: string) {
-  await db.transaction(async (tx) => {
-    await tx
-      .update(appointments)
-      .set({ status: "cancelled" })
-      .where(and(eq(appointments.userId, userId), gt(appointments.startsAt, new Date()), ne(appointments.status, "completed")));
-
-    await tx
-      .update(appointments)
-      .set({ clientName: "Deleted client", clientEmail: `deleted-${userId}@calma.invalid`, notes: null })
-      .where(eq(appointments.userId, userId));
-
-    await tx.delete(clientPreferences).where(eq(clientPreferences.userId, userId));
-    await tx.delete(notifications).where(eq(notifications.userId, userId));
-    await tx.delete(waitlist).where(eq(waitlist.userId, userId));
-    await tx.delete(reviews).where(eq(reviews.userId, userId));
-    await tx.delete(clientRatings).where(eq(clientRatings.clientId, userId));
-    await tx.delete(conversations).where(eq(conversations.clientId, userId));
-    await tx.delete(telegramLinks).where(eq(telegramLinks.userId, userId));
-    await tx.delete(telegramLinkTokens).where(eq(telegramLinkTokens.userId, userId));
-  });
 }
 
 async function findInvite(token: string | null) {
@@ -125,7 +96,11 @@ export const auth = betterAuth({
           throw new APIError("BAD_REQUEST", { message: "The centre owner's account cannot be deleted from the dashboard" });
         }
 
-        await erasePersonalData(deleted.id);
+        await eraseAccountData(deleted.id).catch((error: unknown) => {
+          if (error instanceof DeletionRefused) throw new APIError("BAD_REQUEST", { message: error.message });
+          throw error;
+        });
+
         await audit({ id: deleted.id, name: "", role: (deleted as { role?: string }).role }, "account.delete", { type: "user", id: deleted.id });
       },
     },
@@ -163,8 +138,9 @@ export const auth = betterAuth({
           };
         },
         after: async (createdUser, context) => {
-          const { inviteToken } = readBody(context);
+          const { inviteToken, referralCode } = readBody(context);
           const role = (createdUser as { role?: string }).role;
+          if (role === "client") await rememberReferral(createdUser.id, referralCode);
           if (!inviteToken || (role !== "staff" && role !== "support")) return;
           const tokenHash = hashInviteToken(inviteToken);
 

@@ -60,7 +60,7 @@ export function formatWhen(date: Date, withWeekday = true, locale: Locale = "uk"
   return date.toLocaleString(LOCALE_TAGS[locale], { ...(withWeekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
-export function visitText(visit: { serviceName: string; startsAt: Date; master?: string }, t: TFunction, locale: Locale = "uk") {
+export function visitText(visit: { serviceName: string; startsAt: Date; master?: string; away?: boolean }, t: TFunction, locale: Locale = "uk") {
   return [
     `🔔 <b>${t("Visit reminder")}</b>`,
     "",
@@ -68,7 +68,7 @@ export function visitText(visit: { serviceName: string; startsAt: Date; master?:
     `🗓 ${escapeText(formatWhen(visit.startsAt, true, locale))}`,
     visit.master ? `👤 ${t("Master")}: ${escapeText(t(visit.master))}` : "",
     "",
-    t("Can't make it? Move the booking with the button below."),
+    visit.away ? `⚠️ ${t("The master is away on this day. Move the booking or choose another master on the site.")}` : t("Can't make it? Move the booking with the button below."),
   ]
     .filter((line, index, all) => line !== "" || all[index - 1] !== "")
     .join("\n");

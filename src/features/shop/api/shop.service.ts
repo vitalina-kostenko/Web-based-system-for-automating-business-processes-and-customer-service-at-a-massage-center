@@ -42,12 +42,13 @@ export async function placeOrder(
   const product = await getProduct(input.productId);
   if (!product || !product.active) return { ok: false, error: OUT_OF_STOCK };
   const items = [{ productId: product.id, quantity: input.quantity, price: product.price }];
+  const byCard = input.method === "card" && product.price > 0;
 
   try {
     const order = await db.transaction(async (tx) => {
       await lockWallet(tx, userId);
 
-      if (input.method === "card" && (await countUnpaidOrders(userId, tx)) >= MAX_UNPAID_ORDERS) {
+      if (byCard && (await countUnpaidOrders(userId, tx)) >= MAX_UNPAID_ORDERS) {
         throw new Abort("You already have unpaid orders. Pay for them or cancel them first.");
       }
 
@@ -55,7 +56,7 @@ export async function placeOrder(
 
       const created = await insertOrder(tx, {
         userId,
-        status: input.method === "wallet" ? "paid" : "awaiting_payment",
+        status: byCard ? "awaiting_payment" : "paid",
         paidWith: input.method,
         items,
         pickupLocationId: input.pickupLocationId,
@@ -67,17 +68,12 @@ export async function placeOrder(
       }
 
       await audit({ id: userId }, "order.placed", { type: "order", id: created.id }, { total: created.total, method: input.method }, tx);
+      const paymentId = byCard ? await createPayment({ userId, purpose: "order", amount: created.total, refId: created.id }, tx) : null;
 
-      return created;
+      return { id: created.id, redirect: paymentId ? `/dashboard/pay/${paymentId}` : undefined };
     });
 
-    if (input.method === "card") {
-      const paymentId = await createPayment({ userId, purpose: "order", amount: order.total, refId: order.id });
-
-      return { ok: true, orderId: order.id, redirect: `/dashboard/pay/${paymentId}` };
-    }
-
-    return { ok: true, orderId: order.id };
+    return { ok: true, orderId: order.id, redirect: order.redirect };
   } catch (error) {
     if (error instanceof Abort) return { ok: false, error: error.message };
     throw error;
@@ -130,6 +126,7 @@ export async function cancelOrder(userId: string, orderId: string): Promise<Shop
     const moved = await moveOrder(tx, order.id, [order.status], "cancelled");
     if (!moved) return { ok: false, error: "The order status has changed, refresh the page" };
     await releaseStock(tx, order.id);
+    if (order.paidWith === "gift") await tx.update(orders).set({ giftMilestone: null }).where(eq(orders.id, order.id));
 
     if (outcome.refund) {
       await addEntry(tx, { userId, amount: order.total, kind: "refund", description: "Refund: shop order cancelled" });

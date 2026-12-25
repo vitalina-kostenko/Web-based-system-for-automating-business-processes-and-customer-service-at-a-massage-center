@@ -191,3 +191,17 @@ flowchart LR
 | Booking attempts | 10 per minute per user |
 | Promo code use | atomic, never above `max_uses` |
 | Same slot, same master | impossible, advisory lock + re-check |
+
+## Time off of a master
+
+`master_time_off` holds whole days (`from_date`, `to_date`). `getWorkWindow` returns no working hours for such a day, so booking, rescheduling, auto-booking and the Telegram bot all stop offering it.
+
+- Adding days takes the same per-master lock as booking. A booking made at that moment is either refused or included in the list of affected clients.
+- Booked clients get a message. In "My bookings" they can pick another master of the same city who offers the service and is free at the same time (`replaceMaster`), choose another time, or cancel.
+- A booking for such a day cannot be confirmed, the waitlist is not invited to it, and the Telegram reminder says that the master is away.
+- When the days off are removed, clients who are still booked and the waitlist get a message.
+- Cancelling such a visit is never counted as a late cancellation.
+
+## Time zone
+
+The server works in `Europe/Kyiv` (`instrumentation.ts`). Without it a UTC host would read "09:00" in a schedule as 11:00 in Kyiv.

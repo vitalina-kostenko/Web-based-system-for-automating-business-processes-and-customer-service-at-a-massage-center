@@ -27,7 +27,7 @@ export const SECTIONS: ISection[] = [
       "Client reliability rating: the number of no-shows and late cancellations, the \"Top client\" rating, and masters' internal ratings, visible to other masters of the centre for work planning.",
       "Telegram: chat ID and username, only if you connected the bot yourself.",
       "Technical data: IP address and browser during sign-in and rate-limited actions (protection against password guessing and spam), account activity log (sign-in, email change, security settings change, deletion).",
-      "Health: we do not collect diagnoses. If you write about how you feel in booking notes or in the chat, this data is encrypted, only your master and support use it, and you can delete it.",
+      "Health: we do not collect diagnoses. If you write about how you feel in booking notes or in the chat, this data is encrypted, only your master and support use it, and you can delete it. After a visit the master can leave notes about the session: they are encrypted, only that master sees them, you see the advice for home and get all of them in your data export.",
     ],
   },
   {
@@ -85,7 +85,7 @@ export const SECTIONS: ISection[] = [
     items: [
       "view and correct your data in your profile;",
       "download all your data as one file in your profile (the \"My data\" section);",
-      "delete your account in your profile (irreversible, the steps are described on the profile page);",
+      "delete your account in your profile (irreversible; first use up the wallet balance, paid visits and packages, the steps are described on the profile page);",
       "withdraw consent: disconnect Telegram, turn off reminders and auto-booking, delete quiz answers;",
       "object to processing or restrict it by writing to us;",
       "complain to the Ukrainian Parliament Commissioner for Human Rights (the ombudsman) or to a court.",

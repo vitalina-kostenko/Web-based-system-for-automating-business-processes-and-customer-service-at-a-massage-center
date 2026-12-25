@@ -4,7 +4,7 @@ What the card payment module must do, how it is protected and how each rule is c
 
 | | |
 |---|---|
-| Version | 1.2, 25 December 2026 |
+| Version | 1.3, 25 December 2026 |
 | Status | test bank works; monobank is implemented and covered by tests with a simulated bank, but has not been run against the real bank API yet |
 | Code | `src/entities/payment`, `src/features/checkout`, `src/modules/pay`, `app/api/payments` |
 
@@ -119,6 +119,8 @@ Every action requires a session, checks that the payment belongs to the client a
 | Stock blocked by unpaid orders | at most 2 unpaid orders per client; expired ones return the stock on the next purchase |
 | Many abandoned payments slow the daily check | it works in batches with a time limit, reminders still run |
 | Activity log flooding | a repeated mismatch of one payment is logged once |
+| The client takes the money back after the massage | the client can cancel or move a visit only before it starts; after that only the centre can |
+| Prepayment skipped by leaving the card page | when the payment is closed, the unpaid booking of a client who must prepay is cancelled |
 | Test cards used after release | test cards stop working when another provider is active; a wrong setting stops payments instead of enabling test mode |
 | Real card typed in test mode | refused in the browser, browser autofill is off |
 | Leak of the bank token | server-side variable, never sent to the browser or written to logs |
@@ -131,6 +133,8 @@ Log events: `payment.settled`, `payment.declined`, `payment.paused`, `payment.mi
 The module was reviewed by reading the code and attacking a running local build. Seven weak points were found, reproduced with tests and closed: `scripts/payment-attacks.db.test.ts`. The HTTP checks covered another client's payment, no session, another origin, a fake result and amount, wrong input types, a flood of requests, an unsigned and an oversized webhook, and card numbers in the database and the server log.
 
 A second round on the same day covered the code around the payment and closed eight more: a cancellation or no-show recorded at the same moment as a payment lost or doubled the money, a late refund was shown as paid, parallel requests gave several free first visits and exceeded the booking limit, a repeated support purchase did not extend the period, and a cancelled package left its support active. Tests: `scripts/money-races.db.test.ts`, `scripts/payment-actions.db.test.ts`.
+
+A third round covered bookings, auto-booking, the shop and the chat and closed ten more: a client could cancel or move a visit after it had started and get the money back, an unreliable client could skip the prepayment by opening and leaving the card page, auto-booking started twice booked and charged twice, a shop order or booking was left without a payment when card payment was not configured, a free product could not be ordered by card, promo codes could be guessed without a limit, a cancelled gift was lost, one unreadable message broke the chat. Tests: `scripts/visit-rules.db.test.ts`.
 
 This is a self-review, not an independent penetration test.
 

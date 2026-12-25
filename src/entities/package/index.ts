@@ -7,7 +7,7 @@ export {
   packageCreditsByService,
   packageSupportUntil,
   returnCredit,
-  useCredit,
+  spendCredit,
   type PackageView,
 } from "@/entities/package/api/package.queries";
 

@@ -19,3 +19,15 @@ export function gatewayFor(provider: string): IPaymentGateway | null {
 
   return monobank.gateway;
 }
+
+export function canPayByCard() {
+  try {
+    const provider = activeProvider();
+
+    return provider === "test" || Boolean(gatewayFor(provider));
+  } catch (error) {
+    console.error("[payment] card payment is not configured", error instanceof Error ? error.message : "unknown");
+
+    return false;
+  }
+}

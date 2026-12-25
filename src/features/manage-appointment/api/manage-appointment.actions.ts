@@ -7,9 +7,12 @@ import { z } from "zod";
 import { appointments, db, masters } from "@/shared/models";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { canChangeStatus } from "@/entities/appointment";
+import { isMasterAway } from "@/entities/master";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { notify } from "@/entities/notification";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { applyStatusChange } from "@/features/manage-appointment/api/status.service";
+import { REFERRAL_BONUS } from "@/shared/constants/gift.constants";
 import { audit } from "@/entities/audit";
 import type { ActionResult } from "@/shared/interfaces";
 
@@ -54,6 +57,10 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
     return { ok: false, error: "This action is not allowed" };
   }
 
+  if (status === "confirmed" && (await isMasterAway(appointment.masterId, todayIso(appointment.startsAt)))) {
+    return { ok: false, error: "The master is away on this day. Move the booking first." };
+  }
+
   const result = await applyStatusChange(appointment, status, { byOwner: isOwner });
   if (!result.ok) return result;
   const note = result.note;
@@ -70,6 +77,13 @@ export async function updateStatusAction(input: z.infer<typeof schema>): Promise
     await notify(appointment.userId, title, `${body}${note}`.trim());
   } else if (note) {
     await notify(appointment.userId, MESSAGES[status][0], note.trim());
+  }
+
+  if (result.referral) {
+    const rows = [{ label: "Bonus", value: `${REFERRAL_BONUS} ₴` }];
+    const options = { link: "/dashboard/wallet", linkLabel: "Open wallet", rows };
+    await notify(appointment.userId, "Invitation bonus", "Thank you for your first visit! The bonus is already in your wallet.", options);
+    if (result.referral.inviterId) await notify(result.referral.inviterId, "Your friend had the first visit", "Thank you for the recommendation! The bonus is already in your wallet.", options);
   }
 
   if (status === "cancelled") await notifyWaitlist(appointment.masterId, appointment.startsAt);

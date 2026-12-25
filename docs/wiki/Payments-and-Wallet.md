@@ -26,6 +26,8 @@ flowchart LR
 | `purchase` | - | package or shop order paid from the wallet |
 | `refund` | + | paid booking cancelled, order failed, package cancelled |
 | `penalty` | - | unpaid no-show (may go below zero) |
+| `payout` | - | the center handed the remainder to the client in cash or by bank transfer |
+| `writeoff` | - | the rest of a closed balance, usually bonuses |
 
 Why a ledger: every number on the balance has a reason and a date, refunds are visible as their own rows, and the history cannot silently drift from the balance.
 
@@ -101,6 +103,16 @@ sequenceDiagram
 - An invoice lives for one hour. Payments that were not started within 30 minutes are closed, and reserved shop stock is released.
 - Money that arrives after a payment was closed goes to the client's wallet.
 - Refunds for cancelled bookings and packages go to the wallet, not to the card.
+
+### Returning the remainder
+
+A client with money in the wallet cannot delete the account, so the owner can close the balance: Clients → Money left in wallets → Return the remainder. Code: `src/features/return-balance`.
+
+- Calma does not send the money. The owner hands it over in cash or by bank transfer and records the amount.
+- The suggested amount leaves out bonuses; the owner can change it. Whatever is not handed over is written off, so the balance becomes exactly 0.
+- The form sends the balance the owner saw. If it has changed, or the button was pressed twice, nothing is written.
+- The operation is written to the activity log as `wallet.returned` with the balance, both amounts and the method, and the client gets a notification.
+- The owner cannot close their own balance.
 
 Requirements, threats and acceptance checks: [Payment Specification](Payment-Specification).
 
@@ -195,3 +207,22 @@ Stock is reserved atomically with `UPDATE products SET stock = stock - n WHERE i
 - A refund is a new positive row, never an edit of the old one.
 - Payment, booking and wallet changes for one action are always one transaction.
 - Every settlement is in the activity log with purpose, amount and outcome.
+
+## Gift certificates
+
+Code: `src/entities/certificate`, `src/features/gift-certificate`.
+
+- Sold by card only. Wallet money may include bonuses, and a certificate would turn them into money that can be paid out.
+- The row is created as `awaiting_payment`, becomes `active` when the payment is settled, or `cancelled` when it fails.
+- The code has 12 random characters. The database keeps its hash for search and an encrypted copy for the buyer.
+- Activation is one conditional update, so a code works once even when two people enter it together. Attempts are limited to 8 in 10 minutes.
+
+## Invitation bonus
+
+The invited client is linked at sign-up. The bonus is written in the same transaction that completes their first visit from 300 UAH, once per invited client, and has the kind `bonus`, so it is left out when a balance is paid out.
+
+## Pay of masters
+
+Pay = the sum of `full price x percentage` over completed visits; the percentage is taken for the month of each visit from `master_rates`.
+
+The full price is the price before the loyalty discount and the promo code (`fullPrice` in `src/entities/payroll`), restored from the discount saved in the booking, so a later change of the service price does not touch it. A free first visit has no saved price, so it counts at the current price of the service.

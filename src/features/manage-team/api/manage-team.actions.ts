@@ -109,19 +109,21 @@ export async function inviteStaffAction(input: z.input<typeof inviteSchema>): Pr
   return { ok: true, link: `${await baseUrl()}/sign-up?invite=${token}` };
 }
 
-export async function revokeInviteAction(input: z.infer<typeof idSchema>) {
+export async function revokeInviteAction(input: z.infer<typeof idSchema>): Promise<ActionResult> {
   const admin = await requireAdmin();
   const parsed = idSchema.safeParse(input);
-  if (!parsed.success) return;
+  if (!parsed.success) return { ok: false, error: "Invalid data" };
   await db.delete(staffInvites).where(and(eq(staffInvites.id, parsed.data.id), isNull(staffInvites.acceptedAt)));
   await audit(admin, "team.revoke", { type: "invite", id: parsed.data.id });
   revalidatePath("/dashboard/admin/team");
+
+  return { ok: true };
 }
 
-export async function removeStaffAction(input: z.infer<typeof idSchema>) {
+export async function removeStaffAction(input: z.infer<typeof idSchema>): Promise<ActionResult> {
   const admin = await requireAdmin();
   const parsed = idSchema.safeParse(input);
-  if (!parsed.success) return;
+  if (!parsed.success) return { ok: false, error: "Invalid data" };
 
   await db.transaction(async (tx) => {
     const [master] = await tx.select().from(masters).where(eq(masters.id, parsed.data.id));
@@ -132,4 +134,6 @@ export async function removeStaffAction(input: z.infer<typeof idSchema>) {
 
   await audit(admin, "team.remove", { type: "master", id: parsed.data.id });
   revalidatePath("/dashboard/admin/team");
+
+  return { ok: true };
 }

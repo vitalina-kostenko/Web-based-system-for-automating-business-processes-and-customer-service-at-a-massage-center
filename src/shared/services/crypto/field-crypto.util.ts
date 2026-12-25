@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
 
-export type FieldPurpose = "user.phone" | "appointment.notes" | "message.body";
+export type FieldPurpose = "user.phone" | "appointment.notes" | "message.body" | "certificate.code" | "certificate.text" | "visit.note";
 
 // interface
 interface IMasterKey { kid: string; key: Buffer }

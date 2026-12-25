@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, locations, masters } from "@/shared/models";
 import { listAppointments, planNextVisit, toDateKey } from "@/entities/appointment";
+import { isMasterAway } from "@/entities/master";
 import { getPreferences } from "@/entities/preference";
 import { listEnabledAutoBookings } from "@/entities/auto-booking";
 import { notify } from "@/entities/notification";
@@ -92,7 +93,8 @@ export async function runDaily(now = new Date(), send: Sender = sendTelegram): P
           location: row?.city ?? undefined,
         });
 
-        const text = visitText({ serviceName: visit.serviceName, startsAt: visit.startsAt, master: row?.master }, t, locale);
+        const away = await isMasterAway(visit.masterId, toDateKey(visit.startsAt));
+        const text = visitText({ serviceName: visit.serviceName, startsAt: visit.startsAt, master: row?.master, away }, t, locale);
 
         const buttons = [
           [{ text: `🔁 ${t("Move booking")}`, data: `mv:${visit.id}` }],
