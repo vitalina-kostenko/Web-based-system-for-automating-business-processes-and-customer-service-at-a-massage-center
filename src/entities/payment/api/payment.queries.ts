@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { db, payments, type DbExecutor } from "@/shared/models";
 import { activeProvider } from "@/entities/payment/api/gateway.service";
+import { sealPayment } from "@/entities/payment/lib/payment-guard.util";
 import type { PaymentOutcome } from "@/entities/payment/model/gateway.types";
 
 // interface
@@ -11,7 +12,8 @@ type PaymentPatch = Partial<Pick<PaymentRow, "providerRef" | "cardMask" | "failu
 
 export async function createPayment(input: { userId: string; purpose: PaymentPurpose; amount: number; refId?: string }) {
   const id = randomUUID();
-  await db.insert(payments).values({ id, provider: activeProvider(), ...input });
+  const row = { id, provider: activeProvider(), userId: input.userId, purpose: input.purpose, amount: input.amount, refId: input.refId ?? null };
+  await db.insert(payments).values({ ...row, seal: sealPayment(row), createdAt: new Date() });
 
   return id;
 }

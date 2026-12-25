@@ -78,6 +78,7 @@ Counters live in Postgres, not in memory, because Vercel runs many short-lived s
 | XSS, clickjacking | CSP, X-Frame-Options DENY, nosniff, HSTS, Referrer-Policy, Permissions-Policy | `next.config.ts` | headers present on the live site |
 | Booking and payment spam | at most 3 future bookings; booking 10/min, payment 10/min, account actions 5 per 5 min | `booking.service.ts`, `rate-limit.service.ts` | limit test (50 parallel requests → exactly 10) |
 | Double charge | wallet under an advisory lock, a payment settles exactly once | `wallet.queries.ts`, `settle.service.ts` | wallet tests |
+| Card payment fraud | sealed payments (HMAC), result only from the bank, decline limits, unique invoices, see [Payment Specification](Payment-Specification) | `src/features/checkout`, `payment-guard.util.ts` | `checkout.test.ts`, `checkout.db.test.ts` |
 | Staff abuse | activity log: statuses, no-shows, refunds, team, services, promo codes, account security | `/dashboard/admin/audit` | page closed without sign-in |
 | Role permissions | the server decides the role; every action checks who owns the booking | `session.service.ts`, actions | role tests |
 | Personal data law | consent at sign-up (checked on the server), `/privacy` policy, data export, account deletion | profile, `/api/me/export` | `/privacy` 200, export without sign-in 401 |

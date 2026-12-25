@@ -1,9 +1,9 @@
 import type { FC } from "react";
 import { notFound } from "next/navigation";
 import { getPayment, normalizeProvider } from "@/entities/payment";
-import { PAYMENT_TITLES, syncPayment } from "@/features/checkout";
+import { closeIfExpired, PAYMENT_TITLES, syncPayment } from "@/features/checkout";
 import { BankCheckoutComponent } from "@/modules/pay/elements/bank-checkout";
-import { PaymentReceiptComponent } from "@/modules/pay/elements/payment-receipt";
+import { PaymentResultComponent } from "@/modules/pay/elements/payment-result";
 import { TestCheckoutComponent } from "@/modules/pay/elements/test-checkout";
 import { getT } from "@/shared/i18n/get-t.server";
 import { requireUser } from "@/shared/services/auth/session.service";
@@ -15,7 +15,8 @@ interface IProps { id: string }
 async function loadPayment(id: string, userId: string) {
   const payment = await getPayment(id);
   if (!payment || payment.userId !== userId) return null;
-  if (payment.status !== "pending" || !payment.pageUrl) return payment;
+  if (payment.status !== "pending") return payment;
+  if (!payment.pageUrl) return closeIfExpired(payment);
 
   return syncPayment(payment).catch((error: unknown) => {
     console.error("[payment] sync failed", payment.id, error);
@@ -38,7 +39,7 @@ const PayModule: FC<Readonly<IProps>> = async (props) => {
     <div className="space-y-6 py-6">
       <h1 className="page-title text-center">{t("Payment")}</h1>
 
-      {payment.status !== "pending" && <PaymentReceiptComponent payment={payment} outcome={payment.status} title={title} />}
+      {payment.status !== "pending" && <PaymentResultComponent payment={payment} outcome={payment.status} title={title} />}
 
       {payment.status === "pending" && normalizeProvider(payment.provider) === "test" && (
         <TestCheckoutComponent paymentId={payment.id} title={title} amount={payment.amount} />

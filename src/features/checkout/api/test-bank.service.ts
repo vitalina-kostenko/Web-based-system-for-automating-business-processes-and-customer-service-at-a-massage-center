@@ -10,6 +10,7 @@ import {
   type ICardInput,
   type PaymentRow,
 } from "@/entities/payment";
+import { CARD_PAUSED, isCardPaused, recordDecline } from "@/features/checkout/api/card-guard.service";
 import { settlePayment } from "@/features/checkout/api/settle.service";
 import { fail, type ActionResult } from "@/shared/interfaces";
 
@@ -17,7 +18,7 @@ import { fail, type ActionResult } from "@/shared/interfaces";
 export type TestBankResult = ActionResult<{ step: "done" | "challenge" }>;
 
 // constant
-const CHALLENGE = "challenge";
+const challengeRef = (payment: PaymentRow) => `challenge:${payment.id}`;
 
 const CLOSED = "This payment has already been processed.";
 
@@ -28,6 +29,7 @@ const isTestPayment = (payment: PaymentRow) => normalizeProvider(payment.provide
 
 async function decline(payment: PaymentRow, attempts: number, reason: string): Promise<TestBankResult> {
   await patchPendingPayment(payment.id, { providerRef: null, failureReason: reason });
+  await recordDecline(payment, reason);
   if (attempts < MAX_CARD_ATTEMPTS) return fail(reason);
   await settlePayment(payment.id, "failed");
 
@@ -44,6 +46,7 @@ async function approve(payment: PaymentRow): Promise<TestBankResult> {
 export async function chargeTestCard(payment: PaymentRow, input: ICardInput): Promise<TestBankResult> {
   if (!isTestPayment(payment)) return fail("This payment is being processed by the bank");
   if (payment.status !== "pending") return fail(CLOSED);
+  if (await isCardPaused(payment.userId)) return fail(CARD_PAUSED);
   const check = checkTestCard(input);
   if (!check.ok) return check;
   const attempts = await claimAttempt(payment.id, MAX_CARD_ATTEMPTS);
@@ -54,7 +57,7 @@ export async function chargeTestCard(payment: PaymentRow, input: ICardInput): Pr
   if (check.card.outcome === "no_funds") return decline(payment, attempts, "Not enough funds on the card");
 
   if (check.card.outcome === "challenge") {
-    await patchPendingPayment(payment.id, { cardMask, providerRef: CHALLENGE, failureReason: null });
+    await patchPendingPayment(payment.id, { cardMask, providerRef: challengeRef(payment), failureReason: null });
 
     return { ok: true, step: "challenge" };
   }
@@ -67,11 +70,17 @@ export async function chargeTestCard(payment: PaymentRow, input: ICardInput): Pr
 export async function confirmTestCard(payment: PaymentRow, code: string): Promise<TestBankResult> {
   if (!isTestPayment(payment)) return fail("This payment is being processed by the bank");
   if (payment.status !== "pending") return fail(CLOSED);
-  if (payment.providerRef !== CHALLENGE) return fail("Enter the card details first");
+  if (payment.providerRef !== challengeRef(payment)) return fail("Enter the card details first");
+  if (await isCardPaused(payment.userId)) return fail(CARD_PAUSED);
   if (code === TEST_BANK_CODE) return approve(payment);
   const attempts = await claimAttempt(payment.id, MAX_CARD_ATTEMPTS);
   if (!attempts) return fail(CLOSED);
-  if (attempts < MAX_CARD_ATTEMPTS) return fail("Wrong bank code");
+
+  if (attempts < MAX_CARD_ATTEMPTS) {
+    await recordDecline(payment, "Wrong bank code");
+
+    return fail("Wrong bank code");
+  }
 
   return decline(payment, attempts, "Wrong bank code");
 }

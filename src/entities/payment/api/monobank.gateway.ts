@@ -34,7 +34,16 @@ const STATES: Record<string, InvoiceState> = {
   expired: "expired",
 };
 
+const PAGE_HOSTS = ["mbnk.biz", "monobank.ua"];
+
 // utils
+export function isBankPage(pageUrl: unknown): pageUrl is string {
+  if (typeof pageUrl !== "string" || !URL.canParse(pageUrl)) return false;
+  const { protocol, hostname, username } = new URL(pageUrl);
+
+  return protocol === "https:" && !username && PAGE_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+}
+
 export function verifyMonobankSignature(rawBody: string, signature: string, publicKey: string) {
   try {
     const pem = Buffer.from(publicKey, "base64").toString("utf8");
@@ -97,7 +106,7 @@ export function createMonobankGateway({ token, request = fetch }: IMonobankOptio
         paymentType: "debit",
       });
 
-      if (!created.invoiceId || !created.pageUrl?.startsWith("https://")) throw new Error("monobank: invalid invoice response");
+      if (!created.invoiceId || !isBankPage(created.pageUrl)) throw new Error("monobank: invalid invoice response");
 
       return { ref: created.invoiceId, pageUrl: created.pageUrl };
     },

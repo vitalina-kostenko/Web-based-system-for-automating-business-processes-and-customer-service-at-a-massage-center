@@ -98,9 +98,11 @@ sequenceDiagram
 - The webhook is only a signal. The status is always read from the bank, so the order of webhooks does not matter.
 - Amount, currency and payment id must match; otherwise nothing is settled and `payment.mismatch` is written to the activity log.
 - If the webhook is lost, the payment page checks the status itself, and the daily cron reconciles all open payments.
-- An invoice lives for one hour. Payments that were never started are closed after a day, and reserved shop stock is released.
+- An invoice lives for one hour. Payments that were not started within 30 minutes are closed, and reserved shop stock is released.
 - Money that arrives after a payment was closed goes to the client's wallet.
 - Refunds for cancelled bookings and packages go to the wallet, not to the card.
+
+Requirements, threats and acceptance checks: [Payment Specification](Payment-Specification).
 
 Another bank is added by implementing `IPaymentGateway` (`src/entities/payment/model/gateway.types.ts`) and registering it in `gateway.service.ts`.
 

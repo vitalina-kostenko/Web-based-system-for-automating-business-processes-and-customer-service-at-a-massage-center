@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useTransition, type FC, type FormEvent } from "react";
-import { FlaskConical, Lock } from "lucide-react";
-import { checkTestCard, formatCardNumber, formatExpiry, onlyDigits, TEST_BANK_CODE, TEST_CARDS } from "@/entities/payment/client";
+import { checkTestCard, formatCardNumber, formatExpiry, onlyDigits, TEST_CARDS } from "@/entities/payment/client";
 import { confirmTestCardAction, payWithTestCardAction } from "@/features/checkout/api/checkout.actions";
+import { BankCodeComponent } from "@/modules/pay/elements/bank-code";
 import { CancelPaymentComponent } from "@/modules/pay/elements/cancel-payment";
-import { PaymentSummaryComponent } from "@/modules/pay/elements/payment-summary";
-import { TEST_CVC, TEST_EXPIRY } from "@/modules/pay/elements/test-checkout/test-checkout.constants";
+import { CardFaceComponent } from "@/modules/pay/elements/card-face";
+import { PaperReceiptComponent } from "@/modules/pay/elements/paper-receipt";
+import { FORM_ID, TEST_CVC, TEST_EXPIRY } from "@/modules/pay/elements/test-checkout/test-checkout.constants";
+import { TestWalletComponent } from "@/modules/pay/elements/test-wallet";
+import { CARD_TONES, DEFAULT_TONE } from "@/modules/pay/elements/test-wallet/test-wallet.constants";
 import { useT } from "@/shared/i18n";
-import { Card, Field } from "@/shared/ui";
-import { cn } from "@/shared/utils/cn.util";
 import { formatPrice } from "@/shared/utils/format.util";
 
 // interface
@@ -26,8 +27,9 @@ const TestCheckoutComponent: FC<Readonly<IProps>> = (props) => {
   const [step, setStep] = useState<"card" | "code">("card");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const picked = TEST_CARDS.find((card) => formatCardNumber(card.number) === number);
 
-  const fillCard = (cardNumber: string) => {
+  const pickCard = (cardNumber: string) => {
     setNumber(formatCardNumber(cardNumber));
     setExpiry(TEST_EXPIRY);
     setCvc(TEST_CVC);
@@ -59,102 +61,69 @@ const TestCheckoutComponent: FC<Readonly<IProps>> = (props) => {
 
   // return
   return (
-    <div className="mx-auto grid max-w-3xl items-start gap-5 md:grid-cols-[1fr_260px]">
-      <Card as="section" className="space-y-5">
-        <PaymentSummaryComponent title={title} amount={amount} />
+    <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="min-w-0 space-y-6">
+        <CardFaceComponent tone={picked ? CARD_TONES[picked.outcome] : DEFAULT_TONE} badge={t("Test card")}>
+          {step === "code" ? (
+            <BankCodeComponent formId={FORM_ID} code={code} onChange={setCode} onSubmit={confirm} />
+          ) : (
+            <form id={FORM_ID} className="space-y-6" autoComplete="off" noValidate onSubmit={pay}>
+              <label className="block space-y-1">
+                <span className="text-sm text-white/80">{t("Card number")}</span>
 
-        {step === "card" ? (
-          <form className="space-y-4" autoComplete="off" noValidate onSubmit={pay}>
-            <Field
-              label="Card number"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0000 0000 0000 0000"
-              className="text-base tracking-wider tabular-nums"
-              value={number}
-              onChange={(event) => setNumber(formatCardNumber(event.target.value))}
-            />
+                <input
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="0000 0000 0000 0000"
+                  value={number}
+                  onChange={(event) => setNumber(formatCardNumber(event.target.value))}
+                  className="card-input text-xl sm:text-3xl sm:tracking-wider"
+                />
+              </label>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field
-                label="Valid until"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="MM/YY"
-                value={expiry}
-                onChange={(event) => setExpiry(formatExpiry(event.target.value))}
-              />
+              <div className="flex gap-6">
+                <label className="block w-28 space-y-1">
+                  <span className="text-sm text-white/80">{t("Valid until")}</span>
 
-              <Field
-                label="CVC"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="123"
-                value={cvc}
-                onChange={(event) => setCvc(onlyDigits(event.target.value).slice(0, 3))}
-              />
-            </div>
+                  <input
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="MM/YY"
+                    value={expiry}
+                    onChange={(event) => setExpiry(formatExpiry(event.target.value))}
+                    className="card-input text-lg"
+                  />
+                </label>
 
-            {error && <p role="alert" className="text-sm text-danger">{t(error)}</p>}
+                <label className="block w-20 space-y-1">
+                  <span className="text-sm text-white/80">CVC</span>
 
-            <button type="submit" className="btn-primary w-full" disabled={pending}>
-              <Lock className="size-4" /> {pending ? t("Processing the payment…") : t("Pay {amount}", { amount: formatPrice(amount) })}
-            </button>
-          </form>
-        ) : (
-          <form className="space-y-4" autoComplete="off" noValidate onSubmit={confirm}>
-            <p className="text-sm text-muted">{t("The bank asks to confirm the payment. Test code: {code}", { code: TEST_BANK_CODE })}</p>
+                  <input
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="123"
+                    value={cvc}
+                    onChange={(event) => setCvc(onlyDigits(event.target.value).slice(0, 3))}
+                    className="card-input text-lg"
+                  />
+                </label>
+              </div>
+            </form>
+          )}
+        </CardFaceComponent>
 
-            <Field
-              label="Bank code"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder={TEST_BANK_CODE}
-              value={code}
-              onChange={(event) => setCode(onlyDigits(event.target.value).slice(0, 6))}
-            />
+        {step === "card" && <TestWalletComponent number={number} disabled={pending} onPick={pickCard} />}
+      </div>
 
-            {error && <p role="alert" className="text-sm text-danger">{t(error)}</p>}
+      <PaperReceiptComponent heading={t("Your order")} rows={[{ label: t("Purpose"), value: t(title) }]} totalLabel={t("Amount due")} total={formatPrice(amount)}>
+        {error && <p role="alert" className="pb-1 text-sm text-danger">{t(error)}</p>}
 
-            <button type="submit" className="btn-primary w-full" disabled={pending || !code}>
-              {t("Confirm")}
-            </button>
-          </form>
-        )}
+        <button type="submit" form={FORM_ID} className="btn-primary w-full" disabled={pending || (step === "code" && !code)}>
+          {pending ? t("Processing the payment…") : t(step === "code" ? "Confirm" : "Pay")}
+        </button>
 
         <CancelPaymentComponent paymentId={paymentId} />
-      </Card>
-
-      <aside className="space-y-3">
-        <p className="flex items-start gap-2 text-sm text-warn">
-          <FlaskConical className="mt-0.5 size-4 shrink-0" /> {t("Test mode: no real money is charged. Do not enter a real card.")}
-        </p>
-
-        <p className="text-sm font-medium">{t("Test cards")}</p>
-
-        <ul className="space-y-2">
-          {TEST_CARDS.map((card) => {
-            const formatted = formatCardNumber(card.number);
-
-            return (
-              <li key={card.number}>
-                <button
-                  type="button"
-                  disabled={pending || step === "code"}
-                  onClick={() => fillCard(card.number)}
-                  className={cn(
-                    "w-full rounded-2xl border px-3 py-2 text-left transition-colors disabled:opacity-50",
-                    number === formatted ? "border-brand bg-brand/10" : "border-border bg-surface hover:bg-soft",
-                  )}
-                >
-                  <span className="block text-sm tabular-nums">{formatted}</span>
-                  <span className="block text-xs text-muted">{t(card.label)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
+      </PaperReceiptComponent>
     </div>
   );
 };

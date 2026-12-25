@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createSign, generateKeyPairSync } from "node:crypto";
 import { checkTestCard, formatCardNumber, formatExpiry, isExpiryValid, maskCard, passesLuhn } from "@/entities/payment/lib/card.util";
 import { normalizeProvider } from "@/entities/payment/lib/provider.util";
-import { createMonobankGateway, verifyMonobankSignature } from "@/entities/payment/api/monobank.gateway";
+import { createMonobankGateway, isBankPage, verifyMonobankSignature } from "@/entities/payment/api/monobank.gateway";
 import { UK_DICTIONARY } from "@/shared/i18n/dictionaries/uk.dictionary";
 import { RU_DICTIONARY } from "@/shared/i18n/dictionaries/ru.dictionary";
 import { TEST_CARDS } from "@/entities/payment/model/test-cards.constants";
@@ -103,4 +103,13 @@ test("translations: every text of the payment pages exists in uk and ru", () => 
   const missing = [...new Set([...texts, ...TEST_CARDS.map((card) => card.label)])].filter((text) => text !== "CVC" && (!(text in UK_DICTIONARY) || !(text in RU_DICTIONARY)));
   assert.ok(files.length > 4);
   assert.deepEqual(missing, []);
+});
+
+test("monobank: the client is sent only to a bank address", () => {
+  assert.equal(isBankPage("https://pay.mbnk.biz/x"), true);
+  assert.equal(isBankPage("https://pay.monobank.ua/x"), true);
+
+  for (const url of ["http://pay.mbnk.biz/x", "https://mbnk.biz.evil.com/x", "https://evilmbnk.biz/x", "https://user@pay.mbnk.biz/x", "javascript:alert(1)", undefined]) {
+    assert.equal(isBankPage(url), false, String(url));
+  }
 });

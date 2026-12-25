@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getPayment, type PaymentRow } from "@/entities/payment";
+import { CARD_PAUSED, isCardPaused } from "@/features/checkout/api/card-guard.service";
 import { retryPayment } from "@/features/checkout/api/retry.service";
-import { cancelPayment, openInvoice } from "@/features/checkout/api/sync.service";
+import { cancelPayment, closeIfExpired, openInvoice } from "@/features/checkout/api/sync.service";
 import { chargeTestCard, confirmTestCard, type TestBankResult } from "@/features/checkout/api/test-bank.service";
 import { fail, type ActionResult } from "@/shared/interfaces";
 import { requireUser } from "@/shared/services/auth/session.service";
@@ -26,7 +27,7 @@ async function loadOwnPayment(paymentId: string): Promise<ActionResult<{ payment
   if (!limit.allowed) return fail(limitMessage(limit));
   const payment = await getPayment(paymentId);
 
-  return payment && payment.userId === user.id ? { ok: true, payment } : fail("Payment not found");
+  return payment && payment.userId === user.id ? { ok: true, payment: await closeIfExpired(payment) } : fail("Payment not found");
 }
 
 export async function payWithTestCardAction(input: z.infer<typeof cardSchema>): Promise<TestBankResult> {
@@ -57,6 +58,7 @@ export async function openInvoiceAction(input: z.infer<typeof paymentSchema>): P
   if (!parsed.success) return fail("Invalid request");
   const own = await loadOwnPayment(parsed.data.paymentId);
   if (!own.ok) return own;
+  if (await isCardPaused(own.payment.userId)) return fail(CARD_PAUSED);
 
   try {
     const url = await openInvoice(own.payment);

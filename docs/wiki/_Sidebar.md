@@ -6,6 +6,7 @@
 - [Architecture](Architecture)
 - [Booking Flow](Booking-Flow)
 - [Payments and Wallet](Payments-and-Wallet)
+- [Payment Specification](Payment-Specification)
 - [Database](Database)
 - [Security](Security)
 - [Encryption](Encryption)

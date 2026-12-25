@@ -34,6 +34,12 @@ export async function rateLimit(key: string, limit: number, windowSec: number, n
   return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((start + windowMs - now) / 1000)) };
 }
 
+export async function isLimited(key: string, limit: number, windowSec: number, now = Date.now()) {
+  const result = await db.execute(sql`select 1 from action_limits where key = ${key} and count >= ${limit} and ${now} - window_start < ${windowSec * 1000}`);
+
+  return result.rows.length > 0;
+}
+
 export function limitMessage(result: ILimitResult) {
   return `Too many attempts. Try again in ${result.retryAfterSec} s.`;
 }

@@ -2,8 +2,11 @@ import {
   attachInvoice,
   gatewayFor,
   getPayment,
+  isPaymentExpired,
+  isPaymentGenuine,
   listPaymentsToReconcile,
   patchPendingPayment,
+  PAYMENT_TTL_MS,
   UAH,
   type IPaymentGateway,
   type PaymentRow,
@@ -14,11 +17,17 @@ import { translate } from "@/shared/i18n";
 import { audit } from "@/shared/services/audit/audit.service";
 import { appUrl } from "@/shared/services/notify/app-url.util";
 
-// constant
-const DAY = 86_400_000;
+export async function closeIfExpired(payment: PaymentRow) {
+  if (!isPaymentExpired(payment)) return payment;
+  await patchPendingPayment(payment.id, { failureReason: "The payment time has expired" });
+  await settlePayment(payment.id, "failed", { silent: true });
+
+  return (await getPayment(payment.id)) ?? payment;
+}
 
 export async function openInvoice(payment: PaymentRow, gateway: IPaymentGateway | null = gatewayFor(payment.provider)) {
   if (!gateway || payment.status !== "pending") return null;
+  if (!isPaymentGenuine(payment)) throw new Error("The payment does not match its seal");
   if (payment.pageUrl) return payment.pageUrl;
   const base = appUrl();
   if (!base) throw new Error("NEXT_PUBLIC_APP_URL is not set");
@@ -83,7 +92,7 @@ export async function cancelPayment(payment: PaymentRow, gateway: IPaymentGatewa
 export async function reconcilePayments(now = new Date()) {
   const summary = { checked: 0, closed: 0, errors: 0 };
 
-  for (const payment of await listPaymentsToReconcile(new Date(now.getTime() - DAY))) {
+  for (const payment of await listPaymentsToReconcile(new Date(now.getTime() - PAYMENT_TTL_MS))) {
     summary.checked += 1;
 
     try {
