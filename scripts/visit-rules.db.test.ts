@@ -8,12 +8,13 @@ import {
 } from "@/shared/models";
 import { createPayment } from "@/entities/payment";
 import { claimedGiftMilestones, getProduct } from "@/entities/shop";
-import { addEntry, getBalance } from "@/entities/wallet";
+import { addEntry, getBalance, listRemainders } from "@/entities/wallet";
 import { bookAppointment } from "@/features/book-appointment/api/booking.service";
 import { settlePayment } from "@/features/checkout/api/settle.service";
 import { applyStatusChange } from "@/features/manage-appointment/api/status.service";
 import { runAutoBooking } from "@/features/reminders/api/auto-booking.service";
 import { deletionBlock, eraseAccountData } from "@/shared/services/auth/account-deletion.service";
+import { returnBalance } from "@/features/return-balance";
 import { grantPackage } from "@/entities/package";
 import { cancelOrder, claimGift, placeOrder } from "@/features/shop/api/shop.service";
 
@@ -311,4 +312,43 @@ test("account deletion with a zero balance erases the data, cancels unpaid visit
   assert.equal(await usedCount(), 0);
   assert.equal((await getProduct(ids.product))!.stock, stock, "an unpaid order gives the stock back");
   assert.equal(await settlePayment(unpaid, "paid"), null, "a forgotten payment cannot be paid after the deletion");
+});
+
+test("the owner returns the remainder once, bonuses are written off and the account can be deleted", async () => {
+  const client = await newUser(1000);
+  await db.transaction((tx) => addEntry(tx, { userId: client.id, amount: 50, kind: "bonus", description: "test" }));
+  const owner = { id: `vr-owner-${tag}`, name: "Owner", role: "admin" };
+  const input = { userId: client.id, expected: 1050, paid: 1000, method: "cash" as const };
+  const { items } = await listRemainders(owner.id, client.email);
+  assert.deepEqual(items.map((item) => [item.userId, item.balance, item.bonus]), [[client.id, 1050, 50]]);
+
+  const results = await Promise.all([returnBalance(owner, input), returnBalance(owner, input), returnBalance(owner, input)]);
+  assert.equal(results.filter((result) => result.ok).length, 1, "three clicks pay out once");
+  assert.equal(await getBalance(client.id), 0);
+  const entries = await db.select().from(walletTransactions).where(eq(walletTransactions.userId, client.id));
+  assert.deepEqual(entries.filter((entry) => entry.amount < 0).map((entry) => [entry.kind, entry.amount]).sort(), [["payout", -1000], ["writeoff", -50]]);
+  const log = await db.select().from(auditLog).where(eq(auditLog.targetId, client.id));
+  assert.deepEqual(log.filter((item) => item.action === "wallet.returned").map((item) => item.details), [{ balance: 1050, paid: 1000, writtenOff: 50, method: "cash" }]);
+  assert.equal((await listRemainders(owner.id, client.email)).total, 0);
+  assert.equal(await deletionBlock(client.id), null);
+  await db.delete(auditLog).where(eq(auditLog.targetId, client.id));
+});
+
+test("the remainder is not returned for a changed balance, a wrong amount, an own wallet or by a client", async () => {
+  const client = await newUser(300);
+  const owner = { id: `vr-owner-${tag}`, name: "Owner", role: "admin" };
+  const base = { userId: client.id, expected: 300, paid: 300, method: "cash" as const };
+
+  for (const bad of [{ expected: 200, paid: 200 }, { paid: 301 }, { paid: -1 }, { paid: 0.5 }, { paid: Number.NaN }, { userId: "nobody" }]) {
+    assert.equal((await returnBalance(owner, { ...base, ...bad })).ok, false);
+  }
+
+  assert.equal((await returnBalance({ ...owner, id: client.id }, base)).ok, false);
+  session = client.id;
+  const { returnBalanceAction } = await import("@/features/return-balance/api/return-balance.actions");
+  await assert.rejects(returnBalanceAction(base), /not an admin/);
+  assert.equal(await getBalance(client.id), 300);
+  assert.equal((await listRemainders(owner.id, "%")).total, 0, "a wildcard is searched as plain text");
+  const debtor = await newUser(-100);
+  assert.equal((await returnBalance(owner, { ...base, userId: debtor.id, expected: -100, paid: 0 })).ok, false);
 });

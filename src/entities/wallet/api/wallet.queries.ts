@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { desc, eq, sql } from "drizzle-orm";
-import { db, walletTransactions, type DbExecutor } from "@/shared/models";
-import type { ActionResult } from "@/shared/interfaces";
+import { and, desc, eq, gt, ilike, ne, or, sql } from "drizzle-orm";
+import { db, user, walletTransactions, type DbExecutor } from "@/shared/models";
+import type { ActionResult, IWalletRemainder } from "@/shared/interfaces";
 
 // interface
 export type WalletKind = (typeof walletTransactions.$inferInsert)["kind"];
@@ -50,4 +50,25 @@ export async function chargeWallet(
   await addEntry(tx, { ...rest, amount: -entry.amount });
 
   return { ok: true };
+}
+
+export async function listRemainders(exceptId: string, search = "", limit = 6): Promise<{ items: IWalletRemainder[]; total: number }> {
+  const balance = sql<string>`sum(${walletTransactions.amount})`;
+  const bonus = sql<string>`coalesce(sum(${walletTransactions.amount}) filter (where ${walletTransactions.kind} = 'bonus'), 0)`;
+  const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
+
+  const rows = await db
+    .select({ userId: user.id, name: user.name, email: user.email, balance, bonus, total: sql<string>`count(*) over ()` })
+    .from(walletTransactions)
+    .innerJoin(user, eq(user.id, walletTransactions.userId))
+    .where(and(ne(user.id, exceptId), search ? or(ilike(user.name, pattern), ilike(user.email, pattern)) : undefined))
+    .groupBy(user.id, user.name, user.email)
+    .having(gt(balance, "0"))
+    .orderBy(user.name, user.id)
+    .limit(limit);
+
+  return {
+    items: rows.map((row) => ({ userId: row.userId, name: row.name, email: row.email, balance: Number(row.balance), bonus: Math.min(Number(row.balance), Number(row.bonus)) })),
+    total: Number(rows[0]?.total ?? 0),
+  };
 }
