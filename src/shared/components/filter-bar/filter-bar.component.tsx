@@ -41,7 +41,7 @@ const FilterBarComponent: FC<Readonly<IProps>> = (props) => {
 
   // return
   return (
-    <div className="flex flex-wrap items-center gap-2" role="search" aria-busy={pending}>
+    <div className="flex flex-wrap items-center gap-2" role="search" aria-label={t("Filters")} aria-busy={pending}>
       {fields.map((field) => {
         const value = params.get(field.name) ?? "";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, FC } from "react";
+import type { ReactNode, FC, Ref } from "react";
 import { applyDiscount } from "@/entities/loyalty/client";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
 import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
@@ -8,6 +8,7 @@ import { Card } from "@/shared/ui";
 
 // interface
 interface IProps {
+  rootRef?: Ref<HTMLElement>;
   discountPercent?: number;
   finalPrice?: number;
   service?: { name: string; durationMin: number; price: number };
@@ -18,7 +19,7 @@ interface IProps {
 
 // component
 const BookingSummaryComponent: FC<Readonly<IProps>> = (props) => {
-  const { service, masterName, slot, discountPercent = 0, finalPrice, children } = props;
+  const { rootRef, service, masterName, slot, discountPercent = 0, finalPrice, children } = props;
   const locale = useLocale();
   const t = useT();
 
@@ -32,7 +33,7 @@ const BookingSummaryComponent: FC<Readonly<IProps>> = (props) => {
 
   // return
   return (
-    <Card as="aside" className="space-y-4 lg:sticky lg:top-20">
+    <Card as="section" ref={rootRef} className="scroll-mt-20 space-y-4 lg:sticky lg:top-20">
       <h2 className="font-semibold">{t("Your booking")}</h2>
       <dl className="space-y-2 text-sm">
         {rows.map(([label, value]) => (

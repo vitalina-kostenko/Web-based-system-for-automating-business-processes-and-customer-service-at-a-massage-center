@@ -43,7 +43,7 @@ const ServiceCatalogComponent: FC<Readonly<IProps>> = (props) => {
   // return
   return (
     <section id={embedded ? undefined : "services"} className={embedded ? "" : "mx-auto max-w-6xl px-4 py-12"}>
-      {!embedded && <h2 className="page-title mb-4">{t("Our services")}</h2>}
+      <h2 className={embedded ? "sr-only" : "page-title mb-4"}>{t("Our services")}</h2>
       {categories.length > 2 && (
         <div
           className="mb-6 flex flex-wrap gap-2"

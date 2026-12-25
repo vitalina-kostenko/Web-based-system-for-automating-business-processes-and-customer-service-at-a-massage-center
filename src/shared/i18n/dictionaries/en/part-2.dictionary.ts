@@ -300,4 +300,5 @@ export const EN_PART2: Record<string, string> = {
   "Олія з лавандою, 100 мл": "Lavender oil, 100 ml",
   "Хронічний біль або скутість": "Chronic pain or stiffness",
   "Підтвердження входу": "Sign-in confirmation",
+  "More (menu)": "More",
 };

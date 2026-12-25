@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
 
   return {
-    title: t("Calma - massage centre"),
+    title: { default: t("Calma - massage centre"), template: "%s · Calma" },
     description: t("Online booking and management for a massage centre"),
     appleWebApp: { capable: true, title: "Calma", statusBarStyle: "default" },
   };

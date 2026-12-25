@@ -42,7 +42,7 @@ const DayCalendarComponent: FC<Readonly<IProps>> = async (props) => {
         <span className="flex items-center gap-2">
           <span className="size-4 rounded border-l-4 border-brand bg-brand/10" /> {t("Client booking")}</span>
       </div>
-      <Card className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0" role="region" tabIndex={0} aria-label={t("Calendar")}>
         <div className="flex" style={{ minWidth: 80 + masters.length * 180 }}>
           <div className="w-14 shrink-0 border-r border-border">
             <div className="h-10 border-b border-border" />

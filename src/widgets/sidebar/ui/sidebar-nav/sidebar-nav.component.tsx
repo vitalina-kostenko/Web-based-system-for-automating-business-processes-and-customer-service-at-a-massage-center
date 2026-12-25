@@ -5,56 +5,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/shared/constants/roles.constants";
 import { cn } from "@/shared/utils/cn.util";
-import { MESSAGES_PATH, navFor, NAV_GROUP_LABELS, type INavItem } from "@/widgets/sidebar/model/nav.config";
+import { isActivePath, MESSAGES_PATH, navFor, NAV_GROUP_LABELS, type INavItem } from "@/widgets/sidebar/model/nav.config";
 import { useT } from "@/shared/i18n";
 import { CountBadge } from "@/shared/ui";
 
 // interface
 interface IProps {
   role: Role;
-  variant: "side" | "bottom";
   unread: number;
-}
-
-function isActive(pathname: string, href: string) {
-  return href === "/dashboard"
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 // component
 const SidebarNavComponent: FC<Readonly<IProps>> = (props) => {
-  const { role, variant, unread } = props;
+  const { role, unread } = props;
   const t = useT();
   const pathname = usePathname();
   const items = navFor(role);
-
-  if (variant === "bottom") {
-    // return
-    return (
-      <nav className="flex gap-1 overflow-x-auto">
-        {items.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex min-w-16 shrink-0 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition-colors",
-              isActive(pathname, href)
-                ? "bg-soft text-brand"
-                : "text-muted hover:bg-soft hover:text-fg",
-            )}
-          >
-            <span className="relative">
-              <Icon className="size-5" />
-              {href === MESSAGES_PATH && unread > 0 && <CountBadge count={unread} className="absolute -top-1.5 -right-2.5" />}
-            </span>
-
-            {t(label)}
-          </Link>
-        ))}
-      </nav>
-    );
-  }
 
   const groups = (Object.keys(NAV_GROUP_LABELS) as INavItem["group"][])
     .map((group) => ({
@@ -65,7 +31,7 @@ const SidebarNavComponent: FC<Readonly<IProps>> = (props) => {
 
   // return
   return (
-    <nav className="flex flex-col gap-6">
+    <nav aria-label={t("Main menu")} className="flex flex-col gap-6">
       {groups.map(({ group, items: groupItems }) => (
         <div key={group}>
           {groups.length > 1 && (
@@ -75,7 +41,7 @@ const SidebarNavComponent: FC<Readonly<IProps>> = (props) => {
           )}
           <ol className="relative ml-[11px] space-y-1 border-l-[1.5px] border-border">
             {groupItems.map(({ href, label, icon: Icon }) => {
-              const active = isActive(pathname, href);
+              const active = isActivePath(pathname, href);
 
               return (
                 <li key={href} className="relative">

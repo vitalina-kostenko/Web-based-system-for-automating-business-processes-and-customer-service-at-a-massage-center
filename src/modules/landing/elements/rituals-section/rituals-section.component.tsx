@@ -23,7 +23,7 @@ const RitualsSectionComponent = async () => {
           >
             <img
               src={tile.src}
-              alt={t(tile.title)}
+              alt=""
               loading="lazy"
               className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110"
             />

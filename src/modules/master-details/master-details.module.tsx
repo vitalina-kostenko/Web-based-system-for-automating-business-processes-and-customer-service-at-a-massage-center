@@ -42,7 +42,7 @@ const MasterDetailsModule: FC<Readonly<IProps>> = async (props) => {
   // return
   return (
     <>
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-10">
+      <main id="content" className="mx-auto max-w-6xl space-y-8 px-4 py-10">
         <Link href="/masters" className="text-sm text-brand">
           {t("← All masters")}</Link>
         <section className="grid gap-8 lg:grid-cols-[360px_1fr]">

@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import { OnboardingModule } from "@/modules/onboarding";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("Massage matching");
 
 // interface
 interface IProps {

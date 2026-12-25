@@ -9,7 +9,7 @@ const NotFoundModule = async () => {
 
   // return
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-5 p-6 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 p-6 text-center">
       <span className="flex size-16 items-center justify-center rounded-full bg-soft text-brand">
         <Compass className="size-8" />
       </span>
@@ -24,7 +24,7 @@ const NotFoundModule = async () => {
         <Link href="/dashboard/book" className="btn-outline">
           {t("Book now")}</Link>
       </div>
-    </div>
+    </main>
   );
 };
 

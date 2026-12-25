@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarOff, Trash2 } from "lucide-react";
 import { addTimeOffAction, removeTimeOffAction } from "@/features/manage-schedule/api/time-off.actions";
 import { REASONS } from "@/modules/admin-masters/elements/time-off/time-off.constants";
-import { DatePicker, Select, toast } from "@/shared/ui";
+import { askConfirm, DatePicker, Select, toast } from "@/shared/ui";
 import { TIME_OFF_LABELS } from "@/shared/constants/time-off.constants";
 import { LOCALE_TAGS, useLocale, useT } from "@/shared/i18n";
 
@@ -43,7 +43,9 @@ const TimeOffComponent: FC<Readonly<IProps>> = (props) => {
     });
   }
 
-  function remove(id: string) {
+  async function remove(id: string) {
+    const agreed = await askConfirm({ title: "Open these days for booking again?", text: "Clients who are still booked and the waiting list will get a message.", confirm: "Open the days" });
+    if (!agreed) return;
     setError("");
 
     startTransition(async () => {

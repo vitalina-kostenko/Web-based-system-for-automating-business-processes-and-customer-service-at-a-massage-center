@@ -21,7 +21,7 @@ const PayrollTableComponent: FC<Readonly<IProps>> = async (props) => {
   return (
     <div className="space-y-3">
       {missing && <p className="rounded-xl bg-warn/10 p-3 text-sm text-warn">{t("Some masters have no percentage yet, so their pay is shown as 0. Set it in the table.")}</p>}
-      <div className="-mx-5 overflow-x-auto sm:-mx-6">
+      <div className="-mx-5 overflow-x-auto sm:-mx-6" role="region" tabIndex={0} aria-label={t("Pay of masters")}>
         <table className="w-full min-w-[720px] text-sm">
           <TableHead columns={PAYROLL_COLUMNS.map((column) => ({ ...column, label: t(column.label) }))} />
           <tbody className="divide-y divide-border">

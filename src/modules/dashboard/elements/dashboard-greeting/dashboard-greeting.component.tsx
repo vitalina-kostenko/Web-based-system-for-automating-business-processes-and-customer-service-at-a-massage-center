@@ -51,7 +51,7 @@ const DashboardGreetingComponent: FC<Readonly<IProps>> = async (props) => {
       />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <p className="text-sm capitalize text-white/60">
+          <p className="text-sm capitalize text-white/80">
             {formatLongDate(now, LOCALE_TAGS[locale])}
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">

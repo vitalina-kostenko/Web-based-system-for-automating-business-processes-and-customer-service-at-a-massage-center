@@ -3,6 +3,8 @@
 import type { FC } from "react";
 import type { AppointmentStatus } from "@/entities/appointment/client";
 import { toggleLateArrivalAction, updateStatusAction } from "@/features/manage-appointment/api/manage-appointment.actions";
+import { askConfirm } from "@/shared/ui";
+import { statusQuestion } from "@/features/manage-appointment/ui/status-actions/status-question.util";
 import { STATUS_TOASTS } from "@/features/manage-appointment/ui/status-actions/status-actions.constants";
 import { useActionToast } from "@/shared/hooks/action-toast.hook";
 import { useT } from "@/shared/i18n";
@@ -23,12 +25,9 @@ const StatusActionsComponent: FC<Readonly<IProps>> = (props) => {
   const t = useT();
   const { pending, run } = useActionToast();
 
-  function change(next: AppointmentStatus) {
-    if (next === "cancelled" && !canManage && startsAt && startsAt.getTime() - Date.now() < 24 * 3_600_000) {
-      if (!window.confirm(t("The visit is in less than 24 hours. Cancelling will lower your reliability rating. Cancel anyway?"))) return;
-    }
-
-    if (next === "no_show" && !window.confirm(t("Mark as no-show? An unpaid visit will be charged to the client's wallet."))) return;
+  async function change(next: AppointmentStatus) {
+    const question = statusQuestion(next, canManage, startsAt);
+    if (question && !(await askConfirm(question))) return;
     run(() => updateStatusAction({ id, status: next }), STATUS_TOASTS[next]);
   }
 

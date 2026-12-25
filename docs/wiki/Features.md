@@ -43,3 +43,8 @@
 - Can be added to the phone home screen as an app icon.
 - Three interface languages (EN by default, UA, RU), light and dark theme.
 - Sync between devices without reloading the page.
+- Phone menu: four main sections and a "More" sheet with everything else, including sign out. On a computer sign out is next to the profile card in the side menu.
+- Booking on a phone: the chosen service and master fold into one line with a "Change" button, and a bar at the bottom shows the price and the next step.
+- Actions that are hard to undo (cancelling a booking, no-show, disconnecting an account, removing a habit) ask first in the site's own window.
+- Password fields have a button that shows what is typed.
+- Accessibility: skip link, one main heading and one main area per page, keyboard access to wide tables, a visible focus ring, reduced motion support, text contrast of at least 4.5:1, an own browser tab title for every page.

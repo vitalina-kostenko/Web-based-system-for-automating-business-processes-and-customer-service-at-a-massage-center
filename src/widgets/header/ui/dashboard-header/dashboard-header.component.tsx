@@ -1,6 +1,5 @@
 import type { FC } from "react";
 import Link from "next/link";
-import { SignOutButtonComponent } from "@/features/auth/ui/sign-out-button";
 import { ThemeToggleComponent } from "@/features/toggle-theme/ui/theme-toggle";
 import { Logo } from "@/shared/ui";
 import { LanguageSwitcherComponent } from "@/shared/i18n/language-switcher";
@@ -25,7 +24,6 @@ const DashboardHeaderComponent: FC<Readonly<IProps>> = async (props) => {
         <NotificationBellComponent userId={userId} />
         <LanguageSwitcherComponent />
         <ThemeToggleComponent />
-        <SignOutButtonComponent />
       </div>
     </header>
   );

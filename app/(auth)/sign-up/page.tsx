@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import { AuthModule } from "@/modules/auth";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("Creating an account");
 
 // interface
 interface IProps {

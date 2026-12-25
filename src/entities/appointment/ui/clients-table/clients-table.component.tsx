@@ -30,7 +30,7 @@ const ClientsTableComponent: FC<Readonly<IProps>> = async (props) => {
 
   // return
   return (
-    <Card className="overflow-x-auto p-0">
+    <Card className="overflow-x-auto p-0" role="region" tabIndex={0} aria-label={t("Clients")}>
       <table className="w-full min-w-[560px] text-sm">
         <TableHead columns={CLIENT_COLUMNS.map((column) => ({ ...column, label: t(column.label) }))} />
         <tbody className="divide-y divide-border">

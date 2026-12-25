@@ -76,6 +76,7 @@ export function DatePicker({ value, defaultValue, onValueChange, name, min, max,
 
   function toggle() {
     setToLeft(opensToLeft(root.current, 288));
+
     if (!open) {
       const base = parseIso(current) ?? parseIso(today)!;
       setView({ year: base.year, monthIndex: base.monthIndex });

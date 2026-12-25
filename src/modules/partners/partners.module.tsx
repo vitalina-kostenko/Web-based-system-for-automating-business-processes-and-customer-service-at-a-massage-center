@@ -16,7 +16,7 @@ const PartnersModule = async () => {
   // return
   return (
     <>
-      <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+      <main id="content" className="mx-auto max-w-6xl space-y-10 px-4 py-10">
         <div className="max-w-2xl space-y-2">
           <PageTitle>{t("What we use in sessions")}</PageTitle>
           <p className="text-muted">

@@ -7,3 +7,9 @@ export const METHOD_TITLES: Record<PaymentMethod, string> = {
   card: "Card online",
   onsite: "On site after the visit",
 };
+
+export const STEP_ACTIONS = {
+  master: "Choose a master",
+  time: "Choose a time",
+  summary: "To payment",
+} as const;

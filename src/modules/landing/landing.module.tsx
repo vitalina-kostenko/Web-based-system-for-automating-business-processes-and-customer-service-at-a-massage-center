@@ -96,7 +96,7 @@ const LandingModule = async () => {
 
   // return
   return (
-    <main>
+    <main id="content">
       <HeroSectionComponent
         rating={summary.average}
         reviewsTotal={summary.total}

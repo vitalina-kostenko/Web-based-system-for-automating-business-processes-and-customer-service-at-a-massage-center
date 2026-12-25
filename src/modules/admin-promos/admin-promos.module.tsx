@@ -80,7 +80,7 @@ const AdminPromosModule: FC<Readonly<IProps>> = async (props) => {
                 </div>
               </div>
               {promo.maxUses ? (
-                <div className="h-2 rounded-full bg-soft" role="progressbar" aria-valuenow={share} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-2 rounded-full bg-soft" role="progressbar" aria-label={`${promo.code}: ${promo.usedCount} / ${promo.maxUses}`} aria-valuenow={share} aria-valuemin={0} aria-valuemax={100}>
                   <div className="h-2 rounded-full bg-brand" style={{ width: `${share}%` }} />
                 </div>
               ) : null}

@@ -41,10 +41,12 @@ const MastersDirectoryModule: FC<Readonly<IProps>> = async (props) => {
     return q ? `${base}?${q}` : base;
   };
 
+  const Root = embedded ? "div" : "main";
+
   // return
   return (
     <>
-      <main className={embedded ? "w-full space-y-6" : "mx-auto max-w-6xl space-y-6 px-4 py-10"}>
+      <Root id={embedded ? undefined : "content"} className={embedded ? "w-full space-y-6" : "mx-auto max-w-6xl space-y-6 px-4 py-10"}>
         <div className="space-y-2">
           <PageTitle>{embedded ? t("All masters") : t("Our masters")}</PageTitle>
           <p className="text-muted">
@@ -118,7 +120,7 @@ const MastersDirectoryModule: FC<Readonly<IProps>> = async (props) => {
             ))}
           </nav>
         )}
-      </main>
+      </Root>
     </>
   );
 };

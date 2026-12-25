@@ -25,7 +25,7 @@ const WalletRemaindersComponent: FC<Readonly<IProps>> = async (props) => {
             {t("Return the remainder when a client asks for it, for example before deleting the account. Hand over the money first, then record it here.")}
           </p>
         </div>
-        <form className="flex w-full gap-2 sm:w-auto" role="search">
+        <form className="flex w-full gap-2 sm:w-auto" role="search" aria-label={t("Money left in wallets")}>
           {Object.entries(filters).map(([name, value]) => name !== "wallet" && <input key={name} type="hidden" name={name} value={value} />)}
           <input className="input sm:w-64" type="search" name="wallet" defaultValue={search} maxLength={100} placeholder={t("Client name or email")} aria-label={t("Client name or email")} />
           <button type="submit" className="btn-outline px-4" aria-label={t("Find")}>

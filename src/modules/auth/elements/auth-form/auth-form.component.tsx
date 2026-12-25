@@ -159,7 +159,7 @@ const AuthFormComponent: FC<Readonly<IProps>> = (props) => {
           {t("Continue with Clerk")}</Link>
       )}
       <p className="text-center text-sm text-muted">
-        {isSignUp ? t("Already have an account?") : t("No account yet?")}
+        {isSignUp ? t("Already have an account?") : t("No account yet?")}{" "}
         <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-brand">
           {isSignUp ? t("Sign in") : t("Sign up")}
         </Link>

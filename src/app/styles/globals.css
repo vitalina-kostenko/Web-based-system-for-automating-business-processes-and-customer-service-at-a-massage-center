@@ -6,14 +6,14 @@
   --bg: #f2f6f5;
   --surface: #ffffff;
   --fg: #1f2a28;
-  --muted: #627370;
+  --muted: #556562;
   --border: #dce6e3;
   --brand: #2f6f5e;
   --brand-hover: #25594b;
   --soft: #e5eeec;
   --accent: #c8743e;
   --danger: #b8433b;
-  --warn: #a8691a;
+  --warn: #8a5410;
 }
 
 .dark {
@@ -166,9 +166,6 @@ label:has(input[type="checkbox"], input[type="radio"]):active {
   }
 }
 
-details[open] > summary.btn-ghost {
-  background-color: var(--soft);
-}
 
 h1,
 h2.section-title {
@@ -324,12 +321,7 @@ input[type="radio"]:not(.sr-only):disabled {
 }
 
 main:has([data-band]) .page-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  display: none;
 }
 
 @keyframes stagger-in {
@@ -525,5 +517,39 @@ main:has([data-band]) .page-title {
   .print-card {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+}
+
+.sheet::backdrop {
+  background: rgb(12 28 24 / 0.5);
+}
+
+.sheet[open] {
+  animation: stagger-in 0.2s ease-out both;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+:is(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

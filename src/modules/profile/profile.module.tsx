@@ -5,6 +5,7 @@ import { ChangeEmailFormComponent } from "@/modules/profile/elements/change-emai
 import { DeleteAccountFormComponent } from "@/modules/profile/elements/delete-account-form";
 import { TwoFactorSettingsComponent } from "@/modules/profile/elements/two-factor-settings";
 import { ProfileTabsComponent } from "@/modules/profile/elements/profile-tabs";
+import { SignOutButtonComponent } from "@/features/auth/ui/sign-out-button";
 import { ROLE_LABELS } from "@/shared/constants/roles.constants";
 import { deletionBlock } from "@/shared/services/auth/account-deletion.service";
 import { requireUser } from "@/shared/services/auth/session.service";
@@ -93,6 +94,13 @@ const ProfileModule = async () => {
                   </div>
                   <a href="/api/me/export" className="btn-outline shrink-0">
                     <Download className="size-4" /> {t("Download")}</a>
+                </Card>
+                <Card as="section" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="font-semibold">{t("Sign out")}</h2>
+                    <p className="text-sm text-muted">{t("End the session on this device.")}</p>
+                  </div>
+                  <SignOutButtonComponent labelled className="shrink-0" />
                 </Card>
                 <DeleteAccountFormComponent disabledReason={deletionReason ?? undefined} />
               </div>

@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import { BookModule } from "@/modules/book";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("Book a massage");
 
 // interface
 interface IProps {

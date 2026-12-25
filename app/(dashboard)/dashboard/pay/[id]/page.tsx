@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import { PayModule } from "@/modules/pay";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("Payment");
 
 // interface
 interface IProps {
