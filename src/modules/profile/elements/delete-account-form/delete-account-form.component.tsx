@@ -45,7 +45,7 @@ const DeleteAccountFormComponent: FC<Readonly<IProps>> = (props) => {
           {t("We will delete your profile, quiz answers, notifications and reviews, and cancel upcoming bookings. Past visits stay in the centre's records without your name or email. This cannot be undone.")}</p>
       </div>
       {disabledReason ? (
-        <p className="text-sm text-muted">{t(disabledReason)}</p>
+        <p className="rounded-xl bg-surface p-3 text-sm font-medium">{t(disabledReason)}</p>
       ) : (
         <>
           <Field label={t("Password")} placeholder={t("Your password")} name="password" type="password" required autoComplete="current-password" />

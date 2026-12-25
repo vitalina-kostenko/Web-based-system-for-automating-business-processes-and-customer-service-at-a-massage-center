@@ -12,7 +12,7 @@
 - **Partner shop** with pickup at the center in the chosen city.
 - **Chat** with support and with a master (after a consultation or with a package); messages are encrypted. A round button in the corner opens a small chat on every dashboard page; the menu shows the number of unread messages.
 - **Telegram reminders** about a visit and about when it is time to book again, plus scheduled auto-booking.
-- **Reviews** after a completed visit, export of all personal data and account deletion.
+- **Reviews** after a completed visit, export of all personal data and account deletion. An account is not deleted while there is money or debt in the wallet, an upcoming paid visit, a package with unused sessions, a paid shop order or a payment in progress; the profile says what to finish first.
 
 ## Master
 - Today's schedule, "My sessions" and "My clients" limited to the master's own bookings.
@@ -25,7 +25,7 @@
 
 ## Center owner (administrator)
 - Calendar and all bookings, clients with a reliability rating.
-- Services, master schedules (master list with a detail panel), promo codes with usage analytics, shop and order pickup.
+- Services, master schedules (master list with a detail panel), promo codes with usage analytics (a cancelled booking gives the use back, a no-show does not), shop and order pickup.
 - Team: invitations for masters and support, bound to a specific email.
 - Revenue and workload analytics, activity log.
 

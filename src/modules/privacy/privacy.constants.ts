@@ -85,7 +85,7 @@ export const SECTIONS: ISection[] = [
     items: [
       "view and correct your data in your profile;",
       "download all your data as one file in your profile (the \"My data\" section);",
-      "delete your account in your profile (irreversible, the steps are described on the profile page);",
+      "delete your account in your profile (irreversible; first use up the wallet balance, paid visits and packages, the steps are described on the profile page);",
       "withdraw consent: disconnect Telegram, turn off reminders and auto-booking, delete quiz answers;",
       "object to processing or restrict it by writing to us;",
       "complain to the Ukrainian Parliament Commissioner for Human Rights (the ombudsman) or to a court.",

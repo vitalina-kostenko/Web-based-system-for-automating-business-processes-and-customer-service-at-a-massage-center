@@ -65,4 +65,10 @@ export const UK_PART4: Record<string, string> = {
   "No conversations yet. Support will help you choose a treatment and a master.": "Розмов ще немає. Підтримка допоможе обрати процедуру й майстра.",
   "The visit has already started. Contact the centre if something went wrong.": "Візит уже почався. Якщо щось пішло не так, зверніться до центру.",
   "The prepayment was not received, so the time is free again. You can book and pay once more.": "Передоплата не надійшла, тому час знову вільний. Ви можете записатися й оплатити ще раз.",
+  "There is money left in your wallet. Spend it or contact the centre, then the account can be deleted.": "У гаманці ще є гроші. Витратьте їх або зверніться до центру, і тоді акаунт можна буде видалити.",
+  "There is a debt in your wallet. Pay it off, then the account can be deleted.": "У гаманці є борг. Погасіть його, і тоді акаунт можна буде видалити.",
+  "You have an upcoming paid visit. Attend or cancel it, then the account can be deleted.": "У вас є оплачений майбутній візит. Відвідайте або скасуйте його, і тоді акаунт можна буде видалити.",
+  "You have a package with unused sessions. Use or cancel it, then the account can be deleted.": "У вас є пакет із невикористаними сеансами. Використайте або скасуйте його, і тоді акаунт можна буде видалити.",
+  "You have a paid shop order. Pick it up or cancel it, then the account can be deleted.": "У вас є оплачене замовлення з магазину. Заберіть або скасуйте його, і тоді акаунт можна буде видалити.",
+  "A payment is still being processed. Try again in an hour.": "Платіж ще обробляється. Спробуйте за годину.",
 };

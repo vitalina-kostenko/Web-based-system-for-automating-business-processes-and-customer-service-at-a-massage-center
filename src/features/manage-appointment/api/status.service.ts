@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { appointments, db } from "@/shared/models";
 import { cancellationOutcome, noShowOutcome, type AppointmentRow, type AppointmentStatus } from "@/entities/appointment";
+import { releasePromo } from "@/entities/promo";
 import { returnCredit } from "@/entities/package";
 import { addEntry, chargeWallet, lockWallet } from "@/entities/wallet";
 import { formatPrice } from "@/shared/utils/format.util";
@@ -32,6 +33,7 @@ export async function applyStatusChange(
       if (status === "cancelled") {
         const outcome = cancellationOutcome({ ...appointment, byOwner: options.byOwner, now });
         patch.cancelledAt = now;
+        await releasePromo(tx, appointment.promoCode);
         patch.lateCancel = outcome.lateCancel;
 
         if (outcome.refundToWallet > 0) {

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { computeReliability, isEditable, listAppointments } from "@/entities/appointment";
 import { notify } from "@/entities/notification";
 import type { PaymentRow } from "@/entities/payment";
+import { releasePromo } from "@/entities/promo";
 import { notifyWaitlist } from "@/entities/waitlist";
 import { lockWallet } from "@/entities/wallet";
 import { appointments, db } from "@/shared/models";
@@ -18,6 +19,7 @@ export async function cancelUnpaidPrepayment(payment: PaymentRow) {
     const { tier } = computeReliability(await listAppointments({ userId: payment.userId }, tx));
     if (tier !== "prepay") return null;
     await tx.update(appointments).set({ status: "cancelled", cancelledAt: new Date() }).where(eq(appointments.id, visit.id));
+    await releasePromo(tx, visit.promoCode);
     await audit({ id: payment.userId }, "appointment.status", { type: "appointment", id: visit.id }, { from: visit.status, to: "cancelled", note: "no prepayment" }, tx);
 
     return visit;

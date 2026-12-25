@@ -254,7 +254,7 @@ export const RU_PART1: Record<string, string> = {
   "You can at any time:": "Вы можете в любой момент:",
   "view and correct your data in your profile;": "просмотреть и исправить свои данные в профиле;",
   "download all your data as one file in your profile (the \"My data\" section);": "скачать все свои данные одним файлом в профиле (раздел «Мои данные»);",
-  "delete your account in your profile (irreversible, the steps are described on the profile page);": "удалить аккаунт в профиле (необратимо, шаги описаны на странице профиля);",
+  "delete your account in your profile (irreversible; first use up the wallet balance, paid visits and packages, the steps are described on the profile page);": "удалить аккаунт в профиле (необратимо; сначала используйте деньги из кошелька, оплаченные визиты и пакеты, шаги описаны на странице профиля);",
   "withdraw consent: disconnect Telegram, turn off reminders and auto-booking, delete quiz answers;": "отозвать согласие: отключить Telegram, выключить напоминания и автозапись, удалить ответы опроса;",
   "object to processing or restrict it by writing to us;": "возразить против обработки или ограничить её, написав нам;",
   "complain to the Ukrainian Parliament Commissioner for Human Rights (the ombudsman) or to a court.": "пожаловаться Уполномоченному Верховной Рады Украины по правам человека (омбудсману) или в суд.",
