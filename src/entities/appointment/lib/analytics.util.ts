@@ -1,3 +1,5 @@
+import { isAwayOn } from "@/entities/master";
+import { todayIso } from "@/shared/utils/calendar-grid.util";
 import type { IAppointmentView } from "@/entities/appointment/model/appointment.types";
 
 // interface
@@ -5,6 +7,7 @@ export interface IMasterShifts {
   id: string;
   name: string;
   schedule: { weekday: number; startMin: number; endMin: number }[];
+  timeOff?: { masterId: string; fromDate: string; toDate: string }[];
 }
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -33,7 +36,9 @@ export function masterUtilization(items: IAppointmentView[], masters: IMasterShi
     let capacity = 0;
 
     for (let offset = 0; offset < days; offset++) {
-      const weekday = new Date(now.getTime() - offset * DAY_MS).getDay();
+      const day = new Date(now.getTime() - offset * DAY_MS);
+      if (isAwayOn(master.timeOff ?? [], master.id, todayIso(day))) continue;
+      const weekday = day.getDay();
       const shift = master.schedule.find((row) => row.weekday === weekday);
       if (shift) capacity += shift.endMin - shift.startMin;
     }

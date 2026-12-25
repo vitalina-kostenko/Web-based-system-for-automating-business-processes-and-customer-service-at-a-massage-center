@@ -12,13 +12,14 @@ import { AUTH_COPY, type AuthVariant } from "@/modules/auth/auth.constants";
 interface IProps {
   variant: AuthVariant;
   inviteToken?: string;
+  referralCode?: string;
   token?: string;
   error?: string;
 }
 
 // module
 const AuthModule: FC<Readonly<IProps>> = async (props) => {
-  const { variant, inviteToken, token, error } = props;
+  const { variant, inviteToken, referralCode, token, error } = props;
   const t = await getT();
   const copy = AUTH_COPY[inviteToken ? "invite" : variant];
   const inviteEmail = inviteToken ? await findOpenInviteEmail(inviteToken) : null;
@@ -28,7 +29,7 @@ const AuthModule: FC<Readonly<IProps>> = async (props) => {
     <>
       <AuthCardComponent title={t(copy.title)} subtitle={t(copy.subtitle)}>
         {(variant === "sign-in" || variant === "sign-up") && (
-          <AuthFormComponent mode={variant} inviteToken={inviteToken} inviteEmail={inviteEmail ?? undefined} />
+          <AuthFormComponent mode={variant} referralCode={inviteToken ? undefined : referralCode} inviteToken={inviteToken} inviteEmail={inviteEmail ?? undefined} />
         )}
         {variant === "forgot-password" && <ForgotPasswordFormComponent />}
         {variant === "reset-password" && <ResetPasswordFormComponent token={token} invalid={Boolean(error)} />}

@@ -429,3 +429,37 @@ main:has([data-band]) .page-title {
     animation-delay: 0s;
   }
 }
+
+@media print {
+  body:has(.print-area) {
+    background: #fff;
+  }
+
+  body:has(.print-area) * {
+    visibility: hidden;
+    transform: none !important;
+    animation: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body:has(.print-area) :is(aside, header, nav, .print-hidden) {
+    display: none !important;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 15cm;
+  }
+
+  .print-card {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

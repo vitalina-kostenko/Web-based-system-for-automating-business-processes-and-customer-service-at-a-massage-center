@@ -12,17 +12,20 @@ import {
   type DbExecutor,
 } from "@/shared/models";
 import { hashInviteToken } from "@/shared/services/auth/invite-token.util";
+import { isMasterAway, listTimeOff } from "@/entities/master/api/time-off.queries";
 import type { WorkWindow } from "@/entities/master/model/master.types";
 
 export async function listMastersWithSchedule() {
-  const [masterRows, scheduleRows] = await Promise.all([
+  const [masterRows, scheduleRows, timeOff] = await Promise.all([
     db.select().from(masters).orderBy(asc(masters.name)),
     db.select().from(masterSchedules),
+    listTimeOff(),
   ]);
 
   return masterRows.map((master) => ({
     ...master,
     schedule: scheduleRows.filter((row) => row.masterId === master.id),
+    timeOff: timeOff.filter((row) => row.masterId === master.id),
   }));
 }
 
@@ -33,6 +36,8 @@ export async function getWorkWindow(masterId: string, date: string, executor: Db
     .select()
     .from(masterSchedules)
     .where(and(eq(masterSchedules.masterId, masterId), eq(masterSchedules.weekday, weekday)));
+
+  if (row && (await isMasterAway(masterId, date, executor))) return null;
 
   return row ? { startMin: row.startMin, endMin: row.endMin } : null;
 }

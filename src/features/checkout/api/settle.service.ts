@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { appointments, db } from "@/shared/models";
 import { finishPayment, isPaymentGenuine, reopenAsPaid, type PaymentOutcome, type PaymentRow } from "@/entities/payment";
+import { moveCertificate } from "@/entities/certificate";
 import { extendSupport } from "@/entities/chat";
 import { grantPackage } from "@/entities/package";
 import { moveOrder, releaseStock } from "@/entities/shop";
@@ -82,6 +83,8 @@ async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
       if (cancelled) await releaseStock(tx, payment.refId);
     }
 
+    if (payment.purpose === "certificate" && payment.refId && outcome !== "paid") await moveCertificate(tx, payment.refId, "cancelled");
+
     if (outcome !== "paid") return payment;
     await lockWallet(tx, payment.userId);
 
@@ -117,6 +120,10 @@ async function settleInTransaction(paymentId: string, outcome: PaymentOutcome) {
       if (!paid) {
         await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "refund", description: "Refund: order cancelled before the payment was completed" });
       }
+    }
+
+    if (payment.purpose === "certificate" && payment.refId && !(await moveCertificate(tx, payment.refId, "active"))) {
+      await addEntry(tx, { userId: payment.userId, amount: payment.amount, kind: "refund", description: "Refund: the certificate was cancelled before the payment was completed" });
     }
 
     if (payment.purpose === "package" && payment.refId) await grantPackage(tx, payment.userId, payment.refId);

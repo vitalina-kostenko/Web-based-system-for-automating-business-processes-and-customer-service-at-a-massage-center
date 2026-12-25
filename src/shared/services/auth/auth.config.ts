@@ -16,6 +16,7 @@ import { audit } from "@/shared/services/audit/audit.service";
 import * as schema from "@/shared/models/db.schema";
 import { DeletionRefused, eraseAccountData } from "@/shared/services/auth/account-deletion.service";
 import { hashInviteToken, normalizeEmail } from "@/shared/services/auth/invite-token.util";
+import { rememberReferral } from "@/shared/services/auth/referral-link.service";
 import { decideSignUpRole } from "@/shared/services/auth/sign-up-role.util";
 
 function readBody(context: unknown) {
@@ -25,6 +26,7 @@ function readBody(context: unknown) {
     accountType: body.accountType === "business" ? ("business" as const) : ("personal" as const),
     inviteToken: typeof body.inviteToken === "string" && body.inviteToken ? body.inviteToken : null,
     acceptTerms: body.acceptTerms === true,
+    referralCode: typeof body.referralCode === "string" ? body.referralCode.toUpperCase() : null,
   };
 }
 
@@ -136,8 +138,9 @@ export const auth = betterAuth({
           };
         },
         after: async (createdUser, context) => {
-          const { inviteToken } = readBody(context);
+          const { inviteToken, referralCode } = readBody(context);
           const role = (createdUser as { role?: string }).role;
+          if (role === "client") await rememberReferral(createdUser.id, referralCode);
           if (!inviteToken || (role !== "staff" && role !== "support")) return;
           const tokenHash = hashInviteToken(inviteToken);
 

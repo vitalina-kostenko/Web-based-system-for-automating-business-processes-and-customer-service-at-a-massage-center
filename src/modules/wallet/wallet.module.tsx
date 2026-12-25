@@ -4,6 +4,9 @@ import { listClientPackages } from "@/entities/package";
 import { getBalance, listTransactions } from "@/entities/wallet";
 import { CancelPackageButtonComponent } from "@/modules/wallet/elements/cancel-package";
 import { TopUpFormComponent } from "@/modules/wallet/elements/topup-form";
+import { getReferralCode, getReferralStats } from "@/entities/referral";
+import { InviteFriendComponent } from "@/modules/wallet/elements/invite-friend";
+import { appUrl } from "@/shared/services/notify/app-url.util";
 import { requireUser } from "@/shared/services/auth/session.service";
 import { cn } from "@/shared/utils/cn.util";
 import { formatDateTime, formatPrice } from "@/shared/utils/format.util";
@@ -18,10 +21,12 @@ const WalletModule = async () => {
   const locale = await getLocale();
   const user = await requireUser();
 
-  const [balance, transactions, packs] = await Promise.all([
+  const [balance, transactions, packs, code, referral] = await Promise.all([
     getBalance(user.id),
     listTransactions(user.id),
     listClientPackages(user.id),
+    getReferralCode(user.id),
+    getReferralStats(user.id),
   ]);
 
   // return
@@ -39,6 +44,7 @@ const WalletModule = async () => {
             </div>
           </Card>
           <TopUpFormComponent />
+          {code && <InviteFriendComponent link={`${appUrl()}/sign-up?ref=${code}`} invited={referral.invited} rewarded={referral.rewarded} />}
         </div>
         <div className="space-y-6">
           <section className="space-y-3">

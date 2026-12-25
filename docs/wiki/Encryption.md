@@ -9,6 +9,9 @@ Calma encrypts personal data at the application level, before it reaches the dat
 | Phone number | `user.phone` | `user.phone` |
 | Booking notes (wishes, health notes) | `appointments.notes` | `appointment.notes` |
 | Chat messages | `messages.body` | `message.body` |
+| Master notes after a visit | `visit_notes.work`, `attention`, `advice` | `visit.note` |
+| Gift certificate code | `gift_certificates.code` (search goes by the SHA-256 hash) | `certificate.code` |
+| Gift certificate name and wish | `gift_certificates.recipient`, `message` | `certificate.text` |
 
 Other secrets are protected by the libraries that own them: passwords are hashed with scrypt (Better Auth), the 2FA secret is encrypted by the `twoFactor` plugin, staff invite tokens are stored as SHA-256 hashes, and database backups are encrypted with AES-256 (see [Backups](Backups)).
 
