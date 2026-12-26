@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FC } from "react";
+import { useEffect, useRef, useState, useTransition, type FC } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/shared/utils/format.util";
@@ -12,11 +12,13 @@ import { WaitlistButtonComponent } from "@/modules/book/elements/waitlist-button
 import { setCityAction } from "@/features/select-city";
 import PromoInputComponent, { } from "@/modules/book/elements/promo-input/promo-input.component";
 import BookingSummaryComponent, { } from "@/modules/book/elements/booking-summary/booking-summary.component";
+import { BookingBarComponent } from "@/modules/book/elements/booking-bar";
+import { ChosenOptionComponent } from "@/modules/book/elements/chosen-option";
 import OptionListComponent, { } from "@/modules/book/elements/option-list/option-list.component";
 import SlotGridComponent, { } from "@/modules/book/elements/slot-grid/slot-grid.component";
 import { todayIso } from "@/shared/utils/calendar-grid.util";
 import { useT, useLocale, LOCALE_TAGS } from "@/shared/i18n";
-import { METHOD_TITLES } from "@/modules/book/elements/booking-form/booking-form.constants";
+import { METHOD_TITLES, STEP_ACTIONS } from "@/modules/book/elements/booking-form/booking-form.constants";
 import { Select, Card } from "@/shared/ui";
 
 // interface
@@ -76,6 +78,11 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
   const [promoError, setPromoError] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState<"service" | "master" | null>(null);
+  const masterStep = useRef<HTMLElement>(null);
+  const timeStep = useRef<HTMLElement>(null);
+  const summaryStep = useRef<HTMLElement>(null);
+  const dayList = useRef<HTMLDivElement>(null);
   const service = services.find((s) => s.id === serviceId);
   const cityMasters = (masters[serviceId] ?? []).filter((m) => !city || !cities.length || m.locationId === city);
   const master = cityMasters.find((m) => m.id === masterId);
@@ -86,6 +93,20 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
   const options = paymentOptions({ price, walletBalance, packageCredits: packageCredits[serviceId] ?? 0, tier });
   const chosen = options.find((o) => o.method === method);
   const effectiveMethod = chosen?.available ? method : options.find((o) => o.available)?.method ?? "onsite";
+
+  const showServices = !service || editing === "service";
+  const showMasters = !master || editing === "master";
+
+  const describeService = (item: IProps["services"][number]) =>
+    t("{durationMin} min · {v2} · {v3}", { durationMin: item.durationMin, v2: formatPrice(item.price), v3: item.rating ? `★ ${item.rating.toFixed(1)}` : t("☆ no ratings yet") });
+
+  const describeMaster = (item: (typeof cityMasters)[number]) => t("{specialty} · {v2}", { specialty: t(item.specialty), v2: item.rating ? `★ ${item.rating}` : t("☆ no ratings yet") });
+  const nextStep = !master ? "master" : !slot ? "time" : "summary";
+
+  function goTo(name: "master" | "time" | "summary") {
+    const step = { master: masterStep, time: timeStep, summary: summaryStep }[name];
+    requestAnimationFrame(() => requestAnimationFrame(() => step.current?.scrollIntoView({ block: "start" })));
+  }
 
   useEffect(() => {
     if (!serviceId || !masterId) return;
@@ -123,6 +144,12 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
       active = false;
     };
   }, [serviceId, masterId, date]);
+
+  useEffect(() => {
+    const list = dayList.current;
+    const chosenDay = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (list && chosenDay) list.scrollLeft = chosenDay.offsetLeft - (list.clientWidth - chosenDay.offsetWidth) / 2;
+  }, [daysKey, date]);
 
   function applyPromo() {
     setPromoError("");
@@ -190,6 +217,9 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
               </Link>
             </p>
           )}
+          {service && !showServices ? (
+            <ChosenOptionComponent title={service.name} hint={describeService(service)} onEdit={() => setEditing("service")} />
+          ) : (
           <OptionListComponent
             value={serviceId}
             onChange={(id) => {
@@ -198,34 +228,43 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
               setMasterId(initialMasterId && (masters[id] ?? []).some((m) => m.id === initialMasterId) ? initialMasterId : "");
               setSlots([]);
               setSlot("");
+              setEditing(null);
+              goTo("master");
             }}
             options={visibleServices.map((s) => ({
               id: s.id,
               title: t(s.name),
-              hint: t("{durationMin} min · {v2} · {v3}", { durationMin: s.durationMin, v2: formatPrice(s.price), v3: s.rating ? `★ ${s.rating.toFixed(1)}` : t("☆ no ratings yet") }),
+              hint: describeService(s),
             }))}
           />
+          )}
         </Card>
         {serviceId && (
-          <Card as="section" className="space-y-3">
+          <Card as="section" ref={masterStep} className="scroll-mt-20 space-y-3">
             <h2 className="font-semibold">{t("2. Master")}</h2>
+            {master && !showMasters ? (
+              <ChosenOptionComponent title={master.name} hint={describeMaster(master)} onEdit={() => setEditing("master")} />
+            ) : (
             <OptionListComponent
               value={masterId}
               onChange={(id) => {
                 setMasterId(id);
                 setSlot("");
                 setSlots([]);
+                setEditing(null);
+                goTo("time");
               }}
-              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: t("{specialty} · {v2}", { specialty: t(m.specialty), v2: m.rating ? `★ ${m.rating}` : t("☆ no ratings yet") }) }))}
+              options={cityMasters.map((m) => ({ id: m.id, title: m.name, hint: describeMaster(m) }))}
             />
+            )}
           </Card>
         )}
         {masterId && (
-          <Card as="section" className="space-y-3">
+          <Card as="section" ref={timeStep} className="scroll-mt-20 space-y-3">
             <h2 className="font-semibold">{t("3. Date and time")}</h2>
             {daysKey === `${serviceId}|${masterId}` ? (
               days.some((d) => d.free > 0) ? (
-                <div className="flex gap-2 overflow-x-auto pb-1">
+                <div ref={dayList} className="relative flex gap-2 overflow-x-auto pb-1">
                   {days.map((d) => {
                     const day = new Date(`${d.date}T12:00:00`);
 
@@ -233,6 +272,7 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
                       <button
                         key={d.date}
                         type="button"
+                        aria-pressed={date === d.date}
                         disabled={d.free === 0}
                         onClick={() => {
                           setDate(d.date);
@@ -272,7 +312,7 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
           </Card>
         )}
       </div>
-      <BookingSummaryComponent service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={service ? (effectiveMethod === "package" ? 0 : price) : undefined}>
+      <BookingSummaryComponent rootRef={summaryStep} service={service} masterName={master?.name} slot={slot} discountPercent={discountPercent} finalPrice={service ? (effectiveMethod === "package" ? 0 : price) : undefined}>
         {serviceId && (
           <PromoInputComponent
             code={promo}
@@ -324,6 +364,7 @@ const BookingFormComponent: FC<Readonly<IProps>> = (props) => {
           {effectiveMethod === "card" && price > 0 ? t("Book and pay") : t("Book now")}
         </button>
       </BookingSummaryComponent>
+      {service && <BookingBarComponent price={effectiveMethod === "package" ? 0 : price} title={service.name} action={STEP_ACTIONS[nextStep]} summary={summaryStep} onAction={() => goTo(nextStep)} />}
     </div>
   );
 };

@@ -1,25 +1,27 @@
 import type { ReactNode, FC } from "react";
-import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "@/shared/ui";
-import { SITE_CONFIG } from "@/shared/constants/site.constants";
+import { ConfirmDialog, Toaster } from "@/shared/ui";
 
 // interface
 interface IProps { children: ReactNode }
 
 // component
-const ProvidersComponent: FC<Readonly<IProps>> = (props) => {
+const ProvidersComponent: FC<Readonly<IProps>> = async (props) => {
   const { children } = props;
 
   const content = (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       {children}
       <Toaster />
+      <ConfirmDialog />
     </ThemeProvider>
   );
 
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return content;
+  const { ClerkProvider } = await import("@clerk/nextjs");
+
   // return
-  return SITE_CONFIG.isClerkEnabled ? <ClerkProvider>{content}</ClerkProvider> : content;
+  return <ClerkProvider>{content}</ClerkProvider>;
 };
 
 export default ProvidersComponent;

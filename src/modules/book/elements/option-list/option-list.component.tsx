@@ -25,6 +25,7 @@ const OptionListComponent: FC<Readonly<IProps>> = (props) => {
         <button
           key={option.id}
           type="button"
+          aria-pressed={value === option.id}
           onClick={() => onChange(option.id)}
           className={cn(
             "rounded-xl border p-3 text-left transition",

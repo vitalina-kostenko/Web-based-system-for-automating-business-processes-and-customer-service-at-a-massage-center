@@ -16,7 +16,8 @@ import {
   visitText,
 } from "@/entities/telegram";
 import { escapeHtml, sendTelegram, type ISendOptions, type Sender } from "@/shared/services/telegram/telegram.service";
-import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS, makeT } from "@/shared/i18n";
+import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/shared/i18n";
+import { makeT } from "@/shared/i18n/translate.util";
 import { SITE_CONFIG } from "@/shared/constants/site.constants";
 import { runAutoBooking } from "@/features/reminders/api/auto-booking.service";
 

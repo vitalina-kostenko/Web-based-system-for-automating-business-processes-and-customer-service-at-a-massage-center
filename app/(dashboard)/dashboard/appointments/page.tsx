@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import { AppointmentsModule } from "@/modules/appointments";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("My bookings");
 
 // interface
 interface IProps {

@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import Image from "next/image";
 import { productPhoto } from "@/entities/shop/lib/product-photos.constants";
 import type { ProductCategory } from "@/entities/shop/lib/shop.util";
 import { cn } from "@/shared/utils/cn.util";
@@ -16,7 +17,7 @@ const ProductVisualComponent: FC<Readonly<IProps>> = (props) => {
 
   // return
   if (photo) {
-    return <img src={photo} alt="" loading="lazy" className={cn("rounded-xl bg-soft object-cover", className)} />;
+    return <Image src={photo} alt="" width={320} height={320} sizes="(min-width: 640px) 320px, 100vw" className={cn("rounded-xl bg-soft object-cover", className)} />;
   }
 
   return (

@@ -20,3 +20,7 @@ export function stockPortraitPath(id: string, fullName: string) {
 
   return `/photos/masters/${female ? "f" : "m"}${(hash % count) + 1}.jpg`;
 }
+
+export function masterPhotoSrc(master: { id: string; name: string; hasPhoto: boolean }) {
+  return master.hasPhoto ? `/api/masters/${master.id}/photo` : stockPortraitPath(master.id, master.name);
+}

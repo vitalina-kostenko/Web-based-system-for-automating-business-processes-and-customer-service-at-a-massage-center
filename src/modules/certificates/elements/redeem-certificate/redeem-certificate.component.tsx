@@ -54,7 +54,7 @@ const RedeemCertificateComponent = () => {
       {amount > 0 && (
         <p className="w-full rounded-xl bg-brand/10 p-3 text-sm text-brand" role="status">
           {t("{amount} ₴ added to your wallet.", { amount })}{" "}
-          <Link href="/dashboard/book" className="font-medium underline">{t("Book a massage")}</Link>
+          <Link href="/dashboard/book" className="font-medium underline hover:no-underline">{t("Book a massage")}</Link>
         </p>
       )}
     </Card>

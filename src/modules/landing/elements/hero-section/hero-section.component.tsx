@@ -89,30 +89,28 @@ const HeroSectionComponent: FC<Readonly<IProps>> = async (props) => {
           <PhotoTileComponent
             name="hero-2.jpg"
             alt={t("Shoulder massage")}
-            priority
             className="mt-10 min-h-[11rem] !rounded-3xl"
           />
           <PhotoTileComponent
             name="hero-3.jpg"
             alt={t("Massage oil")}
-            priority
             className="min-h-[11rem] !rounded-b-[999px] !rounded-t-3xl"
           />
           {rating !== null && (
-            <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-fg shadow-lg sm:-left-10">
+            <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-[#1f2d2a] shadow-lg sm:-left-10">
               <span className="flex size-10 items-center justify-center rounded-full bg-[#fbeedd]">
-                <Star className="size-5 fill-warn text-warn" />
+                <Star className="size-5 fill-[#c27c1e] text-[#c27c1e]" />
               </span>
               <span>
                 <span className="block text-lg font-semibold leading-none">
                   {rating.toFixed(1)} {t("out of 5")}</span>
-                <span className="text-xs text-muted">
+                <span className="text-xs text-[#556562]">
                   {reviewsTotal} {t("client reviews")}</span>
               </span>
             </div>
           )}
-          <div className="float-slower absolute -right-2 top-4 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-medium text-fg shadow-lg">
-            <CalendarCheck className="size-4 text-brand" /> {t("Booking without calls")}</div>
+          <div className="float-slower absolute -right-2 top-4 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-medium text-[#1f2d2a] shadow-lg">
+            <CalendarCheck className="size-4 text-[#2f705c]" /> {t("Booking without calls")}</div>
         </div>
       </div>
     </section>

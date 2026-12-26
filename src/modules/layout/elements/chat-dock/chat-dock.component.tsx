@@ -8,6 +8,7 @@ import { openSupportChatAction } from "@/features/chat/api/chat.actions";
 import type { IDockConversation } from "@/modules/layout/elements/chat-dock/chat-dock.types";
 import { DockConversationComponent } from "@/modules/layout/elements/dock-conversation";
 import { DockListComponent } from "@/modules/layout/elements/dock-list";
+import { cn } from "@/shared/utils/cn.util";
 import { useT } from "@/shared/i18n";
 import { CountBadge } from "@/shared/ui";
 
@@ -52,10 +53,10 @@ const ChatDockComponent: FC<Readonly<IProps>> = (props) => {
   if (!open) {
     // return
     return (
-      <div className="fixed right-4 bottom-24 z-20 flex max-w-[calc(100vw-2rem)] items-end gap-3 md:right-6 md:bottom-6">
+      <div className={cn("fixed right-4 z-20 flex max-w-[calc(100vw-2rem)] items-end gap-3 md:right-6", pathname === "/dashboard/book" ? "bottom-36 md:bottom-20 lg:bottom-6" : "bottom-24 md:bottom-6")}>
         {fresh && seen !== freshKey && (
           <div className="dock-in relative w-64 rounded-2xl rounded-br-sm border border-border bg-surface shadow-lg">
-            <button type="button" className="block w-full p-3 pr-9 text-left" onClick={() => openConversation(fresh.id)}>
+            <button type="button" className="block w-full rounded-2xl p-3 pr-9 text-left transition-colors hover:bg-soft" onClick={() => openConversation(fresh.id)}>
               <span className="block truncate text-sm font-semibold">{t(fresh.title)}</span>
               <span className="line-clamp-2 text-sm text-muted">{fresh.preview}</span>
             </button>

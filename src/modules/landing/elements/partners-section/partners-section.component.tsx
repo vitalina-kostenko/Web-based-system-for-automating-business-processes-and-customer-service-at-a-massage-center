@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { CATEGORY_LABELS, type ProductCategory } from "@/entities/shop/client";
 import { ProductVisualComponent } from "@/entities/shop/ui/product-visual";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getLocalePath, getT } from "@/shared/i18n/get-t.server";
 
 // interface
 interface IProps {
@@ -20,6 +20,7 @@ interface IProps {
 const PartnersSectionComponent: FC<Readonly<IProps>> = async (props) => {
   const { partners, products } = props;
   const t = await getT();
+  const to = await getLocalePath();
   if (!partners.length && !products.length) return null;
 
   // return
@@ -46,7 +47,7 @@ const PartnersSectionComponent: FC<Readonly<IProps>> = async (props) => {
               <p className="mt-1 text-sm text-muted">{t(p.description)}</p>
             </div>
           ))}
-          <Link href="/partners" className="btn-primary">
+          <Link href={to("/partners")} className="btn-primary">
             {t("Full list")}{" "}<ArrowRight className="size-4" />
           </Link>
         </div>

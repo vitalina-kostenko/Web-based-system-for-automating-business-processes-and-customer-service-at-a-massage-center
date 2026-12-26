@@ -43,7 +43,7 @@ const PageBandComponent: FC<Readonly<IProps>> = (props) => {
           <Icon className="size-6" />
         </span>
         <div>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-white/80">
             {t(NAV_GROUP_LABELS[item.group])} · <span className="capitalize">{formatLongDate(new Date(), LOCALE_TAGS[locale])}</span>
           </p>
           <h1 className="font-display text-3xl font-semibold tracking-tight">

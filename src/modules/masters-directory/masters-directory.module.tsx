@@ -6,9 +6,10 @@ import { listLocations } from "@/entities/location";
 import { getMasterRatings } from "@/entities/review";
 import { PAIN_FOCUS_LABELS, PAIN_FOCUS_OPTIONS, type PainFocus } from "@/shared/constants/wellness.constants";
 import { cn } from "@/shared/utils/cn.util";
-import { getT } from "@/shared/i18n/get-t.server";
+import { getLocalePath, getT } from "@/shared/i18n/get-t.server";
 import { formatYears } from "@/shared/utils/format.util";
 import { EmptyStateComponent } from "@/shared/components/empty-state";
+import { MasterPhotoComponent } from "@/shared/components/master-photo";
 import { Card, PageTitle } from "@/shared/ui";
 import { PAGE } from "@/modules/masters-directory/masters-directory.constants";
 
@@ -18,8 +19,9 @@ interface IProps { city?: string; focus?: string; page?: string; embedded?: bool
 // module
 const MastersDirectoryModule: FC<Readonly<IProps>> = async (props) => {
   const { city, focus, page, embedded } = props;
-  const base = embedded ? "/dashboard/masters" : "/masters";
   const t = await getT();
+  const to = await getLocalePath();
+  const base = embedded ? "/dashboard/masters" : to("/masters");
   const locations = await listLocations();
   const location = locations.find((l) => l.id === city);
   const focusKey = PAIN_FOCUS_OPTIONS.includes(focus as PainFocus) ? (focus as PainFocus) : undefined;
@@ -41,10 +43,12 @@ const MastersDirectoryModule: FC<Readonly<IProps>> = async (props) => {
     return q ? `${base}?${q}` : base;
   };
 
+  const Root = embedded ? "div" : "main";
+
   // return
   return (
     <>
-      <main className={embedded ? "w-full space-y-6" : "mx-auto max-w-6xl space-y-6 px-4 py-10"}>
+      <Root id={embedded ? undefined : "content"} className={embedded ? "w-full space-y-6" : "mx-auto max-w-6xl space-y-6 px-4 py-10"}>
         <div className="space-y-2">
           <PageTitle>{embedded ? t("All masters") : t("Our masters")}</PageTitle>
           <p className="text-muted">
@@ -77,8 +81,8 @@ const MastersDirectoryModule: FC<Readonly<IProps>> = async (props) => {
 
               return (
                 <li key={m.id}>
-                  <Card as={Link} className="flex h-full gap-4 transition hover:-translate-y-0.5 hover:shadow-md" href={`/masters/${m.id}`}>
-                    <img src={`/api/masters/${m.id}/photo`} alt="" className="size-20 shrink-0 rounded-2xl object-cover" loading="lazy" />
+                  <Card as={Link} className="flex h-full gap-4 transition hover:-translate-y-0.5 hover:shadow-md" href={to(`/masters/${m.id}`)}>
+                    <MasterPhotoComponent master={m} alt="" width={80} height={80} className="size-20 shrink-0 rounded-2xl" />
                     <span className="min-w-0 space-y-1">
                       <span className="block font-semibold">{t(m.name)}</span>
                       <span className="block text-sm text-muted">{t(m.specialty)}</span>
@@ -112,13 +116,13 @@ const MastersDirectoryModule: FC<Readonly<IProps>> = async (props) => {
         {pages > 1 && (
           <nav className="flex justify-center gap-1" aria-label={t("Pages")}>
             {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-              <Link key={n} href={link({ page: n })} className={cn("chip-link min-w-9 justify-center", n === pageNo && "chip-active")}>
+              <Link key={n} href={link({ page: n })} aria-current={n === pageNo ? "page" : undefined} className={cn("chip-link min-w-9 justify-center", n === pageNo && "chip-active")}>
                 {n}
               </Link>
             ))}
           </nav>
         )}
-      </main>
+      </Root>
     </>
   );
 };

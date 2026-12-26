@@ -43,7 +43,7 @@ const RateClientFormComponent: FC<Readonly<IProps>> = (props) => {
           <span>{t(label)}</span>
           <span className="flex gap-0.5">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" aria-label={`${label}: ${n}`} onClick={() => setScores((s) => ({ ...s, [key]: n }))}>
+              <button key={n} type="button" className="transition-transform hover:scale-115" aria-label={`${label}: ${n}`} onClick={() => setScores((s) => ({ ...s, [key]: n }))}>
                 <Star className={cn("size-5", n <= scores[key] ? "fill-warn text-warn" : "text-border")} />
               </button>
             ))}

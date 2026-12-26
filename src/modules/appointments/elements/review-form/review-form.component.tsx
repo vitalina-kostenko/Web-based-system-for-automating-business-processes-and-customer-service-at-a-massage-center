@@ -52,7 +52,7 @@ const ReviewFormComponent: FC<Readonly<IProps>> = (props) => {
       <p className="text-sm font-medium">{t("Rate your visit")}</p>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((value) => (
-          <button key={value} type="button" aria-label={`${value}`} onClick={() => setRating(value)}>
+          <button key={value} type="button" className="transition-transform hover:scale-115" aria-label={`${value}`} onClick={() => setRating(value)}>
             <Star className={cn("size-6", value <= rating ? "fill-warn text-warn" : "text-muted")} />
           </button>
         ))}

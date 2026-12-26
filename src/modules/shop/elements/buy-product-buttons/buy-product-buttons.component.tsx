@@ -27,11 +27,11 @@ const BuyProductButtonsComponent: FC<Readonly<IProps>> = (props) => {
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center rounded-full border border-border">
-          <button className="p-2 disabled:opacity-40" aria-label={t("Less")} disabled={quantity <= 1} onClick={() => setQuantity((q) => q - 1)}>
+          <button className="rounded-full p-2 transition-colors hover:bg-soft disabled:opacity-40" aria-label={t("Less")} disabled={quantity <= 1} onClick={() => setQuantity((q) => q - 1)}>
             <Minus className="size-3.5" />
           </button>
           <span className="w-6 text-center text-sm tabular-nums">{quantity}</span>
-          <button className="p-2 disabled:opacity-40" aria-label={t("More")} disabled={quantity >= max} onClick={() => setQuantity((q) => q + 1)}>
+          <button className="rounded-full p-2 transition-colors hover:bg-soft disabled:opacity-40" aria-label={t("More")} disabled={quantity >= max} onClick={() => setQuantity((q) => q + 1)}>
             <Plus className="size-3.5" />
           </button>
         </div>

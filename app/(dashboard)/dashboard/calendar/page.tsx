@@ -1,5 +1,8 @@
 import type { FC } from "react";
 import { CalendarModule } from "@/modules/calendar";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("Calendar");
 
 // interface
 interface IProps {

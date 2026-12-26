@@ -78,7 +78,7 @@ const ShopModule: FC<Readonly<IProps>> = async (props) => {
         </Card>
       )}
 
-      <nav className="flex flex-wrap gap-2">
+      <nav aria-label={t("Product categories")} className="flex flex-wrap gap-2">
         <Link href="/dashboard/shop" className={cn("chip-link", !active && "chip-active")}>
           {t("Everything")}</Link>
         {categories.map((c) => (

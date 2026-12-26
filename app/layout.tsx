@@ -4,6 +4,7 @@ import type { ReactNode, FC } from "react";
 import ProvidersComponent, { } from "@/app/providers/providers.component";
 import { I18nProviderComponent } from "@/shared/i18n/i18n-provider";
 import { getLocale, getT } from "@/shared/i18n/get-t.server";
+import { siteUrl } from "@/shared/services/seo/site-url.util";
 import "@/app/styles/globals.css";
 
 const body = Manrope({ variable: "--font-body", subsets: ["latin", "cyrillic"] });
@@ -15,7 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
 
   return {
-    title: t("Calma - massage centre"),
+    metadataBase: new URL(siteUrl()),
+    applicationName: "Calma",
+    formatDetection: { telephone: false },
+    title: { default: t("Calma - massage centre"), template: "%s · Calma" },
     description: t("Online booking and management for a massage centre"),
     appleWebApp: { capable: true, title: "Calma", statusBarStyle: "default" },
   };

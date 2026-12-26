@@ -24,6 +24,7 @@ const PackagesModule = async () => {
         </div>
         <p className="text-sm text-muted">{t("In your wallet:")}{" "}{formatPrice(balance)}</p>
       </div>
+      <h2 className="sr-only">{t("Choose a package")}</h2>
       <div className="grid gap-6 pt-3 md:grid-cols-2 xl:grid-cols-3">
         {packages.map((pkg) => (
           <PackageCardComponent key={pkg.id} pkg={pkg} walletBalance={balance} />

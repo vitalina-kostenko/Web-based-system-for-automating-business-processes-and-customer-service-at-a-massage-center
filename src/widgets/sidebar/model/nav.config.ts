@@ -254,3 +254,21 @@ export const NAV_ITEMS: INavItem[] = [
 export function navFor(role: Role) {
   return NAV_ITEMS.filter((item) => item.roles.includes(role));
 }
+
+const MOBILE_MAIN: Record<Role, string[]> = {
+  client: ["/dashboard", "/dashboard/book", "/dashboard/appointments", MESSAGES_PATH],
+  staff: ["/dashboard", "/dashboard/staff/appointments", "/dashboard/staff/clients", MESSAGES_PATH],
+  support: ["/dashboard", MESSAGES_PATH, "/dashboard/profile"],
+  admin: ["/dashboard", "/dashboard/admin/calendar", "/dashboard/admin/appointments", "/dashboard/admin/clients"],
+};
+
+export function mobileNavFor(role: Role) {
+  const items = navFor(role);
+  const main = MOBILE_MAIN[role].map((href) => items.find((item) => item.href === href)).filter((item): item is INavItem => Boolean(item));
+
+  return { main, more: items.filter((item) => !main.includes(item)) };
+}
+
+export function isActivePath(pathname: string, href: string) {
+  return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+}

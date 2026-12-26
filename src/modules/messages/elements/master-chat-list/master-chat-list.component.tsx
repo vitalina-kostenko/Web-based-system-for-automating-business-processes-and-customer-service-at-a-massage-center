@@ -22,7 +22,7 @@ const MasterChatListComponent: FC<Readonly<IProps>> = async (props) => {
       {masters.length === 0 && (
         <EmptyStateComponent>
           {t("Chat with a master will appear after your first visit. Start with the")}{" "}
-          <Link href="/dashboard/onboarding" className="text-brand">
+          <Link href="/dashboard/onboarding" className="text-brand underline underline-offset-2">
             {t("massage quiz")}
           </Link>
           .

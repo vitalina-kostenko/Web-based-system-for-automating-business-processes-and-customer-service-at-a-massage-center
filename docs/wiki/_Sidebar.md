@@ -13,6 +13,7 @@
 - [Telegram Bot](Telegram-Bot)
 - [Notifications and Email](Notifications-and-Email)
 - [Languages](Languages)
+- [SEO and Speed](SEO-and-Speed)
 - [Setup and Deployment](Setup-and-Deployment)
 - [Testing and Quality](Testing-and-Quality)
 - [Backups](Backups)

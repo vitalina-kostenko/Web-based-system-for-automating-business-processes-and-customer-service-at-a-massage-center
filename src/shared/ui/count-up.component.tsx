@@ -10,7 +10,7 @@ type CountUpProps = { to: number; suffix?: string; durationMs?: number };
 export function CountUp({ to, suffix = "", durationMs = 1200 }: CountUpProps) {
   const t = useT();
   const ref = useRef<HTMLSpanElement>(null);
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(to);
 
   // hook
   useEffect(() => {

@@ -1,6 +1,9 @@
 import type { FC } from "react";
 import { AppointmentsModule } from "@/modules/appointments";
 import { readFilters, type SearchParams } from "@/shared/utils/filters.util";
+import { titled } from "@/shared/i18n/page-title.server";
+
+export const generateMetadata = titled("All bookings");
 
 // interface
 interface IProps { searchParams: Promise<SearchParams> }

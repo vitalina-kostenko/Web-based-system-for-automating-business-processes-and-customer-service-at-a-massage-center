@@ -1,15 +1,10 @@
-import { listActiveMasters, listMasterDirectory } from "@/entities/master";
-import {
-  getMasterRatings,
-  getServiceRatings,
-  listLatestReviews,
-  summarizeRatings,
-} from "@/entities/review";
-import { listPackages } from "@/entities/package";
-import { Reveal } from "@/shared/ui";
+import { summarizeRatings } from "@/entities/review";
+import { loadLanding } from "@/modules/landing/landing.service";
+import { getT } from "@/shared/i18n/get-t.server";
+import { siteUrl } from "@/shared/services/seo/site-url.util";
+import { siteSchema } from "@/shared/services/seo/structured-data.util";
+import { JsonLd, Reveal } from "@/shared/ui";
 import { ServiceCatalogComponent } from "@/entities/service/ui/service-catalog";
-import { listServices } from "@/entities/service";
-import { listPartners, listProducts } from "@/entities/shop";
 import { CtaSectionComponent } from "@/modules/landing/elements/cta-section";
 import { FaqSectionComponent } from "@/modules/landing/elements/faq-section";
 import { FeaturesSectionComponent } from "@/modules/landing/elements/features-section";
@@ -24,25 +19,8 @@ import { StepsSectionComponent } from "@/modules/landing/elements/steps-section"
 
 // module
 const LandingModule = async () => {
-  const [
-    services,
-    masters,
-    ratings,
-    reviews,
-    packages,
-    serviceRatings,
-    partners,
-    usedProducts,
-  ] = await Promise.all([
-    listServices(),
-    listActiveMasters(),
-    getMasterRatings(),
-    listLatestReviews(8),
-    listPackages(),
-    getServiceRatings(),
-    listPartners({ officialOnly: true }),
-    listProducts({ usedOnly: true }),
-  ]);
+  const t = await getT();
+  const { services, directory, ratings, reviews, packages, serviceRatings, partners, usedProducts } = await loadLanding();
 
   const ratedServices = services.map((s) => ({
     ...s,
@@ -57,7 +35,6 @@ const LandingModule = async () => {
     featured.length >= 3 ? [featured[1], featured[0], featured[2]] : featured;
 
   const summary = summarizeRatings(ratings.values());
-  const directory = await listMasterDirectory();
 
   const cityNames = [
     ...new Set(directory.map((m) => m.city).filter(Boolean)),
@@ -96,11 +73,12 @@ const LandingModule = async () => {
 
   // return
   return (
-    <main>
+    <main id="content">
+      <JsonLd data={siteSchema(siteUrl(), t("Choose a massage, a master and a free time in a minute. Prices, contraindications, session packages and visit reminders in one place."))} />
       <HeroSectionComponent
         rating={summary.average}
         reviewsTotal={summary.total}
-        mastersTotal={masters.length}
+        mastersTotal={directory.length}
         servicesTotal={services.length}
       />
       {revealed.map((section) => (

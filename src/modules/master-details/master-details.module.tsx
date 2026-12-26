@@ -9,8 +9,11 @@ import { PAIN_FOCUS_LABELS, type PainFocus } from "@/shared/constants/wellness.c
 import { formatPrice, formatYears } from "@/shared/utils/format.util";
 import { FIRST_VISIT_STEPS, dayChip } from "@/modules/master-details/master-details.constants";
 import { LOCALE_TAGS } from "@/shared/i18n";
-import { getLocale, getT } from "@/shared/i18n/get-t.server";
-import { Card } from "@/shared/ui";
+import { getLocale, getLocalePath, getT } from "@/shared/i18n/get-t.server";
+import { MasterPhotoComponent } from "@/shared/components/master-photo";
+import { breadcrumbSchema } from "@/shared/services/seo/structured-data.util";
+import { siteUrl } from "@/shared/services/seo/site-url.util";
+import { Card, JsonLd } from "@/shared/ui";
 
 // interface
 interface IProps { id: string }
@@ -20,6 +23,7 @@ const MasterDetailsModule: FC<Readonly<IProps>> = async (props) => {
   const { id } = props;
   const t = await getT();
   const locale = await getLocale();
+  const to = await getLocalePath();
   const [master, ratings, reviewList] = await Promise.all([getMasterProfile(id), getMasterRatings(), listMasterReviews(id)]);
   if (!master || !master.active) notFound();
   const rating = ratings.get(id);
@@ -42,12 +46,19 @@ const MasterDetailsModule: FC<Readonly<IProps>> = async (props) => {
   // return
   return (
     <>
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-10">
-        <Link href="/masters" className="text-sm text-brand">
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Calma", url: `${siteUrl()}${to("/")}` },
+          { name: t("Massage masters"), url: `${siteUrl()}${to("/masters")}` },
+          { name: t(master.name), url: `${siteUrl()}${to(`/masters/${id}`)}` },
+        ])}
+      />
+      <main id="content" className="mx-auto max-w-6xl space-y-8 px-4 py-10">
+        <Link href={to("/masters")} className="text-sm text-brand">
           {t("← All masters")}</Link>
         <section className="grid gap-8 lg:grid-cols-[360px_1fr]">
           <div className="space-y-4">
-            <img src={`/api/masters/${id}/photo`} alt={t(master.name)} className="aspect-[4/5] w-full rounded-3xl object-cover shadow-sm" />
+            <MasterPhotoComponent master={master} alt={t(master.name)} width={720} height={900} sizes="(min-width: 1024px) 360px, 100vw" isMain className="aspect-[4/5] w-full rounded-3xl shadow-sm" />
             <Link href={`/dashboard/book?master=${id}`} className="btn-primary h-12 w-full justify-center">
               <CalendarPlus className="size-4" /> {t("Book this master")}</Link>
             {master.city && (

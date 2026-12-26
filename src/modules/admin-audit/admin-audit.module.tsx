@@ -59,7 +59,7 @@ const AdminAuditModule: FC<Readonly<IProps>> = async (props) => {
       {rows.length === 0 ? (
         <EmptyStateComponent>{t(found.length || Object.keys(filters).length ? "Nothing found. Change the filters." : "No events yet.")}</EmptyStateComponent>
       ) : (
-        <Card className="overflow-x-auto p-0">
+        <Card className="overflow-x-auto p-0" role="region" tabIndex={0} aria-label={t("Activity log")}>
           <table className="w-full text-sm">
             <TableHead columns={AUDIT_COLUMNS.map((label) => ({ label: t(label) }))} />
             <tbody className="divide-y divide-border">

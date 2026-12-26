@@ -3,6 +3,7 @@ import { ChatDockComponent } from "@/modules/layout/elements/chat-dock";
 import { LiveSyncComponent } from "@/modules/layout/elements/live-sync";
 import { loadDock } from "@/modules/layout/dock.service";
 import type { ISessionUser } from "@/shared/services/auth/session.service";
+import { SkipLinkComponent } from "@/modules/layout/elements/skip-link";
 import { FooterComponent } from "@/widgets/footer/ui/footer";
 import { HeaderComponent } from "@/widgets/header/ui/header";
 import { SidebarComponent } from "@/widgets/sidebar/ui/sidebar";
@@ -20,7 +21,7 @@ const AppLayoutModule: FC<Readonly<AppLayoutProps>> = async (props) => {
     return (
       <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center gap-6 p-4">
         <HeaderComponent variant="auth" />
-        {props.children}
+        <main id="content" className="flex w-full flex-col items-center gap-6">{props.children}</main>
       </div>
     );
   }
@@ -29,6 +30,7 @@ const AppLayoutModule: FC<Readonly<AppLayoutProps>> = async (props) => {
     // return
     return (
       <>
+        <SkipLinkComponent />
         <HeaderComponent variant="landing" />
         {props.children}
         <FooterComponent />
@@ -43,11 +45,12 @@ const AppLayoutModule: FC<Readonly<AppLayoutProps>> = async (props) => {
   // return
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
+      <SkipLinkComponent />
       <LiveSyncComponent />
       <SidebarComponent user={user} variant="side" unread={unread} />
       <div className="flex min-w-0 flex-col">
         <HeaderComponent variant="dashboard" userId={user.id} />
-        <main className="flex-1 p-4 pb-24 md:p-8 md:pb-24">
+        <main id="content" className="flex-1 p-4 pb-24 md:p-8 md:pb-24">
           <div className="mx-auto w-full max-w-6xl">
             <PageBandComponent role={user.role} />
             <div className="stagger">{children}</div>
